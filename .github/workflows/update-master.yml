@@ -46,6 +46,7 @@ jobs:
           mkdir -p build
           gh release download "$LATEST_TAG" --dir build \
             --pattern company_history.parquet --pattern company_master.parquet --pattern source_log.jsonl || echo "初回"
+          gh release download "$LATEST_TAG" --dir build --pattern 'kyoka_*' || echo "建設業許可はまだ無い"
 
       - name: 法人番号
         run: |
