@@ -27,6 +27,8 @@ SELECT * FROM 'https://github.com/akashin0730/construction-db/releases/download/
 - どの行も `source`（取得元）と `fetched_at`（取得日時）を持つ
 - 取得のたびに `source_log` に件数とハッシュを残し、`public/data/stats.json` でソースごとの最終取得日を見る
 - 月次スナップショットを Releases に残すので、過去のある時点の状態に戻れる
+- 法人番号の差分は「全件の時点より後で、まだ取り込んでいない日」を全部取りにいく。実行が止まった日や祝日をはさんでも次の実行で取り戻す
+- DB を作るたびに `scripts/verify.py` が健全性を確かめる（法人番号の検査用数字、1社に最新行が1つ、会社数の急減、証券コードの重複、差分の抜けた日、決算の鮮度）。崩れていれば公開を止め、結果は Releases の `verify.json` に残す
 
 ## データと出典
 | テーブル | 中身 | 出典・利用条件 |
