@@ -76,7 +76,10 @@ def find_download(page: str, section_hint: str, region: str) -> tuple[str, list[
     if not m:
         raise RuntimeError("トークンが見つからない。ダウンロード画面の作りが変わった可能性")
     token = html.unescape(m.group(1))
-    start = page.find(section_hint)
+    start = page.find(f'id="{section_hint}"')
+    if start < 0:
+        m2 = re.search(r"<h2[^>]*>[^<]*CSV[^<]*Unicode", page)
+        start = m2.start() if m2 else -1
     if start < 0:
         raise RuntimeError(f"「{section_hint}」の区画が見つからない")
     nxt = page.find("<h2", start + 1)
@@ -86,6 +89,7 @@ def find_download(page: str, section_hint: str, region: str) -> tuple[str, list[
         text = re.sub(r"<[^>]+>", " ", row)
         if region in text:
             nos += re.findall(r"doDownload\((\d+)\)", row)
+    nos = list(dict.fromkeys(nos))  # 同じ番号が表の中に2回出る（PC用・スマホ用）
     if not nos:
         cand = re.findall(r"doDownload\((\d+)\)", block)[:10]
         i = block.find(region) if region else 0
@@ -98,7 +102,7 @@ def download(kind: str, region: str, out_dir: Path) -> list[Path]:
     s = Session()
     url = f"{BASE}/download/{kind}/"
     page = s.get(url)
-    token, nos = find_download(page, "Unicode", region)
+    token, nos = find_download(page, "csv-unicode", region)
     if kind == "sabun":
         nos = nos[:1]  # 画面の先頭が最新日の差分
     out_dir.mkdir(parents=True, exist_ok=True)
