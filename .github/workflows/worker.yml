@@ -21,6 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Secrets がそろっているか
+        id: check
         env:
           A: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           B: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -32,15 +33,24 @@ jobs:
           [ -z "$B" ] && missing="$missing CLOUDFLARE_ACCOUNT_ID"
           [ -z "$C" ] && missing="$missing ANTHROPIC_API_KEY"
           [ -z "$D" ] && missing="$missing ASK_PASSWORD"
-          if [ -n "$missing" ]; then echo "::error::GitHub Secrets が足りません:$missing"; exit 1; fi
+          if [ -n "$missing" ]; then
+            echo "::warning::GitHub Secrets が足りないのでデプロイを飛ばします:$missing"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-node@v4
+        if: steps.check.outputs.ready == 'true'
         with:
           node-version: "22"
       - run: npm ci || npm install
+        if: steps.check.outputs.ready == 'true'
         working-directory: worker
       - run: npx tsc --noEmit
+        if: steps.check.outputs.ready == 'true'
         working-directory: worker
       - id: deploy
+        if: steps.check.outputs.ready == 'true'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -53,6 +63,7 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           ASK_PASSWORD: ${{ secrets.ASK_PASSWORD }}
       - name: 画面に URL を書く
+        if: steps.check.outputs.ready == 'true'
         env:
           URL: ${{ steps.deploy.outputs.deployment-url }}
         run: |
