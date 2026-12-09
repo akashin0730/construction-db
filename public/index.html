@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>建設業DB 検索</title>
+<meta name="description" content="日本の建設関連企業を社名・法人番号・所在地・証券コードで検索">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app" class="home">
+  <header>
+    <h1><a href="./">建設業DB</a></h1>
+    <form id="search" role="search" autocomplete="off">
+      <input id="q" type="search" name="q" placeholder="社名・法人番号・所在地・証券コードで検索" aria-label="検索" autofocus>
+      <button type="submit" aria-label="検索">検索</button>
+    </form>
+    <p id="status" class="status">データを読み込んでいます…</p>
+  </header>
+  <section id="results" aria-live="polite"></section>
+  <button id="more" type="button" hidden>もっと見る</button>
+</main>
+<footer>
+  <p id="stats"></p>
+  <p>出典：国税庁法人番号公表サイト（国税庁）（<a href="https://www.houjin-bangou.nta.go.jp/">https://www.houjin-bangou.nta.go.jp/</a>）、EDINET（金融庁）。
+  このサイトは公表データを加工して作成したもので、国税庁・金融庁が作成したものではありません。
+  「建設関連（推定）」は商号のキーワードから推定しており、誤りを含みます。</p>
+  <p><a href="https://github.com/akashin0730/construction-db">GitHub</a></p>
+</footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

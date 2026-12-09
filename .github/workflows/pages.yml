@@ -1,0 +1,43 @@
+name: 検索画面の公開
+
+# public/ を GitHub Pages に出す。コードの変更（main への push）と、毎日のデータ更新が終わったときに動く。
+# Actions の GITHUB_TOKEN で入ったコミットは push イベントを起こさないので、データ更新は workflow_run で拾う。
+on:
+  push:
+    branches: [main]
+    paths: ["public/**", ".github/workflows/pages.yml"]
+  workflow_run:
+    workflows: ["企業マスタの更新"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: 容量の確認（Pages は1GBまで）
+        run: |
+          du -sh public
+          test "$(du -sm public | cut -f1)" -lt 900
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - id: deployment
+        uses: actions/deploy-pages@v4

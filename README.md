@@ -39,6 +39,15 @@ SELECT * FROM 'https://github.com/akashin0730/construction-db/releases/download/
 
 ※ 都道府県の建設業許可業者名簿は、自治体によっては再配布・公開が禁止されている（例: 東京都）。公開できるソースを確認してから取り込む。
 
+## 検索画面
+https://akashin0730.github.io/construction-db/
+
+- 検索窓ひとつ。社名（ひらがな・カタカナの読みも可）、法人番号13桁、証券コード、所在地を空白区切りで組み合わせて検索できる（例: `大阪 塗装`、`(株)ノバック`、`1812`）
+- `public/` がそのままサイトになる（`.github/workflows/pages.yml`。main への push と毎日のデータ更新のあとに公開し直す）
+- データは `public/data/` の Parquet をブラウザが読み、検索はすべて手元で行う（サーバーなし。Parquet の読み込みは同梱の [hyparquet](https://github.com/hyparam/hyparquet)、MIT）
+- 会社を開くと関連データを出す。**データを足すとき**は、`corp_no` 列を持つ Parquet を `public/data/` に置き、`public/app.js` の `DETAIL_SOURCES` に1行足す。`license_construction.parquet`（建設業許可）と `event_construction.parquet`（ニュース等）は置けば自動で出る
+- `?q=鹿島建設` のように URL で検索結果を共有できる
+
 ## 手元で動かす
 ```
 pip install duckdb
@@ -51,4 +60,4 @@ python scripts/build_db.py
 ## 今後
 - gBizINFO（補助金・調達・届出認定）、e-Stat、特許庁 API（キー申請後）
 - 建設業許可・経審、入札（官公需 API）、ニュース見出し（RSS）、テーマ別の毎日収集
-- 検索画面（検索窓・地図・決算比較）
+- 検索画面の拡張（地図・決算比較などは必要になったら）
