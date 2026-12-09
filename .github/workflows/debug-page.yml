@@ -1,0 +1,13 @@
+name: debug-page
+on: workflow_dispatch
+jobs:
+  d:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -sL -A "construction-db/0.1" https://www.houjin-bangou.nta.go.jp/download/zenken/ -o p.html
+          wc -c p.html
+          grep -n -o '<h[1-4][^>]*>[^<]*' p.html | head -30
+          grep -n '全国' p.html | head -10
+          grep -n -i 'onclick\|doDownload\|selDlFileNo\|<form\|type="hidden"' p.html | head -30
+          N=$(grep -n '全国' p.html | sed -n 2p | cut -d: -f1); sed -n "$((N-15)),$((N+15))p" p.html
