@@ -1,0 +1,23 @@
+{
+ "built_at": "2026-12-09T20:43:46+09:00",
+ "companies_total": 5860838,
+ "companies_active": 5064777,
+ "construction_official": 198,
+ "construction_inferred": 347011,
+ "financial_rows": 327980,
+ "sources": [
+  {
+   "source": "company-analysis",
+   "last_ok": "2026-12-09 20:43:26"
+  },
+  {
+   "source": "edinet_codelist_20261209",
+   "last_ok": "2026-12-09 20:39:30"
+  },
+  {
+   "source": "nta_zenken_20261209",
+   "last_ok": "2026-12-09 20:39:22"
+  }
+ ],
+ "public_file_mb": 9.2
+}
