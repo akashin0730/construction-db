@@ -41,7 +41,9 @@ SLOG = "press_source_log.jsonl"
 MIN_INTERVAL = 3.0          # 同じサイトへの最短間隔（秒）。robots.txt の Crawl-delay が長ければそちらに従う
 DATE_RE = re.compile(r"((?:19|20)\d{2})\s*[年./\-]\s*(\d{1,2})\s*[月./\-]\s*(\d{1,2})")
 YEAR_TEXT = re.compile(r"^\s*((?:19|20)\d{2})\s*(?:年|年度)?\s*$")
-NOISE = re.compile(r"^(?:NEW|New|new|PDF|pdf|\[?PDF\]?|\d+(?:\.\d+)?\s*[KM]B)\s*|\s*(?:\(|（)?(?:PDF|pdf)[^)）]{0,12}(?:\)|）)?\s*$")
+NOISE = re.compile(r"^(?:NEW|New|new|\[?PDF\]?|pdf)\s*"
+                   r"|\s*[\[(（]\s*(?:PDF|pdf)?[:：/\s]*(?:\d+(?:\.\d+)?\s*[KM]B)?\s*[\])）]?\s*$"
+                   r"|\s+\d+(?:\.\d+)?\s*[KM]B\s*$")
 RUN_ID = uuid.uuid4().hex[:12]
 
 
@@ -195,6 +197,14 @@ def extract_items(html: str, page_url: str, include: str | None = None) -> list[
             if len(dates) == 1:
                 block, date = node, dates.pop()
                 break
+            # <dt>日付</dt><dd><a>見出し</a></dd> のように、日付が手前の兄弟にある形
+            prev = node.find_previous_sibling() if hasattr(node, "find_previous_sibling") else None
+            if prev is not None:
+                pt = prev.get_text(" ", strip=True)
+                pd = {d for d in (to_date(m) for m in DATE_RE.finditer(pt)) if d}
+                if len(pd) == 1 and len(pt) <= 40:
+                    block, date = node, pd.pop()
+                    break
             node = node.parent
         if block is None or not (dt.date(1990, 1, 1) <= date <= today + dt.timedelta(days=1)):
             continue
@@ -376,9 +386,10 @@ CORP_SUFFIX = re.compile(r"(株式会社|有限会社|合同会社|合資会社|
 
 
 def norm_name(s: str) -> str:
+    """NFKC で揃えたうえ、国税庁の表記（英数字・記号は全角）に寄せる。"""
     s = unicodedata.normalize("NFKC", s or "").replace(" ", "").replace("　", "")
     s = s.replace("(株)", "株式会社").replace("(有)", "有限会社").replace("(同)", "合同会社")
-    return s
+    return "".join(chr(ord(c) + 0xFEE0) if "!" <= c <= "~" else c for c in s)
 
 
 def name_index(names: set[str]) -> dict[str, list[tuple[str, bool]]]:
@@ -521,9 +532,6 @@ def main():
     {"sites": cmd_sites, "prtimes": cmd_prtimes, "publish": cmd_publish, "debug": cmd_debug}[a.cmd](a)
 
 
-if __name__ == "__main__":
-    main()
-
 
 def cmd_debug(args):
     """取れないサイトを調べる: ページを開いて、ニュースらしいリンクと日付のまわりの HTML を出す。"""
@@ -540,3 +548,7 @@ def cmd_debug(args):
             print("  title:", m.group(1).strip()[:120] if m else None)
     finally:
         f.close()
+
+
+if __name__ == "__main__":
+    main()
