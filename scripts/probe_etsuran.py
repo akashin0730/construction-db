@@ -20,6 +20,13 @@ print("count", re.search(r'id="resultCount"[^>]*value="(\d+)"', r), codes[:3])
 for m in re.finditer(r"function js_ShowDetail.*?\}", r, re.S): print(m.group(0))
 for m in re.finditer(r"<form[^>]*>", r): print(m.group(0))
 for m in re.finditer(r'<input[^>]*type="hidden"[^>]*>', r): print(m.group(0))
-if codes:
-    d = get(f"{B}/ksGaiyo.do", {"CMD": "init", "sv_licenseNo": codes[0], "caller": "KS"}, "detail.html")
-    print(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", d))[:3000])
+rows = re.findall(r"<tr>\s*<td.*?</tr>", r, re.S)
+print("ROW0", rows[0][:1500] if rows else None)
+hidden = dict(re.findall(r'<input[^>]*name="([^"]+)"[^>]*type="hidden"[^>]*value="([^"]*)"', r))
+for attempt, extra in enumerate([{"CMD": ""}, {"CMD": "init"}]):
+    f = hidden | {"sv_licenseNo": codes[0]} | extra
+    d = get(f"{B}/ksGaiyo.do", f)
+    for enc in ("cp932", "euc-jp"):
+        t = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", d.encode("cp932", "replace").decode(enc, "replace") if False else d))
+    raw = (out / "x").write_text("") or None
+    print("DETAIL", attempt, extra, re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", d))[:4000])
