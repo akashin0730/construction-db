@@ -72,19 +72,21 @@ jobs:
         run: python scripts/press.py publish
 
       - name: Releases に置く
+        if: always()
         run: |
           cd build
           gh release view "$LATEST_TAG" >/dev/null 2>&1 || \
             gh release create "$LATEST_TAG" --title "最新データ" --notes "毎日更新。古い版は data-YYYYMM を見てください。" --latest=false
-          gh release upload "$LATEST_TAG" --clobber press_items.parquet press_state.json press_source_log.jsonl \
-            release/event_press.parquet
+          ls press_items.parquet >/dev/null 2>&1 || exit 0
+          gh release upload "$LATEST_TAG" --clobber press_items.parquet press_state.json press_source_log.jsonl
+          [ -f release/event_press.parquet ] && gh release upload "$LATEST_TAG" --clobber release/event_press.parquet || true
 
       - name: 画面用ファイルをコミット
         if: github.ref == 'refs/heads/main'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/data/event_construction.parquet
+          git add public/data/event_construction.parquet public/data/press_sites.json
           if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
           git commit -q -m "プレスリリース更新 $(TZ=Asia/Tokyo date +%Y-%m-%d)"
           for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 10; done

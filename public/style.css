@@ -90,3 +90,6 @@ mark { background: transparent; color: inherit; font-weight: 700; }
 .news-list li { padding: 7px 0; border-top: 1px solid rgba(0,0,0,.06); line-height: 1.5; }
 .news-list li .meta { display: block; font-size: 12px; }
 .news-list .chip { font-size: 11px; margin-left: 4px; }
+.press-list { list-style: none; padding: 0; margin: 8px 0; }
+.press-list li { padding: 6px 0; border-bottom: 1px solid #eef2f6; line-height: 1.5; }
+.press-list li .meta { margin-right: 6px; }
