@@ -30,6 +30,12 @@ def check_digit_ok(s: str) -> bool:
     return 9 - total % 9 == int(s[0])
 
 
+# check_digit_ok と同じ計算を SQL で（Python の関数を DuckDB に渡すと numpy が要るため）
+_TERMS = " + ".join(f"CAST(substr(corp_no, {p}, 1) AS INT) * {1 if p % 2 else 2}" for p in range(2, 14))
+CHECK_DIGIT_SQL = (f"regexp_full_match(corp_no, '[0-9]{{13}}') AND "
+                   f"9 - ({_TERMS}) % 9 = CAST(substr(corp_no, 1, 1) AS INT)")
+
+
 def main(argv=None):
     import duckdb
 
@@ -39,11 +45,10 @@ def main(argv=None):
     a = ap.parse_args(argv)
 
     con = duckdb.connect(a.db, read_only=True)
-    con.create_function("cd_ok", check_digit_ok, ["VARCHAR"], "BOOLEAN")
     q = lambda s: con.execute(s).fetchone()[0]  # noqa: E731
     errors, warns, facts = [], [], {}
 
-    facts["bad_check_digit"] = q("SELECT count(*) FROM company WHERE valid_to IS NULL AND NOT cd_ok(corp_no)")
+    facts["bad_check_digit"] = q(f"SELECT count(*) FROM company WHERE valid_to IS NULL AND NOT ({CHECK_DIGIT_SQL})")
     if facts["bad_check_digit"]:
         errors.append(f"チェックデジットが合わない法人番号 {facts['bad_check_digit']} 件")
 
