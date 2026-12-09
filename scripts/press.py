@@ -514,9 +514,29 @@ def main():
     p.add_argument("--test", action="store_true")
     p.add_argument("--max-company-lookups", type=int, default=300)
     sub.add_parser("publish")
+    d = sub.add_parser("debug")
+    d.add_argument("urls", nargs="+")
+    d.add_argument("--render", action="store_true")
     a = ap.parse_args()
-    {"sites": cmd_sites, "prtimes": cmd_prtimes, "publish": cmd_publish}[a.cmd](a)
+    {"sites": cmd_sites, "prtimes": cmd_prtimes, "publish": cmd_publish, "debug": cmd_debug}[a.cmd](a)
 
 
 if __name__ == "__main__":
     main()
+
+
+def cmd_debug(args):
+    """取れないサイトを調べる: ページを開いて、ニュースらしいリンクと日付のまわりの HTML を出す。"""
+    f = Fetcher(render=True)
+    try:
+        for u in args.urls:
+            st, fin, h = f.get(u, render=args.render)
+            print(f"\n######## {u} -> {st} {fin} len={len(h)}")
+            links = sorted(set(re.findall(r'href=["\']([^"\']*(?:news|release|press|info|topics|ir)[^"\']*)["\']', h, re.I)))
+            print("  links:", links[:40])
+            for m in list(DATE_RE.finditer(h))[:3]:
+                print("  ~", re.sub(r"\s+", " ", h[max(0, m.start() - 500): m.end() + 400]))
+            m = re.search(r"<title>(.*?)</title>", h, re.S)
+            print("  title:", m.group(1).strip()[:120] if m else None)
+    finally:
+        f.close()
