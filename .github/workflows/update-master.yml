@@ -1,0 +1,90 @@
+name: 企業マスタの更新
+
+# 法人番号の差分（毎営業日）と全件（毎月）を取り込み、EDINET・決算と法人番号で結んで DB を作り直す。
+# 大きいファイル（500万社の Parquet・DuckDB）は GitHub Releases に、画面用の小さいファイルだけ public/ にコミットする。
+on:
+  schedule:
+    - cron: "40 22 * * 0-4"   # 平日 7:40 JST（前日分の差分が出たあと）
+    - cron: "10 19 3 * *"     # 毎月3日 4:10 JST に全件で取り直す
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "full（全件から作り直す） / diff（差分だけ）"
+        required: false
+        default: "diff"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-master
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+      LATEST_TAG: data-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: akashin0730/company-analysis
+          path: _company-analysis
+          sparse-checkout: |
+            data/co
+            data/u/co
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet "duckdb>=1.1"
+
+      - name: 前回のデータを取ってくる
+        run: |
+          mkdir -p build
+          gh release download "$LATEST_TAG" --dir build \
+            --pattern company_history.parquet --pattern company_master.parquet --pattern source_log.jsonl || echo "初回"
+
+      - name: 法人番号
+        run: |
+          MODE="${{ github.event.inputs.mode }}"
+          if [ -z "$MODE" ]; then
+            if [ "$(date -u +%d)" = "03" ]; then MODE=full; else MODE=diff; fi
+          fi
+          if [ ! -f build/company_master.parquet ]; then MODE=full; fi
+          echo "MODE=$MODE" >> "$GITHUB_ENV"
+          python scripts/houjin.py "$MODE"
+
+      - name: EDINET コードと決算
+        run: |
+          python scripts/edinet_link.py codes
+          python scripts/edinet_link.py financials --repo _company-analysis
+
+      - name: DB を作る
+        run: python scripts/build_db.py
+
+      - name: Releases に置く
+        run: |
+          cd build
+          gh release view "$LATEST_TAG" >/dev/null 2>&1 || \
+            gh release create "$LATEST_TAG" --title "最新データ" --notes "毎日更新。古い版は data-YYYYMM を見てください。" --latest=false
+          gh release upload "$LATEST_TAG" --clobber construction.duckdb company_history.parquet company_master.parquet \
+            source_log.jsonl release/*.parquet
+          if [ "$MODE" = "full" ]; then
+            TAG="data-$(date -u +%Y%m)"
+            gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "$TAG 月次スナップショット" \
+              --notes "法人番号 全件 $(date -u +%Y-%m-%d) 取得時点" --latest=false
+            gh release upload "$TAG" --clobber construction.duckdb release/*.parquet
+          fi
+
+      - name: 画面用ファイルをコミット
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data
+          if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
+          git commit -q -m "データ更新 $(date -u +%Y-%m-%d)"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 10; done
+          exit 1
