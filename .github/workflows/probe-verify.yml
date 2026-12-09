@@ -7,18 +7,10 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
+      - run: sudo apt-get install -y -qq poppler-utils >/dev/null 2>&1 || true
       - run: |
-          for k in sabun zenken; do
-            curl -sSL -A "construction-db-probe" "https://www.houjin-bangou.nta.go.jp/download/$k/" -o $k.html
-            echo "==== $k ===="
-            python3 - $k.html <<'PY'
-          import re,sys
-          p=open(sys.argv[1],encoding='utf-8',errors='replace').read()
-          s=p.find('id="csv-unicode"'); n=p.find('<h2',s+1)
-          b=p[s:n]
-          print(re.sub(r'\s+',' ',re.sub(r'<[^>]+>',' ',p[s-200:s+300])))
-          for row in re.findall(r'<tr.*?</tr>', b, flags=re.S)[:60]:
-              print(re.sub(r'\s+',' ',re.sub(r'<[^>]+>',' ',row)).strip(), re.findall(r'doDownload\((\d+)\)',row))
-          PY
+          for d in S100YGGI S100YITC S100YBGF S100YDXD S100YAZ5 S100XZ22; do
+            curl -sSL -A "construction-db-verify" "https://disclosure2dl.edinet-fsa.go.jp/searchdocument/pdf/$d.pdf" -o $d.pdf
+            echo "==== $d $(stat -c %s $d.pdf) bytes"
+            pdftotext -layout -l 8 $d.pdf - | grep -n -A45 -m1 "連結経営指標等" | cut -c1-200
           done
-          curl -sSL -A "construction-db-probe" "https://www.houjin-bangou.nta.go.jp/" | python3 -c "import re,sys;t=re.sub(r'<[^>]+>',' ',sys.stdin.read());[print(m) for m in re.findall(r'.{0,80}(?:公表|件数|万).{0,80}',t)][:20]"
