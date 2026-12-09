@@ -28,6 +28,8 @@ SELECT * FROM 'https://github.com/akashin0730/construction-db/releases/download/
 - どの行も `source`（取得元）と `fetched_at`（取得日時）を持つ
 - 取得のたびに `source_log` に件数とハッシュを残し、`public/data/stats.json` でソースごとの最終取得日を見る
 - 月次スナップショットを Releases に残すので、過去のある時点の状態に戻れる
+- 法人番号の差分は「全件の時点より後で、まだ取り込んでいない日」を全部取りにいく。実行が止まった日や祝日をはさんでも次の実行で取り戻す
+- DB を作るたびに `scripts/verify.py` が健全性を確かめる（法人番号の検査用数字、1社に最新行が1つ、会社数の急減、証券コードの重複、差分の抜けた日、決算の鮮度）。崩れていれば公開を止め、結果は Releases の `verify.json` に残す
 
 ## データと出典
 | テーブル | 中身 | 出典・利用条件 |
@@ -50,6 +52,37 @@ SELECT * FROM 'https://github.com/akashin0730/construction-db/releases/download/
 - 名寄せ（`scripts/kyoka.py` の `MATCH_METHODS`）: 商号を正規化（NFKC、空白除去、(株)→株式会社 など）して法人番号の商号と完全一致する候補から、存続(+32)・郵便番号(+16)・市区町村(+8)・町名(+4)・都道府県(+2)の点数が最も高い1社を選ぶ。同点が複数なら `ambiguous` で決めない。商号だけの一致は全国で1社のときだけ
 - 取得そのままの記録（一覧のスナップショット、詳細ページ本文から代表者名を除いたもの）は Releases の `kyoka-raw-YYYYMM` に残し、読み取り方を直したら作り直せるようにする
 
+## 検索画面
+https://akashin0730.github.io/construction-db/
+
+- 検索窓ひとつ。社名（ひらがな・カタカナの読みも可）、法人番号13桁、証券コード、所在地を空白区切りで組み合わせて検索できる（例: `大阪 塗装`、`(株)ノバック`、`1812`）
+- `public/` がそのままサイトになる（`.github/workflows/pages.yml`。main への push と毎日のデータ更新のあとに公開し直す）
+- データは `public/data/` の Parquet をブラウザが読み、検索はすべて手元で行う（サーバーなし。Parquet の読み込みは同梱の [hyparquet](https://github.com/hyparam/hyparquet)、MIT）
+- 会社を開くと関連データを出す。**データを足すとき**は、`corp_no` 列を持つ Parquet を `public/data/` に置き、`public/app.js` の `DETAIL_SOURCES` に1行足す。`license_construction.parquet`（建設業許可）と `event_construction.parquet`（ニュース等）は置けば自動で出る
+- `?q=鹿島建設` のように URL で検索結果を共有できる
+
+### 質問の解釈（検索窓に何を入れるか）
+| 入れたもの | 出るもの |
+| --- | --- |
+| `スーゼネ比較`、`ハウスメーカー`、`サブコン`、`プラント` など | 業界グループの決算比較表（`public/data/groups.json` の辞書。別名や会社を足せば増える） |
+| `鹿島 大林 比較` | 名前の挙がった会社どうしの比較 |
+| `積水ハウスのDX取り組み`、`大和ハウス DX` | その会社の情報＋テーマの調べ先＋AIの深掘り回答 |
+| 社名・読み・法人番号・住所 | 会社の一覧（従来どおり） |
+
+### 課金なしの深掘り
+- **Claudeで深掘りする**: 質問と DB の該当データを添えて claude.ai を開く（自分の Claude プランの範囲で答える。API 料金なし）
+- **レポート**: `public/reports/<id>.md` を置き `reports/index.json` に `{"id","title","date","keywords"}` を足すと、keywords を含む質問でレポートへのリンクが出る。毎日のテーマ収集で増やしていく
+
+### AI回答（`worker/`、任意・API課金あり）
+検索画面は質問と DB の該当データを Cloudflare Workers の中継サーバーに送り、Claude（Opus 5.5、Web検索つき）が回答を返す。
+API キーは Workers の Secret にだけ置く。合言葉（`ASK_PASSWORD`）を知っている人しか使えない。1回あたり約15〜25円。
+
+準備（初回のみ）:
+1. Anthropic Console でAPIキーを作り、クレジットを入れ、月の上限額を決める
+2. Cloudflare の無料アカウントを作り、Workers を一度開いて workers.dev のサブドメインを決める。API トークン（テンプレート「Edit Cloudflare Workers」）とアカウントIDを控える
+3. このリポジトリの Settings → Secrets and variables → Actions に `ANTHROPIC_API_KEY`、`CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`、`ASK_PASSWORD` を登録
+4. Actions の「AI回答サーバーの公開」を実行 → `public/ask.json` に URL が入り、画面に「AIの回答」が出る
+
 ## 手元で動かす
 ```
 pip install duckdb
@@ -63,4 +96,4 @@ python scripts/build_db.py
 ## 今後
 - gBizINFO（補助金・調達・届出認定）、e-Stat、特許庁 API（キー申請後）
 - 経審、入札（官公需 API）、商号変更で名寄せできなかった許可の救済（ふりがな・郵便番号・法人番号の変更履歴）、ニュース見出し（RSS）、テーマ別の毎日収集
-- 検索画面（検索窓・地図・決算比較）
+- 検索画面の拡張（地図・決算比較などは必要になったら）

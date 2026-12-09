@@ -1,0 +1,8 @@
+{
+  "name": "construction-db-ask",
+  "private": true,
+  "type": "module",
+  "scripts": { "deploy": "wrangler deploy", "check": "tsc --noEmit" },
+  "dependencies": { "@anthropic-ai/sdk": "^1.18.0" },
+  "devDependencies": { "wrangler": "^4.172.1", "typescript": "^5.9.0", "@cloudflare/workers-types": "^5.20261208.1" }
+}

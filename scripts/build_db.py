@@ -21,12 +21,22 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import BUILD, PUBLIC, ROOT, log, now_jst  # noqa: E402
 
 # 商号に含まれていれば「建設関連の候補」とする語（推定。誤りを含む前提で confidence='inferred'）
-NAME_KEYWORDS = [
-    "建設", "建築", "工務店", "工務", "土木", "建工", "組", "設備", "電設", "電工", "電気工事", "管工", "空調",
-    "塗装", "防水", "内装", "解体", "舗装", "造園", "鉄筋", "鳶", "とび", "左官", "板金", "サッシ", "基礎",
-    "住宅", "ハウス", "ホーム", "リフォーム", "工業所", "興業", "ゼネコン", "プラント", "エンジニアリング",
+# 強い語はそれだけで候補。弱い語は建設以外にも多い（2026-12 の抜き取り検査で全体の約1割が建設以外、
+# 多くは「ハウス」「ホーム」「工業所」など）ので、WEAK_EXCLUDE の語を含むときは候補にしない。
+STRONG_KEYWORDS = [
+    "建設", "建築", "工務店", "工務", "土木", "建工", "設備", "電設", "電工", "電気工事", "管工", "空調",
+    "塗装", "防水", "内装", "解体", "舗装", "造園", "鉄筋", "鳶", "とび", "左官", "板金", "サッシ",
+    "リフォーム", "ゼネコン",
 ]
-# 「組」は「組合」「労働組合」などを除く
+WEAK_KEYWORDS = ["組", "基礎", "住宅", "ハウス", "ホーム", "工業所", "興業", "プラント", "エンジニアリング"]
+NAME_KEYWORDS = STRONG_KEYWORDS + WEAK_KEYWORDS
+WEAK_EXCLUDE = [
+    "番組", "組紐", "自動車", "彫刻", "燃料", "塗料", "護謨", "ゴム", "パツキン", "パッキン", "印刷",
+    "ケア", "介護", "福祉", "老人", "グループホーム", "デイ", "ゲストハウス", "ライブハウス", "ホームページ",
+    "ホームセンター", "ホームヘルプ", "研究所", "基礎研", "学園", "保育", "医療", "クリニック", "プリント",
+    "ソーイング", "家電",
+]
+# 「組」は「組合」「労働組合」などを除く（どの語でも）
 EXCLUDE_PATTERNS = ["組合", "労働", "協同組合"]
 
 
@@ -62,8 +72,9 @@ def build():
 
     load_kyoka(con)
 
-    kw = " OR ".join(f"name LIKE '%{k}%'" for k in NAME_KEYWORDS)
-    ex = " OR ".join(f"name LIKE '%{k}%'" for k in EXCLUDE_PATTERNS)
+    like = lambda words: " OR ".join(f"name LIKE '%{k}%'" for k in words)  # noqa: E731
+    kw = f"({like(STRONG_KEYWORDS)}) OR (({like(WEAK_KEYWORDS)}) AND NOT ({like(WEAK_EXCLUDE)}))"
+    ex = like(EXCLUDE_PATTERNS)
     ts = now_jst().strftime("%Y-%m-%d %H:%M:%S")
     con.execute(f"""
         INSERT OR IGNORE INTO segment
@@ -107,6 +118,35 @@ def build():
           GROUP BY ALL
           ORDER BY c.pref_name, c.city_name, c.name
         ) TO '{out}' (FORMAT parquet, COMPRESSION zstd)
+    """)
+
+    # 画面用: 建設関連の会社の通期決算（検索結果の詳細に出す）
+    con.execute(f"""
+        COPY (
+          SELECT corp_no, period_end, metric, value, unit, doc_id, filed_on
+          FROM financials
+          WHERE period_type = 'FY' AND corp_no IN (SELECT corp_no FROM segment)
+          ORDER BY corp_no, period_end, metric
+        ) TO '{PUBLIC / "data" / "financials_construction.parquet"}' (FORMAT parquet, COMPRESSION zstd)
+    """)
+
+    # 画面用: 建設業許可（会社を開いたときに出す。1行=1許可。public/app.js の DETAIL_SOURCES が読む）
+    con.execute(f"""
+        COPY (
+          SELECT l.corp_no,
+                 l.license_kind || '許可 第' || lpad(CAST(l.license_number AS VARCHAR), 6, '0') || '号' AS permit_no,
+                 l.authority, l.holder_name,
+                 string_agg(t.trade || '(' || t.grade || ')', '、' ORDER BY t.trade_code) AS trade,
+                 CASE WHEN l.has_tokutei THEN '特定あり' ELSE '一般のみ' END AS grade,
+                 any_value(d.expires_on) AS expires_on,
+                 any_value(d.capital_thousand_yen) AS "資本金(千円)"
+          FROM license l
+          LEFT JOIN license_trade t ON t.license_code = l.license_code AND t.valid_from = l.valid_from
+          LEFT JOIN license_detail d ON d.license_code = l.license_code AND d.valid_to IS NULL
+          WHERE l.valid_to IS NULL AND l.corp_no IS NOT NULL
+          GROUP BY ALL
+          ORDER BY l.corp_no, permit_no
+        ) TO '{PUBLIC / "data" / "license_construction.parquet"}' (FORMAT parquet, COMPRESSION zstd)
     """)
 
     q = lambda s: con.execute(s).fetchone()[0]  # noqa: E731

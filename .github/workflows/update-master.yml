@@ -52,7 +52,8 @@ jobs:
         run: |
           MODE="${{ github.event.inputs.mode }}"
           if [ -z "$MODE" ]; then
-            if [ "$(date -u +%d)" = "03" ]; then MODE=full; else MODE=diff; fi
+            # 月次の全件は月次の cron のときだけ（3日に平日の差分 cron が動いても全件を取り直さない）
+            if [ "${{ github.event.schedule }}" = "10 19 3 * *" ]; then MODE=full; else MODE=diff; fi
           fi
           if [ ! -f build/company_master.parquet ]; then MODE=full; fi
           echo "MODE=$MODE" >> "$GITHUB_ENV"
@@ -66,13 +67,18 @@ jobs:
       - name: DB を作る
         run: python scripts/build_db.py
 
+      - name: 健全性チェック（壊れていたらここで止めて公開しない）
+        run: |
+          git show HEAD:public/data/stats.json > build/prev_stats.json 2>/dev/null || true
+          python scripts/verify.py --prev-stats build/prev_stats.json
+
       - name: Releases に置く
         run: |
           cd build
           gh release view "$LATEST_TAG" >/dev/null 2>&1 || \
             gh release create "$LATEST_TAG" --title "最新データ" --notes "毎日更新。古い版は data-YYYYMM を見てください。" --latest=false
           gh release upload "$LATEST_TAG" --clobber construction.duckdb company_history.parquet company_master.parquet \
-            source_log.jsonl release/*.parquet
+            source_log.jsonl verify.json release/*.parquet
           if [ "$MODE" = "full" ]; then
             TAG="data-$(date -u +%Y%m)"
             gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "$TAG 月次スナップショット" \
