@@ -14,7 +14,10 @@ top = get(f"{B}/kensetuKensaku.do?outPutKbn=1", name="search_form.html")
 form = {"CMD": "search", "caller": "KS", "rdoSelect": "1", "rdoSelectJoken": "1", "rdoSelectSort": "1", "sortValue": "2",
         "comNameKanaOnly": "", "comNameKanjiOnly": "", "licenseNoFrom": "", "licenseNoTo": "", "keyWord": "",
         "dispCount": "10", "dispPage": "1", "licenseNoKbn": "00", "kenCode": "", "choice": "", "gyosyu": "", "gyosyuType": ""}
-r = get(f"{B}/kensetuKensaku.do", form, "list.html")
+for i in range(5):
+    r = get(f"{B}/kensetuKensaku.do", form, "list.html")
+    if 'id="resultCount"' in r: break
+    print("retry", i, r[:200]); time.sleep(10 * (i + 1))
 codes = re.findall(r"js_ShowDetail\('(\d{8})'\)", r)
 print("count", re.search(r'id="resultCount"[^>]*value="(\d+)"', r), codes[:3])
 for m in re.finditer(r"function js_ShowDetail.*?\}", r, re.S): print(m.group(0))
