@@ -49,8 +49,8 @@ def sha256_file(p: Path) -> str:
     return h.hexdigest()
 
 
-def write_source_log(entry: dict):
-    """build/source_log.jsonl に1行追記する。DB 構築時に source_log テーブルへ入れる。"""
+def write_source_log(entry: dict, file: str = "source_log.jsonl"):
+    """build/source_log.jsonl（または別ワークフロー用の file）に1行追記する。DB 構築時に source_log テーブルへ入れる。"""
     BUILD.mkdir(parents=True, exist_ok=True)
-    with open(BUILD / "source_log.jsonl", "a", encoding="utf-8") as f:
+    with open(BUILD / file, "a", encoding="utf-8") as f:
         f.write(json.dumps(entry, ensure_ascii=False, default=str) + "\n")

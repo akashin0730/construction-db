@@ -1,0 +1,90 @@
+name: 建設業許可の更新
+
+# 国交省「建設業者・宅建業者等企業情報検索システム」から建設業許可を取り、法人番号に名寄せする。
+# - 一覧と業種（全件）: 検索システムの更新（月2回）に合わせて毎月8日・23日
+# - 詳細ページ（有効期限・資本金など）: 毎日少しずつ（既定 4,000 件、2秒間隔）。全件一巡に数か月
+# 取得物は Releases の data-latest（kyoka_*）と、そのままの記録を kyoka-raw-YYYYMM に置く。
+on:
+  schedule:
+    - cron: "0 16 * * *"      # 毎日 1:00 JST
+  push:   # 一時: ブランチでの試運転
+    branches: [claude/project-thread-scb4si]
+    paths: [".github/workflows/update-license.yml", "scripts/kyoka.py"]
+  workflow_dispatch:
+    inputs:
+      list:
+        description: "一覧と業種を取り直す（true/false/auto）"
+        required: false
+        default: "auto"
+      detail_limit:
+        description: "詳細ページを取る件数"
+        required: false
+        default: "4000"
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: update-license
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+      LATEST_TAG: data-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet "duckdb>=1.1"
+
+      - name: 前回のデータを取ってくる
+        run: |
+          mkdir -p build
+          gh release download "$LATEST_TAG" --dir build --pattern company_master.parquet
+          gh release download "$LATEST_TAG" --dir build --pattern 'kyoka_*' || echo "許可データは初回"
+
+      - name: 一覧と業種（全件）
+        run: |
+          LIST="${{ github.event.inputs.list }}"
+          DAY=$(TZ=Asia/Tokyo date +%d)
+          if [ -z "$LIST" ] || [ "$LIST" = "auto" ]; then
+            if [ "$DAY" = "08" ] || [ "$DAY" = "23" ] || [ ! -f build/kyoka_license_history.parquet ]; then LIST=true; else LIST=false; fi
+          fi
+          echo "LIST=$LIST" >> "$GITHUB_ENV"
+          if [ "$LIST" = "true" ]; then python scripts/kyoka.py list; fi
+
+      - name: 詳細ページ（少しずつ）
+        run: |
+          LIMIT="${{ github.event.inputs.detail_limit }}"
+          [ -z "$LIMIT" ] && LIMIT=4000
+          [ "$LIST" = "true" ] && [ "$LIMIT" -gt 2500 ] && LIMIT=2500
+          [ "${{ github.event_name }}" = "push" ] && LIMIT=300
+          python scripts/kyoka.py detail --limit "$LIMIT" --max-minutes 200 || echo "::warning::詳細の取得が途中で止まった"
+
+      - name: 法人番号に名寄せ
+        run: python scripts/kyoka.py match
+
+      - name: Releases に置く
+        if: always()
+        run: |
+          cd build
+          ls kyoka_* >/dev/null 2>&1 || exit 0
+          gh release view "$LATEST_TAG" >/dev/null 2>&1 || \
+            gh release create "$LATEST_TAG" --title "最新データ" --notes "毎日更新。古い版は data-YYYYMM を見てください。" --latest=false
+          gh release upload "$LATEST_TAG" --clobber kyoka_*.parquet kyoka_source_log.jsonl
+          if ls kyoka_raw/* >/dev/null 2>&1; then
+            TAG="kyoka-raw-$(TZ=Asia/Tokyo date +%Y%m)"
+            gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "$TAG 建設業許可 取得記録" \
+              --notes "国交省 建設業者・宅建業者等企業情報検索システムから取得したそのままの記録（一覧のスナップショット、詳細ページ本文。代表者名は除去）。出典:「建設業者・宅建業者等企業情報検索システム」（国土交通省）を加工して作成" --latest=false
+            gh release upload "$TAG" --clobber kyoka_raw/*
+          fi
+
+      - name: 一覧を取り直した日は DB を作り直す
+        if: env.LIST == 'true' && github.ref == 'refs/heads/main'
+        run: gh workflow run update-master.yml -f mode=diff

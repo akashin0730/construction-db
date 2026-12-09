@@ -42,27 +42,82 @@ CREATE TABLE IF NOT EXISTS segment (
 -- 外部IDの対応（EDINETコード・証券コード・建設業許可番号など）
 CREATE TABLE IF NOT EXISTS company_id (
     corp_no   VARCHAR NOT NULL,
-    id_type   VARCHAR NOT NULL,     -- edinet, sec_code, permit, gbiz ...
+    id_type   VARCHAR NOT NULL,     -- edinet, sec_code, kyoka（建設業許可の license_code）, gbiz ...
     id_value  VARCHAR NOT NULL,
     source    VARCHAR NOT NULL,
     fetched_at TIMESTAMP NOT NULL,
     PRIMARY KEY (id_type, id_value)
 );
 
--- 建設業許可（許可番号単位、業種ごと）
+-- 建設業許可（国交省「建設業者・宅建業者等企業情報検索システム」の一覧。1行 = 1許可 × 有効な期間）
+-- license_code は許可行政庁2桁（00=大臣, 01-47=知事）+ 許可番号6桁。番号だけでは都道府県をまたいで重なる
 CREATE TABLE IF NOT EXISTS license (
-    permit_no   VARCHAR NOT NULL,   -- 例: 国土交通大臣 特-5 第1234号
-    corp_no     VARCHAR,            -- 個人事業主は NULL
-    holder_name VARCHAR,
-    authority   VARCHAR,            -- 大臣 / 都道府県名
-    trade       VARCHAR NOT NULL,   -- 29業種
-    grade       VARCHAR,            -- 一般 / 特定
-    expires_on  DATE,
-    source      VARCHAR NOT NULL,
-    fetched_at  TIMESTAMP NOT NULL,
-    valid_from  DATE NOT NULL,
-    valid_to    DATE,
-    PRIMARY KEY (permit_no, trade, valid_from)
+    license_code   VARCHAR NOT NULL,
+    corp_no        VARCHAR,            -- 名寄せできた法人番号（license_match を参照）。個人事業主・未確定は NULL
+    authority_code VARCHAR NOT NULL,
+    license_kind   VARCHAR,            -- 大臣 / 知事
+    authority      VARCHAR,            -- 地方整備局名 / 都道府県名
+    license_number INTEGER,
+    is_individual  BOOLEAN,            -- 商号に法人の種類が無い = 個人事業主とみなす
+    holder_name    VARCHAR,            -- 商号（個人事業主は NULL）
+    pref_name      VARCHAR,
+    city_name      VARCHAR,
+    address        VARCHAR,            -- 主たる営業所（個人事業主は NULL）
+    trades         VARCHAR,            -- '01:2,02:1' = 業種コード:1一般/2特定
+    trade_count    INTEGER,
+    has_tokutei    BOOLEAN,
+    match_method   VARCHAR,
+    source         VARCHAR NOT NULL,
+    fetched_at     TIMESTAMP NOT NULL,
+    valid_from     DATE NOT NULL,      -- この内容を初めて見た日
+    valid_to       DATE,               -- 内容が変わった日 / 一覧から消えた日（廃業・失効・移管など）
+    PRIMARY KEY (license_code, valid_from)
+);
+
+-- 許可業種（license の trades を縦にしたもの）
+CREATE TABLE IF NOT EXISTS license_trade (
+    license_code VARCHAR NOT NULL,
+    valid_from   DATE NOT NULL,
+    valid_to     DATE,
+    trade_code   INTEGER NOT NULL,    -- 1..29（建設業法 別表第一の順）
+    trade        VARCHAR NOT NULL,    -- 土木工事業 など
+    grade        VARCHAR NOT NULL,    -- 一般 / 特定
+    PRIMARY KEY (license_code, valid_from, trade_code)
+);
+
+-- 許可の詳細ページ（有効期間・資本金など）。毎日少しずつ取るので、全件そろうまで数か月かかる
+CREATE TABLE IF NOT EXISTS license_detail (
+    license_code         VARCHAR NOT NULL,
+    permit_label         VARCHAR,     -- 例: 国土交通大臣許可 第000001号
+    holder_name          VARCHAR,
+    furigana             VARCHAR,
+    post_code            VARCHAR,
+    address              VARCHAR,
+    phone                VARCHAR,     -- 法人の代表電話（個人事業主は持たない）
+    corp_or_individual   VARCHAR,     -- 法人 / 個人
+    capital_thousand_yen BIGINT,
+    side_business        VARCHAR,     -- 建設業以外の兼業 あり / なし
+    permit_dates         VARCHAR,     -- 許可年月日（複数あればカンマ区切り）
+    valid_from_permit    DATE,        -- 画面に出ている許可の有効期間の始まり
+    expires_on           DATE,        -- 同じく終わり（更新申請中は処分まで有効）
+    permit_conditions    VARCHAR,
+    trades               VARCHAR,
+    source               VARCHAR NOT NULL,
+    fetched_at           TIMESTAMP NOT NULL,   -- 最後に確かめた日時
+    valid_from           DATE NOT NULL,
+    valid_to             DATE,
+    PRIMARY KEY (license_code, valid_from)
+);
+
+-- 許可 → 法人番号 の名寄せ結果と方法（scripts/kyoka.py の MATCH_METHODS を参照）
+CREATE TABLE IF NOT EXISTS license_match (
+    license_code VARCHAR PRIMARY KEY,
+    corp_no      VARCHAR,
+    method       VARCHAR NOT NULL,    -- name+pref+city+town / ambiguous / no_candidate など
+    score        INTEGER,
+    n_candidates INTEGER,
+    source       VARCHAR NOT NULL,
+    matched_at   TIMESTAMP NOT NULL
 );
 
 -- 決算（期 × 指標）。company-analysis の EDINET / SEC 取得結果を取り込む
