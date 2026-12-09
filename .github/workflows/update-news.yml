@@ -1,0 +1,77 @@
+name: ニュースの更新
+
+# 業界紙・官公庁・海外媒体の見出しを集める（本文は取らない）。scripts/news.py
+# - 1日3回: WordPress の媒体は公開APIで新着を、それ以外は RSS を取る
+# - 手動（backfill=true）: 過去分を最後までたどる
+# 取得物は Releases の data-latest（news_*）に、画面用の小さいファイルは public/data にコミットする。
+on:
+  schedule:
+    - cron: "0 22 * * *"   # 7:00 JST
+    - cron: "0 4 * * *"    # 13:00 JST
+    - cron: "0 10 * * *"   # 19:00 JST
+  workflow_dispatch:
+    inputs:
+      backfill:
+        description: "過去分を取る（true/false）"
+        required: false
+        default: "false"
+      source:
+        description: "過去分を取る媒体（空なら全部。decn / kensetsunews / gcr）"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-news
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+      LATEST_TAG: data-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet "duckdb>=1.1" pyahocorasick
+
+      - name: 前回までの記事を取ってくる
+        run: |
+          mkdir -p build
+          gh release download "$LATEST_TAG" --dir build --pattern news_raw.jsonl.gz || echo "ニュースは初回"
+
+      - name: 過去分
+        if: github.event.inputs.backfill == 'true' || hashFiles('build/news_raw.jsonl.gz') == ''
+        run: |
+          SRC="${{ github.event.inputs.source }}"
+          python scripts/news.py backfill ${SRC:+--source "$SRC"}
+
+      - name: 新着
+        run: python scripts/news.py daily
+
+      - name: 名寄せ・テーマ付け
+        run: python scripts/news.py build
+
+      - name: Releases に置く
+        run: |
+          cd build
+          gh release view "$LATEST_TAG" >/dev/null 2>&1 || \
+            gh release create "$LATEST_TAG" --title "最新データ" --notes "毎日更新。古い版は data-YYYYMM を見てください。" --latest=false
+          gh release upload "$LATEST_TAG" --clobber news_raw.jsonl.gz news_articles.parquet news_company.parquet news_source_log.jsonl
+
+      - name: 画面用ファイルをコミット
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/news.parquet public/data/news_construction.parquet public/data/news_stats.json
+          if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
+          git commit -q -m "ニュース更新 $(date -u +%Y-%m-%dT%H)"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 10; done
+          exit 1

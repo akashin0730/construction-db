@@ -7,7 +7,7 @@ on:
     branches: [main]
     paths: ["public/**", ".github/workflows/pages.yml"]
   workflow_run:
-    workflows: ["企業マスタの更新", "AI回答サーバーの公開", "プレスリリースの更新"]
+    workflows: ["企業マスタの更新", "AI回答サーバーの公開", "ニュースの更新", "プレスリリースの更新"]
     types: [completed]
   workflow_dispatch:
 

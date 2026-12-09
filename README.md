@@ -53,6 +53,15 @@ SELECT * FROM 'https://github.com/akashin0730/construction-db/releases/download/
 - 名寄せ（`scripts/kyoka.py` の `MATCH_METHODS`）: 商号を正規化（NFKC、空白除去、(株)→株式会社 など）して法人番号の商号と完全一致する候補から、存続(+32)・郵便番号(+16)・市区町村(+8)・町名(+4)・都道府県(+2)の点数が最も高い1社を選ぶ。同点が複数なら `ambiguous` で決めない。商号だけの一致は全国で1社のときだけ
 - 取得そのままの記録（一覧のスナップショット、詳細ページ本文から代表者名を除いたもの）は Releases の `kyoka-raw-YYYYMM` に残し、読み取り方を直したら作り直せるようにする
 
+## ニュースの取り方（scripts/news.py）
+
+- 取るのは **見出し・日付・URL・媒体名だけ**。本文は保存しない（各媒体の規約は「リンクは原則自由、本文の転載は不可」）。
+- 取得元は `scripts/news_sources.json`：日刊建設工業新聞・建設通信新聞（WordPress 公開API）、日経クロステック・国交省・厚労省・東京商工リサーチ（RSS、建設関係の語でしぼる）、ENR・Construction Dive・Global Construction Review・Construction News（海外）。
+- 過去分: 日刊建設工業新聞は2013年〜、Global Construction Review は2014年〜、建設通信新聞は公開APIにある直近約3か月。手動実行で `backfill=true` にすると最後までたどり直す。
+- Google News は規約で自動取得と再表示が禁止されているため、この公開リポジトリでは使わない。企業自身のプレスリリースは別の仕組み（press）で取る。
+- 見出しから関連企業を法人番号に紐付ける（groups.json の略称と、建設関連会社の商号。同名が複数ある会社・「東京建設」のような一般語と紛れる商号は使わない）。テーマは `scripts/news_themes.json`（スーパーゼネコン、ハウスメーカー、サブコン、プラント、工務店、職人・担い手、IT・DX、AI・ロボット、海外、倒産など16種）。
+- 1日3回（7時・13時・19時）`ニュースの更新` が動き、Releases の data-latest に `news_raw.jsonl.gz`（全記事の元）・`news_articles.parquet`・`news_company.parquet` を、画面用に `public/data/news.parquet`・`news_construction.parquet`・`news_stats.json` を置く。
+
 ## プレスリリースの取り方
 - 取り先は `scripts/press_sources.json`（1社1行。法人番号・一覧ページの URL・JavaScript で一覧を出すサイトかどうか）。会社を足すときはここに1行足す
 - 一覧ページの「日付つきのリンク」を汎用の読み方で拾うので、サイトごとの作り込みはしない。読めないサイトは `python scripts/press.py debug --render <URL>` で中身を見て、URL や `md_dates` などの設定で合わせる

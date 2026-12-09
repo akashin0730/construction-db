@@ -1,0 +1,124 @@
+{
+ "_about": "記事のテーマ分け。keywords は見出しに当てる正規表現（大文字小文字を区別する。英単語は (?i:...) で囲む。短い英字略語は前後が英字でないときだけ当たる）。groups は groups.json の業界グループで、その会社が見出しに出たらこのテーマにする。sources は媒体ごとに必ず付けるテーマ。1記事に複数テーマが付く。",
+ "themes": [
+  {
+   "id": "super_general",
+   "name": "スーパーゼネコン",
+   "groups": [
+    "super_general"
+   ],
+   "keywords": "スーパーゼネコン|大手ゼネコン|5大ゼネコン|大手5社"
+  },
+  {
+   "id": "general",
+   "name": "ゼネコン",
+   "groups": [
+    "semi_major_general",
+    "marine",
+    "road"
+   ],
+   "keywords": "ゼネコン|総合建設|準大手|マリコン|道路舗装|舗装大手"
+  },
+  {
+   "id": "house_maker",
+   "name": "ハウスメーカー・住宅",
+   "groups": [
+    "house_maker"
+   ],
+   "keywords": "ハウスメーカー|住宅メーカー|戸建|注文住宅|分譲住宅|賃貸住宅|住宅着工|新設住宅|ZEH|省エネ住宅|木造住宅|プレハブ|(?i:house ?builder|homebuild)"
+  },
+  {
+   "id": "subcon",
+   "name": "サブコン・設備",
+   "groups": [
+    "subcon",
+    "telecom_construction"
+   ],
+   "keywords": "サブコン|設備工事|電気工事|空調|衛生設備|管工事|電気設備|通信建設|昇降機|エレベーター|HVAC|(?<![A-Za-z])MEP(?![A-Za-z])|(?i:subcontract)"
+  },
+  {
+   "id": "plant",
+   "name": "プラント",
+   "groups": [
+    "plant"
+   ],
+   "keywords": "プラント|エンジニアリング|LNG|発電所|製油所|化学工場|半導体工場|データセンター|(?<![A-Za-z])EPC(?![A-Za-z])|(?i:\\bplant\\b|refinery|data ?cent)"
+  },
+  {
+   "id": "koumuten",
+   "name": "工務店・地域建設業",
+   "groups": [],
+   "keywords": "(?<!竹中)工務店|地場|地域建設|中小建設|ビルダー|リフォーム|リノベ|建設業協会"
+  },
+  {
+   "id": "shokunin",
+   "name": "職人・担い手",
+   "groups": [],
+   "keywords": "職人|技能者|技能労働|一人親方|大工|左官|鳶|とび|鉄筋工|型枠|担い手|人手不足|人材不足|外国人材|特定技能|技能実習|CCUS|キャリアアップシステム|処遇|賃金|労務単価|週休2日|4週8休|時間外労働|2024年問題|働き方改革|熱中症|労働災害|労災|墜落|(?i:labou?r shortage|workforce|craft ?worker|apprentice|\\bwages?\\b)"
+  },
+  {
+   "id": "it_dx",
+   "name": "IT・DX",
+   "groups": [],
+   "keywords": "(?<![A-Za-z])DX(?![A-Za-z])|デジタル|BIM|CIM|ICT施工|i-Construction|クラウド|アプリ|SaaS|IoT|3次元|点群|デジタルツイン|遠隔|ウェアラブル|電子納品|電子契約|施工管理システム|(?i:software|digital|twin|cloud)"
+  },
+  {
+   "id": "ai",
+   "name": "AI・ロボット・フィジカルAI",
+   "groups": [],
+   "keywords": "(?<![A-Za-z])AI(?![A-Za-z])|人工知能|生成AI|フィジカルAI|ロボット|自律|自動運転|自動化施工|無人化|ドローン|画像認識|機械学習|LLM|ChatGPT|(?i:robot|autonom|drone|machine learning|artificial intelligence)"
+  },
+  {
+   "id": "overseas",
+   "name": "海外",
+   "groups": [],
+   "sources": [
+    "enr",
+    "constructiondive",
+    "gcr",
+    "constructionnews"
+   ],
+   "keywords": "海外|米国|アメリカ|欧州|英国|中国(?!地方|地整|整備|電力|経済|5県|ブロック|・四国|四国)|台湾|韓国|インド(?!ア)|東南アジア|ASEAN|ベトナム|(?<![ァ-ヶー])タイ(?![ァ-ヶー])|インドネシア|フィリピン|シンガポール|マレーシア|豪州|オーストラリア|中東|サウジ|UAE|アフリカ|国際協力|JICA|ODA"
+  },
+  {
+   "id": "bankruptcy",
+   "name": "倒産・業績悪化",
+   "groups": [],
+   "keywords": "倒産|破産|民事再生|会社更生|経営破綻|負債|事業停止|特別清算|休廃業|(?i:bankrupt|insolven|chapter 11|into administration)"
+  },
+  {
+   "id": "public_works",
+   "name": "公共工事・入札",
+   "groups": [],
+   "keywords": "入札|落札|発注|公共工事|総合評価|指名停止|談合|予定価格|一般競争|プロポーザル|PFI|PPP|(?i:\\btender|\\bbids?\\b|contract award)"
+  },
+  {
+   "id": "safety",
+   "name": "事故・安全",
+   "groups": [],
+   "keywords": "事故|死亡|崩落|倒壊|火災|安全|書類送検|是正勧告|(?i:collapse|fatal|safety)|OSHA"
+  },
+  {
+   "id": "environment",
+   "name": "脱炭素・環境",
+   "groups": [],
+   "keywords": "脱炭素|カーボン|CO2|ZEB|ZEH|再生可能|太陽光|洋上風力|水素|GX|環境配慮|木造化|CLT|(?i:carbon|net zero|timber)"
+  },
+  {
+   "id": "policy",
+   "name": "制度・行政",
+   "groups": [],
+   "sources": [
+    "mlit",
+    "mhlw"
+   ],
+   "keywords": "国交省|国土交通省|厚労省|厚生労働省|建設業法|品確法|担い手3法|改正|法案|制度|ガイドライン|通知|告示|審議会|検討会|予算"
+  },
+  {
+   "id": "orders_results",
+   "name": "受注・業績",
+   "groups": [],
+   "keywords": "受注|決算|業績|売上|営業利益|純利益|中期経営計画|M&A|買収|子会社化|資本業務提携|上方修正|下方修正|(?i:revenue|earnings|acqui|merger|backlog)"
+  }
+ ]
+}
