@@ -1,5 +1,5 @@
 {
- "_about": "プレスリリースの取り先（各社サイト）。urls は上から試して、記事が取れた最初のものを使う。render=true は JavaScript で一覧を出すサイト（ブラウザで開いてから読む）。include は記事URLに含まれるべき文字列（正規表現、任意）。years は過去分の年別ページの URL ひな形（{year}、任意。無ければ一覧ページの年リンクを自動で探す）。enabled=false は取らない（理由は note）。",
+ "_about": "プレスリリースの取り先（各社サイト）。urls は上から試して、記事が取れた最初のものを使う。render=true は JavaScript で一覧を出すサイト（ブラウザで開いてから読む）。include は記事URLに含まれるべき文字列（正規表現、任意）。years は過去分の年別ページの URL ひな形（{year}、任意。無ければ一覧ページの年リンクを自動で探す）。enabled=false は取らない（理由は note）。 md_dates=true は「12.04」のように年の無い日付のサイト（年別ページの年を補う）。urls の {year} は今年に置き換える。",
  "sources": [
   {
    "key": "kajima",
@@ -49,9 +49,12 @@
    "corp_no": "3120001077469",
    "theme": "super_general",
    "urls": [
-    "https://www.takenaka.co.jp/news/"
+    "https://www.takenaka.co.jp/news/{year}.html"
    ],
-   "render": true
+   "render": true,
+   "years": "https://www.takenaka.co.jp/news/{year}.html",
+   "since": 2014,
+   "md_dates": true
   },
   {
    "key": "haseko",

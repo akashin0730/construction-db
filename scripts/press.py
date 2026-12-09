@@ -44,7 +44,15 @@ YEAR_TEXT = re.compile(r"^\s*((?:19|20)\d{2})\s*(?:年|年度)?\s*$")
 NOISE = re.compile(r"^(?:NEW|New|new|\[?PDF\]?|pdf)\s*"
                    r"|\s*[\[(（]\s*(?:PDF|pdf)?[:：/\s]*(?:\d+(?:\.\d+)?\s*[KM]B)?\s*[\])）]?\s*$"
                    r"|\s+\d+(?:\.\d+)?\s*[KM]B\s*$")
+MD_RE = re.compile(r"(?<![\d.])(\d{1,2})\.(\d{1,2})(?![\d.])")
 RUN_ID = uuid.uuid4().hex[:12]
+
+
+def md_date(year: int, m: re.Match) -> dt.date | None:
+    try:
+        return dt.date(year, int(m.group(1)), int(m.group(2)))
+    except ValueError:
+        return None
 
 
 # ---------- 取得（robots.txt・間隔・必要ならブラウザで開く） ----------
@@ -167,10 +175,11 @@ def same_site(a: str, b: str) -> bool:
     return root(ha) == root(hb)
 
 
-def extract_items(html: str, page_url: str, include: str | None = None) -> list[dict]:
+def extract_items(html: str, page_url: str, include: str | None = None, md_year: int | None = None) -> list[dict]:
+    """md_year: 「12.04」のように年の無い日付を使うサイト用（年別ページの年を渡す）。"""
     from bs4 import BeautifulSoup
     soup = BeautifulSoup(html, "lxml")
-    for t in soup(["script", "style", "noscript", "header", "footer", "nav", "select", "form"]):
+    for t in soup(["script", "style", "noscript", "header", "footer", "nav", "select"]):
         t.decompose()
     today = now_jst().date()
     out, seen = [], set()
@@ -192,6 +201,8 @@ def extract_items(html: str, page_url: str, include: str | None = None) -> list[
             text = node.get_text(" ", strip=True)
             tm = [t.get("datetime", "") for t in node.find_all("time")] if hasattr(node, "find_all") else []
             dates = {d for d in (to_date(m) for m in DATE_RE.finditer(text + " " + " ".join(tm))) if d}
+            if not dates and md_year:
+                dates = {d for d in (md_date(md_year, m) for m in MD_RE.finditer(text)) if d}
             if len(dates) > 1 or len(text) > 400:
                 break
             if len(dates) == 1:
@@ -211,7 +222,7 @@ def extract_items(html: str, page_url: str, include: str | None = None) -> list[
         # 見出し: リンクの中で日付を含まない一番長い文字のまとまり。短すぎればまとまり全体から
         def best(root):
             cands = [clean(e.get_text(" ", strip=True)) for e in [root, *root.find_all(True)]]
-            cands = [c for c in cands if c and not DATE_RE.search(c)]
+            cands = [c for c in cands if c and not DATE_RE.search(c) and not (md_year and MD_RE.search(c))]
             return max(cands, key=len) if cands else ""
         title = best(a)
         if len(title) < 6:
@@ -221,7 +232,7 @@ def extract_items(html: str, page_url: str, include: str | None = None) -> list[
         # 分類（「プレスリリース」「IR」などの短い札）
         tags = [clean(e.get_text(" ", strip=True)) for e in block.find_all(True)]
         cat = next((t for t in tags if 1 < len(t) <= 14 and t != title and not DATE_RE.search(t)
-                    and not t.isdigit() and t not in title), None)
+                    and re.search(r"[^\d\s.:/\-]", t) and t not in title), None)
         seen.add(url)
         out.append({"occurred_on": date, "title": title, "url": url, "category": cat})
     return out
@@ -321,12 +332,14 @@ def cmd_sites(args):
             st0 = state.setdefault("sites", {}).setdefault(s["key"], {})
             started = now_jst()
             got, used, status, html = [], None, None, ""
+            md = s.get("md_dates")
             for u in s["urls"]:
+                u = u.format(year=this_year)
                 status, final, html = f.get(u, render=s.get("render", False))
-                got = extract_items(html, final, s.get("include")) if html else []
+                got = extract_items(html, final, s.get("include"), this_year if md else None) if html else []
                 if len(got) < 3 and html and not s.get("render") and f.can_render:
                     status, final, html = f.get(u, render=True)      # 読めなければブラウザで開き直す
-                    got = extract_items(html, final, s.get("include")) if html else []
+                    got = extract_items(html, final, s.get("include"), this_year if md else None) if html else []
                 if len(got) >= 3:
                     used = final
                     break
@@ -344,10 +357,10 @@ def cmd_sites(args):
                         todo.append((y, yu))
             for y, yu in todo:
                 st_y, fin_y, h_y = f.get(yu, render=s.get("render", False))
-                rows_y = extract_items(h_y, fin_y, s.get("include")) if h_y else []
+                rows_y = extract_items(h_y, fin_y, s.get("include"), y if md else None) if h_y else []
                 if not rows_y and h_y and f.can_render and not s.get("render"):
                     st_y, fin_y, h_y = f.get(yu, render=True)
-                    rows_y = extract_items(h_y, fin_y, s.get("include")) if h_y else []
+                    rows_y = extract_items(h_y, fin_y, s.get("include"), y if md else None) if h_y else []
                 got += [r for r in rows_y if r["url"] not in {g["url"] for g in got}]
                 if rows_y and y < this_year - 1:
                     st0.setdefault("years_done", []).append(y)

@@ -1,0 +1,91 @@
+name: プレスリリースの更新
+
+# 各社サイトのニュースリリース一覧（scripts/press_sources.json）と PR TIMES の新着から、
+# 日付・見出し・URL だけを集めて法人番号に紐付ける。本文は保存しない。
+# - 各社サイト: 毎日 6:30 JST（一覧ページと今年・去年の年別ページ）
+# - PR TIMES: 毎日 6:30 と 18:30 JST（直近の全リリースのサイトマップから建設関連の会社のものだけ）
+# - 過去分: 手動実行で backfill=true（各社サイトの年別ページをまだ読んでいない年すべて）
+on:
+  schedule:
+    - cron: "30 21 * * *"     # 6:30 JST
+    - cron: "30 9 * * *"      # 18:30 JST（PR TIMES だけ）
+  workflow_dispatch:
+    inputs:
+      backfill:
+        description: "各社サイトの過去分（年別ページ）もさかのぼる（true/false）"
+        required: false
+        default: "false"
+      only:
+        description: "この取り先だけ（press_sources.json の key をカンマ区切り。空なら全部）"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-press
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      GH_TOKEN: ${{ github.token }}
+      LATEST_TAG: data-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: どこまでやるか
+        run: |
+          SITES=true
+          [ "${{ github.event.schedule }}" = "30 9 * * *" ] && SITES=false
+          echo "SITES=$SITES" >> "$GITHUB_ENV"
+
+      - run: pip install --quiet "duckdb>=1.1" beautifulsoup4 lxml playwright
+      - if: env.SITES == 'true'
+        run: python -m playwright install --with-deps chromium > /dev/null
+
+      - name: 前回のデータを取ってくる
+        run: |
+          mkdir -p build
+          gh release download "$LATEST_TAG" --dir build --pattern company_master.parquet
+          gh release download "$LATEST_TAG" --dir build --pattern 'press_*' || echo "プレスリリースは初回"
+
+      - name: 各社サイト
+        if: env.SITES == 'true'
+        run: |
+          ARGS=""
+          [ "${{ github.event.inputs.backfill }}" = "true" ] && ARGS="$ARGS --backfill"
+          [ -n "${{ github.event.inputs.only }}" ] && ARGS="$ARGS --only ${{ github.event.inputs.only }}"
+          python scripts/press.py sites $ARGS
+
+      - name: PR TIMES
+        if: github.event.inputs.only == ''
+        run: python scripts/press.py prtimes || echo "::warning::PR TIMES の取得に失敗"
+
+      - name: 画面用・DB 用のファイル
+        run: python scripts/press.py publish
+
+      - name: Releases に置く
+        run: |
+          cd build
+          gh release view "$LATEST_TAG" >/dev/null 2>&1 || \
+            gh release create "$LATEST_TAG" --title "最新データ" --notes "毎日更新。古い版は data-YYYYMM を見てください。" --latest=false
+          gh release upload "$LATEST_TAG" --clobber press_items.parquet press_state.json press_source_log.jsonl \
+            release/event_press.parquet
+
+      - name: 画面用ファイルをコミット
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/event_construction.parquet
+          if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
+          git commit -q -m "プレスリリース更新 $(TZ=Asia/Tokyo date +%Y-%m-%d)"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 10; done
+          exit 1

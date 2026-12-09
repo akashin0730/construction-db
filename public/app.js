@@ -9,7 +9,7 @@ const PAGE = 30
 const DETAIL_SOURCES = [
   { file: 'financials_construction.parquet', title: '決算（通期・EDINET）', render: renderFinancials },
   { file: 'license_construction.parquet', title: '建設業許可', render: renderTable },
-  { file: 'event_construction.parquet', title: 'ニュース・出来事', render: renderTable },
+  { file: 'event_construction.parquet', title: 'プレスリリース（各社サイト・PR TIMES）', render: renderTable },
 ]
 
 const KIND = { '101': '国の機関', '201': '地方公共団体', '301': '株式会社', '302': '有限会社', '303': '合名会社',
