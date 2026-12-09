@@ -206,8 +206,8 @@ def main(argv=None):
             out = BUILD / "company_master.parquet"
             n = to_parquet(zips, out, src)
             hist = BUILD / "company_history.parquet"
-            if hist.exists():  # 月次の全件も履歴に重ねる（変わった会社だけ新しい行になる）
-                merge_history(out, hist, out)
+            # 月次の全件も履歴に重ねる（変わった会社だけ新しい行になる。初回は全件がそのまま履歴の始まり）
+            merge_history(out, hist, out)
         else:
             out = BUILD / "company_diff.parquet"
             n = to_parquet(zips, out, src)
