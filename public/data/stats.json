@@ -1,18 +1,22 @@
 {
- "built_at": "2026-12-09T20:43:46+09:00",
- "companies_total": 5860838,
- "companies_active": 5064777,
+ "built_at": "2026-12-09T20:50:36+09:00",
+ "companies_total": 5861302,
+ "companies_active": 5064882,
  "construction_official": 198,
- "construction_inferred": 347011,
+ "construction_inferred": 346999,
  "financial_rows": 327980,
  "sources": [
   {
    "source": "company-analysis",
-   "last_ok": "2026-12-09 20:43:26"
+   "last_ok": "2026-12-09 20:50:17"
   },
   {
    "source": "edinet_codelist_20261209",
-   "last_ok": "2026-12-09 20:39:30"
+   "last_ok": "2026-12-09 20:46:21"
+  },
+  {
+   "source": "nta_sabun_20261209",
+   "last_ok": "2026-12-09 20:46:12"
   },
   {
    "source": "nta_zenken_20261209",
