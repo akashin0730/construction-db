@@ -88,6 +88,8 @@ def find_download(page: str, section_hint: str, region: str) -> tuple[str, list[
             nos += re.findall(r"doDownload\((\d+)\)", row)
     if not nos:
         cand = re.findall(r"doDownload\((\d+)\)", block)[:10]
+        i = block.find(region) if region else 0
+        log("---- 画面の該当部分 ----\n" + block[max(0, i - 1500): i + 1500] + "\n----")
         raise RuntimeError(f"{region} のファイル番号が見つからない（区画内の候補: {cand}）")
     return token, nos
 
