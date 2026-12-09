@@ -103,6 +103,16 @@ def build():
         ) TO '{out}' (FORMAT parquet, COMPRESSION zstd)
     """)
 
+    # 画面用: 建設関連の会社の通期決算（検索結果の詳細に出す）
+    con.execute(f"""
+        COPY (
+          SELECT corp_no, period_end, metric, value, unit, doc_id, filed_on
+          FROM financials
+          WHERE period_type = 'FY' AND corp_no IN (SELECT corp_no FROM segment)
+          ORDER BY corp_no, period_end, metric
+        ) TO '{PUBLIC / "data" / "financials_construction.parquet"}' (FORMAT parquet, COMPRESSION zstd)
+    """)
+
     q = lambda s: con.execute(s).fetchone()[0]  # noqa: E731
     stats = {
         "built_at": now_jst().isoformat(),
