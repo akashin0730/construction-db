@@ -61,3 +61,7 @@ button.link:hover { text-decoration: underline; }
 .ai-pw input { border: 1px solid var(--line); border-radius: 16px; padding: 6px 12px; font-size: 14px; }
 .sources { font-size: 13px; padding-left: 1.4em; }
 .sources a { color: var(--link); }
+a.ai-go { display: inline-block; text-decoration: none; background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.ai-actions .meta, .ai-actions .link { margin-left: 10px; font-size: 13px; }
+.reports { margin: 6px 0 10px; padding-left: 1.2em; }
+.reports a { color: var(--link); }

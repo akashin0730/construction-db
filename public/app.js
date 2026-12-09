@@ -69,7 +69,9 @@ async function load() {
   statusEl.textContent = `${rows.length.toLocaleString()}社から検索できます`
   console.info(`loaded ${rows.length} rows in ${Math.round(performance.now() - t0)}ms`)
   const q = new URLSearchParams(location.search).get('q')
-  if (q) { qInput.value = q; search(q, false) }
+  const rep = location.hash.match(/^#report=(.+)$/)
+  if (rep) { await fetch('reports/index.json').then((r) => r.ok ? r.json() : null).then((j) => { REPORTS = j?.reports || REPORTS }).catch(() => {}); showReport(decodeURIComponent(rep[1])) }
+  else if (q) { qInput.value = q; search(q, false) }
 }
 
 function showStats(s) {
@@ -107,7 +109,7 @@ function search(raw, push = true, plain = false) {
   statusEl.textContent = hits.length ? `${hits.length.toLocaleString()}件（${ms}ミリ秒）` : '見つかりませんでした。建設関連以外の会社はまだ検索できません。'
   shown = 0
   renderMore()
-  if (ASK) {
+  {
     const top = hits.slice(0, 15).map((i) => companyText(rows[i])).join('\n')
     resultsEl.prepend(aiBox(raw.trim(), top ? '検索窓の社名検索で当たった会社（上位）:\n' + top : '', !hits.length && raw.trim().length >= 4))
   }
@@ -257,7 +259,7 @@ function showCompanyTopic(idx, topic, others) {
   const box = document.createElement('article')
   box.className = 'answer'
   box.innerHTML = `<h2>${esc(r.name)}の「${esc(topic)}」</h2>
-    ${ASK ? '' : '<p class="meta">このテーマの深掘り回答は、AI回答を入れると出せるようになります。今は関連データと調べ先を出しています。</p>'}
+
     <p class="topic-links">
       <a href="https://www.google.com/search?q=${encodeURIComponent(q)}" target="_blank" rel="noopener">Web検索</a>
       <a href="https://news.google.com/search?q=${encodeURIComponent(q)}&hl=ja&gl=JP&ceid=JP:ja" target="_blank" rel="noopener">ニュース</a>
@@ -393,15 +395,60 @@ function finText(name, list) {
 function aiBox(q, context, auto) {
   const el = document.createElement('section')
   el.className = 'ai'
-  if (!ASK) return el
-  el.innerHTML = `<div class="ai-head"><strong>AIの回答</strong> <span class="meta">Claude が DB のデータと Web を調べて答えます（1回 約15〜25円）</span></div>
-    <div class="ai-body"></div>
-    <div class="ai-actions"><button type="button" class="ai-go">AIに聞く</button></div>`
-  const go = el.querySelector('.ai-go')
-  go.addEventListener('click', () => runAsk(el, q, context))
-  if (auto && localStorage.getItem('askPassword')) queueMicrotask(() => runAsk(el, q, context))
+  const report = findReports(q)
+  if (report.length) {
+    el.innerHTML += `<div class="ai-head"><strong>レポート</strong> <span class="meta">これまでに作った深掘りレポート</span></div>
+      <ul class="reports">${report.slice(0, 5).map((r) => `<li><a href="#report=${encodeURIComponent(r.id)}">${esc(r.title)}</a> <span class="meta">${esc(r.date || '')}</span></li>`).join('')}</ul>`
+  }
+  // 課金なし: 自分の Claude（claude.ai）に DB のデータ付きで質問を渡す
+  const prompt = claudePrompt(q, context)
+  el.innerHTML += `<div class="ai-actions"><a class="ai-go" href="https://claude.ai/new?q=${encodeURIComponent(prompt)}" target="_blank" rel="noopener">Claudeで深掘りする</a>
+    <button type="button" class="ai-copy link">質問文をコピー</button>
+    <span class="meta">DBのデータを添えて claude.ai を開きます（追加料金なし）</span></div>`
+  el.querySelector('.ai-copy').addEventListener('click', async (e) => {
+    await navigator.clipboard.writeText(prompt); e.target.textContent = 'コピーしました'
+  })
+  if (ASK) {
+    const box = document.createElement('div')
+    box.innerHTML = `<div class="ai-head"><strong>AIの回答</strong> <span class="meta">API で回答（1回 約15〜25円）</span></div>
+      <div class="ai-body"></div><div class="ai-actions"><button type="button" class="ai-go">AIに聞く</button></div>`
+    box.querySelector('.ai-go').addEventListener('click', () => runAsk(box, q, context))
+    if (auto && localStorage.getItem('askPassword')) queueMicrotask(() => runAsk(box, q, context))
+    el.appendChild(box)
+  }
   return el
 }
+
+function claudePrompt(q, context) {
+  const ctx = context.length > 2000 ? context.slice(0, 2000) + '\n（以下略）' : context
+  return `あなたは日本の建設業界に詳しいアナリストです。次の質問に、Webも調べて深掘りして答えてください。結論を先に、見出しと箇条書き、比較は表で。数字には時点を、情報には出典URLを付けてください。\n\n質問: ${q}` +
+    (ctx ? `\n\n参考: 建設業DB（国税庁法人番号・EDINET決算）のデータ\n${ctx}` : '')
+}
+
+// ---------- レポート（public/reports/。毎日のテーマ収集で増やす） ----------
+let REPORTS = []
+fetch('reports/index.json').then((r) => r.ok ? r.json() : null).then((j) => { REPORTS = j?.reports || [] }).catch(() => {})
+function findReports(q) {
+  const t = norm(q).split(' ').filter(Boolean)
+  if (!t.length) return []
+  return REPORTS.map((r) => {
+    const h = norm([r.title, ...(r.keywords || [])].join(' '))
+    const flat = norm(q).replace(/ /g, '')
+    const kw = (r.keywords || []).map(norm)
+    const score = kw.filter((k) => flat.includes(k)).length + t.filter((x) => h.includes(x)).length
+    return [score, r]
+  }).filter((x) => x[0] >= Math.max(1, Math.min(2, (x[1].keywords || []).length))).sort((a, b) => b[0] - a[0]).map((x) => x[1])
+}
+async function showReport(id) {
+  const r = REPORTS.find((x) => x.id === id) || { id, title: id }
+  app.classList.remove('home')
+  hits = []; moreBtn.hidden = true
+  statusEl.textContent = 'レポート'
+  const res = await fetch(`reports/${encodeURIComponent(id)}.md`)
+  const text = res.ok ? await res.text() : '見つかりませんでした。'
+  resultsEl.innerHTML = `<article class="answer ai-body"><p class="meta">${esc(r.date || '')}</p>${md(text)}</article>`
+}
+window.addEventListener('hashchange', () => { const m = location.hash.match(/^#report=(.+)$/); if (m) showReport(decodeURIComponent(m[1])) })
 
 async function runAsk(el, q, context) {
   const body = el.querySelector('.ai-body'), actions = el.querySelector('.ai-actions')

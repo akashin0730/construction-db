@@ -56,7 +56,11 @@ https://akashin0730.github.io/construction-db/
 | `積水ハウスのDX取り組み`、`大和ハウス DX` | その会社の情報＋テーマの調べ先＋AIの深掘り回答 |
 | 社名・読み・法人番号・住所 | 会社の一覧（従来どおり） |
 
-### AI回答（`worker/`）
+### 課金なしの深掘り
+- **Claudeで深掘りする**: 質問と DB の該当データを添えて claude.ai を開く（自分の Claude プランの範囲で答える。API 料金なし）
+- **レポート**: `public/reports/<id>.md` を置き `reports/index.json` に `{"id","title","date","keywords"}` を足すと、keywords を含む質問でレポートへのリンクが出る。毎日のテーマ収集で増やしていく
+
+### AI回答（`worker/`、任意・API課金あり）
 検索画面は質問と DB の該当データを Cloudflare Workers の中継サーバーに送り、Claude（Opus 5.5、Web検索つき）が回答を返す。
 API キーは Workers の Secret にだけ置く。合言葉（`ASK_PASSWORD`）を知っている人しか使えない。1回あたり約15〜25円。
 
