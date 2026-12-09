@@ -5,9 +5,6 @@ name: ニュースの更新
 # - 手動（backfill=true）: 過去分を最後までたどる
 # 取得物は Releases の data-latest（news_*）に、画面用の小さいファイルは public/data にコミットする。
 on:
-  push:  # 一時: 試運転
-    branches: [claude/project-thread-lkalbm]
-    paths: [".github/workflows/update-news.yml", "scripts/news*"]
   schedule:
     - cron: "0 22 * * *"   # 7:00 JST
     - cron: "0 4 * * *"    # 13:00 JST

@@ -10,6 +10,7 @@ const DETAIL_SOURCES = [
   { file: 'financials_construction.parquet', title: '決算（通期・EDINET）', render: renderFinancials },
   { file: 'license_construction.parquet', title: '建設業許可', render: renderTable },
   { file: 'event_construction.parquet', title: 'ニュース・出来事', render: renderTable },
+  { file: 'news_construction.parquet', title: 'ニュース（業界紙・官公庁ほか。見出しとリンク）', render: renderTable },
 ]
 
 const KIND = { '101': '国の機関', '201': '地方公共団体', '301': '株式会社', '302': '有限会社', '303': '合名会社',
@@ -101,6 +102,7 @@ function search(raw, push = true, plain = false) {
   app.classList.toggle('home', !q)
   resultsEl.innerHTML = ''
   moreBtn.hidden = true
+  showNews(raw)
   if (!q) { statusEl.textContent = ''; return }
   const t0 = performance.now()
   if (!plain && answer(q, raw)) return
@@ -557,3 +559,75 @@ window.addEventListener('popstate', () => {
   search(q, false)
 })
 load().catch((e) => { statusEl.textContent = '読み込みに失敗しました: ' + e.message; console.error(e) })
+
+// ---------- ニュース（public/data/news.parquet。scripts/news.py が1日3回更新） ----------
+// 質問の中のテーマ語・会社の別名・残りの語で見出しを絞る。テーマは scripts/news_themes.json の id
+const NEWS_THEMES = [
+  ['super_general', 'スーパーゼネコン', ['スーパーゼネコン', 'スーゼネ', 'スパゼネ', '大手ゼネコン', '5大ゼネコン', '五大ゼネコン']],
+  ['general', 'ゼネコン', ['準大手', '中堅ゼネコン', 'ゼネコン', 'マリコン']],
+  ['house_maker', 'ハウスメーカー・住宅', ['ハウスメーカー', '住宅メーカー', 'ハウメ']],
+  ['subcon', 'サブコン・設備', ['サブコン', '設備工事', '設備会社']],
+  ['plant', 'プラント', ['プラント', 'エンジニアリング会社']],
+  ['koumuten', '工務店・地域建設業', ['工務店', '地場ゼネコン', '地域建設業']],
+  ['shokunin', '職人・担い手', ['職人', '担い手', '人手不足', '人材不足', '一人親方', '技能者', '技能労働者', '外国人材', '働き方改革', '2024年問題']],
+  ['ai', 'AI・ロボット', ['フィジカルAI', '生成AI', 'AI', '人工知能', 'ロボット', 'ドローン', '自動化']],
+  ['it_dx', 'IT・DX', ['DX', 'IT', 'デジタル', 'BIM', 'CIM', 'ICT']],
+  ['overseas', '海外', ['海外', '世界', '外国', '米国', 'アメリカ', 'グローバル']],
+  ['bankruptcy', '倒産', ['倒産', '破産', '民事再生', '経営破綻']],
+  ['public_works', '公共工事・入札', ['公共工事', '入札', '落札', '発注']],
+  ['safety', '事故・安全', ['事故', '労災', '労働災害', '安全']],
+  ['environment', '脱炭素・環境', ['脱炭素', 'カーボンニュートラル', 'カーボン', 'ZEB', 'ZEH', 'GX', '環境']],
+  ['policy', '制度・行政', ['建設業法', '国交省', '国土交通省', '制度', '法改正']],
+  ['orders_results', '受注・業績', ['受注', '業績', 'M&A', '買収']],
+].map(([id, name, words]) => ({ id, name, words: words.map(norm).sort((a, b) => b.length - a.length) }))
+const NEWS_FILLER = /ニュース|最新|動向|トレンド|取リ組ミ|取組ミ?|ニツイテ|ニ関スル|関連|情報|記事|教エテ|知リタイ|トハ|ドウナッテル|状況|事例|最近|比較|クラベ|一覧|ランキング|決算|業績比較/g
+const newsEl = (() => { const el = document.createElement('section'); el.id = 'news'; el.hidden = true; moreBtn.after(el); return el })()
+let newsRows = null
+let newsToken = 0
+const loadNews = () => (newsRows ??= readParquet('news.parquet').then((list) => list.map((x) => ({ ...x, h: norm(x.title) }))).catch(() => []))
+
+async function showNews(raw) {
+  const my = ++newsToken
+  newsEl.hidden = true
+  newsEl.innerHTML = ''
+  let flat = normQuery(raw).replace(/ /g, '')
+  if (!flat) return
+  const themes = [], said = []  // said: 質問に出てきたテーマ語（見出しに含むものを上に出す）
+  for (const t of NEWS_THEMES) {
+    const ws = t.words.filter((x) => flat.includes(x))
+    if (!ws.length) continue
+    themes.push(t)
+    for (const w of ws) { said.push(w); flat = flat.split(w).join(' ') }
+  }
+  const corps = []
+  for (const [a, corp] of aliasIndex) if (a.length >= 2 && flat.includes(a)) { corps.push([a, corp]); flat = flat.split(a).join(' ') }
+  const tokens = flat.replace(NEWS_FILLER, ' ').split(/[ ノハガヲニトデモヤ、。・]+/).filter((t) => t.length >= 2)
+  if (!themes.length && !corps.length && !tokens.length) return
+  const list = await loadNews()
+  if (my !== newsToken || !list.length) return
+  const hit = list.filter((x) => {
+    if (themes.length && !themes.every((t) => (x.themes || '').split(',').includes(t.id))) return false
+    if (corps.length && !corps.some(([a, c]) => (x.corp_nos || '').includes(c) || x.h.includes(a))) return false
+    return tokens.every((t) => x.h.includes(t))
+  })
+  if (!hit.length) return
+  if (said.length) {
+    // 並びは日付の新しい順のまま、質問のテーマ語（長い語ほど優先。例: フィジカルAI > AI）を見出しに含むものを先に
+    const top = (x) => Math.max(0, ...said.filter((w) => x.h.includes(w)).map((w) => w.length))
+    hit.sort((a, b) => top(b) - top(a))
+  }
+  const label = [...themes.map((t) => t.name), ...corps.map(([a]) => a), ...tokens].join(' × ')
+  const themeName = Object.fromEntries(NEWS_THEMES.map((t) => [t.id, t.name]))
+  let n = 0
+  const item = (x) => `<li><span class="meta">${esc(fmtDate(x.date))} ${esc(x.media)}</span>
+    <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a>
+    ${(x.themes || '').split(',').filter((t) => themeName[t]).map((t) => `<span class="chip">${esc(themeName[t])}</span>`).join('')}</li>`
+  newsEl.innerHTML = `<div class="ai-head"><strong>関連ニュース</strong> <span class="meta">${esc(label)}：${hit.length.toLocaleString()}件${said.length ? '（質問の語を含む見出しが先、あとは新しい順）' : '（新しい順）'}</span></div>
+    <ul class="news-list"></ul><button type="button" class="news-more link">もっと見る</button>
+    <p class="meta">業界紙・官公庁・海外媒体の見出しとリンクです（本文は各媒体のサイトで）。</p>`
+  const ul = newsEl.querySelector('ul'), more = newsEl.querySelector('.news-more')
+  const page = () => { ul.insertAdjacentHTML('beforeend', hit.slice(n, n + 20).map(item).join('')); n += 20; more.hidden = n >= hit.length }
+  more.addEventListener('click', page)
+  page()
+  newsEl.hidden = false
+}

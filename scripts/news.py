@@ -40,8 +40,20 @@ def load_sources() -> dict:
 
 # ---------------------------------------------------------------- 記事の形
 
+# 文字化け（UTF-8 を cp1252 として読んで二重に符号化したもの。例: SnÃ¸hetta）を部分ごとに戻す
+MOJIBAKE = re.compile("[\u00c2-\u00f4][\u0080-\u00bf\u0152\u0153\u0160\u0161\u0178\u017d\u017e\u0192\u02c6\u02dc\u2013-\u203a\u20ac\u2122]{1,3}")
+
+
+def _unmojibake(m: re.Match) -> str:
+    try:
+        return m.group(0).encode("cp1252").decode("utf-8")
+    except UnicodeError:
+        return m.group(0)
+
+
 def clean(s: str | None) -> str:
     s = html.unescape(re.sub(r"<[^>]+>", "", s or ""))
+    s = MOJIBAKE.sub(_unmojibake, s)
     return re.sub(r"\s+", " ", s).strip()
 
 
@@ -88,6 +100,10 @@ def local(tag: str) -> str:
 
 def parse_feed(body: bytes) -> list[tuple[str, str, str | None]]:
     """RSS 2.0 / RSS 1.0(RDF) / Atom をまとめて読む。→ [(url, title, date)]"""
+    m = re.match(rb'<\?xml[^>]*encoding=["\']([\w-]+)["\']', body.lstrip())
+    enc = (m.group(1).decode() if m else "utf-8").lower()
+    if enc not in ("utf-8", "utf8"):  # ElementTree は Shift_JIS などを読めないので先に文字列にする（国交省）
+        body = re.sub(rb"^\s*<\?xml[^>]*\?>", b"", body).decode(enc, "replace").encode("utf-8")
     root = ET.fromstring(body)
     out = []
     for el in root.iter():
@@ -227,7 +243,11 @@ GENERIC = re.compile(
     r"^(日本|全国|東日本|西日本|東北|関東|関西|中部|北陸|近畿|中国|四国|九州|北海道|沖縄|首都|中央|第一|総合|国際|"
     r"[^\W\d_]{1,3}?[都道府県市])?"
     r"(建設|工業|工務店|興業|産業|開発|技研|技建|設備|電気|電設|工事|土木|建築|住宅|ホーム|ハウス|サービス|システム|"
-    r"エンジニアリング|コンサルタント|不動産|総合|企画|管理|技術|設計|リフォーム|塗装|解体|運輸|商事|商会|組|協会|連合会)+$")
+    r"エンジニアリング|コンサルタント|不動産|総合|企画|管理|技術|設計|リフォーム|塗装|解体|運輸|商事|商会|組|協会|連合会|"
+    r"共同|木造|空調|衛生|給排水|水道|舗装|防水|内装|外装|鉄骨|鉄筋|基礎|型枠|足場|造園|緑化|環境|安全|品質|防災|耐震|免震|"
+    r"ICT|IT|DX|BIM|AI|IoT|ロボット|ドローン|デジタル|情報|通信|機械|重機|リース|レンタル|測量|調査|地質|"
+    r"マンション|ビル|都市|インフラ|道路|橋梁|トンネル|港湾|河川|土地|資材|建材|木材|コンクリート|生コン|セメント|"
+    r"再生|新築|改修|修繕|保全|維持|点検|施工|現場|職人|人材|未来|創造|サポート|ソリューション|テクノ|プランニング|ワークス|キャリア|マスター|新棟|新築工事)+$")
 PREFS = "北海道 青森 岩手 宮城 秋田 山形 福島 茨城 栃木 群馬 埼玉 千葉 東京 神奈川 新潟 富山 石川 福井 山梨 長野 岐阜 静岡 愛知 三重 " \
         "滋賀 京都 大阪 兵庫 奈良 和歌山 鳥取 島根 岡山 広島 山口 徳島 香川 愛媛 高知 福岡 佐賀 長崎 熊本 大分 宮崎 鹿児島 沖縄".split()
 SHORT_BOUND = "、。・／/「」『』（）()〔〕【】 　,:：ら が は の と や も へ に を で JV"
@@ -270,6 +290,17 @@ def build_matcher():
     return A, group_of
 
 
+def script(c: str) -> str:
+    """文字の種類（語の切れ目の判定用）。ひらがな・記号は空文字。"""
+    if "\u30a0" <= c <= "\u30ff":
+        return "kata"
+    if "\u4e00" <= c <= "\u9fff" or c in "々〆":
+        return "kanji"
+    if c.isascii() and c.isalnum():
+        return "latin"
+    return ""
+
+
 def match_companies(A, title: str) -> list[tuple[str, str]]:
     t = unicodedata.normalize("NFKC", title)
     found = []
@@ -282,6 +313,8 @@ def match_companies(A, title: str) -> list[tuple[str, str]]:
                 continue
         if end + 1 < len(t) and t[end + 1] in "業協":  # 「東京建設業協会」の「東京建設」など
             continue
+        if start > 0 and script(t[start - 1]) and script(t[start - 1]) == script(t[start]):
+            continue  # 語の途中（「スタジアム建設」の「アム建設」、「エムオーテック」の「オーテック」）
         if corp not in [c for c, _ in found]:
             found.append((corp, word))
     return found
@@ -309,6 +342,7 @@ def cmd_build() -> None:
                 old["published_at"] = a["published_at"]
     out, links = [], []
     for a in arts.values():
+        a["title"] = clean(a["title"])
         title = unicodedata.normalize("NFKC", a["title"])
         comps = match_companies(A, a["title"])
         grp = set().union(*[group_of.get(c, set()) for c, _ in comps]) if comps else set()
