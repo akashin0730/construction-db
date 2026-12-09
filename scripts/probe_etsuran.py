@@ -21,12 +21,12 @@ for m in re.finditer(r"function js_ShowDetail.*?\}", r, re.S): print(m.group(0))
 for m in re.finditer(r"<form[^>]*>", r): print(m.group(0))
 for m in re.finditer(r'<input[^>]*type="hidden"[^>]*>', r): print(m.group(0))
 rows = re.findall(r"<tr>\s*<td.*?</tr>", r, re.S)
-print("ROW0", rows[0][:1500] if rows else None)
+print("ROW0", repr(rows[0][:2000]) if rows else None)
+print("HEAD", repr(re.sub(r"\s+", " ", r[r.find("<table"):r.find("<table")+3000])))
 hidden = dict(re.findall(r'<input[^>]*name="([^"]+)"[^>]*type="hidden"[^>]*value="([^"]*)"', r))
-for attempt, extra in enumerate([{"CMD": ""}, {"CMD": "init"}]):
-    f = hidden | {"sv_licenseNo": codes[0]} | extra
-    d = get(f"{B}/ksGaiyo.do", f)
-    for enc in ("cp932", "euc-jp"):
-        t = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", d.encode("cp932", "replace").decode(enc, "replace") if False else d))
-    raw = (out / "x").write_text("") or None
-    print("DETAIL", attempt, extra, re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", d))[:4000])
+def show(tag, d):
+    t = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", d))
+    print("DETAIL", tag, repr(t[:3000]))
+op.addheaders.append(("Referer", f"{B}/kensetuKensaku.do"))
+show("post_all", get(f"{B}/ksGaiyo.do", hidden | {"sv_licenseNo": codes[0], "CMD": ""}))
+show("get", get(f"{B}/ksGaiyo.do?sv_licenseNo={codes[0]}&caller=KS"))
