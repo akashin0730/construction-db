@@ -1,0 +1,8 @@
+# 建設業DB「AIに聞く」の中継サーバー。デプロイは .github/workflows/worker.yml が行う。
+name = "construction-db-ask"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+ALLOWED_ORIGINS = "https://akashin0730.github.io,http://localhost:8765"

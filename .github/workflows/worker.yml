@@ -1,0 +1,79 @@
+name: AI回答サーバーの公開
+
+# worker/ を Cloudflare Workers にデプロイし、その URL を public/ask.json に書く（検索画面がそこへ質問を送る）。
+# 必要な GitHub Secrets: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, ANTHROPIC_API_KEY, ASK_PASSWORD
+on:
+  push:
+    branches: [main]
+    paths: ["worker/**", ".github/workflows/worker.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: worker
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Secrets がそろっているか
+        id: check
+        env:
+          A: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          B: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          C: ${{ secrets.ANTHROPIC_API_KEY }}
+          D: ${{ secrets.ASK_PASSWORD }}
+        run: |
+          missing=""
+          [ -z "$A" ] && missing="$missing CLOUDFLARE_API_TOKEN"
+          [ -z "$B" ] && missing="$missing CLOUDFLARE_ACCOUNT_ID"
+          [ -z "$C" ] && missing="$missing ANTHROPIC_API_KEY"
+          [ -z "$D" ] && missing="$missing ASK_PASSWORD"
+          if [ -n "$missing" ]; then
+            echo "::warning::GitHub Secrets が足りないのでデプロイを飛ばします:$missing"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@v4
+        if: steps.check.outputs.ready == 'true'
+        with:
+          node-version: "22"
+      - run: npm ci || npm install
+        if: steps.check.outputs.ready == 'true'
+        working-directory: worker
+      - run: npx tsc --noEmit
+        if: steps.check.outputs.ready == 'true'
+        working-directory: worker
+      - id: deploy
+        if: steps.check.outputs.ready == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: worker
+          secrets: |
+            ANTHROPIC_API_KEY
+            ASK_PASSWORD
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ASK_PASSWORD: ${{ secrets.ASK_PASSWORD }}
+      - name: 画面に URL を書く
+        if: steps.check.outputs.ready == 'true'
+        env:
+          URL: ${{ steps.deploy.outputs.deployment-url }}
+        run: |
+          test -n "$URL" || { echo "::error::デプロイ先の URL が取れませんでした"; exit 1; }
+          printf '{"url": "%s"}\n' "$URL" > public/ask.json
+          cat public/ask.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/ask.json
+          if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
+          git commit -q -m "AI回答サーバーの URL を更新"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 10; done
+          exit 1

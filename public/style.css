@@ -41,3 +41,27 @@ footer { color: var(--muted); font-size: 12px; max-width: 760px; margin: 0 auto;
 footer a { color: var(--muted); }
 mark { background: transparent; color: inherit; font-weight: 700; }
 [hidden] { display: none !important; }
+.answer { padding: 8px 0 16px; border-bottom: 1px solid var(--line); }
+.answer h2 { font-size: 20px; font-weight: 500; margin: 8px 0 12px; }
+.answer h3 { font-size: 14px; margin: 16px 0 6px; }
+.topic-links a { color: var(--link); margin-right: 14px; }
+button.link { all: unset; cursor: pointer; color: var(--link); font-weight: 600; }
+button.link:hover { text-decoration: underline; }
+.ai:empty { display: none; }
+.ai { border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; margin: 12px 0; }
+.ai-head .meta { margin-left: 8px; }
+.ai-body { font-size: 15px; line-height: 1.75; }
+.ai-body h3, .ai-body h4, .ai-body h5 { margin: 14px 0 6px; }
+.ai-body ul { padding-left: 1.3em; margin: 6px 0; }
+.ai-body table { margin: 8px 0; }
+.ai-body th, .ai-body td { white-space: normal; text-align: left; }
+.ai-actions { margin-top: 8px; }
+.ai-go, .ai-pw button { border: 1px solid var(--line); border-radius: 16px; background: var(--chip); color: var(--fg); padding: 6px 16px; }
+.ai-pw { display: inline-flex; gap: 6px; border: 0; border-radius: 0; box-shadow: none !important; }
+.ai-pw input { border: 1px solid var(--line); border-radius: 16px; padding: 6px 12px; font-size: 14px; }
+.sources { font-size: 13px; padding-left: 1.4em; }
+.sources a { color: var(--link); }
+a.ai-go { display: inline-block; text-decoration: none; background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.ai-actions .meta, .ai-actions .link { margin-left: 10px; font-size: 13px; }
+.reports { margin: 6px 0 10px; padding-left: 1.2em; }
+.reports a { color: var(--link); }

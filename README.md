@@ -48,6 +48,28 @@ https://akashin0730.github.io/construction-db/
 - 会社を開くと関連データを出す。**データを足すとき**は、`corp_no` 列を持つ Parquet を `public/data/` に置き、`public/app.js` の `DETAIL_SOURCES` に1行足す。`license_construction.parquet`（建設業許可）と `event_construction.parquet`（ニュース等）は置けば自動で出る
 - `?q=鹿島建設` のように URL で検索結果を共有できる
 
+### 質問の解釈（検索窓に何を入れるか）
+| 入れたもの | 出るもの |
+| --- | --- |
+| `スーゼネ比較`、`ハウスメーカー`、`サブコン`、`プラント` など | 業界グループの決算比較表（`public/data/groups.json` の辞書。別名や会社を足せば増える） |
+| `鹿島 大林 比較` | 名前の挙がった会社どうしの比較 |
+| `積水ハウスのDX取り組み`、`大和ハウス DX` | その会社の情報＋テーマの調べ先＋AIの深掘り回答 |
+| 社名・読み・法人番号・住所 | 会社の一覧（従来どおり） |
+
+### 課金なしの深掘り
+- **Claudeで深掘りする**: 質問と DB の該当データを添えて claude.ai を開く（自分の Claude プランの範囲で答える。API 料金なし）
+- **レポート**: `public/reports/<id>.md` を置き `reports/index.json` に `{"id","title","date","keywords"}` を足すと、keywords を含む質問でレポートへのリンクが出る。毎日のテーマ収集で増やしていく
+
+### AI回答（`worker/`、任意・API課金あり）
+検索画面は質問と DB の該当データを Cloudflare Workers の中継サーバーに送り、Claude（Opus 5.5、Web検索つき）が回答を返す。
+API キーは Workers の Secret にだけ置く。合言葉（`ASK_PASSWORD`）を知っている人しか使えない。1回あたり約15〜25円。
+
+準備（初回のみ）:
+1. Anthropic Console でAPIキーを作り、クレジットを入れ、月の上限額を決める
+2. Cloudflare の無料アカウントを作り、Workers を一度開いて workers.dev のサブドメインを決める。API トークン（テンプレート「Edit Cloudflare Workers」）とアカウントIDを控える
+3. このリポジトリの Settings → Secrets and variables → Actions に `ANTHROPIC_API_KEY`、`CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`、`ASK_PASSWORD` を登録
+4. Actions の「AI回答サーバーの公開」を実行 → `public/ask.json` に URL が入り、画面に「AIの回答」が出る
+
 ## 手元で動かす
 ```
 pip install duckdb
