@@ -82,9 +82,12 @@
    "corp_no": "1010001000006",
    "theme": "semi_major_general",
    "urls": [
-    "https://www.penta-ocean.co.jp/news/index.html"
+    "https://www.penta-ocean.co.jp/news/{year}/index.html"
    ],
-   "render": true
+   "render": false,
+   "years": "https://www.penta-ocean.co.jp/news/{year}/index.html",
+   "since": 2004,
+   "md_dates": true
   },
   {
    "key": "nishimatsu",
@@ -180,7 +183,9 @@
    "urls": [
     "https://www.asanuma.co.jp/info/info.html"
    ],
-   "render": true
+   "render": true,
+   "enabled": false,
+   "note": "ニュース一覧のURLを確認中"
   },
   {
    "key": "tekken",
@@ -317,9 +322,8 @@
    "corp_no": "2030001032649",
    "theme": "house_maker",
    "urls": [
-    "https://www.hinokiya-group.jp/news/",
-    "https://www.hinokiya-group.jp/ir/news.html",
-    "https://www.hinokiya.jp/topics/"
+    "https://www.hinokiya-group.jp/group-topics",
+    "https://www.hinokiya-group.jp/hinokiya-information.html"
    ],
    "render": true
   },
@@ -331,7 +335,9 @@
    "urls": [
     "https://www.ighd.co.jp/news.html"
    ],
-   "render": true
+   "render": true,
+   "enabled": false,
+   "note": "お知らせ一覧の形が読み取れない（要調整）"
   },
   {
    "key": "kandenko",

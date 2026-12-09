@@ -44,7 +44,7 @@ YEAR_TEXT = re.compile(r"^\s*((?:19|20)\d{2})\s*(?:年|年度)?\s*$")
 NOISE = re.compile(r"^(?:NEW|New|new|\[?PDF\]?|pdf)\s*"
                    r"|\s*[\[(（]\s*(?:PDF|pdf)?[:：/\s]*(?:\d+(?:\.\d+)?\s*[KM]B)?\s*[\])）]?\s*$"
                    r"|\s+\d+(?:\.\d+)?\s*[KM]B\s*$")
-MD_RE = re.compile(r"(?<![\d.])(\d{1,2})\.(\d{1,2})(?![\d.])")
+MD_RE = re.compile(r"(?<![\d.年])(\d{1,2})(?:\.|月)(\d{1,2})(?![\d.])日?")
 RUN_ID = uuid.uuid4().hex[:12]
 
 
