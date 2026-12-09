@@ -1,0 +1,14 @@
+name: probe-etsuran (一時)
+on:
+  push:
+    branches: [claude/project-thread-scb4si]
+    paths: [".github/workflows/probe-etsuran.yml", "scripts/probe_etsuran.py"]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: python scripts/probe_etsuran.py
+      - uses: actions/upload-artifact@v4
+        with: {name: probe, path: probe/}
