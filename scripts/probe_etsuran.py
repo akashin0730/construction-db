@@ -28,5 +28,7 @@ def show(tag, d):
     t = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", d))
     print("DETAIL", tag, repr(t[:3000]))
 op.addheaders.append(("Referer", f"{B}/kensetuKensaku.do"))
-show("post_all", get(f"{B}/ksGaiyo.do", hidden | {"sv_licenseNo": codes[0], "CMD": ""}))
-show("get", get(f"{B}/ksGaiyo.do?sv_licenseNo={codes[0]}&caller=KS"))
+for c in codes[:3]:
+    d = get(f"{B}/ksGaiyo.do", hidden | {"sv_licenseNo": c, "CMD": ""})
+    i = d.find("<body")
+    print("HTML", c, repr(re.sub(r"[ \t\r\n]+", " ", d[i:])[:9000]))
