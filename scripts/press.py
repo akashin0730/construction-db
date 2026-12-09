@@ -445,7 +445,7 @@ def cmd_prtimes(args):
     unknown = sorted({r["company_id"] for r in found.values()} - set(cache))
     for cid in unknown[: args.max_company_lookups]:
         st3, _, h = f.get(f"https://prtimes.jp/main/html/searchrlp/company_id/{cid}")
-        m = re.search(r"<title>(.*?)のプレスリリース", h or "", re.S)
+        m = re.search(r"""og:title['"]\s+content=["'](.*?)のプレスリリース""", h or "", re.S)
         if m:
             cache[cid] = unescape(m.group(1)).strip()
     # 社名 → 法人番号
