@@ -4,18 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>建設業DB 検索</title>
-<meta name="description" content="日本の建設関連企業を社名・法人番号・所在地・証券コードで検索">
+<meta name="description" content="日本の建設業について質問できる検索窓（業界比較・会社の決算・深掘り）">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f59e0b">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main id="app" class="home">
   <header>
-    <h1><a href="./">建設業DB</a></h1>
+    <h1><a href="./"><span class="logo">建</span>建設業DB</a></h1>
+    <p class="tagline">建設業のことを、なんでも聞いてください</p>
     <form id="search" role="search" autocomplete="off">
-      <input id="q" type="search" name="q" placeholder="社名・法人番号・所在地・証券コードで検索" aria-label="検索" autofocus>
+      <input id="q" type="search" name="q" enterkeyhint="search" placeholder="例：スーゼネ比較、積水ハウスのDX取り組み" aria-label="質問や社名">
       <button type="submit" aria-label="検索">検索</button>
     </form>
-    <p id="status" class="status">データを読み込んでいます…</p>
+    <div class="examples" aria-label="入力の例">
+      <button type="button">スーゼネ比較</button>
+      <button type="button">ハウスメーカー比較</button>
+      <button type="button">サブコン比較</button>
+      <button type="button">積水ハウスのDX取り組み</button>
+      <button type="button">鹿島 大林 比較</button>
+      <button type="button">大阪 塗装</button>
+    </div>
+    <p id="loadnote" class="loadnote"></p>
+    <p id="status" class="status"></p>
   </header>
   <section id="results" aria-live="polite"></section>
   <button id="more" type="button" hidden>もっと見る</button>

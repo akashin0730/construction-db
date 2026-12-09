@@ -55,23 +55,37 @@ async function readParquet(file) {
   return parquetReadObjects({ file: await res.arrayBuffer(), compressors })
 }
 
+let ready = null  // 会社データの読み込みが終わると解決する
 async function load() {
   const t0 = performance.now()
   fetch(DATA + 'stats.json').then((r) => r.ok ? r.json() : null).then(showStats).catch(() => {})
-  rows = await readParquet('companies_construction.parquet')
-  hay = rows.map((r) => norm([r.name, r.furigana, (r.pref_name || '') + (r.city_name || '') + (r.street || ''),
-    r.corp_no, r.sec_code].join(' ')))
-  rows.forEach((r, i) => byCorp.set(r.corp_no, i))
+  // 1) 小さい辞書を先に読む（業界比較はこれだけで答えられる）
   try { groups = (await (await fetch(DATA + 'groups.json')).json()).groups || [] } catch { groups = [] }
   const al = new Map()
   for (const g of groups) for (const m of g.members) for (const a of [m.short, ...(m.aliases || [])]) al.set(norm(a), m.corp_no)
   aliasIndex = [...al].sort((a, b) => b[0].length - a[0].length)
-  statusEl.textContent = `${rows.length.toLocaleString()}社から検索できます`
-  console.info(`loaded ${rows.length} rows in ${Math.round(performance.now() - t0)}ms`)
+  detailIndex('financials_construction.parquet')
+  // 2) 34万社の会社データ（約9MB）は裏で読む
+  setLoading(true)
+  ready = readParquet('companies_construction.parquet').then((list) => {
+    rows = list
+    hay = rows.map((r) => norm([r.name, r.furigana, (r.pref_name || '') + (r.city_name || '') + (r.street || ''),
+      r.corp_no, r.sec_code].join(' ')))
+    rows.forEach((r, i) => byCorp.set(r.corp_no, i))
+    setLoading(false)
+    console.info(`loaded ${rows.length} rows in ${Math.round(performance.now() - t0)}ms`)
+  })
   const q = new URLSearchParams(location.search).get('q')
   const rep = location.hash.match(/^#report=(.+)$/)
   if (rep) { await fetch('reports/index.json').then((r) => r.ok ? r.json() : null).then((j) => { REPORTS = j?.reports || REPORTS }).catch(() => {}); showReport(decodeURIComponent(rep[1])) }
   else if (q) { qInput.value = q; search(q, false) }
+  await ready
+}
+
+function setLoading(on) {
+  document.body.classList.toggle('loading', on)
+  const el = $('loadnote')
+  if (el) el.textContent = on ? '会社データを読み込み中です（初回は数秒〜十数秒）。業界の比較はすぐ使えます。' : `${rows.length.toLocaleString()}社のデータを読み込みました`
 }
 
 function showStats(s) {
@@ -87,9 +101,14 @@ function search(raw, push = true, plain = false) {
   app.classList.toggle('home', !q)
   resultsEl.innerHTML = ''
   moreBtn.hidden = true
-  if (!q) { statusEl.textContent = `${rows.length.toLocaleString()}社から検索できます`; return }
+  if (!q) { statusEl.textContent = ''; return }
   const t0 = performance.now()
   if (!plain && answer(q, raw)) return
+  if (!rows.length) {
+    statusEl.textContent = '会社データを読み込み中です。終わりしだい結果を出します…'
+    ready?.then(() => { if (normQuery(qInput.value).trim() === q) search(raw, false, plain) })
+    return
+  }
   const digits = q.replace(/[^0-9]/g, '')
   if (/^[0-9 ー]+$/.test(q) && digits.length === 13) {
     hits = rows.flatMap((r, i) => r.corp_no === digits ? [i] : [])
@@ -403,10 +422,14 @@ function aiBox(q, context, auto) {
   // 課金なし: 自分の Claude（claude.ai）に DB のデータ付きで質問を渡す
   const prompt = claudePrompt(q, context)
   el.innerHTML += `<div class="ai-actions"><a class="ai-go" href="https://claude.ai/new?q=${encodeURIComponent(prompt)}" target="_blank" rel="noopener">Claudeで深掘りする</a>
-    <button type="button" class="ai-copy link">質問文をコピー</button>
-    <span class="meta">DBのデータを添えて claude.ai を開きます（追加料金なし）</span></div>`
+    <button type="button" class="ai-copy">質問文をコピー</button>
+    <p class="meta ai-note">DBのデータを添えて Claude を開きます（追加料金なし）</p></div>`
+  const copy = async () => { try { await navigator.clipboard.writeText(prompt); return true } catch { return false } }
   el.querySelector('.ai-copy').addEventListener('click', async (e) => {
-    await navigator.clipboard.writeText(prompt); e.target.textContent = 'コピーしました'
+    e.target.textContent = (await copy()) ? 'コピーしました。Claudeに貼り付けてください' : 'コピーできませんでした'
+  })
+  el.querySelector('a.ai-go').addEventListener('click', () => {
+    copy().then((ok) => { if (ok) el.querySelector('.ai-note').textContent = '質問をコピーしました。Claudeの入力欄が空なら貼り付けてください' })
   })
   if (ASK) {
     const box = document.createElement('div')
@@ -525,7 +548,8 @@ function md(src) {
 }
 
 // ---------- イベント ----------
-$('search').addEventListener('submit', (e) => { e.preventDefault(); if (rows.length) search(qInput.value) })
+$('search').addEventListener('submit', (e) => { e.preventDefault(); qInput.blur(); search(qInput.value) })
+document.querySelectorAll('.examples button').forEach((b) => b.addEventListener('click', () => { qInput.value = b.textContent; search(b.textContent) }))
 moreBtn.addEventListener('click', renderMore)
 window.addEventListener('popstate', () => {
   const q = new URLSearchParams(location.search).get('q') || ''
