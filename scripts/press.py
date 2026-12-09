@@ -406,7 +406,9 @@ def norm_name(s: str) -> str:
 
 
 def name_index(names: set[str]) -> dict[str, list[tuple[str, bool]]]:
-    """社名 → [(法人番号, 建設関連か)]。存続している会社だけ。"""
+    """社名 → [(法人番号, 建設関連か)]。存続している会社だけ。
+    建設関連 = 公的データ（建設業許可・EDINET の業種）で建設業と分かっている会社。社名キーワードの推定だけの会社
+    （「〜ハウス」の出版社など）は入れない。"""
     import duckdb
     con = duckdb.connect()
     con.execute("CREATE TEMP TABLE q(n VARCHAR)")
@@ -414,7 +416,7 @@ def name_index(names: set[str]) -> dict[str, list[tuple[str, bool]]]:
     master = BUILD / "company_master.parquet"
     cons = PUBLIC / "data" / "companies_construction.parquet"
     rows = con.execute(f"""
-        SELECT q.n, m.corp_no, m.corp_no IN (SELECT corp_no FROM '{cons}') AS is_con
+        SELECT q.n, m.corp_no, m.corp_no IN (SELECT corp_no FROM '{cons}' WHERE official) AS is_con
         FROM q JOIN '{master}' m ON replace(replace(m.name, ' ', ''), '　', '') = q.n
         WHERE m.close_date IS NULL
     """).fetchall()
