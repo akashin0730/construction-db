@@ -6,9 +6,10 @@
 ## 仕組み
 1. GitHub Actions（`.github/workflows/update-master.yml`）が平日の朝に法人番号の差分、毎月3日に全件を取り込む
 2. `.github/workflows/update-license.yml` が毎日 1:00 JST に国交省の建設業許可を取り、法人番号に名寄せする（一覧の全件は毎月8日・23日、詳細ページは毎日少しずつ）
-3. EDINET コードリストで法人番号と証券コードを結び、[company-analysis](https://github.com/akashin0730/company-analysis) の決算を取り込む
-4. `scripts/build_db.py` が DuckDB ファイルとテーブルごとの Parquet を作る
-5. 大きいファイルは **GitHub Releases**、画面用の小さいファイルだけ `public/data/` にコミット
+3. `.github/workflows/update-press.yml` が毎日 6:30 JST に各社サイトのニュースリリース、6:30 と 18:30 に PR TIMES の新着を取り、法人番号に紐付ける（見出し・日付・URL だけ）
+4. EDINET コードリストで法人番号と証券コードを結び、[company-analysis](https://github.com/akashin0730/company-analysis) の決算を取り込む
+5. `scripts/build_db.py` が DuckDB ファイルとテーブルごとの Parquet を作る
+6. 大きいファイルは **GitHub Releases**、画面用の小さいファイルだけ `public/data/` にコミット
 
 ## 保存先（GitHub の容量制約に合わせた設計）
 | 置き場所 | 上限（GitHub の公式値） | 置くもの |
@@ -42,7 +43,7 @@ SELECT * FROM 'https://github.com/akashin0730/construction-db/releases/download/
 | license_match | 許可 → 法人番号の名寄せ結果と方法 | 本DBで作成（方法は下記） |
 | segment（official / mlit_kyoka） | 名寄せできた許可業者に建設業タグ | 同上 |
 | segment（inferred） | 商号のキーワードによる建設関連の推定 | 許可業者に入らない会社のための補助。誤りを含む |
-| event | ニュース等 | これから |
+| event（event_type=press） | プレスリリースの日付・見出し・URL（本文は持たない） | 各社サイトのニュースリリース一覧（`scripts/press_sources.json`）、[PR TIMES](https://prtimes.jp/)（見出しとリンクのみ。規約上、閲覧・引用の範囲で使う） |
 
 ## 建設業許可の取り方と名寄せ
 - 取得元を選んだ理由: 国交省の検索システムは国交省ウェブサイトの利用規約（PDL1.0）で、出典と加工の記載で再配布できる。都道府県の許可業者名簿は東京都・大阪府などが公開・再配布を禁止しているので使わない
@@ -51,6 +52,15 @@ SELECT * FROM 'https://github.com/akashin0730/construction-db/releases/download/
 - 個人情報: 代表者名は取らない。商号に法人の種類が無い許可は個人事業主とみなし、商号・番地・電話を持たず、都道府県・市区町村・業種だけ持つ（裾野の件数は数えられる）
 - 名寄せ（`scripts/kyoka.py` の `MATCH_METHODS`）: 商号を正規化（NFKC、空白除去、(株)→株式会社 など）して法人番号の商号と完全一致する候補から、存続(+32)・郵便番号(+16)・市区町村(+8)・町名(+4)・都道府県(+2)の点数が最も高い1社を選ぶ。同点が複数なら `ambiguous` で決めない。商号だけの一致は全国で1社のときだけ
 - 取得そのままの記録（一覧のスナップショット、詳細ページ本文から代表者名を除いたもの）は Releases の `kyoka-raw-YYYYMM` に残し、読み取り方を直したら作り直せるようにする
+
+## プレスリリースの取り方
+- 取り先は `scripts/press_sources.json`（1社1行。法人番号・一覧ページの URL・JavaScript で一覧を出すサイトかどうか）。会社を足すときはここに1行足す
+- 一覧ページの「日付つきのリンク」を汎用の読み方で拾うので、サイトごとの作り込みはしない。読めないサイトは `python scripts/press.py debug --render <URL>` で中身を見て、URL や `md_dates` などの設定で合わせる
+- robots.txt を守り、同じサイトへは3秒以上（Crawl-delay の指定があればそれ以上）あけて読む。サーバー側で拒否しているサイト（鹿島・積水ハウス・ミサワ・関電工・きんでん）は取らない（`enabled: false` と理由）
+- 過去分: 各社サイトの年別ページ（サイトによって2000年前後〜）を、手動実行の `backfill=true` でまだ読んでいない年すべて読む。毎日は今年と去年の年別ページだけ
+- PR TIMES: Google ニュース用サイトマップ（直近の全リリース）と RSS から、社名が法人番号の建設関連の会社に一意に一致したものだけ残す。社名は RSS と会社ページの見出しから引き、`press_state.json` に覚える
+- TDnet（適時開示）は robots.txt で全面的にクロールを断っているので取らない（公式の TDnet API は有料）
+- 蓄積は Releases の `press_items.parquet`（1行=1リリース×1社。消さずに `first_seen` / `last_seen` を更新）、DB には `event_press.parquet` として入る。画面用は `public/data/event_construction.parquet`
 
 ## 検索画面
 https://akashin0730.github.io/construction-db/

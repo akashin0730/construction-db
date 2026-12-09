@@ -72,6 +72,11 @@ def build():
 
     load_kyoka(con)
 
+    # プレスリリース（scripts/press.py が作る。見出し・日付・URL だけ）
+    p = BUILD / "event_press.parquet"
+    if p.exists():
+        con.execute(f"INSERT OR REPLACE INTO event SELECT * FROM '{p}'")
+
     like = lambda words: " OR ".join(f"name LIKE '%{k}%'" for k in words)  # noqa: E731
     kw = f"({like(STRONG_KEYWORDS)}) OR (({like(WEAK_KEYWORDS)}) AND NOT ({like(WEAK_EXCLUDE)}))"
     ex = like(EXCLUDE_PATTERNS)
@@ -82,7 +87,7 @@ def build():
         FROM company WHERE valid_to IS NULL AND close_date IS NULL AND ({kw}) AND NOT ({ex})
     """)
 
-    for log_p in (BUILD / "source_log.jsonl", BUILD / "kyoka_source_log.jsonl"):
+    for log_p in (BUILD / "source_log.jsonl", BUILD / "kyoka_source_log.jsonl", BUILD / "press_source_log.jsonl"):
         if not log_p.exists():
             continue
         con.execute(f"""
