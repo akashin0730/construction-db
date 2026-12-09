@@ -9,7 +9,7 @@ const PAGE = 30
 const DETAIL_SOURCES = [
   { file: 'financials_construction.parquet', title: '決算（通期・EDINET）', render: renderFinancials },
   { file: 'license_construction.parquet', title: '建設業許可', render: renderTable },
-  { file: 'event_construction.parquet', title: 'ニュース・出来事', render: renderTable },
+  { file: 'event_construction.parquet', title: 'プレスリリース（各社サイト・PR TIMES）', render: renderTable },
   { file: 'news_construction.parquet', title: 'ニュース（業界紙・官公庁ほか。見出しとリンク）', render: renderTable },
 ]
 
