@@ -1,0 +1,35 @@
+{
+  "_about": "ニュースの取得元。本文は取らず、見出し・日付・URL・媒体名だけを持つ（各サイトの規約は「リンクは原則自由、本文の転載は不可」）。filter があるものは見出しに建設関係の語を含む記事だけ残す。backfill は過去分の取り方（wp_rest = WordPress の公開API）。",
+  "sources": [
+    {"id": "decn", "media": "日刊建設工業新聞", "kind": "業界紙", "lang": "ja",
+     "feed": "https://www.decn.co.jp/feed",
+     "backfill": {"type": "wp_rest", "url": "https://www.decn.co.jp/wp-json/wp/v2/posts"},
+     "policy": "https://www.decn.co.jp/sitepolicy"},
+    {"id": "kensetsunews", "media": "建設通信新聞", "kind": "業界紙", "lang": "ja",
+     "feed": "https://www.kensetsunews.com/feed",
+     "backfill": {"type": "wp_rest", "url": "https://www.kensetsunews.com/wp-json/wp/v2/posts"},
+     "policy": "https://www.kensetsunews.com/sitepolicy"},
+    {"id": "xtech", "media": "日経クロステック", "kind": "専門誌", "lang": "ja",
+     "feed": "https://xtech.nikkei.com/rss/index.rdf", "filter": "construction",
+     "policy": "https://www.nikkeibp.co.jp/atcl/corporate/copyright/"},
+    {"id": "mlit", "media": "国土交通省", "kind": "官公庁", "lang": "ja",
+     "feed": "https://www.mlit.go.jp/index.rdf"},
+    {"id": "mhlw", "media": "厚生労働省", "kind": "官公庁", "lang": "ja",
+     "feed": "https://www.mhlw.go.jp/stf/news.rdf", "filter": "construction_labor"},
+    {"id": "tsr", "media": "東京商工リサーチ", "kind": "信用調査", "lang": "ja",
+     "feed": "https://www.tsr-net.co.jp/rss/news.xml", "filter": "construction"},
+    {"id": "enr", "media": "ENR", "kind": "海外", "lang": "en",
+     "feed": "https://www.enr.com/rss/articles"},
+    {"id": "constructiondive", "media": "Construction Dive", "kind": "海外", "lang": "en",
+     "feed": "https://www.constructiondive.com/feeds/news/"},
+    {"id": "gcr", "media": "Global Construction Review", "kind": "海外", "lang": "en",
+     "feed": "https://www.globalconstructionreview.com/feed/",
+     "backfill": {"type": "wp_rest", "url": "https://www.globalconstructionreview.com/wp-json/wp/v2/posts"}},
+    {"id": "constructionnews", "media": "Construction News (UK)", "kind": "海外", "lang": "en",
+     "feed": "https://www.constructionnews.co.uk/feed"}
+  ],
+  "filters": {
+    "construction": "建設|建築|土木|ゼネコン|工務店|住宅|ハウス|工事|施工|設計|BIM|CIM|インフラ|橋|トンネル|ダム|道路|再開発|まちづくり|不動産|マンション|ビル|竣工|着工|解体|リフォーム|設備|空調|電気工事|プラント|職人|大工|足場|コンクリート|セメント|鉄骨|建材|i-Construction|国交省|国土交通",
+    "construction_labor": "建設|建築|土木|工事|職人|大工|一人親方|足場|墜落|労働災害|労災|技能|外国人|特定技能|技能実習|担い手|働き方|時間外|熱中症|石綿|アスベスト|下請"
+  }
+}
