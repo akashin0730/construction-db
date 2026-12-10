@@ -36,6 +36,7 @@ WEAK_EXCLUDE = [
     "ホームセンター", "ホームヘルプ", "研究所", "基礎研", "学園", "保育", "医療", "クリニック", "プリント",
     "ソーイング", "家電",
 ]
+YUHO_TABLES = ("doc", "officer", "officer_change", "affiliate", "affiliate_change", "history", "segment")
 # 「組」は「組合」「労働組合」などを除く（どの語でも）
 EXCLUDE_PATTERNS = ["組合", "労働", "協同組合"]
 
@@ -77,6 +78,12 @@ def build():
     if p.exists():
         con.execute(f"INSERT OR REPLACE INTO event SELECT * FROM '{p}'")
 
+    # 有報から: 役員・関係会社・沿革・セグメント（scripts/yuho.py が作る。表はそのまま入れる）
+    for name in YUHO_TABLES:
+        p = BUILD / f"yuho_{name}.parquet"
+        con.execute(f"CREATE TABLE yuho_{name} AS SELECT * FROM '{p}'" if p.exists() else
+                    f"CREATE TABLE yuho_{name} (corp_no VARCHAR)")
+
     like = lambda words: " OR ".join(f"name LIKE '%{k}%'" for k in words)  # noqa: E731
     kw = f"({like(STRONG_KEYWORDS)}) OR (({like(WEAK_KEYWORDS)}) AND NOT ({like(WEAK_EXCLUDE)}))"
     ex = like(EXCLUDE_PATTERNS)
@@ -87,7 +94,8 @@ def build():
         FROM company WHERE valid_to IS NULL AND close_date IS NULL AND ({kw}) AND NOT ({ex})
     """)
 
-    for log_p in (BUILD / "source_log.jsonl", BUILD / "kyoka_source_log.jsonl", BUILD / "press_source_log.jsonl"):
+    for log_p in (BUILD / "source_log.jsonl", BUILD / "kyoka_source_log.jsonl", BUILD / "press_source_log.jsonl",
+                  BUILD / "yuho_source_log.jsonl"):
         if not log_p.exists():
             continue
         con.execute(f"""
@@ -103,7 +111,7 @@ def build():
     rel = BUILD / "release"
     rel.mkdir(parents=True, exist_ok=True)
     for t in ("company", "segment", "company_id", "license", "license_trade", "license_detail", "license_match",
-              "financials", "event", "source_log"):
+              "financials", "event", "source_log", *(f"yuho_{n}" for n in YUHO_TABLES)):
         con.execute(f"COPY {t} TO '{rel / (t + '.parquet')}' (FORMAT parquet, COMPRESSION zstd)")
 
     (PUBLIC / "data").mkdir(parents=True, exist_ok=True)

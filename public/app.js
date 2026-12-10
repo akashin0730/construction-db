@@ -12,6 +12,12 @@ const DETAIL_SOURCES = [
   { file: 'license_construction.parquet', title: '建設業許可', render: renderTable },
   { file: 'event_construction.parquet', title: 'プレスリリース（各社サイト・PR TIMES）', render: renderTable },
   { file: 'news_construction.parquet', title: 'ニュース（業界紙・官公庁ほか。見出しとリンク）', render: renderTable },
+  // 有報（EDINET）から: scripts/yuho.py
+  { file: 'officer_construction.parquet', title: '役員（最新の有報）', render: renderOfficers },
+  { file: 'officer_change_construction.parquet', title: '役員の変遷（有報を前の期と比べた新任・退任・役職変更）', render: renderTable },
+  { file: 'segment_construction.parquet', title: 'セグメントの変遷（有報）', render: renderSegments },
+  { file: 'affiliate_construction.parquet', title: '関係会社（現在の一覧と、期ごとに加わった・外れた会社）', render: renderTable },
+  { file: 'history_construction.parquet', title: '沿革（最新の有報）', render: renderTable },
 ]
 
 const KIND = { '101': '国の機関', '201': '地方公共団体', '301': '株式会社', '302': '有限会社', '303': '合名会社',
@@ -22,7 +28,9 @@ const METRICS = [
   ['ocf', '営業CF'], ['capex', '設備投資'], ['eps', 'EPS'], ['dps', '配当'], ['employees', '従業員数'],
 ]
 const LABELS = { permit_no: '許可番号', authority: '許可行政庁', trade: '業種', grade: '区分', expires_on: '有効期限',
-  occurred_on: '日付', title: '見出し', url: 'URL', publisher: '発信元', event_type: '種類', holder_name: '名義' }
+  occurred_on: '日付', title: '見出し', url: 'URL', publisher: '発信元', event_type: '種類', holder_name: '名義',
+  period: '決算期', change: '変化', name: '名称・氏名', title_before: '前の役職', title_after: '新しい役職',
+  category: '区分', ratio: '議決権(%)', ym: '年月', event: '出来事' }
 const HIDDEN = new Set(['corp_no', 'source', 'fetched_at', 'valid_from', 'valid_to', 'match_method', 'event_id'])
 
 const $ = (id) => document.getElementById(id)
@@ -497,6 +505,25 @@ function renderTable(list) {
   const cell = (c, v) => c === 'url' && v ? `<a href="${esc(v)}" target="_blank" rel="noopener">開く</a>` : esc(fmtDate(v))
   return `<div class="table-wrap"><table><thead><tr>${cols.map((c) => `<th>${esc(LABELS[c] || c)}</th>`).join('')}</tr></thead><tbody>
     ${list.slice(0, 100).map((x) => `<tr>${cols.map((c) => `<td>${cell(c, x[c])}</td>`).join('')}</tr>`).join('')}
+  </tbody></table></div>`
+}
+
+function renderOfficers(list) {
+  const period = list[0]?.period || ''
+  return `<p class="note">${esc(period)}期の有報より</p><div class="table-wrap"><table><thead><tr><th>役職</th><th>氏名</th><th>生年月</th><th>社外</th><th>所有株式</th><th>略歴</th></tr></thead><tbody>
+    ${list.map((x) => `<tr><td>${esc(x.title)}</td><td>${esc(x.name)}</td><td>${esc(x.birth_ym || '')}</td><td>${x.outside ? '社外' : ''}</td>
+      <td>${x.shares != null ? Number(x.shares).toLocaleString() : ''}</td>
+      <td>${x.career ? `<details><summary>見る</summary>${esc(x.career)}</details>` : ''}</td></tr>`).join('')}
+  </tbody></table></div>`
+}
+
+function renderSegments(list) {
+  const periods = [...new Set(list.map((x) => x.period))].sort().reverse().slice(0, 10)
+  const names = [...new Set(list.filter((x) => periods.includes(x.period)).map((x) => x.segment))]
+  const val = new Map(list.map((x) => [x.segment + '|' + x.period, x]))
+  const oku = (v) => v == null ? '' : (v / 1e8).toLocaleString(undefined, { maximumFractionDigits: 0 }) + '億'
+  return `<div class="table-wrap"><table><thead><tr><th>セグメント（売上 / 利益）</th>${periods.map((p) => `<th>${esc(p)}</th>`).join('')}</tr></thead><tbody>
+    ${names.map((n) => `<tr><td>${esc(n)}</td>${periods.map((p) => { const x = val.get(n + '|' + p); return `<td>${x ? oku(x.revenue) + (x.profit != null ? ' / ' + oku(x.profit) : '') : '—'}</td>` }).join('')}</tr>`).join('')}
   </tbody></table></div>`
 }
 
