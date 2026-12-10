@@ -1,27 +1,52 @@
 {
- "built_at": "2026-12-09T20:50:36+09:00",
- "companies_total": 5861302,
- "companies_active": 5064882,
- "construction_official": 198,
- "construction_inferred": 346999,
- "financial_rows": 327980,
+ "built_at": "2026-12-10T19:57:42+09:00",
+ "companies_total": 5865015,
+ "companies_active": 5066586,
+ "construction_official": 404994,
+ "construction_inferred": 344626,
+ "financial_rows": 807054,
+ "licenses_current": 483416,
+ "licenses_individual": 69162,
+ "licenses_matched": 405150,
+ "licenses_with_detail": 2300,
+ "construction_total": 612035,
  "sources": [
   {
    "source": "company-analysis",
-   "last_ok": "2026-12-09 20:50:17"
+   "last_ok": "2026-12-10 19:57:12"
   },
   {
    "source": "edinet_codelist_20261209",
    "last_ok": "2026-12-09 20:46:21"
   },
   {
+   "source": "edinet_codelist_20261210",
+   "last_ok": "2026-12-10 19:49:34"
+  },
+  {
+   "source": "mlit_etsuran_detail",
+   "last_ok": "2026-12-10 05:15:20"
+  },
+  {
+   "source": "mlit_etsuran_list",
+   "last_ok": "2026-12-10 02:27:29"
+  },
+  {
+   "source": "mlit_etsuran_match",
+   "last_ok": "2026-12-10 05:16:21"
+  },
+  {
    "source": "nta_sabun_20261209",
    "last_ok": "2026-12-09 20:46:12"
+  },
+  {
+   "source": "nta_sabun_20261210",
+   "last_ok": "2026-12-10 19:49:27"
   },
   {
    "source": "nta_zenken_20261209",
    "last_ok": "2026-12-09 20:39:22"
   }
  ],
- "public_file_mb": 9.2
+ "public_file_mb": 20.9
 }

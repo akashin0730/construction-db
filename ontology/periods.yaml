@@ -1,0 +1,24 @@
+# 期間（オントロジーの「いつ」部分）
+# 「26年9月末」「令和7年度」「上期」「今期」などを決算期に読み替える。読み方の規則は public/ontology.js の parsePeriod。
+# - fiscal_year_start_month: 年度の始まり（日本の多くの会社は4月始まり・3月決算）。「26年度」= 2026年4月〜2027年3月
+# - types: 決算の種類（financials の period_type 列: FY=通期、P6=中間期 など）
+# - eras: 和暦 → 西暦（西暦 = offset + 和暦の年）
+# - relative: 「今期」「前期」など今日からの相対
+
+fiscal_year_start_month: 4
+
+types:
+  - {id: FY, name: 通期, words: [通期, 本決算, 年度決算, 期末決算, 通期決算, 年間, 有報, 有価証券報告書, 本決]}
+  - {id: P6, name: 中間期, words: [中間期, 中間決算, 中間, 上期, 上半期, 第2四半期, 第二四半期, 2Q, Q2, H1, 半期, 上期決算]}
+  - {id: P3, name: 第1四半期, words: [第1四半期, 第一四半期, 1Q, Q1]}
+  - {id: P9, name: 第3四半期, words: [第3四半期, 第三四半期, 3Q, Q3]}
+
+eras:
+  - {name: 令和, offset: 2018}
+  - {name: 平成, offset: 1988}
+  - {name: 昭和, offset: 1925}
+
+relative:
+  - {id: latest, words: [最新, 直近, 足元, 今回]}
+  - {id: current_fy, words: [今期, 今年度, 当期, 本年度]}
+  - {id: previous_fy, words: [前期, 昨年度, 前年度, 去年度]}

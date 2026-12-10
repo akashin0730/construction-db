@@ -1,0 +1,35 @@
+# 建設業許可の29業種（オントロジーの「何をする会社か」部分）
+# 建設業許可（license / companies の kyoka_trades 列）に当てる。abbr は kyoka_trades の略号（scripts/kyoka.py の TRADES と同じ）
+# words: 質問でこう言われたらこの業種（「大阪の解体業者」→ 解体工事業の許可を持つ大阪府の会社）
+# craft: その仕事をする職人の呼び名（職人・担い手の話題と結ぶ）
+
+trades:
+  - {code: 1, abbr: 土, name: 土木工事業, words: [土木工事, 土木一式, 土木会社, 土木業者, 土木建設]}
+  - {code: 2, abbr: 建, name: 建築工事業, words: [建築工事, 建築一式, 建築会社, 建築業者]}
+  - {code: 3, abbr: 大, name: 大工工事業, craft: 大工, words: [大工工事, 木工事, 大工さん]}
+  - {code: 4, abbr: 左, name: 左官工事業, craft: 左官, words: [左官工事, 左官業]}
+  - {code: 5, abbr: と, name: とび・土工工事業, craft: とび職, words: [とび・土工, とび土工, とび工事, 鳶工事, 足場工事, 足場, 土工工事, くい打ち, 杭工事]}
+  - {code: 6, abbr: 石, name: 石工事業, craft: 石工, words: [石工事]}
+  - {code: 7, abbr: 屋, name: 屋根工事業, craft: 屋根職人, words: [屋根工事, 屋根屋, 瓦工事]}
+  - {code: 8, abbr: 電, name: 電気工事業, craft: 電気工事士, words: [電気工事, 電気設備工事, 電気屋]}
+  - {code: 9, abbr: 管, name: 管工事業, craft: 配管工, words: [管工事, 配管工事, 配管, 空調工事, 給排水, 衛生設備工事, 水道工事, 冷暖房工事]}
+  - {code: 10, abbr: タ, name: タイル・れんが・ブロック工事業, words: [タイル工事, れんが工事, ブロック工事, タイル・れんが・ブロック]}
+  - {code: 11, abbr: 鋼, name: 鋼構造物工事業, craft: 鉄骨鳶, words: [鋼構造物, 鉄骨工事, 鉄骨, 橋梁工事]}
+  - {code: 12, abbr: 筋, name: 鉄筋工事業, craft: 鉄筋工, words: [鉄筋工事, 鉄筋]}
+  - {code: 13, abbr: 舗, name: 舗装工事業, words: [舗装工事, 舗装, アスファルト工事, 道路舗装]}
+  - {code: 14, abbr: しゅ, name: しゅんせつ工事業, words: [しゅんせつ, 浚渫]}
+  - {code: 15, abbr: 板, name: 板金工事業, craft: 板金工, words: [板金工事, 板金]}
+  - {code: 16, abbr: ガ, name: ガラス工事業, words: [ガラス工事]}
+  - {code: 17, abbr: 塗, name: 塗装工事業, craft: 塗装工, words: [塗装工事, 塗装, 外壁塗装, ペンキ, 塗装屋]}
+  - {code: 18, abbr: 防, name: 防水工事業, words: [防水工事, 防水]}
+  - {code: 19, abbr: 内, name: 内装仕上工事業, craft: 内装工, words: [内装仕上, 内装工事, 内装, クロス工事, 床工事]}
+  - {code: 20, abbr: 機, name: 機械器具設置工事業, words: [機械器具設置, 機械設置]}
+  - {code: 21, abbr: 絶, name: 熱絶縁工事業, craft: 保温工, words: [熱絶縁, 保温工事, 断熱工事]}
+  - {code: 22, abbr: 通, name: 電気通信工事業, words: [電気通信工事, 通信工事, LAN工事]}
+  - {code: 23, abbr: 園, name: 造園工事業, craft: 庭師, words: [造園工事, 造園, 植木屋, 庭師]}
+  - {code: 24, abbr: 井, name: さく井工事業, words: [さく井, 井戸工事, 井戸掘り]}
+  - {code: 25, abbr: 具, name: 建具工事業, words: [建具工事, 建具, サッシ工事]}
+  - {code: 26, abbr: 水, name: 水道施設工事業, words: [水道施設, 上下水道工事, 上水道工事, 下水道工事]}
+  - {code: 27, abbr: 消, name: 消防施設工事業, words: [消防施設, 消防設備, 消防設備工事, スプリンクラー]}
+  - {code: 28, abbr: 清, name: 清掃施設工事業, words: [清掃施設, ごみ処理施設]}
+  - {code: 29, abbr: 解, name: 解体工事業, words: [解体工事, 解体, 解体業, 解体屋]}

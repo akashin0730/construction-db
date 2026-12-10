@@ -90,6 +90,14 @@ mark { background: transparent; color: inherit; font-weight: 700; }
 .news-list li { padding: 7px 0; border-top: 1px solid rgba(0,0,0,.06); line-height: 1.5; }
 .news-list li .meta { display: block; font-size: 12px; }
 .news-list .chip { font-size: 11px; margin-left: 4px; }
+
+.up { color: #15803d; font-weight: 600; }
+.down { color: #b91c1c; font-weight: 600; }
+.summary { margin: 0 0 12px; padding-left: 1.2em; line-height: 1.8; font-size: 14px; }
+.err { color: #b91c1c; font-size: 12px; }
+.detail .note { margin: 0 0 4px; color: #666; font-size: 12px; }
+.detail details summary { cursor: pointer; color: #1a5fb4; }
+.detail details { max-width: 36em; white-space: normal; }
 .press-list { list-style: none; padding: 0; margin: 8px 0; }
 .press-list li { padding: 6px 0; border-bottom: 1px solid #eef2f6; line-height: 1.5; }
 .press-list li .meta { margin-right: 6px; }

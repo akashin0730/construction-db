@@ -1,0 +1,128 @@
+# 会社と業界区分（オントロジーの「会社」部分）
+#
+# - categories: 業界区分。検索窓で aliases（呼び名）が出てきたら、members の会社を並べて比較する
+#   - includes: ほかの区分の会社もまとめて含める（例: 「ゼネコン」= スーパーゼネコン + 準大手）
+# - members: 会社は必ず法人番号（corp_no、13桁）で指す。名前は変わるが法人番号は変わらない
+#   - short: 表の見出しに使う略称
+#   - aliases: 呼び名・略称（検索窓とニュースの紐付けに使う）
+#   - former_names: 旧社名（昔の記事や質問でも当たるように）
+#   - aliases_en: 英語表記（海外ニュースの紐付けに使う）
+#   - parent: 親会社の法人番号（このファイルに無い親会社は parent_name に名前だけ書く）
+#   - note: 画面に出す注意書き（非上場で決算が無い、など）
+# 同じ会社が複数の区分に入ってよい（例: 五洋建設 = 準大手 かつ マリコン）。2回目以降は corp_no と short だけでよい。
+#
+# 追加・修正したら `python scripts/ontology.py build` → `python scripts/ontology.py check`
+
+categories:
+  - id: super_general
+    name: スーパーゼネコン
+    aliases: [スーパーゼネコン, スーゼネ, スパゼネ, 大手ゼネコン, 5大ゼネコン, 五大ゼネコン, 大手5社, ゼネコン大手5社]
+    members:
+      - {corp_no: "8010401006744", short: 鹿島建設, aliases: [鹿島], aliases_en: [Kajima]}
+      - {corp_no: "7010401088742", short: 大林組, aliases: [大林], aliases_en: [Obayashi]}
+      - {corp_no: "4011101011880", short: 大成建設, aliases: [大成], aliases_en: [Taisei]}
+      - {corp_no: "1010401013565", short: 清水建設, aliases: [清水], aliases_en: [Shimizu Corporation, Shimizu Corp]}
+      - {corp_no: "3120001077469", short: 竹中工務店, aliases: [竹中], aliases_en: [Takenaka], note: 非上場のため決算データなし}
+
+  - id: semi_major_general
+    name: 準大手ゼネコン
+    aliases: [準大手ゼネコン, 準大手]
+    members:
+      - {corp_no: "7010401024061", short: 長谷工, aliases: [長谷工コーポレーション], former_names: [長谷川工務店], aliases_en: [Haseko]}
+      - {corp_no: "1010001000006", short: 五洋建設, aliases: [五洋], aliases_en: [Penta-Ocean]}
+      - {corp_no: "6010001034874", short: 戸田建設, aliases: [戸田], aliases_en: [Toda Corporation]}
+      - {corp_no: "8010401021454", short: 西松建設, aliases: [西松], aliases_en: [Nishimatsu]}
+      - {corp_no: "4010001008789", short: 前田建設工業, aliases: [前田建設], parent_name: インフロニア・ホールディングス, note: インフロニアHDの子会社のため単体の決算データなし}
+      - {corp_no: "2010401051696", short: 安藤ハザマ, aliases: [安藤・間], former_names: [安藤建設, ハザマ, 間組]}
+      - {corp_no: "1210001001082", short: 熊谷組, aliases: [熊谷], aliases_en: [Kumagai Gumi]}
+      - {corp_no: "9011001040166", short: 東急建設}
+      - {corp_no: "7120001004931", short: 奥村組, aliases: [奥村], aliases_en: [Okumura]}
+
+  - id: mid_general
+    name: 中堅ゼネコン
+    aliases: [中堅ゼネコン, 中堅建設会社]
+    members:
+      - {corp_no: "2010001008709", short: 鉄建建設, aliases: [鉄建]}
+      - {corp_no: "8120001022651", short: 淺沼組, aliases: [浅沼組]}
+      - {corp_no: "5120001049004", short: 錢高組, aliases: [銭高組]}
+      - {corp_no: "3010001034869", short: 大豊建設}
+      - {corp_no: "6011101014147", short: 東鉄工業}
+      - {corp_no: "3010401022812", short: 日本国土開発}
+      - {corp_no: "4010001008731", short: ナカノフドー建設, aliases: [ナカノフドー]}
+      - {corp_no: "2120001056705", short: 高松コンストラクショングループ, aliases: [高松コンストラクション]}
+      - {corp_no: "8010001008703", short: 飛島建設, aliases: [飛島]}
+      - {corp_no: "5120001026309", short: 鴻池組, note: 非上場のため決算データなし}
+
+  - id: general
+    name: ゼネコン（大手・準大手）
+    aliases: [ゼネコン, ゼネコン各社, ゼネコン大手, 大手・準大手ゼネコン, 大手準大手, 総合建設会社, 総合建設業]
+    includes: [super_general, semi_major_general]
+    members: []
+
+  - id: house_maker
+    name: ハウスメーカー
+    aliases: [ハウスメーカー, ハウメ, 住宅メーカー, 大手住宅, 住宅大手]
+    members:
+      - {corp_no: "8120001059652", short: 積水ハウス, aliases_en: [Sekisui House]}
+      - {corp_no: "6120001059662", short: 大和ハウス, aliases: [大和ハウス工業, ダイワハウス], aliases_en: [Daiwa House]}
+      - {corp_no: "4010001090011", short: 住友林業, aliases_en: [Sumitomo Forestry]}
+      - {corp_no: "7010401057862", short: タマホーム}
+      - {corp_no: "5011001028165", short: オープンハウス, aliases: [オープンハウスグループ]}
+      - {corp_no: "4010601022396", short: 一条工務店, note: 非上場のため決算データなし}
+      - {corp_no: "3011101001453", short: 旭化成ホームズ, aliases: [へーベルハウス, ヘーベルハウス], note: 旭化成の子会社のため単体の決算データなし}
+      - {corp_no: "2030001032649", short: ヒノキヤグループ, aliases: [ヒノキヤ, 桧家住宅]}
+
+  - id: subcon
+    name: サブコン（設備工事）
+    aliases: [サブコン, 設備工事会社, 設備会社, 設備大手, 電気工事大手, 空調大手, 設備サブコン]
+    members:
+      - {corp_no: "9010401006818", short: 関電工, former_names: [関東電気工事]}
+      - {corp_no: "1120001063033", short: きんでん, former_names: [近畿電気工事]}
+      - {corp_no: "6290001001120", short: クラフティア, former_names: [九電工]}
+      - {corp_no: "9240001006971", short: 中電工}
+      - {corp_no: "4370001006286", short: ユアテック, former_names: [東北電気工事]}
+      - {corp_no: "8180001038758", short: トーエネック, former_names: [東海電気工事]}
+      - {corp_no: "6010501016240", short: 日本電設工業, aliases: [日本電設]}
+      - {corp_no: "3010001008749", short: 高砂熱学, aliases: [高砂熱学工業]}
+      - {corp_no: "7011101011812", short: 大氣社, aliases: [大気社]}
+      - {corp_no: "2010001008683", short: 三機工業}
+      - {corp_no: "6120001045084", short: ダイダン}
+      - {corp_no: "2010001062912", short: 新日本空調}
+      - {corp_no: "5010401000023", short: 朝日工業社}
+      - {corp_no: "9010401025405", short: 日比谷総合設備}
+
+  - id: telecom_construction
+    name: 通信建設
+    aliases: [通信建設, 通信工事会社, 通信建設会社]
+    members:
+      - {corp_no: "3011001031955", short: エクシオ, aliases: [エクシオグループ], former_names: [協和エクシオ]}
+      - {corp_no: "3010701014889", short: コムシス, aliases: [コムシスホールディングス, コムシスHD]}
+      - {corp_no: "6010601040090", short: ミライト・ワン, aliases: [ミライト], former_names: [ミライト・ホールディングス]}
+
+  - id: plant
+    name: プラント・エンジニアリング
+    aliases: [プラント, プラントエンジニアリング, エンジニアリング会社, プラント会社, エンジ大手]
+    members:
+      - {corp_no: "3010001008732", short: 日揮HD, aliases: [日揮, 日揮ホールディングス], aliases_en: [JGC]}
+      - {corp_no: "3020001018029", short: 千代田化工建設, aliases: [千代田化工], aliases_en: [Chiyoda Corporation]}
+      - {corp_no: "9010001024113", short: 東洋エンジ, aliases: [東洋エンジニアリング], aliases_en: [Toyo Engineering]}
+      - {corp_no: "2120001049015", short: 中外炉工業, aliases: [中外爐工業, 中外炉]}
+
+  - id: marine
+    name: マリコン
+    aliases: [マリコン, 海洋土木, 海洋土木会社]
+    members:
+      - {corp_no: "1010001000006", short: 五洋建設}
+      - {corp_no: "3011101055078", short: 東亜建設工業, aliases: [東亜建設]}
+      - {corp_no: "6290801012011", short: 若築建設, aliases: [若築]}
+
+  - id: road
+    name: 道路・橋梁
+    aliases: [道路舗装会社, 道路会社, 舗装会社, 道路・橋梁, 道路舗装大手, 舗装大手, 橋梁会社]
+    members:
+      - {corp_no: "7010401020201", short: 東亜道路, aliases: [東亜道路工業]}
+      - {corp_no: "1010401015438", short: 世紀東急, aliases: [世紀東急工業]}
+      - {corp_no: "8010001135778", short: ショーボンド, aliases: [ショーボンドホールディングス, ショーボンドHD]}
+      - {corp_no: "6010701009184", short: 前田道路, parent_name: インフロニア・ホールディングス, note: 非上場のため決算データなし}
+      - {corp_no: "4010001034835", short: 大成ロテック, parent: "4011101011880", note: 大成建設の子会社（決算データなし）}
+      - {corp_no: "1010001001805", short: 鹿島道路, parent: "8010401006744", note: 鹿島建設の子会社（決算データなし）}

@@ -1,0 +1,22 @@
+{
+ "built_at": "2026-12-11T08:26:01+09:00",
+ "docs": 1704,
+ "companies": 198,
+ "period_range": [
+  "2016-09-30",
+  "2026-08-31"
+ ],
+ "officer_rows": 21749,
+ "docs_without_officers": 0,
+ "docs_without_affiliates": 116,
+ "docs_without_history": 0,
+ "docs_without_segments": 316,
+ "affiliate_rows": 16813,
+ "history_rows": 55802,
+ "segment_rows": 4887,
+ "scan_range": [
+  "2016-12-10",
+  "2026-12-09"
+ ],
+ "known_docs": 1704
+}
