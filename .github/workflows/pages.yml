@@ -35,6 +35,8 @@ jobs:
         run: |
           du -sh public
           test "$(du -sm public | cut -f1)" -lt 900
+      - name: 版を埋め込む（ブラウザに古い画面が残らないように）
+        run: sed -i "s/__V__/${GITHUB_SHA::7}-$(date -u +%m%d%H%M)/g" public/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
