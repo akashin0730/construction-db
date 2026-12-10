@@ -1,0 +1,114 @@
+# テーマ（オントロジーの「話題」部分）
+#
+# 毎日の収集（ニュース・プレスリリースなど）は、この id でデータに印を付ける。id は変えない（変えると過去の印とずれる）。
+# - name: 画面に出す名前
+# - query_words: 検索窓でこの語が出たらこのテーマと読む（ひらがな/カタカナ、全角/半角の違いは気にしなくてよい）
+# - news_regex: ニュースの見出しに当てる正規表現（scripts/news.py が使う。大文字小文字を区別する。英単語は (?i:...) で囲む）
+# - categories: companies.yaml の業界区分。その会社が見出しに出たらこのテーマにする
+# - sources: 媒体ごとに必ず付けるテーマ（scripts/news_sources.json の id）
+# - related: 関係の深いテーマ（検索の広げ方・レポートのまとめ方に使う）
+# 新しいテーマを足すときは id を英小文字で新しく付け、query_words と news_regex を書く。
+
+themes:
+  - id: super_general
+    name: スーパーゼネコン
+    query_words: [スーパーゼネコン, スーゼネ, スパゼネ, 大手ゼネコン, 5大ゼネコン, 五大ゼネコン]
+    news_regex: "スーパーゼネコン|大手ゼネコン|5大ゼネコン|大手5社"
+    categories: [super_general]
+    related: [general]
+
+  - id: general
+    name: ゼネコン
+    query_words: [準大手, 中堅ゼネコン, ゼネコン, マリコン, 総合建設]
+    news_regex: "ゼネコン|総合建設|準大手|マリコン|道路舗装|舗装大手"
+    categories: [semi_major_general, mid_general, marine, road]
+    related: [super_general, public_works]
+
+  - id: house_maker
+    name: ハウスメーカー・住宅
+    query_words: [ハウスメーカー, 住宅メーカー, ハウメ, 注文住宅, 戸建, 戸建て, 住宅着工, 分譲住宅, 賃貸住宅]
+    news_regex: "ハウスメーカー|住宅メーカー|戸建|注文住宅|分譲住宅|賃貸住宅|住宅着工|新設住宅|ZEH|省エネ住宅|木造住宅|プレハブ|(?i:house ?builder|homebuild)"
+    categories: [house_maker]
+    related: [koumuten, environment]
+
+  - id: subcon
+    name: サブコン・設備
+    query_words: [サブコン, 設備工事, 設備会社, 空調, 電気設備]
+    news_regex: "サブコン|設備工事|電気工事|空調|衛生設備|管工事|電気設備|通信建設|昇降機|エレベーター|HVAC|(?<![A-Za-z])MEP(?![A-Za-z])|(?i:subcontract)"
+    categories: [subcon, telecom_construction]
+    related: [plant]
+
+  - id: plant
+    name: プラント
+    query_words: [プラント, エンジニアリング会社, データセンター, 半導体工場, EPC]
+    news_regex: "プラント|エンジニアリング|LNG|発電所|製油所|化学工場|半導体工場|データセンター|(?<![A-Za-z])EPC(?![A-Za-z])|(?i:\\bplant\\b|refinery|data ?cent)"
+    categories: [plant]
+    related: [subcon, overseas]
+
+  - id: koumuten
+    name: 工務店・地域建設業
+    query_words: [工務店, 地場ゼネコン, 地域建設業, 地場, 中小建設, 中小建設業, リフォーム, リノベ, リノベーション, ビルダー]
+    news_regex: "(?<!竹中)工務店|地場|地域建設|中小建設|ビルダー|リフォーム|リノベ|建設業協会"
+    related: [house_maker, shokunin]
+
+  - id: shokunin
+    name: 職人・担い手
+    query_words: [職人, 担い手, 人手不足, 人材不足, 一人親方, 技能者, 技能労働者, 外国人材, 外国人労働者, 特定技能, 技能実習, 働き方改革, 2024年問題, 労務単価, 賃金, 処遇, 週休2日, CCUS, キャリアアップシステム, 大工, 左官, 鳶, 若手, 採用, 離職]
+    news_regex: "職人|技能者|技能労働|一人親方|大工|左官|鳶|とび|鉄筋工|型枠|担い手|人手不足|人材不足|外国人材|特定技能|技能実習|CCUS|キャリアアップシステム|処遇|賃金|労務単価|週休2日|4週8休|時間外労働|2024年問題|働き方改革|熱中症|労働災害|労災|墜落|(?i:labou?r shortage|workforce|craft ?worker|apprentice|\\bwages?\\b)"
+    related: [koumuten, safety, policy]
+
+  - id: it_dx
+    name: IT・DX
+    query_words: [DX, IT, デジタル, デジタル化, BIM, CIM, ICT, ICT施工, i-Construction, デジタルツイン, 点群, 施工管理アプリ, 施工管理システム, SaaS, クラウド, 電子契約, 電子納品, IoT]
+    news_regex: "(?<![A-Za-z])DX(?![A-Za-z])|デジタル|BIM|CIM|ICT施工|i-Construction|クラウド|アプリ|SaaS|IoT|3次元|点群|デジタルツイン|遠隔|ウェアラブル|電子納品|電子契約|施工管理システム|(?i:software|digital|twin|cloud)"
+    related: [ai]
+
+  - id: ai
+    name: AI・ロボット・フィジカルAI
+    query_words: [フィジカルAI, 生成AI, AI, 人工知能, ロボット, ドローン, 自動化, 自動化施工, 無人化, 自律, 自動運転, 機械学習, LLM, ChatGPT, 遠隔操作]
+    news_regex: "(?<![A-Za-z])AI(?![A-Za-z])|人工知能|生成AI|フィジカルAI|ロボット|自律|自動運転|自動化施工|無人化|ドローン|画像認識|機械学習|LLM|ChatGPT|(?i:robot|autonom|drone|machine learning|artificial intelligence)"
+    related: [it_dx, shokunin]
+
+  - id: overseas
+    name: 海外
+    query_words: [海外, 世界, 外国, 米国, アメリカ, 欧州, ヨーロッパ, 英国, 中国, 台湾, 韓国, インド, 東南アジア, ASEAN, ベトナム, 豪州, オーストラリア, 中東, アフリカ, グローバル, 海外事業, 海外展開]
+    news_regex: "海外|米国|アメリカ|欧州|英国|中国(?!地方|地整|整備|電力|経済|5県|ブロック|・四国|四国)|台湾|韓国|インド(?!ア)|東南アジア|ASEAN|ベトナム|(?<![ァ-ヶー])タイ(?![ァ-ヶー])|インドネシア|フィリピン|シンガポール|マレーシア|豪州|オーストラリア|中東|サウジ|UAE|アフリカ|国際協力|JICA|ODA"
+    sources: [enr, constructiondive, gcr, constructionnews]
+    related: [plant]
+
+  - id: bankruptcy
+    name: 倒産・業績悪化
+    query_words: [倒産, 破産, 民事再生, 会社更生, 経営破綻, 休廃業, 廃業, 事業停止]
+    news_regex: "倒産|破産|民事再生|会社更生|経営破綻|負債|事業停止|特別清算|休廃業|(?i:bankrupt|insolven|chapter 11|into administration)"
+    related: [koumuten, shokunin]
+
+  - id: public_works
+    name: 公共工事・入札
+    query_words: [公共工事, 入札, 落札, 発注, 総合評価, 指名停止, 談合, 予定価格, PFI, PPP]
+    news_regex: "入札|落札|発注|公共工事|総合評価|指名停止|談合|予定価格|一般競争|プロポーザル|PFI|PPP|(?i:\\btender|\\bbids?\\b|contract award)"
+    related: [policy, general]
+
+  - id: safety
+    name: 事故・安全
+    query_words: [事故, 労災, 労働災害, 安全, 死亡事故, 崩落, 倒壊, 熱中症]
+    news_regex: "事故|死亡|崩落|倒壊|火災|安全|書類送検|是正勧告|(?i:collapse|fatal|safety)|OSHA"
+    related: [shokunin]
+
+  - id: environment
+    name: 脱炭素・環境
+    query_words: [脱炭素, カーボンニュートラル, カーボン, CO2, ZEB, ZEH, GX, 環境, 再生可能エネルギー, 再エネ, 洋上風力, 水素, 木造化, CLT]
+    news_regex: "脱炭素|カーボン|CO2|ZEB|ZEH|再生可能|太陽光|洋上風力|水素|GX|環境配慮|木造化|CLT|(?i:carbon|net zero|timber)"
+    related: [house_maker, plant]
+
+  - id: policy
+    name: 制度・行政
+    query_words: [建設業法, 国交省, 国土交通省, 厚労省, 品確法, 担い手3法, 制度, 法改正, ガイドライン, 予算]
+    news_regex: "国交省|国土交通省|厚労省|厚生労働省|建設業法|品確法|担い手3法|改正|法案|制度|ガイドライン|通知|告示|審議会|検討会|予算"
+    sources: [mlit, mhlw]
+    related: [public_works, shokunin]
+
+  - id: orders_results
+    name: 受注・業績
+    query_words: [受注, 受注高, 業績, M&A, 買収, 子会社化, 資本業務提携, 中期経営計画, 中計, 上方修正, 下方修正]
+    news_regex: "受注|決算|業績|売上|営業利益|純利益|中期経営計画|M&A|買収|子会社化|資本業務提携|上方修正|下方修正|(?i:revenue|earnings|acqui|merger|backlog)"
+    related: [bankruptcy]

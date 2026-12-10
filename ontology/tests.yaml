@@ -1,0 +1,58 @@
+# 検索窓の解釈の答え合わせ（python scripts/ontology.py test）
+# q: 質問、expect: 期待する解釈（書いた項目だけ確かめる）。今日は 2026-12-10 として読む
+# 書ける項目: companies（略称）, categories（id）, themes（id）, metrics（id）, trades（略号）, regions（id）, prefs（都道府県名）,
+#            intents（id、含まれていればよい）, period（書いた項目だけ比べる）, direction, sortMetric, rest（残った語）
+# うまく読めなかった質問はここに足してから辞書（ontology/*.yaml）を直す
+
+today: "2026-12-10"
+cases:
+  - q: 26年9月末のゼネコン決算が良かった件を深掘りしたい
+    expect: {categories: [general], period: {year: 2026, month: 9}, direction: up, sortMetric: operating_income, intents: [financials, deep_dive], rest: []}
+  - q: スーゼネ比較
+    expect: {categories: [super_general], intents: [compare], rest: []}
+  - q: スーパーゼネコンの上期決算
+    expect: {categories: [super_general], period: {type: P6}, rest: []}
+  - q: 令和7年度の準大手の営業利益率ランキング
+    expect: {categories: [semi_major_general], period: {fiscalYear: 2025}, sortMetric: operating_margin, intents: [compare], rest: []}
+  - q: 鹿島と大林の純利益
+    expect: {companies: [鹿島建設, 大林組], sortMetric: net_income, rest: []}
+  - q: 九電工の業績
+    expect: {companies: [クラフティア], intents: [financials], rest: []}
+  - q: 積水ハウスのDX取り組み
+    expect: {companies: [積水ハウス], themes: [it_dx], rest: []}
+  - q: 大阪の解体業者
+    expect: {trades: [解], prefs: [大阪府], rest: []}
+  - q: 関西の塗装会社
+    expect: {trades: [塗], regions: [kinki], rest: []}
+  - q: 中国の建設市場
+    expect: {themes: [overseas], regions: [], rest: [建設市場]}
+  - q: 中国地方のゼネコン
+    expect: {regions: [chugoku], categories: [general]}
+  - q: フィジカルAIの最新動向
+    expect: {themes: [ai], intents: [news], rest: []}
+  - q: 人手不足と一人親方
+    expect: {themes: [shokunin], rest: []}
+  - q: 2024年問題
+    expect: {themes: [shokunin], period: null}
+  - q: ハウスメーカーの今期業績
+    expect: {categories: [house_maker], period: {fiscalYear: 2026}, rest: []}
+  - q: サブコン 2Q 増収
+    expect: {categories: [subcon], period: {type: P6}, direction: up, sortMetric: revenue}
+  - q: 安藤ハザマの役員
+    expect: {companies: [安藤ハザマ], intents: [officers], rest: []}
+  - q: ハザマ
+    expect: {companies: [安藤ハザマ]}
+  - q: Kajima and Obayashi
+    expect: {companies: [鹿島建設, 大林組]}
+  - q: 首都圏の電気工事会社
+    expect: {trades: [電], regions: [shutoken], rest: []}
+  - q: マリコンの受注高
+    expect: {categories: [marine], metrics: [orders]}
+  - q: 2026/3期の通期決算 ゼネコン
+    expect: {categories: [general], period: {year: 2026, month: 3, type: FY}}
+  - q: ノバック
+    expect: {companies: [], rest: [ノバック]}
+  - q: 大阪 塗装
+    expect: {prefs: [大阪府], trades: [塗]}
+  - q: 前期のスーパーゼネコンの自己資本比率
+    expect: {categories: [super_general], period: {fiscalYear: 2025}, sortMetric: equity_ratio}

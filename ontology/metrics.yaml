@@ -1,0 +1,38 @@
+# 指標（オントロジーの「数字」部分）。決算データ（financials の metric 列）と言葉を結ぶ
+# - id: financials テーブルの metric 列の値（derived: true は他の指標から計算するもの）
+# - words: 質問でこう言われたらこの指標
+# - available: false はまだデータが無い（聞かれたら「まだ無い」と言える）
+
+metrics:
+  - {id: revenue, name: 売上高, unit: 円, words: [売上高, 売上, 売り上げ, 売上収益, 営業収益, 完成工事高, 完工高, 収益, トップライン, 売上規模]}
+  - {id: operating_income, name: 営業利益, unit: 円, words: [営業利益, 営業益, 営利, 本業の利益, 本業の儲け]}
+  - {id: ordinary_income, name: 経常利益, unit: 円, words: [経常利益, 経常益, 経常]}
+  - {id: net_income, name: 純利益, unit: 円, words: [純利益, 当期純利益, 最終利益, 最終益, 純益, 最終損益]}
+  - {id: operating_margin, name: 営業利益率, unit: 率, derived: true, formula: operating_income / revenue, words: [営業利益率, 利益率, 収益性, 採算, 粗利率]}
+  - {id: total_assets, name: 総資産, unit: 円, words: [総資産, 資産規模]}
+  - {id: equity, name: 純資産, unit: 円, words: [純資産, 自己資本]}
+  - {id: equity_ratio, name: 自己資本比率, unit: 率, words: [自己資本比率, 財務の健全性, 財務健全性]}
+  - {id: roe, name: ROE, unit: 率, words: [ROE, 自己資本利益率]}
+  - {id: ocf, name: 営業キャッシュフロー, unit: 円, words: [営業キャッシュフロー, 営業CF, キャッシュフロー]}
+  - {id: capex, name: 設備投資, unit: 円, words: [設備投資, 投資額]}
+  - {id: eps, name: 1株利益, unit: 円, words: [EPS, 1株利益, 一株利益, 1株当たり利益]}
+  - {id: dps, name: 1株配当, unit: 円, words: [配当, 1株配当, 一株配当, 増配, 減配, 株主還元]}
+  - {id: employees, name: 従業員数, unit: 人, words: [従業員数, 従業員, 社員数, 人員, 社員]}
+  - {id: orders, name: 受注高, unit: 円, available: false, words: [受注高, 受注額, 受注残, 手持ち工事]}
+
+# まとめて聞く言葉 → どの指標を見るか
+concepts:
+  - {id: results, name: 業績, words: [業績, 決算, 成績, 数字, 決算内容, 好決算, 決算発表], metrics: [revenue, operating_income, ordinary_income, net_income]}
+  - {id: profitability, name: 収益性, words: [儲かって, 儲け, もうけ], metrics: [operating_margin, operating_income, roe]}
+  - {id: soundness, name: 財務の安全性, words: [財務, 安全性, 倒産リスク], metrics: [equity_ratio, total_assets, ocf]}
+  - {id: returns, name: 株主還元, words: [株主還元策], metrics: [dps, eps, roe]}
+  - {id: scale, name: 規模, words: [規模, 大きさ], metrics: [revenue, employees, total_assets]}
+
+# 良い・悪いの言葉。metric を書いたものはその指標で並べる（書いていなければ営業利益）
+directions:
+  - {direction: up, words: [良かった, よかった, 良い, いい, 好調, 伸びた, 伸びている, 伸び, 勝ち組, 強い, 稼いだ, 好決算, 最高益, 過去最高]}
+  - {direction: up, metric: operating_income, words: [増益, 営業増益, 上方修正]}
+  - {direction: up, metric: revenue, words: [増収]}
+  - {direction: down, words: [悪かった, わるかった, 悪い, 不調, 落ちた, 悪化, 苦戦, 負け組, 弱い, 下方修正, 赤字]}
+  - {direction: down, metric: operating_income, words: [減益, 営業減益]}
+  - {direction: down, metric: revenue, words: [減収]}

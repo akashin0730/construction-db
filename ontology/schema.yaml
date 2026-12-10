@@ -1,0 +1,36 @@
+# データのつながり（オントロジーの「関係」部分）
+# DBの全データは「会社（法人番号）」を軸につながる。ここに「どんな物（entity）があり、何と何がどうつながるか（relation）」を書く。
+# 新しい種類のデータを集め始めたら、entities に1つ、relations に必要なだけ足す。検索窓とAIへの文脈はこの表を見て関連データを集める。
+
+entities:
+  company:    {name: 会社, key: corp_no, table: company, note: 国税庁の法人番号（13桁）。全データの軸}
+  person:     {name: 人（役員）, key: "corp_no + name + birth_ym", table: officer, note: 有報の役員欄。個人事業主・代表者名は持たない}
+  category:   {name: 業界区分, key: id, defined_in: ontology/companies.yaml}
+  theme:      {name: テーマ, key: id, defined_in: ontology/themes.yaml}
+  trade:      {name: 許可業種, key: code, defined_in: ontology/trades.yaml}
+  place:      {name: 地域, key: pref_name, defined_in: ontology/places.yaml}
+  period:     {name: 決算期, key: "period_end + period_type", defined_in: ontology/periods.yaml}
+  metric:     {name: 指標, key: id, defined_in: ontology/metrics.yaml}
+  financial:  {name: 決算の値, key: "corp_no + period_end + period_type + metric", table: financials}
+  license:    {name: 建設業許可, key: permit_no, table: license}
+  news:       {name: ニュース記事, key: url, table: news_articles, note: 見出し・日付・URLだけ（本文は持たない）}
+  press:      {name: プレスリリース, key: url, table: event_press, note: 見出し・日付・URLだけ}
+  segment:    {name: 事業セグメント, key: "corp_no + period + segment", table: segment}
+  affiliate:  {name: 関係会社, key: "corp_no + period + name", table: affiliate}
+
+relations:
+  - {name: 属する,     from: company,   to: category,  via: ontology/companies.yaml の members}
+  - {name: 親会社,     from: company,   to: company,   via: "ontology/companies.yaml の parent、有報の関係会社（affiliate）"}
+  - {name: 旧社名,     from: company,   to: "名前",    via: "ontology/companies.yaml の former_names、法人番号の変更履歴（company の valid_from/valid_to）"}
+  - {name: 所在地,     from: company,   to: place,     via: company.pref_name}
+  - {name: 許可を持つ, from: company,   to: trade,     via: "license / companies.kyoka_trades"}
+  - {name: 決算,       from: company,   to: financial, via: financials.corp_no}
+  - {name: 期,         from: financial, to: period,    via: "financials.period_end, period_type"}
+  - {name: 指標,       from: financial, to: metric,    via: financials.metric}
+  - {name: 役員,       from: person,    to: company,   via: officer.corp_no}
+  - {name: 言及,       from: news,      to: company,   via: news_company（見出しの社名・別名を法人番号に紐付け）}
+  - {name: 話題,       from: news,      to: theme,     via: "news_articles.themes（themes.yaml の news_regex と categories）"}
+  - {name: 発表,       from: press,     to: company,   via: event_press.corp_no}
+  - {name: 話題,       from: press,     to: theme,     via: themes.yaml の news_regex（見出しに当てる）}
+  - {name: 担い手,     from: trade,     to: theme,     via: "trades.yaml の craft → themes.yaml の shokunin（職人・担い手）"}
+  - {name: 関係が深い, from: theme,     to: theme,     via: themes.yaml の related}

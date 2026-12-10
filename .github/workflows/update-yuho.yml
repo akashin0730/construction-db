@@ -1,0 +1,79 @@
+name: 有報（役員・関係会社・沿革・セグメント）の更新
+
+# EDINET の有価証券報告書から、建設関連の会社の役員・関係会社・沿革・セグメントを年ごとに取り出す（scripts/yuho.py）。
+# - 毎日 8:20 JST: 前日までに出た有報を取り込む。残り時間で過去（約10年前まで）へさかのぼる
+# - 過去分は数回の実行に分けて少しずつ埋まる（途中までの状態は Releases の yuho_state.json に残る）
+on:
+  schedule:
+    - cron: "20 23 * * *"     # 8:20 JST
+  workflow_dispatch:
+    inputs:
+      scan_minutes:
+        description: "書類一覧を見る時間（分）"
+        required: false
+        default: "90"
+      fetch_minutes:
+        description: "有報の XBRL を取る時間（分）"
+        required: false
+        default: "200"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-yuho
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    env:
+      GH_TOKEN: ${{ github.token }}
+      LATEST_TAG: data-latest
+      EDINET_API_KEY: ${{ secrets.EDINET_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet "duckdb>=1.1" lxml
+
+      - name: 前回のデータを取ってくる
+        run: |
+          mkdir -p build
+          gh release download "$LATEST_TAG" --dir build --pattern 'yuho_state.json' --pattern 'yuho_raw.jsonl.gz' \
+            --pattern 'yuho_source_log.jsonl' || echo "初回"
+
+      - name: 書類一覧
+        run: python scripts/yuho.py scan --minutes "${{ github.event.inputs.scan_minutes || '60' }}"
+
+      - name: 有報の XBRL
+        run: python scripts/yuho.py fetch --minutes "${{ github.event.inputs.fetch_minutes || '150' }}"
+
+      - name: 表にする
+        run: python scripts/yuho.py parse
+
+      - name: Releases に置く
+        if: always()
+        run: |
+          cd build
+          gh release view "$LATEST_TAG" >/dev/null 2>&1 || \
+            gh release create "$LATEST_TAG" --title "最新データ" --notes "毎日更新。古い版は data-YYYYMM を見てください。" --latest=false
+          F=""
+          for f in yuho_state.json yuho_raw.jsonl.gz yuho_source_log.jsonl yuho_*.parquet; do [ -f "$f" ] && F="$F $f"; done
+          [ -n "$F" ] && gh release upload "$LATEST_TAG" --clobber $F
+          cp ../public/data/yuho_stats.json . 2>/dev/null && gh release upload "$LATEST_TAG" --clobber yuho_stats.json || true
+
+      - name: 画面用ファイルをコミット
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/officer_construction.parquet public/data/officer_change_construction.parquet \
+            public/data/affiliate_construction.parquet public/data/history_construction.parquet \
+            public/data/segment_construction.parquet public/data/yuho_stats.json
+          if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
+          git commit -q -m "有報（役員・関係会社）更新 $(TZ=Asia/Tokyo date +%Y-%m-%d)"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 10; done
+          exit 1
