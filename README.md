@@ -71,6 +71,12 @@ SELECT * FROM 'https://github.com/akashin0730/construction-db/releases/download/
 - TDnet（適時開示）は robots.txt で全面的にクロールを断っているので取らない（公式の TDnet API は有料）
 - 蓄積は Releases の `press_items.parquet`（1行=1リリース×1社。消さずに `first_seen` / `last_seen` を更新）、DB には `event_press.parquet` として入る。画面用は `public/data/event_construction.parquet`
 
+## オントロジー（意味の辞書）
+- `ontology/*.yaml` に、業界区分と会社（法人番号）・略称と旧社名・テーマ・指標・期間・地域・建設業許可の業種・質問の言い回し・データのつながり方を書いている。詳しくは [ontology/README.md](ontology/README.md)
+- `python scripts/ontology.py build` で検索窓用の `public/data/ontology.json` と、従来の `public/data/groups.json`・`scripts/news_themes.json` を作る（この2つは直接直さない）
+- 検索窓は `public/ontology.js` で質問を部品（業界・会社・テーマ・指標・期間・良し悪し・地域・業種）に分け、比較表・業種×地域の絞り込み・関連ニュースを出す。読み方は画面に「こう読みました」と出る
+- 収集スクリプトは `scripts/ontology.py` の `Ontology.tag()` で同じ辞書の印（テーマ・会社・業種・地域）を付けられる
+
 ## 検索画面
 https://akashin0730.github.io/construction-db/
 
