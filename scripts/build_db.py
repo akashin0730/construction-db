@@ -135,6 +135,16 @@ def build():
         ) TO '{PUBLIC / "data" / "financials_construction.parquet"}' (FORMAT parquet, COMPRESSION zstd)
     """)
 
+    # 画面用: 建設関連の会社の中間期・四半期決算（P6=中間期の累計など。「26年9月期の決算」のような質問に使う）
+    con.execute(f"""
+        COPY (
+          SELECT corp_no, period_end, period_type, metric, value, unit, doc_id, filed_on
+          FROM financials
+          WHERE period_type <> 'FY' AND corp_no IN (SELECT corp_no FROM segment)
+          ORDER BY corp_no, period_end, period_type, metric
+        ) TO '{PUBLIC / "data" / "financials_interim_construction.parquet"}' (FORMAT parquet, COMPRESSION zstd)
+    """)
+
     # 画面用: 建設業許可（会社を開いたときに出す。1行=1許可。public/app.js の DETAIL_SOURCES が読む）
     con.execute(f"""
         COPY (

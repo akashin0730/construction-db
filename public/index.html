@@ -7,7 +7,7 @@
 <meta name="description" content="日本の建設業について質問できる検索窓（業界比較・会社の決算・深掘り）">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#f59e0b">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=__V__">
 </head>
 <body>
 <main id="app" class="home">
@@ -23,6 +23,7 @@
       <button type="button">ハウスメーカー比較</button>
       <button type="button">サブコン比較</button>
       <button type="button">積水ハウスのDX取り組み</button>
+      <button type="button">26年9月のゼネコン決算</button>
       <button type="button">鹿島 大林 比較</button>
       <button type="button">職人 人手不足 ニュース</button>
       <button type="button">大阪 塗装</button>
@@ -38,8 +39,13 @@
   <p>出典：国税庁法人番号公表サイト（国税庁）（<a href="https://www.houjin-bangou.nta.go.jp/">https://www.houjin-bangou.nta.go.jp/</a>）、EDINET（金融庁）。ニュースは各媒体（日刊建設工業新聞、建設通信新聞、国土交通省、厚生労働省、東京商工リサーチ、ENR ほか）の見出しとリンクのみを載せています。
   このサイトは公表データを加工して作成したもので、国税庁・金融庁が作成したものではありません。
   「建設関連（推定）」は商号のキーワードから推定しており、誤りを含みます。</p>
-  <p><a href="https://github.com/akashin0730/construction-db">GitHub</a></p>
+  <p><a href="https://github.com/akashin0730/construction-db">GitHub</a> ・ 版 <span id="ver">__V__</span></p>
+  <p id="err" class="err" hidden></p>
 </footer>
-<script type="module" src="app.js"></script>
+<script>
+addEventListener("error",function(e){var el=document.getElementById("err");if(el){el.hidden=false;el.textContent="エラー: "+(e.message||e.type)+" "+(e.filename||"")+":"+(e.lineno||"")}});
+addEventListener("unhandledrejection",function(e){var el=document.getElementById("err");if(el){el.hidden=false;el.textContent="エラー: "+(e.reason&&e.reason.message||e.reason)}});
+</script>
+<script type="module" src="app.js?v=__V__"></script>
 </body>
 </html>
