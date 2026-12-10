@@ -1,0 +1,2763 @@
+{
+ "_about": "ontology/*.yaml から scripts/ontology.py build で作るファイル。直接直さず ontology/ を直す。 中身の説明は ontology/README.md。",
+ "version": 1,
+ "categories": [
+  {
+   "id": "super_general",
+   "name": "スーパーゼネコン",
+   "aliases": [
+    "スーパーゼネコン",
+    "スーゼネ",
+    "スパゼネ",
+    "大手ゼネコン",
+    "5大ゼネコン",
+    "五大ゼネコン",
+    "大手5社",
+    "ゼネコン大手5社"
+   ],
+   "includes": [],
+   "members": [
+    "8010401006744",
+    "7010401088742",
+    "4011101011880",
+    "1010401013565",
+    "3120001077469"
+   ]
+  },
+  {
+   "id": "semi_major_general",
+   "name": "準大手ゼネコン",
+   "aliases": [
+    "準大手ゼネコン",
+    "準大手"
+   ],
+   "includes": [],
+   "members": [
+    "7010401024061",
+    "1010001000006",
+    "6010001034874",
+    "8010401021454",
+    "4010001008789",
+    "2010401051696",
+    "1210001001082",
+    "9011001040166",
+    "7120001004931"
+   ]
+  },
+  {
+   "id": "mid_general",
+   "name": "中堅ゼネコン",
+   "aliases": [
+    "中堅ゼネコン",
+    "中堅建設会社"
+   ],
+   "includes": [],
+   "members": [
+    "2010001008709",
+    "8120001022651",
+    "5120001049004",
+    "3010001034869",
+    "6011101014147",
+    "3010401022812",
+    "4010001008731",
+    "2120001056705",
+    "8010001008703",
+    "5120001026309"
+   ]
+  },
+  {
+   "id": "general",
+   "name": "ゼネコン（大手・準大手）",
+   "aliases": [
+    "ゼネコン",
+    "ゼネコン各社",
+    "ゼネコン大手",
+    "大手・準大手ゼネコン",
+    "大手準大手",
+    "総合建設会社",
+    "総合建設業"
+   ],
+   "includes": [
+    "super_general",
+    "semi_major_general"
+   ],
+   "members": [
+    "8010401006744",
+    "7010401088742",
+    "4011101011880",
+    "1010401013565",
+    "3120001077469",
+    "7010401024061",
+    "1010001000006",
+    "6010001034874",
+    "8010401021454",
+    "4010001008789",
+    "2010401051696",
+    "1210001001082",
+    "9011001040166",
+    "7120001004931"
+   ]
+  },
+  {
+   "id": "house_maker",
+   "name": "ハウスメーカー",
+   "aliases": [
+    "ハウスメーカー",
+    "ハウメ",
+    "住宅メーカー",
+    "大手住宅",
+    "住宅大手"
+   ],
+   "includes": [],
+   "members": [
+    "8120001059652",
+    "6120001059662",
+    "4010001090011",
+    "7010401057862",
+    "5011001028165",
+    "4010601022396",
+    "3011101001453",
+    "2030001032649"
+   ]
+  },
+  {
+   "id": "subcon",
+   "name": "サブコン（設備工事）",
+   "aliases": [
+    "サブコン",
+    "設備工事会社",
+    "設備会社",
+    "設備大手",
+    "電気工事大手",
+    "空調大手",
+    "設備サブコン"
+   ],
+   "includes": [],
+   "members": [
+    "9010401006818",
+    "1120001063033",
+    "6290001001120",
+    "9240001006971",
+    "4370001006286",
+    "8180001038758",
+    "6010501016240",
+    "3010001008749",
+    "7011101011812",
+    "2010001008683",
+    "6120001045084",
+    "2010001062912",
+    "5010401000023",
+    "9010401025405"
+   ]
+  },
+  {
+   "id": "telecom_construction",
+   "name": "通信建設",
+   "aliases": [
+    "通信建設",
+    "通信工事会社",
+    "通信建設会社"
+   ],
+   "includes": [],
+   "members": [
+    "3011001031955",
+    "3010701014889",
+    "6010601040090"
+   ]
+  },
+  {
+   "id": "plant",
+   "name": "プラント・エンジニアリング",
+   "aliases": [
+    "プラント",
+    "プラントエンジニアリング",
+    "エンジニアリング会社",
+    "プラント会社",
+    "エンジ大手"
+   ],
+   "includes": [],
+   "members": [
+    "3010001008732",
+    "3020001018029",
+    "9010001024113",
+    "2120001049015"
+   ]
+  },
+  {
+   "id": "marine",
+   "name": "マリコン",
+   "aliases": [
+    "マリコン",
+    "海洋土木",
+    "海洋土木会社"
+   ],
+   "includes": [],
+   "members": [
+    "1010001000006",
+    "3011101055078",
+    "6290801012011"
+   ]
+  },
+  {
+   "id": "road",
+   "name": "道路・橋梁",
+   "aliases": [
+    "道路舗装会社",
+    "道路会社",
+    "舗装会社",
+    "道路・橋梁",
+    "道路舗装大手",
+    "舗装大手",
+    "橋梁会社"
+   ],
+   "includes": [],
+   "members": [
+    "7010401020201",
+    "1010401015438",
+    "8010001135778",
+    "6010701009184",
+    "4010001034835",
+    "1010001001805"
+   ]
+  }
+ ],
+ "companies": [
+  {
+   "corp_no": "8010401006744",
+   "short": "鹿島建設",
+   "aliases": [
+    "鹿島"
+   ],
+   "former_names": [],
+   "aliases_en": [
+    "Kajima"
+   ],
+   "categories": [
+    "super_general",
+    "general"
+   ]
+  },
+  {
+   "corp_no": "7010401088742",
+   "short": "大林組",
+   "aliases": [
+    "大林"
+   ],
+   "former_names": [],
+   "aliases_en": [
+    "Obayashi"
+   ],
+   "categories": [
+    "super_general",
+    "general"
+   ]
+  },
+  {
+   "corp_no": "4011101011880",
+   "short": "大成建設",
+   "aliases": [
+    "大成"
+   ],
+   "former_names": [],
+   "aliases_en": [
+    "Taisei"
+   ],
+   "categories": [
+    "super_general",
+    "general"
+   ]
+  },
+  {
+   "corp_no": "1010401013565",
+   "short": "清水建設",
+   "aliases": [
+    "清水"
+   ],
+   "former_names": [],
+   "aliases_en": [
+    "Shimizu Corporation",
+    "Shimizu Corp"
+   ],
+   "categories": [
+    "super_general",
+    "general"
+   ]
+  },
+  {
+   "corp_no": "3120001077469",
+   "short": "竹中工務店",
+   "aliases": [
+    "竹中"
+   ],
+   "former_names": [],
+   "aliases_en": [
+    "Takenaka"
+   ],
+   "categories": [
+    "super_general",
+    "general"
+   ],
+   "note": "非上場のため決算データなし"
+  },
+  {
+   "corp_no": "7010401024061",
+   "short": "長谷工",
+   "aliases": [
+    "長谷工コーポレーション"
+   ],
+   "former_names": [
+    "長谷川工務店"
+   ],
+   "aliases_en": [
+    "Haseko"
+   ],
+   "categories": [
+    "semi_major_general",
+    "general"
+   ]
+  },
+  {
+   "corp_no": "1010001000006",
+   "short": "五洋建設",
+   "aliases": [
+    "五洋"
+   ],
+   "former_names": [],
+   "aliases_en": [
+    "Penta-Ocean"
+   ],
+   "categories": [
+    "semi_major_general",
+    "marine",
+    "general"
+   ]
+  },
+  {
+   "corp_no": "6010001034874",
+   "short": "戸田建設",
+   "aliases": [
+    "戸田"
+   ],
+   "former_names": [],
+   "aliases_en": [
+    "Toda Corporation"
+   ],
+   "categories": [
+    "semi_major_general",
+    "general"
+   ]
+  },
+  {
+   "corp_no": "8010401021454",
+   "short": "西松建設",
+   "aliases": [
+    "西松"
+   ],
+   "former_names": [],
+   "aliases_en": [
+    "Nishimatsu"
+   ],
+   "categories": [
+    "semi_major_general",
+    "general"
+   ]
+  },
+  {
+   "corp_no": "4010001008789",
+   "short": "前田建設工業",
+   "aliases": [
+    "前田建設"
+   ],
+   "former_names": [],
+   "aliases_en": [],
+   "categories": [
+    "semi_major_general",
+    "general"
+   ],
+   "parent_name": "インフロニア・ホールディングス",
+   "note": "インフロニアHDの子会社のため単体の決算データなし"
+  },
+  {
+   "corp_no": "2010401051696",
+   "short": "安藤ハザマ",
+   "aliases": [
+    "安藤・間"
+   ],
+   "former_names": [
+    "安藤建設",
+    "ハザマ",
+    "間組"
+   ],
+   "aliases_en": [],
+   "categories": [
+    "semi_major_general",
+    "general"
+   ]
+  },
+  {
+   "corp_no": "1210001001082",
+   "short": "熊谷組",
+   "aliases": [
+    "熊谷"
+   ],
+   "former_names": [],
+   "aliases_en": [
+    "Kumagai Gumi"
+   ],
+   "categories": [
+    "semi_major_general",
+    "general"
+   ]
+  },
+  {
+   "corp_no": "9011001040166",
+   "short": "東急建設",
+   "aliases": [],
+   "former_names": [],
+   "aliases_en": [],
+   "categories": [
+    "semi_major_general",
+    "general"
+   ]
+  },
+  {
+   "corp_no": "7120001004931",
+   "short": "奥村組",
+   "aliases": [
+    "奥村"
+   ],
+   "former_names": [],
+   "aliases_en": [
+    "Okumura"
+   ],
+   "categories": [
+    "semi_major_general",
+    "general"
+   ]
+  },
+  {
+   "corp_no": "2010001008709",
+   "short": "鉄建建設",
+   "aliases": [
+    "鉄建"
+   ],
+   "former_names": [],
+   "aliases_en": [],
+   "categories": [
+    "mid_general"
+   ]
+  },
+  {
+   "corp_no": "8120001022651",
+   "short": "淺沼組",
+   "aliases": [
+    "浅沼組"
+   ],
+   "former_names": [],
+   "aliases_en": [],
+   "categories": [
+    "mid_general"
+   ]
+  },
+  {
+   "corp_no": "5120001049004",
+   "short": "錢高組",
+   "aliases": [
+    "銭高組"
+   ],
+   "former_names": [],
+   "aliases_en": [],
+   "categories": [
+    "mid_general"
+   ]
+  },
+  {
+   "corp_no": "3010001034869",
+   "short": "大豊建設",
+   "aliases": [],
+   "former_names": [],
+   "aliases_en": [],
+   "categories": [
+    "mid_general"
+   ]
+  },
+  {
+   "corp_no": "6011101014147",
+   "short": "東鉄工業",
+   "aliases": [],
+   "former_names": [],
+   "aliases_en": [],
+   "categories": [
+    "mid_general"
+   ]
+  },
+  {
+   "corp_no": "3010401022812",
+   "short": "日本国土開発",
+   "aliases": [],
+   "former_names": [],
+   "aliases_en": [],
+   "categories": [
+    "mid_general"
+   ]
+  },
+  {
+   "corp_no": "4010001008731",
+   "short": "ナカノフドー建設",
+   "aliases": [
+    "ナカノフドー"
+   ],
+   "former_names": [],
+   "aliases_en": [],
+   "categories": [
+    "mid_general"
+   ]
+  },
+  {
+   "corp_no": "2120001056705",
+   "short": "高松コンストラクショングループ",
+   "aliases": [
+    "高松コンストラクション"
+   ],
+   "former_names": [],
+   "aliases_en": [],
+   "categories": [
+    "mid_general"
+   ]
+  },
+  {
+   "corp_no": "8010001008703",
+   "short": "飛島建設",
+   "aliases": [
+    "飛島"
+   ],
+   "former_names": [],
+   "aliases_en": [],
+   "categories": [
+    "mid_general"
+   ]
+  },
+  {
+   "corp_no": "5120001026309",
+   "short": "鴻池組",
+   "aliases": [],
+   "former_names": [],
+   "aliases_en": [],
+   "categories": [
+    "mid_general"
+   ],
+   "note": "非上場のため決算データなし"
+  },
+  {
+   "corp_no": "8120001059652",
+   "short": "積水ハウス",
+   "aliases": [],
+   "former_names": [],
+   "aliases_en": [
+    "Sekisui House"
+   ],
+   "categories": [
+    "house_maker"
+   ]
+  },
+  {
+   "corp_no": "6120001059662",
+   "short": "大和ハウス",
+   "aliases": [
+    "大和ハウス工業",
+    "ダイワハウス"
+   ],
+   "former_names": [],
+   "aliases_en": [
+    "Daiwa House"
+   ],
+   "categories": [
+    "house_maker"
+   ]
+  },
+  {
+   "corp_no": "4010001090011",
+   "short": "住友林業",
+   "aliases": [],
+   "former_names": [],
+   "aliases_en": [
+    "Sumitomo Forestry"
+   ],
+   "categories": [
+    "house_maker"
+   ]
+  },
+  {
+   "corp_no": "7010401057862",
+   "short": "タマホーム",
+   "aliases": [],
+   "former_names": [],
+   "aliases_en": [],
+   "categories": [
+    "house_maker"
+   ]
+  },
+  {
+   "corp_no": "5011001028165",
+   "short": "オープンハウス",
+   "aliases": [
+    "オープンハウスグループ"
+   ],
+   "former_names": [],
+   "aliases_en": [],
+   "categories": [
+    "house_maker"
+   ]
+  },
+  {
+   "corp_no": "4010601022396",
+   "short": "一条工務店",
+   "aliases": [],
+   "former_names": [],
+   "aliases_en": [],
+   "categories": [
+    "house_maker"
+   ],
+   "note": "非上場のため決算データなし"
+  },
+  {
+   "corp_no": "3011101001453",
+   "short": "旭化成ホームズ",
+   "aliases": [
+    "へーベルハウス",
+    "ヘーベルハウス"
+   ],
+   "former_names": [],
+   "aliases_en": [],
+   "categories": [
+    "house_maker"
+   ],
+   "note": "旭化成の子会社のため単体の決算データなし"
+  },
+  {
+   "corp_no": "2030001032649",
+   "short": "ヒノキヤグループ",
+   "aliases": [
+    "ヒノキヤ",
+    "桧家住宅"
+   ],
+   "former_names": [],
+   "aliases_en": [],
+   "categories": [
+    "house_maker"
+   ]
+  },
+  {
+   "corp_no": "9010401006818",
+   "short": "関電工",
+   "aliases": [],
+   "former_names": [
+    "関東電気工事"
+   ],
+   "aliases_en": [],
+   "categories": [
+    "subcon"
+   ]
+  },
+  {
+   "corp_no": "1120001063033",
+   "short": "きんでん",
+   "aliases": [],
+   "former_names": [
+    "近畿電気工事"
+   ],
+   "aliases_en": [],
+   "categories": [
+    "subcon"
+   ]
+  },
+  {
+   "corp_no": "6290001001120",
+   "short": "クラフティア",
+   "aliases": [],
+   "former_names": [
+    "九電工"
+   ],
+   "aliases_en": [],
+   "categories": [
+    "subcon"
+   ]
+  },
+  {
+   "corp_no": "9240001006971",
+   "short": "中電工",
+   "aliases": [],
+   "former_names": [],
+   "aliases_en": [],
+   "categories": [
+    "subcon"
+   ]
+  },
+  {
+   "corp_no": "4370001006286",
+   "short": "ユアテック",
+   "aliases": [],
+   "former_names": [
+    "東北電気工事"
+   ],
+   "aliases_en": [],
+   "categories": [
+    "subcon"
+   ]
+  },
+  {
+   "corp_no": "8180001038758",
+   "short": "トーエネック",
+   "aliases": [],
+   "former_names": [
+    "東海電気工事"
+   ],
+   "aliases_en": [],
+   "categories": [
+    "subcon"
+   ]
+  },
+  {
+   "corp_no": "6010501016240",
+   "short": "日本電設工業",
+   "aliases": [
+    "日本電設"
+   ],
+   "former_names": [],
+   "aliases_en": [],
+   "categories": [
+    "subcon"
+   ]
+  },
+  {
+   "corp_no": "3010001008749",
+   "short": "高砂熱学",
+   "aliases": [
+    "高砂熱学工業"
+   ],
+   "former_names": [],
+   "aliases_en": [],
+   "categories": [
+    "subcon"
+   ]
+  },
+  {
+   "corp_no": "7011101011812",
+   "short": "大氣社",
+   "aliases": [
+    "大気社"
+   ],
+   "former_names": [],
+   "aliases_en": [],
+   "categories": [
+    "subcon"
+   ]
+  },
+  {
+   "corp_no": "2010001008683",
+   "short": "三機工業",
+   "aliases": [],
+   "former_names": [],
+   "aliases_en": [],
+   "categories": [
+    "subcon"
+   ]
+  },
+  {
+   "corp_no": "6120001045084",
+   "short": "ダイダン",
+   "aliases": [],
+   "former_names": [],
+   "aliases_en": [],
+   "categories": [
+    "subcon"
+   ]
+  },
+  {
+   "corp_no": "2010001062912",
+   "short": "新日本空調",
+   "aliases": [],
+   "former_names": [],
+   "aliases_en": [],
+   "categories": [
+    "subcon"
+   ]
+  },
+  {
+   "corp_no": "5010401000023",
+   "short": "朝日工業社",
+   "aliases": [],
+   "former_names": [],
+   "aliases_en": [],
+   "categories": [
+    "subcon"
+   ]
+  },
+  {
+   "corp_no": "9010401025405",
+   "short": "日比谷総合設備",
+   "aliases": [],
+   "former_names": [],
+   "aliases_en": [],
+   "categories": [
+    "subcon"
+   ]
+  },
+  {
+   "corp_no": "3011001031955",
+   "short": "エクシオ",
+   "aliases": [
+    "エクシオグループ"
+   ],
+   "former_names": [
+    "協和エクシオ"
+   ],
+   "aliases_en": [],
+   "categories": [
+    "telecom_construction"
+   ]
+  },
+  {
+   "corp_no": "3010701014889",
+   "short": "コムシス",
+   "aliases": [
+    "コムシスホールディングス",
+    "コムシスHD"
+   ],
+   "former_names": [],
+   "aliases_en": [],
+   "categories": [
+    "telecom_construction"
+   ]
+  },
+  {
+   "corp_no": "6010601040090",
+   "short": "ミライト・ワン",
+   "aliases": [
+    "ミライト"
+   ],
+   "former_names": [
+    "ミライト・ホールディングス"
+   ],
+   "aliases_en": [],
+   "categories": [
+    "telecom_construction"
+   ]
+  },
+  {
+   "corp_no": "3010001008732",
+   "short": "日揮HD",
+   "aliases": [
+    "日揮",
+    "日揮ホールディングス"
+   ],
+   "former_names": [],
+   "aliases_en": [
+    "JGC"
+   ],
+   "categories": [
+    "plant"
+   ]
+  },
+  {
+   "corp_no": "3020001018029",
+   "short": "千代田化工建設",
+   "aliases": [
+    "千代田化工"
+   ],
+   "former_names": [],
+   "aliases_en": [
+    "Chiyoda Corporation"
+   ],
+   "categories": [
+    "plant"
+   ]
+  },
+  {
+   "corp_no": "9010001024113",
+   "short": "東洋エンジ",
+   "aliases": [
+    "東洋エンジニアリング"
+   ],
+   "former_names": [],
+   "aliases_en": [
+    "Toyo Engineering"
+   ],
+   "categories": [
+    "plant"
+   ]
+  },
+  {
+   "corp_no": "2120001049015",
+   "short": "中外炉工業",
+   "aliases": [
+    "中外爐工業",
+    "中外炉"
+   ],
+   "former_names": [],
+   "aliases_en": [],
+   "categories": [
+    "plant"
+   ]
+  },
+  {
+   "corp_no": "3011101055078",
+   "short": "東亜建設工業",
+   "aliases": [
+    "東亜建設"
+   ],
+   "former_names": [],
+   "aliases_en": [],
+   "categories": [
+    "marine"
+   ]
+  },
+  {
+   "corp_no": "6290801012011",
+   "short": "若築建設",
+   "aliases": [
+    "若築"
+   ],
+   "former_names": [],
+   "aliases_en": [],
+   "categories": [
+    "marine"
+   ]
+  },
+  {
+   "corp_no": "7010401020201",
+   "short": "東亜道路",
+   "aliases": [
+    "東亜道路工業"
+   ],
+   "former_names": [],
+   "aliases_en": [],
+   "categories": [
+    "road"
+   ]
+  },
+  {
+   "corp_no": "1010401015438",
+   "short": "世紀東急",
+   "aliases": [
+    "世紀東急工業"
+   ],
+   "former_names": [],
+   "aliases_en": [],
+   "categories": [
+    "road"
+   ]
+  },
+  {
+   "corp_no": "8010001135778",
+   "short": "ショーボンド",
+   "aliases": [
+    "ショーボンドホールディングス",
+    "ショーボンドHD"
+   ],
+   "former_names": [],
+   "aliases_en": [],
+   "categories": [
+    "road"
+   ]
+  },
+  {
+   "corp_no": "6010701009184",
+   "short": "前田道路",
+   "aliases": [],
+   "former_names": [],
+   "aliases_en": [],
+   "categories": [
+    "road"
+   ],
+   "parent_name": "インフロニア・ホールディングス",
+   "note": "非上場のため決算データなし"
+  },
+  {
+   "corp_no": "4010001034835",
+   "short": "大成ロテック",
+   "aliases": [],
+   "former_names": [],
+   "aliases_en": [],
+   "categories": [
+    "road"
+   ],
+   "parent": "4011101011880",
+   "note": "大成建設の子会社（決算データなし）"
+  },
+  {
+   "corp_no": "1010001001805",
+   "short": "鹿島道路",
+   "aliases": [],
+   "former_names": [],
+   "aliases_en": [],
+   "categories": [
+    "road"
+   ],
+   "parent": "8010401006744",
+   "note": "鹿島建設の子会社（決算データなし）"
+  }
+ ],
+ "themes": [
+  {
+   "id": "super_general",
+   "name": "スーパーゼネコン",
+   "query_words": [
+    "スーパーゼネコン",
+    "スーゼネ",
+    "スパゼネ",
+    "大手ゼネコン",
+    "5大ゼネコン",
+    "五大ゼネコン"
+   ],
+   "news_regex": "スーパーゼネコン|大手ゼネコン|5大ゼネコン|大手5社",
+   "categories": [
+    "super_general"
+   ],
+   "sources": [],
+   "related": [
+    "general"
+   ]
+  },
+  {
+   "id": "general",
+   "name": "ゼネコン",
+   "query_words": [
+    "準大手",
+    "中堅ゼネコン",
+    "ゼネコン",
+    "マリコン",
+    "総合建設"
+   ],
+   "news_regex": "ゼネコン|総合建設|準大手|マリコン|道路舗装|舗装大手",
+   "categories": [
+    "semi_major_general",
+    "mid_general",
+    "marine",
+    "road"
+   ],
+   "sources": [],
+   "related": [
+    "super_general",
+    "public_works"
+   ]
+  },
+  {
+   "id": "house_maker",
+   "name": "ハウスメーカー・住宅",
+   "query_words": [
+    "ハウスメーカー",
+    "住宅メーカー",
+    "ハウメ",
+    "注文住宅",
+    "戸建",
+    "戸建て",
+    "住宅着工",
+    "分譲住宅",
+    "賃貸住宅"
+   ],
+   "news_regex": "ハウスメーカー|住宅メーカー|戸建|注文住宅|分譲住宅|賃貸住宅|住宅着工|新設住宅|ZEH|省エネ住宅|木造住宅|プレハブ|(?i:house ?builder|homebuild)",
+   "categories": [
+    "house_maker"
+   ],
+   "sources": [],
+   "related": [
+    "koumuten",
+    "environment"
+   ]
+  },
+  {
+   "id": "subcon",
+   "name": "サブコン・設備",
+   "query_words": [
+    "サブコン",
+    "設備工事",
+    "設備会社",
+    "空調",
+    "電気設備"
+   ],
+   "news_regex": "サブコン|設備工事|電気工事|空調|衛生設備|管工事|電気設備|通信建設|昇降機|エレベーター|HVAC|(?<![A-Za-z])MEP(?![A-Za-z])|(?i:subcontract)",
+   "categories": [
+    "subcon",
+    "telecom_construction"
+   ],
+   "sources": [],
+   "related": [
+    "plant"
+   ]
+  },
+  {
+   "id": "plant",
+   "name": "プラント",
+   "query_words": [
+    "プラント",
+    "エンジニアリング会社",
+    "データセンター",
+    "半導体工場",
+    "EPC"
+   ],
+   "news_regex": "プラント|エンジニアリング|LNG|発電所|製油所|化学工場|半導体工場|データセンター|(?<![A-Za-z])EPC(?![A-Za-z])|(?i:\\bplant\\b|refinery|data ?cent)",
+   "categories": [
+    "plant"
+   ],
+   "sources": [],
+   "related": [
+    "subcon",
+    "overseas"
+   ]
+  },
+  {
+   "id": "koumuten",
+   "name": "工務店・地域建設業",
+   "query_words": [
+    "工務店",
+    "地場ゼネコン",
+    "地域建設業",
+    "地場",
+    "中小建設",
+    "中小建設業",
+    "リフォーム",
+    "リノベ",
+    "リノベーション",
+    "ビルダー"
+   ],
+   "news_regex": "(?<!竹中)工務店|地場|地域建設|中小建設|ビルダー|リフォーム|リノベ|建設業協会",
+   "categories": [],
+   "sources": [],
+   "related": [
+    "house_maker",
+    "shokunin"
+   ]
+  },
+  {
+   "id": "shokunin",
+   "name": "職人・担い手",
+   "query_words": [
+    "職人",
+    "担い手",
+    "人手不足",
+    "人材不足",
+    "一人親方",
+    "技能者",
+    "技能労働者",
+    "外国人材",
+    "外国人労働者",
+    "特定技能",
+    "技能実習",
+    "働き方改革",
+    "2024年問題",
+    "労務単価",
+    "賃金",
+    "処遇",
+    "週休2日",
+    "CCUS",
+    "キャリアアップシステム",
+    "大工",
+    "左官",
+    "鳶",
+    "若手",
+    "採用",
+    "離職"
+   ],
+   "news_regex": "職人|技能者|技能労働|一人親方|大工|左官|鳶|とび|鉄筋工|型枠|担い手|人手不足|人材不足|外国人材|特定技能|技能実習|CCUS|キャリアアップシステム|処遇|賃金|労務単価|週休2日|4週8休|時間外労働|2024年問題|働き方改革|熱中症|労働災害|労災|墜落|(?i:labou?r shortage|workforce|craft ?worker|apprentice|\\bwages?\\b)",
+   "categories": [],
+   "sources": [],
+   "related": [
+    "koumuten",
+    "safety",
+    "policy"
+   ]
+  },
+  {
+   "id": "it_dx",
+   "name": "IT・DX",
+   "query_words": [
+    "DX",
+    "IT",
+    "デジタル",
+    "デジタル化",
+    "BIM",
+    "CIM",
+    "ICT",
+    "ICT施工",
+    "i-Construction",
+    "デジタルツイン",
+    "点群",
+    "施工管理アプリ",
+    "施工管理システム",
+    "SaaS",
+    "クラウド",
+    "電子契約",
+    "電子納品",
+    "IoT"
+   ],
+   "news_regex": "(?<![A-Za-z])DX(?![A-Za-z])|デジタル|BIM|CIM|ICT施工|i-Construction|クラウド|アプリ|SaaS|IoT|3次元|点群|デジタルツイン|遠隔|ウェアラブル|電子納品|電子契約|施工管理システム|(?i:software|digital|twin|cloud)",
+   "categories": [],
+   "sources": [],
+   "related": [
+    "ai"
+   ]
+  },
+  {
+   "id": "ai",
+   "name": "AI・ロボット・フィジカルAI",
+   "query_words": [
+    "フィジカルAI",
+    "生成AI",
+    "AI",
+    "人工知能",
+    "ロボット",
+    "ドローン",
+    "自動化",
+    "自動化施工",
+    "無人化",
+    "自律",
+    "自動運転",
+    "機械学習",
+    "LLM",
+    "ChatGPT",
+    "遠隔操作"
+   ],
+   "news_regex": "(?<![A-Za-z])AI(?![A-Za-z])|人工知能|生成AI|フィジカルAI|ロボット|自律|自動運転|自動化施工|無人化|ドローン|画像認識|機械学習|LLM|ChatGPT|(?i:robot|autonom|drone|machine learning|artificial intelligence)",
+   "categories": [],
+   "sources": [],
+   "related": [
+    "it_dx",
+    "shokunin"
+   ]
+  },
+  {
+   "id": "overseas",
+   "name": "海外",
+   "query_words": [
+    "海外",
+    "世界",
+    "外国",
+    "米国",
+    "アメリカ",
+    "欧州",
+    "ヨーロッパ",
+    "英国",
+    "中国",
+    "台湾",
+    "韓国",
+    "インド",
+    "東南アジア",
+    "ASEAN",
+    "ベトナム",
+    "豪州",
+    "オーストラリア",
+    "中東",
+    "アフリカ",
+    "グローバル",
+    "海外事業",
+    "海外展開"
+   ],
+   "news_regex": "海外|米国|アメリカ|欧州|英国|中国(?!地方|地整|整備|電力|経済|5県|ブロック|・四国|四国)|台湾|韓国|インド(?!ア)|東南アジア|ASEAN|ベトナム|(?<![ァ-ヶー])タイ(?![ァ-ヶー])|インドネシア|フィリピン|シンガポール|マレーシア|豪州|オーストラリア|中東|サウジ|UAE|アフリカ|国際協力|JICA|ODA",
+   "categories": [],
+   "sources": [
+    "enr",
+    "constructiondive",
+    "gcr",
+    "constructionnews"
+   ],
+   "related": [
+    "plant"
+   ]
+  },
+  {
+   "id": "bankruptcy",
+   "name": "倒産・業績悪化",
+   "query_words": [
+    "倒産",
+    "破産",
+    "民事再生",
+    "会社更生",
+    "経営破綻",
+    "休廃業",
+    "廃業",
+    "事業停止"
+   ],
+   "news_regex": "倒産|破産|民事再生|会社更生|経営破綻|負債|事業停止|特別清算|休廃業|(?i:bankrupt|insolven|chapter 11|into administration)",
+   "categories": [],
+   "sources": [],
+   "related": [
+    "koumuten",
+    "shokunin"
+   ]
+  },
+  {
+   "id": "public_works",
+   "name": "公共工事・入札",
+   "query_words": [
+    "公共工事",
+    "入札",
+    "落札",
+    "発注",
+    "総合評価",
+    "指名停止",
+    "談合",
+    "予定価格",
+    "PFI",
+    "PPP"
+   ],
+   "news_regex": "入札|落札|発注|公共工事|総合評価|指名停止|談合|予定価格|一般競争|プロポーザル|PFI|PPP|(?i:\\btender|\\bbids?\\b|contract award)",
+   "categories": [],
+   "sources": [],
+   "related": [
+    "policy",
+    "general"
+   ]
+  },
+  {
+   "id": "safety",
+   "name": "事故・安全",
+   "query_words": [
+    "事故",
+    "労災",
+    "労働災害",
+    "安全",
+    "死亡事故",
+    "崩落",
+    "倒壊",
+    "熱中症"
+   ],
+   "news_regex": "事故|死亡|崩落|倒壊|火災|安全|書類送検|是正勧告|(?i:collapse|fatal|safety)|OSHA",
+   "categories": [],
+   "sources": [],
+   "related": [
+    "shokunin"
+   ]
+  },
+  {
+   "id": "environment",
+   "name": "脱炭素・環境",
+   "query_words": [
+    "脱炭素",
+    "カーボンニュートラル",
+    "カーボン",
+    "CO2",
+    "ZEB",
+    "ZEH",
+    "GX",
+    "環境",
+    "再生可能エネルギー",
+    "再エネ",
+    "洋上風力",
+    "水素",
+    "木造化",
+    "CLT"
+   ],
+   "news_regex": "脱炭素|カーボン|CO2|ZEB|ZEH|再生可能|太陽光|洋上風力|水素|GX|環境配慮|木造化|CLT|(?i:carbon|net zero|timber)",
+   "categories": [],
+   "sources": [],
+   "related": [
+    "house_maker",
+    "plant"
+   ]
+  },
+  {
+   "id": "policy",
+   "name": "制度・行政",
+   "query_words": [
+    "建設業法",
+    "国交省",
+    "国土交通省",
+    "厚労省",
+    "品確法",
+    "担い手3法",
+    "制度",
+    "法改正",
+    "ガイドライン",
+    "予算"
+   ],
+   "news_regex": "国交省|国土交通省|厚労省|厚生労働省|建設業法|品確法|担い手3法|改正|法案|制度|ガイドライン|通知|告示|審議会|検討会|予算",
+   "categories": [],
+   "sources": [
+    "mlit",
+    "mhlw"
+   ],
+   "related": [
+    "public_works",
+    "shokunin"
+   ]
+  },
+  {
+   "id": "orders_results",
+   "name": "受注・業績",
+   "query_words": [
+    "受注",
+    "受注高",
+    "業績",
+    "M&A",
+    "買収",
+    "子会社化",
+    "資本業務提携",
+    "中期経営計画",
+    "中計",
+    "上方修正",
+    "下方修正"
+   ],
+   "news_regex": "受注|決算|業績|売上|営業利益|純利益|中期経営計画|M&A|買収|子会社化|資本業務提携|上方修正|下方修正|(?i:revenue|earnings|acqui|merger|backlog)",
+   "categories": [],
+   "sources": [],
+   "related": [
+    "bankruptcy"
+   ]
+  }
+ ],
+ "metrics": [
+  {
+   "id": "revenue",
+   "name": "売上高",
+   "unit": "円",
+   "words": [
+    "売上高",
+    "売上",
+    "売り上げ",
+    "売上収益",
+    "営業収益",
+    "完成工事高",
+    "完工高",
+    "収益",
+    "トップライン",
+    "売上規模"
+   ]
+  },
+  {
+   "id": "operating_income",
+   "name": "営業利益",
+   "unit": "円",
+   "words": [
+    "営業利益",
+    "営業益",
+    "営利",
+    "本業の利益",
+    "本業の儲け"
+   ]
+  },
+  {
+   "id": "ordinary_income",
+   "name": "経常利益",
+   "unit": "円",
+   "words": [
+    "経常利益",
+    "経常益",
+    "経常"
+   ]
+  },
+  {
+   "id": "net_income",
+   "name": "純利益",
+   "unit": "円",
+   "words": [
+    "純利益",
+    "当期純利益",
+    "最終利益",
+    "最終益",
+    "純益",
+    "最終損益"
+   ]
+  },
+  {
+   "id": "operating_margin",
+   "name": "営業利益率",
+   "unit": "率",
+   "derived": true,
+   "formula": "operating_income / revenue",
+   "words": [
+    "営業利益率",
+    "利益率",
+    "収益性",
+    "採算",
+    "粗利率"
+   ]
+  },
+  {
+   "id": "total_assets",
+   "name": "総資産",
+   "unit": "円",
+   "words": [
+    "総資産",
+    "資産規模"
+   ]
+  },
+  {
+   "id": "equity",
+   "name": "純資産",
+   "unit": "円",
+   "words": [
+    "純資産",
+    "自己資本"
+   ]
+  },
+  {
+   "id": "equity_ratio",
+   "name": "自己資本比率",
+   "unit": "率",
+   "words": [
+    "自己資本比率",
+    "財務の健全性",
+    "財務健全性"
+   ]
+  },
+  {
+   "id": "roe",
+   "name": "ROE",
+   "unit": "率",
+   "words": [
+    "ROE",
+    "自己資本利益率"
+   ]
+  },
+  {
+   "id": "ocf",
+   "name": "営業キャッシュフロー",
+   "unit": "円",
+   "words": [
+    "営業キャッシュフロー",
+    "営業CF",
+    "キャッシュフロー"
+   ]
+  },
+  {
+   "id": "capex",
+   "name": "設備投資",
+   "unit": "円",
+   "words": [
+    "設備投資",
+    "投資額"
+   ]
+  },
+  {
+   "id": "eps",
+   "name": "1株利益",
+   "unit": "円",
+   "words": [
+    "EPS",
+    "1株利益",
+    "一株利益",
+    "1株当たり利益"
+   ]
+  },
+  {
+   "id": "dps",
+   "name": "1株配当",
+   "unit": "円",
+   "words": [
+    "配当",
+    "1株配当",
+    "一株配当",
+    "増配",
+    "減配",
+    "株主還元"
+   ]
+  },
+  {
+   "id": "employees",
+   "name": "従業員数",
+   "unit": "人",
+   "words": [
+    "従業員数",
+    "従業員",
+    "社員数",
+    "人員",
+    "社員"
+   ]
+  },
+  {
+   "id": "orders",
+   "name": "受注高",
+   "unit": "円",
+   "available": false,
+   "words": [
+    "受注高",
+    "受注額",
+    "受注残",
+    "手持ち工事"
+   ]
+  }
+ ],
+ "concepts": [
+  {
+   "id": "results",
+   "name": "業績",
+   "words": [
+    "業績",
+    "決算",
+    "成績",
+    "数字",
+    "決算内容",
+    "好決算",
+    "決算発表"
+   ],
+   "metrics": [
+    "revenue",
+    "operating_income",
+    "ordinary_income",
+    "net_income"
+   ]
+  },
+  {
+   "id": "profitability",
+   "name": "収益性",
+   "words": [
+    "儲かって",
+    "儲け",
+    "もうけ"
+   ],
+   "metrics": [
+    "operating_margin",
+    "operating_income",
+    "roe"
+   ]
+  },
+  {
+   "id": "soundness",
+   "name": "財務の安全性",
+   "words": [
+    "財務",
+    "安全性",
+    "倒産リスク"
+   ],
+   "metrics": [
+    "equity_ratio",
+    "total_assets",
+    "ocf"
+   ]
+  },
+  {
+   "id": "returns",
+   "name": "株主還元",
+   "words": [
+    "株主還元策"
+   ],
+   "metrics": [
+    "dps",
+    "eps",
+    "roe"
+   ]
+  },
+  {
+   "id": "scale",
+   "name": "規模",
+   "words": [
+    "規模",
+    "大きさ"
+   ],
+   "metrics": [
+    "revenue",
+    "employees",
+    "total_assets"
+   ]
+  }
+ ],
+ "directions": [
+  {
+   "direction": "up",
+   "words": [
+    "良かった",
+    "よかった",
+    "良い",
+    "いい",
+    "好調",
+    "伸びた",
+    "伸びている",
+    "伸び",
+    "勝ち組",
+    "強い",
+    "稼いだ",
+    "好決算",
+    "最高益",
+    "過去最高"
+   ]
+  },
+  {
+   "direction": "up",
+   "metric": "operating_income",
+   "words": [
+    "増益",
+    "営業増益",
+    "上方修正"
+   ]
+  },
+  {
+   "direction": "up",
+   "metric": "revenue",
+   "words": [
+    "増収"
+   ]
+  },
+  {
+   "direction": "down",
+   "words": [
+    "悪かった",
+    "わるかった",
+    "悪い",
+    "不調",
+    "落ちた",
+    "悪化",
+    "苦戦",
+    "負け組",
+    "弱い",
+    "下方修正",
+    "赤字"
+   ]
+  },
+  {
+   "direction": "down",
+   "metric": "operating_income",
+   "words": [
+    "減益",
+    "営業減益"
+   ]
+  },
+  {
+   "direction": "down",
+   "metric": "revenue",
+   "words": [
+    "減収"
+   ]
+  }
+ ],
+ "periods": {
+  "fiscal_year_start_month": 4,
+  "types": [
+   {
+    "id": "FY",
+    "name": "通期",
+    "words": [
+     "通期",
+     "本決算",
+     "年度決算",
+     "期末決算",
+     "通期決算",
+     "年間",
+     "有報",
+     "有価証券報告書",
+     "本決"
+    ]
+   },
+   {
+    "id": "P6",
+    "name": "中間期",
+    "words": [
+     "中間期",
+     "中間決算",
+     "中間",
+     "上期",
+     "上半期",
+     "第2四半期",
+     "第二四半期",
+     "2Q",
+     "Q2",
+     "H1",
+     "半期",
+     "上期決算"
+    ]
+   },
+   {
+    "id": "P3",
+    "name": "第1四半期",
+    "words": [
+     "第1四半期",
+     "第一四半期",
+     "1Q",
+     "Q1"
+    ]
+   },
+   {
+    "id": "P9",
+    "name": "第3四半期",
+    "words": [
+     "第3四半期",
+     "第三四半期",
+     "3Q",
+     "Q3"
+    ]
+   }
+  ],
+  "eras": [
+   {
+    "name": "令和",
+    "offset": 2018
+   },
+   {
+    "name": "平成",
+    "offset": 1988
+   },
+   {
+    "name": "昭和",
+    "offset": 1925
+   }
+  ],
+  "relative": [
+   {
+    "id": "latest",
+    "words": [
+     "最新",
+     "直近",
+     "足元",
+     "今回"
+    ]
+   },
+   {
+    "id": "current_fy",
+    "words": [
+     "今期",
+     "今年度",
+     "当期",
+     "本年度"
+    ]
+   },
+   {
+    "id": "previous_fy",
+    "words": [
+     "前期",
+     "昨年度",
+     "前年度",
+     "去年度"
+    ]
+   }
+  ]
+ },
+ "places": {
+  "prefectures": [
+   {
+    "name": "北海道",
+    "short": "北海道"
+   },
+   {
+    "name": "青森県",
+    "short": "青森"
+   },
+   {
+    "name": "岩手県",
+    "short": "岩手"
+   },
+   {
+    "name": "宮城県",
+    "short": "宮城"
+   },
+   {
+    "name": "秋田県",
+    "short": "秋田"
+   },
+   {
+    "name": "山形県",
+    "short": "山形"
+   },
+   {
+    "name": "福島県",
+    "short": "福島"
+   },
+   {
+    "name": "茨城県",
+    "short": "茨城"
+   },
+   {
+    "name": "栃木県",
+    "short": "栃木"
+   },
+   {
+    "name": "群馬県",
+    "short": "群馬"
+   },
+   {
+    "name": "埼玉県",
+    "short": "埼玉"
+   },
+   {
+    "name": "千葉県",
+    "short": "千葉"
+   },
+   {
+    "name": "東京都",
+    "short": "東京"
+   },
+   {
+    "name": "神奈川県",
+    "short": "神奈川"
+   },
+   {
+    "name": "新潟県",
+    "short": "新潟"
+   },
+   {
+    "name": "富山県",
+    "short": "富山"
+   },
+   {
+    "name": "石川県",
+    "short": "石川"
+   },
+   {
+    "name": "福井県",
+    "short": "福井"
+   },
+   {
+    "name": "山梨県",
+    "short": "山梨"
+   },
+   {
+    "name": "長野県",
+    "short": "長野"
+   },
+   {
+    "name": "岐阜県",
+    "short": "岐阜"
+   },
+   {
+    "name": "静岡県",
+    "short": "静岡"
+   },
+   {
+    "name": "愛知県",
+    "short": "愛知"
+   },
+   {
+    "name": "三重県",
+    "short": "三重"
+   },
+   {
+    "name": "滋賀県",
+    "short": "滋賀"
+   },
+   {
+    "name": "京都府",
+    "short": "京都"
+   },
+   {
+    "name": "大阪府",
+    "short": "大阪"
+   },
+   {
+    "name": "兵庫県",
+    "short": "兵庫"
+   },
+   {
+    "name": "奈良県",
+    "short": "奈良"
+   },
+   {
+    "name": "和歌山県",
+    "short": "和歌山"
+   },
+   {
+    "name": "鳥取県",
+    "short": "鳥取"
+   },
+   {
+    "name": "島根県",
+    "short": "島根"
+   },
+   {
+    "name": "岡山県",
+    "short": "岡山"
+   },
+   {
+    "name": "広島県",
+    "short": "広島"
+   },
+   {
+    "name": "山口県",
+    "short": "山口"
+   },
+   {
+    "name": "徳島県",
+    "short": "徳島"
+   },
+   {
+    "name": "香川県",
+    "short": "香川"
+   },
+   {
+    "name": "愛媛県",
+    "short": "愛媛"
+   },
+   {
+    "name": "高知県",
+    "short": "高知"
+   },
+   {
+    "name": "福岡県",
+    "short": "福岡"
+   },
+   {
+    "name": "佐賀県",
+    "short": "佐賀"
+   },
+   {
+    "name": "長崎県",
+    "short": "長崎"
+   },
+   {
+    "name": "熊本県",
+    "short": "熊本"
+   },
+   {
+    "name": "大分県",
+    "short": "大分"
+   },
+   {
+    "name": "宮崎県",
+    "short": "宮崎"
+   },
+   {
+    "name": "鹿児島県",
+    "short": "鹿児島"
+   },
+   {
+    "name": "沖縄県",
+    "short": "沖縄"
+   }
+  ],
+  "regions": [
+   {
+    "id": "hokkaido_tohoku",
+    "name": "北海道・東北",
+    "words": [
+     "北海道・東北",
+     "北日本"
+    ],
+    "prefectures": [
+     "北海道",
+     "青森県",
+     "岩手県",
+     "宮城県",
+     "秋田県",
+     "山形県",
+     "福島県"
+    ]
+   },
+   {
+    "id": "tohoku",
+    "name": "東北",
+    "words": [
+     "東北",
+     "東北地方",
+     "東北6県"
+    ],
+    "prefectures": [
+     "青森県",
+     "岩手県",
+     "宮城県",
+     "秋田県",
+     "山形県",
+     "福島県"
+    ]
+   },
+   {
+    "id": "kanto",
+    "name": "関東",
+    "words": [
+     "関東",
+     "関東地方",
+     "関東圏"
+    ],
+    "prefectures": [
+     "茨城県",
+     "栃木県",
+     "群馬県",
+     "埼玉県",
+     "千葉県",
+     "東京都",
+     "神奈川県"
+    ]
+   },
+   {
+    "id": "shutoken",
+    "name": "首都圏",
+    "words": [
+     "首都圏",
+     "一都三県",
+     "1都3県",
+     "東京圏"
+    ],
+    "prefectures": [
+     "埼玉県",
+     "千葉県",
+     "東京都",
+     "神奈川県"
+    ]
+   },
+   {
+    "id": "koshinetsu",
+    "name": "甲信越",
+    "words": [
+     "甲信越"
+    ],
+    "prefectures": [
+     "新潟県",
+     "山梨県",
+     "長野県"
+    ]
+   },
+   {
+    "id": "hokuriku",
+    "name": "北陸",
+    "words": [
+     "北陸",
+     "北陸地方"
+    ],
+    "prefectures": [
+     "富山県",
+     "石川県",
+     "福井県"
+    ]
+   },
+   {
+    "id": "chubu",
+    "name": "中部",
+    "words": [
+     "中部",
+     "中部地方"
+    ],
+    "prefectures": [
+     "新潟県",
+     "富山県",
+     "石川県",
+     "福井県",
+     "山梨県",
+     "長野県",
+     "岐阜県",
+     "静岡県",
+     "愛知県"
+    ]
+   },
+   {
+    "id": "tokai",
+    "name": "東海",
+    "words": [
+     "東海",
+     "東海地方",
+     "中京",
+     "中京圏"
+    ],
+    "prefectures": [
+     "岐阜県",
+     "静岡県",
+     "愛知県",
+     "三重県"
+    ]
+   },
+   {
+    "id": "kinki",
+    "name": "関西",
+    "words": [
+     "関西",
+     "近畿",
+     "関西圏",
+     "近畿地方",
+     "関西地方"
+    ],
+    "prefectures": [
+     "滋賀県",
+     "京都府",
+     "大阪府",
+     "兵庫県",
+     "奈良県",
+     "和歌山県"
+    ]
+   },
+   {
+    "id": "chugoku",
+    "name": "中国地方",
+    "words": [
+     "中国地方",
+     "山陽",
+     "山陰"
+    ],
+    "prefectures": [
+     "鳥取県",
+     "島根県",
+     "岡山県",
+     "広島県",
+     "山口県"
+    ]
+   },
+   {
+    "id": "shikoku",
+    "name": "四国",
+    "words": [
+     "四国",
+     "四国地方"
+    ],
+    "prefectures": [
+     "徳島県",
+     "香川県",
+     "愛媛県",
+     "高知県"
+    ]
+   },
+   {
+    "id": "chugoku_shikoku",
+    "name": "中国・四国",
+    "words": [
+     "中国・四国",
+     "中四国"
+    ],
+    "prefectures": [
+     "鳥取県",
+     "島根県",
+     "岡山県",
+     "広島県",
+     "山口県",
+     "徳島県",
+     "香川県",
+     "愛媛県",
+     "高知県"
+    ]
+   },
+   {
+    "id": "kyushu",
+    "name": "九州",
+    "words": [
+     "九州",
+     "九州地方"
+    ],
+    "prefectures": [
+     "福岡県",
+     "佐賀県",
+     "長崎県",
+     "熊本県",
+     "大分県",
+     "宮崎県",
+     "鹿児島県"
+    ]
+   },
+   {
+    "id": "kyushu_okinawa",
+    "name": "九州・沖縄",
+    "words": [
+     "九州・沖縄",
+     "九州沖縄"
+    ],
+    "prefectures": [
+     "福岡県",
+     "佐賀県",
+     "長崎県",
+     "熊本県",
+     "大分県",
+     "宮崎県",
+     "鹿児島県",
+     "沖縄県"
+    ]
+   }
+  ]
+ },
+ "trades": [
+  {
+   "code": 1,
+   "abbr": "土",
+   "name": "土木工事業",
+   "words": [
+    "土木工事",
+    "土木一式",
+    "土木会社",
+    "土木業者",
+    "土木建設"
+   ]
+  },
+  {
+   "code": 2,
+   "abbr": "建",
+   "name": "建築工事業",
+   "words": [
+    "建築工事",
+    "建築一式",
+    "建築会社",
+    "建築業者"
+   ]
+  },
+  {
+   "code": 3,
+   "abbr": "大",
+   "name": "大工工事業",
+   "craft": "大工",
+   "words": [
+    "大工工事",
+    "木工事",
+    "大工さん"
+   ]
+  },
+  {
+   "code": 4,
+   "abbr": "左",
+   "name": "左官工事業",
+   "craft": "左官",
+   "words": [
+    "左官工事",
+    "左官業"
+   ]
+  },
+  {
+   "code": 5,
+   "abbr": "と",
+   "name": "とび・土工工事業",
+   "craft": "とび職",
+   "words": [
+    "とび・土工",
+    "とび土工",
+    "とび工事",
+    "鳶工事",
+    "足場工事",
+    "足場",
+    "土工工事",
+    "くい打ち",
+    "杭工事"
+   ]
+  },
+  {
+   "code": 6,
+   "abbr": "石",
+   "name": "石工事業",
+   "craft": "石工",
+   "words": [
+    "石工事"
+   ]
+  },
+  {
+   "code": 7,
+   "abbr": "屋",
+   "name": "屋根工事業",
+   "craft": "屋根職人",
+   "words": [
+    "屋根工事",
+    "屋根屋",
+    "瓦工事"
+   ]
+  },
+  {
+   "code": 8,
+   "abbr": "電",
+   "name": "電気工事業",
+   "craft": "電気工事士",
+   "words": [
+    "電気工事",
+    "電気設備工事",
+    "電気屋"
+   ]
+  },
+  {
+   "code": 9,
+   "abbr": "管",
+   "name": "管工事業",
+   "craft": "配管工",
+   "words": [
+    "管工事",
+    "配管工事",
+    "配管",
+    "空調工事",
+    "給排水",
+    "衛生設備工事",
+    "水道工事",
+    "冷暖房工事"
+   ]
+  },
+  {
+   "code": 10,
+   "abbr": "タ",
+   "name": "タイル・れんが・ブロック工事業",
+   "words": [
+    "タイル工事",
+    "れんが工事",
+    "ブロック工事",
+    "タイル・れんが・ブロック"
+   ]
+  },
+  {
+   "code": 11,
+   "abbr": "鋼",
+   "name": "鋼構造物工事業",
+   "craft": "鉄骨鳶",
+   "words": [
+    "鋼構造物",
+    "鉄骨工事",
+    "鉄骨",
+    "橋梁工事"
+   ]
+  },
+  {
+   "code": 12,
+   "abbr": "筋",
+   "name": "鉄筋工事業",
+   "craft": "鉄筋工",
+   "words": [
+    "鉄筋工事",
+    "鉄筋"
+   ]
+  },
+  {
+   "code": 13,
+   "abbr": "舗",
+   "name": "舗装工事業",
+   "words": [
+    "舗装工事",
+    "舗装",
+    "アスファルト工事",
+    "道路舗装"
+   ]
+  },
+  {
+   "code": 14,
+   "abbr": "しゅ",
+   "name": "しゅんせつ工事業",
+   "words": [
+    "しゅんせつ",
+    "浚渫"
+   ]
+  },
+  {
+   "code": 15,
+   "abbr": "板",
+   "name": "板金工事業",
+   "craft": "板金工",
+   "words": [
+    "板金工事",
+    "板金"
+   ]
+  },
+  {
+   "code": 16,
+   "abbr": "ガ",
+   "name": "ガラス工事業",
+   "words": [
+    "ガラス工事"
+   ]
+  },
+  {
+   "code": 17,
+   "abbr": "塗",
+   "name": "塗装工事業",
+   "craft": "塗装工",
+   "words": [
+    "塗装工事",
+    "塗装",
+    "外壁塗装",
+    "ペンキ",
+    "塗装屋"
+   ]
+  },
+  {
+   "code": 18,
+   "abbr": "防",
+   "name": "防水工事業",
+   "words": [
+    "防水工事",
+    "防水"
+   ]
+  },
+  {
+   "code": 19,
+   "abbr": "内",
+   "name": "内装仕上工事業",
+   "craft": "内装工",
+   "words": [
+    "内装仕上",
+    "内装工事",
+    "内装",
+    "クロス工事",
+    "床工事"
+   ]
+  },
+  {
+   "code": 20,
+   "abbr": "機",
+   "name": "機械器具設置工事業",
+   "words": [
+    "機械器具設置",
+    "機械設置"
+   ]
+  },
+  {
+   "code": 21,
+   "abbr": "絶",
+   "name": "熱絶縁工事業",
+   "craft": "保温工",
+   "words": [
+    "熱絶縁",
+    "保温工事",
+    "断熱工事"
+   ]
+  },
+  {
+   "code": 22,
+   "abbr": "通",
+   "name": "電気通信工事業",
+   "words": [
+    "電気通信工事",
+    "通信工事",
+    "LAN工事"
+   ]
+  },
+  {
+   "code": 23,
+   "abbr": "園",
+   "name": "造園工事業",
+   "craft": "庭師",
+   "words": [
+    "造園工事",
+    "造園",
+    "植木屋",
+    "庭師"
+   ]
+  },
+  {
+   "code": 24,
+   "abbr": "井",
+   "name": "さく井工事業",
+   "words": [
+    "さく井",
+    "井戸工事",
+    "井戸掘り"
+   ]
+  },
+  {
+   "code": 25,
+   "abbr": "具",
+   "name": "建具工事業",
+   "words": [
+    "建具工事",
+    "建具",
+    "サッシ工事"
+   ]
+  },
+  {
+   "code": 26,
+   "abbr": "水",
+   "name": "水道施設工事業",
+   "words": [
+    "水道施設",
+    "上下水道工事",
+    "上水道工事",
+    "下水道工事"
+   ]
+  },
+  {
+   "code": 27,
+   "abbr": "消",
+   "name": "消防施設工事業",
+   "words": [
+    "消防施設",
+    "消防設備",
+    "消防設備工事",
+    "スプリンクラー"
+   ]
+  },
+  {
+   "code": 28,
+   "abbr": "清",
+   "name": "清掃施設工事業",
+   "words": [
+    "清掃施設",
+    "ごみ処理施設"
+   ]
+  },
+  {
+   "code": 29,
+   "abbr": "解",
+   "name": "解体工事業",
+   "words": [
+    "解体工事",
+    "解体",
+    "解体業",
+    "解体屋"
+   ]
+  }
+ ],
+ "intents": [
+  {
+   "id": "compare",
+   "name": "比較",
+   "words": [
+    "比較",
+    "比べ",
+    "くらべ",
+    "比べて",
+    "VS",
+    "ランキング",
+    "順位",
+    "並べて",
+    "対決",
+    "どっち",
+    "どちら"
+   ]
+  },
+  {
+   "id": "financials",
+   "name": "決算・業績",
+   "words": [
+    "決算",
+    "業績",
+    "数字",
+    "売上",
+    "利益",
+    "増益",
+    "減益",
+    "増収",
+    "減収",
+    "中間",
+    "通期",
+    "四半期",
+    "決算期"
+   ]
+  },
+  {
+   "id": "news",
+   "name": "ニュース",
+   "words": [
+    "ニュース",
+    "記事",
+    "動向",
+    "最新",
+    "最近",
+    "トレンド",
+    "話題",
+    "報道"
+   ]
+  },
+  {
+   "id": "press",
+   "name": "プレスリリース",
+   "words": [
+    "プレスリリース",
+    "ニュースリリース",
+    "リリース",
+    "発表",
+    "お知らせ"
+   ]
+  },
+  {
+   "id": "officers",
+   "name": "役員",
+   "words": [
+    "役員",
+    "社長",
+    "会長",
+    "取締役",
+    "経営陣",
+    "役員人事",
+    "執行役員",
+    "人事",
+    "トップ交代"
+   ]
+  },
+  {
+   "id": "license",
+   "name": "建設業許可",
+   "words": [
+    "建設業許可",
+    "許可業者",
+    "許可",
+    "特定建設業",
+    "一般建設業",
+    "業種"
+   ]
+  },
+  {
+   "id": "history",
+   "name": "沿革",
+   "words": [
+    "沿革",
+    "歴史",
+    "創業",
+    "設立"
+   ]
+  },
+  {
+   "id": "list",
+   "name": "一覧",
+   "words": [
+    "一覧",
+    "リスト",
+    "業者",
+    "会社一覧",
+    "どこがある",
+    "探して"
+   ]
+  },
+  {
+   "id": "deep_dive",
+   "name": "深掘り",
+   "words": [
+    "深掘り",
+    "深堀り",
+    "深掘",
+    "詳しく",
+    "分析",
+    "解説",
+    "なぜ",
+    "理由",
+    "背景",
+    "要因"
+   ]
+  }
+ ],
+ "filler": [
+  "したい",
+  "しりたい",
+  "知りたい",
+  "教えて",
+  "おしえて",
+  "ください",
+  "下さい",
+  "について",
+  "に関する",
+  "に関して",
+  "の件",
+  "です",
+  "ます",
+  "でした",
+  "どうだった",
+  "どう",
+  "どんな",
+  "どこ",
+  "なに",
+  "何",
+  "取り組み",
+  "取組み",
+  "取組",
+  "状況",
+  "情報",
+  "関連",
+  "事例",
+  "とは",
+  "会社",
+  "企業",
+  "業者",
+  "各社",
+  "業界",
+  "建設業界",
+  "まとめ",
+  "見たい",
+  "みたい",
+  "出して",
+  "調べて",
+  "から",
+  "まで",
+  "より",
+  "って",
+  "には",
+  "では",
+  "での",
+  "ある",
+  "いる",
+  "良さそう",
+  "and",
+  "or"
+ ],
+ "particles": [
+  "の",
+  "が",
+  "を",
+  "は",
+  "に",
+  "で",
+  "と",
+  "や",
+  "も",
+  "へ",
+  "な"
+ ]
+}

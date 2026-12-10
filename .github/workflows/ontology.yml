@@ -1,0 +1,31 @@
+name: オントロジーの確認
+
+# ontology/*.yaml（会社・業界区分・テーマ・指標・期間・地域・業種・言い回しの辞書）を直したら、
+# 組み立て直した結果がコミットされているか・法人番号や参照に誤りが無いか・質問の読み方の答え合わせが通るかを確かめる。
+on:
+  push:
+    branches: [main]
+    paths: ["ontology/**", "scripts/ontology.py", "public/ontology.js", "tests/**", "public/data/ontology.json", "public/data/groups.json", "scripts/news_themes.json", ".github/workflows/ontology.yml"]
+  pull_request:
+    paths: ["ontology/**", "scripts/ontology.py", "public/ontology.js", "tests/**", "public/data/ontology.json", "public/data/groups.json", "scripts/news_themes.json", ".github/workflows/ontology.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: pip install --quiet pyyaml "duckdb>=1.1"
+      - name: 辞書の確かめ（法人番号・参照切れ・別名の衝突・作ったファイルが最新か）
+        run: python scripts/ontology.py check
+      - name: 質問の読み方の答え合わせ（ontology/tests.yaml）
+        run: python scripts/ontology.py test
