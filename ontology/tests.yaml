@@ -56,3 +56,9 @@ cases:
     expect: {prefs: [大阪府], trades: [塗]}
   - q: 前期のスーパーゼネコンの自己資本比率
     expect: {categories: [super_general], period: {fiscalYear: 2025}, sortMetric: equity_ratio}
+  - q: 大成建設の子会社
+    expect: {companies: [大成建設], intents: [affiliates], rest: []}
+  - q: 大和ハウス セグメント推移
+    expect: {companies: [大和ハウス], intents: [segments], rest: []}
+  - q: 清水建設の役員の変遷
+    expect: {companies: [清水建設], intents: [officer_changes], rest: []}

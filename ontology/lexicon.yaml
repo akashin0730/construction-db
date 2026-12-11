@@ -11,6 +11,9 @@ intents:
   - {id: officers, name: 役員, words: [役員, 社長, 会長, 取締役, 経営陣, 役員人事, 執行役員, 人事, トップ交代]}
   - {id: license, name: 建設業許可, words: [建設業許可, 許可業者, 許可, 特定建設業, 一般建設業, 業種]}
   - {id: history, name: 沿革, words: [沿革, 歴史, 創業, 設立]}
+  - {id: affiliates, name: 関係会社, words: [関係会社, 子会社, 連結子会社, グループ会社, 関連会社, 親会社, グループ企業]}
+  - {id: segments, name: セグメント, words: [セグメント, セグメント推移, 事業別, 事業構成, 部門別, 事業セグメント]}
+  - {id: officer_changes, name: 役員の変遷, words: [役員の変遷, 役員交代, 新任, 退任, 役員異動]}
   - {id: list, name: 一覧, words: [一覧, リスト, 業者, 会社一覧, どこがある, 探して]}
   - {id: deep_dive, name: 深掘り, words: [深掘り, 深堀り, 深掘, 詳しく, 分析, 解説, なぜ, 理由, 背景, 要因]}
 
