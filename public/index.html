@@ -6,31 +6,58 @@
 <title>建設業DB 検索</title>
 <meta name="description" content="日本の建設業について質問できる検索窓（業界比較・会社の決算・深掘り）">
 <meta name="color-scheme" content="light">
-<meta name="theme-color" content="#f59e0b">
+<meta name="theme-color" content="#ffffff">
 <link rel="stylesheet" href="style.css?v=__V__">
 </head>
 <body>
 <main id="app" class="home">
-  <header>
-    <h1><a href="./"><span class="logo">建</span>建設業DB</a></h1>
-    <p class="tagline">建設業のことを、なんでも聞いてください</p>
-    <form id="search" role="search" autocomplete="off">
-      <input id="q" type="search" name="q" enterkeyhint="search" placeholder="例：スーゼネ比較、積水ハウスのDX取り組み" aria-label="質問や社名">
-      <button type="submit" aria-label="検索">検索</button>
-    </form>
-    <div class="examples" aria-label="入力の例">
-      <button type="button">スーゼネ比較</button>
-      <button type="button">ハウスメーカー比較</button>
-      <button type="button">サブコン比較</button>
-      <button type="button">積水ハウスのDX取り組み</button>
-      <button type="button">26年9月のゼネコン決算</button>
-      <button type="button">鹿島 大林 比較</button>
-      <button type="button">職人 人手不足 ニュース</button>
-      <button type="button">大阪 塗装</button>
+  <header class="top">
+    <div class="top-inner">
+      <h1 class="brand"><a href="./" aria-label="建設業DB トップへ"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="brand-name">建設業<b>DB</b></span></a></h1>
+      <p class="tagline"><span>決算・許可・役員・ニュースまで。</span><span>日本の建設業を、ひとつの検索窓で。</span></p>
+      <form id="search" role="search" autocomplete="off">
+        <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input id="q" type="search" name="q" enterkeyhint="search" placeholder="会社名、業界、決算期、地域×業種、テーマで質問" aria-label="質問や社名">
+        <kbd class="kbd" aria-hidden="true">/</kbd>
+        <button type="submit" aria-label="検索"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </form>
+    </div>
+  </header>
+  <div class="intro">
+    <ul id="kpis" class="kpis" aria-label="収録データ"></ul>
+    <div class="examples" aria-label="質問の例">
+      <section class="ex">
+        <h2><span class="ex-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>決算を比べる</h2>
+        <p>有報・半期報告書から、業界区分ごとに前年同期比で並べます。</p>
+        <button type="button">スーパーゼネコンの営業利益率ランキング</button>
+        <button type="button">26年9月中間期 準大手ゼネコンの決算</button>
+        <button type="button">大和ハウスと積水ハウスの純利益</button>
+      </section>
+      <section class="ex">
+        <h2><span class="ex-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 9h3a2 2 0 0 1 2 2v10M8 7h4M8 11h4M8 15h4M2 21h20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>企業を深掘りする</h2>
+        <p>役員の新任・退任、関係会社、沿革、セグメント、プレスリリース。</p>
+        <button type="button">清水建設の役員の変遷</button>
+        <button type="button">大林組のプレスリリース</button>
+        <button type="button">鹿島 大林 比較</button>
+      </section>
+      <section class="ex">
+        <h2><span class="ex-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>許可業者を探す</h2>
+        <p>建設業許可29業種 × 都道府県・地方で、所在地と許可から絞り込み。</p>
+        <button type="button">首都圏の電気工事会社</button>
+        <button type="button">大阪府の解体工事業者</button>
+        <button type="button">関西のサブコン決算</button>
+      </section>
+      <section class="ex">
+        <h2><span class="ex-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h13v16H6a2 2 0 0 1-2-2zM17 8h3v10a2 2 0 0 1-2 2M8 8h5M8 12h5M8 16h3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>業界の動きを追う</h2>
+        <p>業界紙・官公庁・海外メディアの見出しを、テーマで横断。</p>
+        <button type="button">フィジカルAI</button>
+        <button type="button">職人の人手不足</button>
+        <button type="button">海外の建設ロボット</button>
+      </section>
     </div>
     <p id="loadnote" class="loadnote"></p>
-    <p id="status" class="status"></p>
-  </header>
+  </div>
+  <p id="status" class="status"></p>
   <section id="results" aria-live="polite"></section>
   <button id="more" type="button" hidden>もっと見る</button>
 </main>
