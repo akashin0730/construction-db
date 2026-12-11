@@ -1,19 +1,19 @@
 {
- "built_at": "2026-12-10T19:57:42+09:00",
- "companies_total": 5865015,
- "companies_active": 5066586,
- "construction_official": 404994,
- "construction_inferred": 344626,
+ "built_at": "2026-12-11T20:56:12+09:00",
+ "companies_total": 5865492,
+ "companies_active": 5066753,
+ "construction_official": 404995,
+ "construction_inferred": 344615,
  "financial_rows": 807054,
  "licenses_current": 483416,
  "licenses_individual": 69162,
- "licenses_matched": 405150,
- "licenses_with_detail": 2300,
- "construction_total": 612035,
+ "licenses_matched": 405151,
+ "licenses_with_detail": 6300,
+ "construction_total": 612031,
  "sources": [
   {
    "source": "company-analysis",
-   "last_ok": "2026-12-10 19:57:12"
+   "last_ok": "2026-12-11 20:55:42"
   },
   {
    "source": "edinet_codelist_20261209",
@@ -24,8 +24,24 @@
    "last_ok": "2026-12-10 19:49:34"
   },
   {
+   "source": "edinet_codelist_20261211",
+   "last_ok": "2026-12-11 20:48:14"
+  },
+  {
+   "source": "edinet_documents",
+   "last_ok": "2026-12-11 08:24:10"
+  },
+  {
+   "source": "edinet_yuho_parse",
+   "last_ok": "2026-12-11 08:26:01"
+  },
+  {
+   "source": "edinet_yuho_xbrl",
+   "last_ok": "2026-12-11 08:24:15"
+  },
+  {
    "source": "mlit_etsuran_detail",
-   "last_ok": "2026-12-10 05:15:20"
+   "last_ok": "2026-12-11 19:37:57"
   },
   {
    "source": "mlit_etsuran_list",
@@ -33,7 +49,7 @@
   },
   {
    "source": "mlit_etsuran_match",
-   "last_ok": "2026-12-10 05:16:21"
+   "last_ok": "2026-12-11 19:38:37"
   },
   {
    "source": "nta_sabun_20261209",
@@ -44,8 +60,168 @@
    "last_ok": "2026-12-10 19:49:27"
   },
   {
+   "source": "nta_sabun_20261211",
+   "last_ok": "2026-12-11 20:48:07"
+  },
+  {
    "source": "nta_zenken_20261209",
    "last_ok": "2026-12-09 20:39:22"
+  },
+  {
+   "source": "press:prtimes",
+   "last_ok": "2026-12-11 20:24:46"
+  },
+  {
+   "source": "press:site:adhzm",
+   "last_ok": "2026-12-11 20:06:30"
+  },
+  {
+   "source": "press:site:chiyoda",
+   "last_ok": "2026-12-11 20:09:36"
+  },
+  {
+   "source": "press:site:chudenko",
+   "last_ok": "2026-12-11 20:08:47"
+  },
+  {
+   "source": "press:site:comsys",
+   "last_ok": "2026-12-11 20:09:14"
+  },
+  {
+   "source": "press:site:daidan",
+   "last_ok": "2026-12-11 20:08:26"
+  },
+  {
+   "source": "press:site:daiwahouse",
+   "last_ok": "2026-12-11 20:06:58"
+  },
+  {
+   "source": "press:site:exeo",
+   "last_ok": "2026-12-11 20:09:09"
+  },
+  {
+   "source": "press:site:haseko",
+   "last_ok": "2026-12-11 20:06:00"
+  },
+  {
+   "source": "press:site:hibiya",
+   "last_ok": "2026-12-11 20:08:40"
+  },
+  {
+   "source": "press:site:ichijo",
+   "last_ok": "2026-12-11 20:07:08"
+  },
+  {
+   "source": "press:site:infroneer",
+   "last_ok": "2026-12-11 20:06:44"
+  },
+  {
+   "source": "press:site:jgc",
+   "last_ok": "2026-12-11 20:09:28"
+  },
+  {
+   "source": "press:site:kumagai",
+   "last_ok": "2026-12-11 20:06:21"
+  },
+  {
+   "source": "press:site:maeda",
+   "last_ok": "2026-12-11 20:06:41"
+  },
+  {
+   "source": "press:site:mirait",
+   "last_ok": "2026-12-11 20:09:20"
+  },
+  {
+   "source": "press:site:mitsuihome",
+   "last_ok": "2026-12-11 20:08:03"
+  },
+  {
+   "source": "press:site:nishimatsu",
+   "last_ok": "2026-12-11 20:06:16"
+  },
+  {
+   "source": "press:site:obayashi",
+   "last_ok": "2026-12-11 20:05:17"
+  },
+  {
+   "source": "press:site:panahome",
+   "last_ok": "2026-12-11 20:07:18"
+  },
+  {
+   "source": "press:site:penta",
+   "last_ok": "2026-12-11 20:06:09"
+  },
+  {
+   "source": "press:site:sanki",
+   "last_ok": "2026-12-11 20:08:25"
+  },
+  {
+   "source": "press:site:sfc",
+   "last_ok": "2026-12-11 20:07:03"
+  },
+  {
+   "source": "press:site:shimz",
+   "last_ok": "2026-12-11 20:05:41"
+  },
+  {
+   "source": "press:site:snk",
+   "last_ok": "2026-12-11 20:08:31"
+  },
+  {
+   "source": "press:site:taikisha",
+   "last_ok": "2026-12-11 20:08:21"
+  },
+  {
+   "source": "press:site:taisei",
+   "last_ok": "2026-12-11 20:05:27"
+  },
+  {
+   "source": "press:site:takenaka",
+   "last_ok": "2026-12-11 20:05:54"
+  },
+  {
+   "source": "press:site:tamahome",
+   "last_ok": "2026-12-11 20:07:37"
+  },
+  {
+   "source": "press:site:tekken",
+   "last_ok": "2026-12-11 20:06:48"
+  },
+  {
+   "source": "press:site:tetsudo",
+   "last_ok": "2026-12-11 20:06:57"
+  },
+  {
+   "source": "press:site:toda",
+   "last_ok": "2026-12-11 20:06:05"
+  },
+  {
+   "source": "press:site:toenec",
+   "last_ok": "2026-12-11 20:09:03"
+  },
+  {
+   "source": "press:site:tokyu_cnst",
+   "last_ok": "2026-12-11 20:06:38"
+  },
+  {
+   "source": "press:site:toyoeng",
+   "last_ok": "2026-12-11 20:09:41"
+  },
+  {
+   "source": "press:site:toyotahome",
+   "last_ok": "2026-12-11 20:08:15"
+  },
+  {
+   "source": "press:site:tte",
+   "last_ok": "2026-12-11 20:08:19"
+  },
+  {
+   "source": "press:site:yurtec",
+   "last_ok": "2026-12-11 20:08:54"
+  },
+  {
+   "source": "press:site:zenitaka",
+   "last_ok": "2026-12-11 20:06:51"
   }
  ],
  "public_file_mb": 20.9
