@@ -1,0 +1,374 @@
+{
+"8010401006744": {
+"name": "鹿島建設",
+"url": "https://www.kajima.co.jp/news/press/index.html",
+"enabled": false,
+"note": "収集サーバーからのアクセスをサイトが拒否（403）"
+},
+"7010401088742": {
+"name": "大林組",
+"url": "https://www.obayashi.co.jp/news/",
+"enabled": true,
+"note": null
+},
+"4011101011880": {
+"name": "大成建設",
+"url": "https://www.taisei.co.jp/about_us/wn/",
+"enabled": true,
+"note": null
+},
+"1010401013565": {
+"name": "清水建設",
+"url": "https://www.shimz.co.jp/company/about/news-release/",
+"enabled": true,
+"note": null
+},
+"3120001077469": {
+"name": "竹中工務店",
+"url": "https://www.takenaka.co.jp/news/2026.html",
+"enabled": true,
+"note": null
+},
+"7010401024061": {
+"name": "長谷工コーポレーション",
+"url": "https://www.haseko.co.jp/hc/information/press/",
+"enabled": true,
+"note": null
+},
+"6010001034874": {
+"name": "戸田建設",
+"url": "https://www.toda.co.jp/news/",
+"enabled": true,
+"note": null
+},
+"1010001000006": {
+"name": "五洋建設",
+"url": "https://www.penta-ocean.co.jp/news/2026/index.html",
+"enabled": true,
+"note": null
+},
+"8010401021454": {
+"name": "西松建設",
+"url": "https://www.nishimatsu.co.jp/news/",
+"enabled": true,
+"note": null
+},
+"1210001001082": {
+"name": "熊谷組",
+"url": "https://www.kumagaigumi.co.jp/news/",
+"enabled": true,
+"note": null
+},
+"2010401051696": {
+"name": "安藤ハザマ",
+"url": "https://www.ad-hzm.co.jp/info/",
+"enabled": true,
+"note": null
+},
+"9011001040166": {
+"name": "東急建設",
+"url": "https://www.tokyu-cnst.co.jp/topics/",
+"enabled": true,
+"note": null
+},
+"7120001004931": {
+"name": "奥村組",
+"url": "https://www.okumuragumi.co.jp/news/",
+"enabled": true,
+"note": "2026-12-10 はメンテナンス中（503）。毎日試す"
+},
+"4010001008789": {
+"name": "前田建設工業",
+"url": "https://www.maeda.co.jp/news/",
+"enabled": true,
+"note": null
+},
+"3010001221541": {
+"name": "インフロニア・ホールディングス",
+"url": "https://www.infroneer.com/jp/news/",
+"enabled": true,
+"note": null
+},
+"5120001026309": {
+"name": "鴻池組",
+"url": "https://www.konoike.co.jp/news/",
+"enabled": false,
+"note": "ニュース一覧が画面の仕組み上読めない（要調査）"
+},
+"8120001022651": {
+"name": "淺沼組",
+"url": "https://www.asanuma.co.jp/info/info.html",
+"enabled": false,
+"note": "ニュース一覧のURLを確認中"
+},
+"2010001008709": {
+"name": "鉄建建設",
+"url": "https://www.tekken.co.jp/news/",
+"enabled": true,
+"note": null
+},
+"5120001049004": {
+"name": "錢高組",
+"url": "https://www.zenitaka.co.jp/news/",
+"enabled": true,
+"note": null
+},
+"6011101014147": {
+"name": "東鉄工業",
+"url": "https://www.totetsu.co.jp/news/",
+"enabled": true,
+"note": null
+},
+"8120001059652": {
+"name": "積水ハウス",
+"url": "https://www.sekisuihouse.co.jp/company/newsobj/",
+"enabled": false,
+"note": "収集サーバーからのアクセスをサイトが拒否（403）"
+},
+"6120001059662": {
+"name": "大和ハウス工業",
+"url": "https://www.daiwahouse.co.jp/about/release/",
+"enabled": true,
+"note": null
+},
+"4010001090011": {
+"name": "住友林業",
+"url": "https://sfc.jp/information/news/",
+"enabled": true,
+"note": null
+},
+"4010601022396": {
+"name": "一条工務店",
+"url": "https://www.ichijo.co.jp/news/",
+"enabled": true,
+"note": null
+},
+"5120901024972": {
+"name": "パナソニック ホームズ",
+"url": "https://homes.panasonic.com/company/news/release/2026/",
+"enabled": true,
+"note": null
+},
+"7010401057862": {
+"name": "タマホーム",
+"url": "https://www.tamahome.jp/company/news/",
+"enabled": true,
+"note": null
+},
+"5011101035813": {
+"name": "ミサワホーム",
+"url": "https://www.misawa.co.jp/corporate/news/",
+"enabled": false,
+"note": "収集サーバーからのアクセスをサイトが拒否（403）"
+},
+"2011101020537": {
+"name": "三井ホーム",
+"url": "https://www.mitsuihome.co.jp/company/news/",
+"enabled": true,
+"note": null
+},
+"9180001052824": {
+"name": "トヨタホーム",
+"url": "https://www.toyotahome.co.jp/corporate/release/2026.html",
+"enabled": true,
+"note": null
+},
+"2030001032649": {
+"name": "ヒノキヤグループ",
+"url": "https://www.hinokiya-group.jp/group-topics",
+"enabled": true,
+"note": null
+},
+"2012701012287": {
+"name": "飯田グループホールディングス",
+"url": "https://www.ighd.co.jp/news.html",
+"enabled": false,
+"note": "お知らせ一覧の形が読み取れない（要調整）"
+},
+"9010401006818": {
+"name": "関電工",
+"url": "https://www.kandenko.co.jp/news/",
+"enabled": false,
+"note": "収集サーバーからのアクセスをサイトが拒否（403）"
+},
+"1120001063033": {
+"name": "きんでん",
+"url": "https://www.kinden.co.jp/news/",
+"enabled": false,
+"note": "収集サーバーからのアクセスをサイトが拒否（403）"
+},
+"3010001008749": {
+"name": "高砂熱学工業",
+"url": "https://www.tte-net.com/newsrelease/index.html",
+"enabled": true,
+"note": null
+},
+"7011101011812": {
+"name": "大氣社",
+"url": "https://www.taikisha.co.jp/news/",
+"enabled": true,
+"note": null
+},
+"2010001008683": {
+"name": "三機工業",
+"url": "https://www.sanki.co.jp/news/",
+"enabled": true,
+"note": null
+},
+"6120001045084": {
+"name": "ダイダン",
+"url": "https://www.daidan.co.jp/news/",
+"enabled": true,
+"note": null
+},
+"2010001062912": {
+"name": "新日本空調",
+"url": "https://www.snk.co.jp/news_info/",
+"enabled": true,
+"note": null
+},
+"9010401025405": {
+"name": "日比谷総合設備",
+"url": "https://www.hibiya-eng.co.jp/news/",
+"enabled": true,
+"note": null
+},
+"9240001006971": {
+"name": "中電工",
+"url": "https://www.chudenko.co.jp/news/",
+"enabled": true,
+"note": null
+},
+"4370001006286": {
+"name": "ユアテック",
+"url": "https://www.yurtec.co.jp/news/",
+"enabled": true,
+"note": null
+},
+"8180001038758": {
+"name": "トーエネック",
+"url": "https://www.toenec.co.jp/news/",
+"enabled": true,
+"note": null
+},
+"6290001001120": {
+"name": "クラフティア",
+"url": "https://www.craftia.jp/news/",
+"enabled": false,
+"note": "社名変更（旧九電工）後のニュース一覧のURLを確認中"
+},
+"3011001031955": {
+"name": "エクシオグループ",
+"url": "https://www.exeo.co.jp/news/",
+"enabled": true,
+"note": null
+},
+"3010701014889": {
+"name": "コムシスホールディングス",
+"url": "https://www.comsys-hd.co.jp/news/",
+"enabled": true,
+"note": null
+},
+"6010601040090": {
+"name": "ミライト・ワン",
+"url": "https://www.mirait-one.com/news/",
+"enabled": true,
+"note": null
+},
+"3010001008732": {
+"name": "日揮ホールディングス",
+"url": "https://www.jgc.com/jp/news/",
+"enabled": true,
+"note": null
+},
+"3020001018029": {
+"name": "千代田化工建設",
+"url": "https://www.chiyodacorp.com/jp/media/",
+"enabled": true,
+"note": null
+},
+"9010001024113": {
+"name": "東洋エンジニアリング",
+"url": "https://www.toyo-eng.com/jp/ja/company/news/",
+"enabled": true,
+"note": null
+},
+"3240001003875": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/61261"
+},
+"3370001006799": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/19955"
+},
+"5140001086045": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/186716"
+},
+"4110001024248": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/11586"
+},
+"2011101037696": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/133910"
+},
+"2020001029308": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/135515"
+},
+"5240001017279": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/147529"
+},
+"1060001017581": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/167693"
+},
+"8013301011855": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/159135"
+},
+"5010001053710": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/184535"
+},
+"7021001039647": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/182451"
+},
+"7010401022916": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/156183"
+},
+"2021001021865": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/109169"
+},
+"1021001021577": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/182526"
+},
+"2140001111689": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/107332"
+},
+"7120001105548": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/140736"
+},
+"6030001113882": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/155488"
+},
+"7110001036001": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/163489"
+},
+"3120101003135": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/188727"
+},
+"6011101056882": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/16343"
+},
+"9460001003088": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/178269"
+},
+"1120001048991": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/180799"
+},
+"9020001164024": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/153230"
+},
+"8240001043000": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/125868"
+},
+"7200001009732": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/15126"
+},
+"2060001024874": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/126783"
+}
+}
