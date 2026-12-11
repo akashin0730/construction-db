@@ -8,7 +8,9 @@ metrics:
   - {id: operating_income, name: 営業利益, unit: 円, words: [営業利益, 営業益, 営利, 本業の利益, 本業の儲け]}
   - {id: ordinary_income, name: 経常利益, unit: 円, words: [経常利益, 経常益, 経常]}
   - {id: net_income, name: 純利益, unit: 円, words: [純利益, 当期純利益, 最終利益, 最終益, 純益, 最終損益]}
-  - {id: operating_margin, name: 営業利益率, unit: 率, derived: true, formula: operating_income / revenue, words: [営業利益率, 利益率, 収益性, 採算, 粗利率]}
+  - {id: operating_margin, name: 営業利益率, unit: 率, derived: true, formula: operating_income / revenue, words: [営業利益率, 利益率, 収益性, 採算]}
+  - {id: gross_margin, name: 粗利率, unit: 率, derived: true, formula: gross_profit / revenue, words: [粗利率, 売上総利益率, 完成工事総利益率, 完工総利益率, 工事粗利率, 粗利益率]}
+  - {id: gross_profit, name: 粗利（売上総利益）, unit: 円, words: [粗利, 売上総利益, 完成工事総利益, 粗利益]}
   - {id: total_assets, name: 総資産, unit: 円, words: [総資産, 資産規模]}
   - {id: equity, name: 純資産, unit: 円, words: [純資産, 自己資本]}
   - {id: equity_ratio, name: 自己資本比率, unit: 率, words: [自己資本比率, 財務の健全性, 財務健全性]}
@@ -18,6 +20,12 @@ metrics:
   - {id: eps, name: 1株利益, unit: 円, words: [EPS, 1株利益, 一株利益, 1株当たり利益]}
   - {id: dps, name: 1株配当, unit: 円, words: [配当, 1株配当, 一株配当, 増配, 減配, 株主還元]}
   - {id: employees, name: 従業員数, unit: 人, words: [従業員数, 従業員, 社員数, 人員, 社員]}
+  - {id: avg_salary, name: 平均年収, unit: 円, words: [平均年収, 年収, 平均年間給与, 平均給与, 給料, 給与, 賃金]}
+  - {id: avg_age, name: 平均年齢, unit: 歳, words: [平均年齢]}
+  - {id: avg_tenure, name: 平均勤続年数, unit: 年, words: [平均勤続年数, 勤続年数, 勤続]}
+  - {id: rnd, name: 研究開発費, unit: 円, words: [研究開発費, 研究開発, R&D, 開発費]}
+  - {id: female_mgr, name: 女性管理職比率, unit: 率, words: [女性管理職比率, 女性管理職, 女性活躍]}
+  - {id: male_leave, name: 男性育休取得率, unit: 率, words: [男性育休取得率, 男性育休, 育休取得率, 育休]}
   - {id: orders, name: 受注高, unit: 円, available: false, words: [受注高, 受注額, 受注残, 手持ち工事]}
 
 # まとめて聞く言葉 → どの指標を見るか

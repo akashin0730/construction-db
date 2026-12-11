@@ -56,3 +56,21 @@ cases:
     expect: {prefs: [大阪府], trades: [塗]}
   - q: 前期のスーパーゼネコンの自己資本比率
     expect: {categories: [super_general], period: {fiscalYear: 2025}, sortMetric: equity_ratio}
+  - q: 大成建設の子会社
+    expect: {companies: [大成建設], intents: [affiliates], rest: []}
+  - q: 大和ハウス セグメント推移
+    expect: {companies: [大和ハウス], intents: [segments], rest: []}
+  - q: 清水建設の役員の変遷
+    expect: {companies: [清水建設], intents: [officer_changes], rest: []}
+  - q: 完成工事高ランキング
+    expect: {metrics: [revenue], rest: []}
+  - q: 平均年収ランキング ゼネコン
+    expect: {categories: [general], metrics: [avg_salary], sortMetric: avg_salary, rest: []}
+  - q: 鹿島の年収
+    expect: {companies: [鹿島建設], metrics: [avg_salary], rest: []}
+  - q: スーパーゼネコンの粗利率
+    expect: {categories: [super_general], sortMetric: gross_margin}
+  - q: 大阪府大阪市の解体工事
+    expect: {trades: [解], prefs: [大阪府], rest: [大阪市]}
+  - q: 福岡市の塗装会社
+    expect: {trades: [塗], rest: [福岡市]}

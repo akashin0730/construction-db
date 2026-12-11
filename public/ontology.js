@@ -119,6 +119,8 @@ export function parse(O, raw, today = new Date()) {
       if (used.slice(i, i + L).some(Boolean)) continue
       if (e.hiraOnly && !isHira(t.slice(i, i + L))) continue
       if (e.ascii && L <= 4 && (asciiAlnum(t[i - 1]) || asciiAlnum(t[i + L]))) continue  // 「IT」「AI」は英単語の途中では取らない
+      // 「大阪市」「福岡市」は市の名前。県の短い呼び名（大阪・福岡）としては取らない（残りの語として住所の絞り込みに使う）
+      if (t[i + L] === '市' && e.items.every((x) => x.type === 'pref') && !/[都道府県]$/.test(e.k)) continue
       hit = e
       break
     }
