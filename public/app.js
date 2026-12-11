@@ -112,6 +112,24 @@ function showStats(s) {
   if (!s) return
   const d = (s.built_at || '').slice(0, 10)
   $('stats').textContent = `全法人 ${s.companies_total?.toLocaleString()}社のうち建設関連を表示・上場決算 ${s.financial_rows?.toLocaleString()}行・データ更新 ${d}`
+  showKpis(s)
+}
+
+// トップの「収録データ」（stats.json・news_stats.json・yuho_stats.json から。読めない項目は出さない）
+async function showKpis(s) {
+  const el = $('kpis')
+  if (!el) return
+  const get = (f) => fetch(`${DATA}${f}?v=${V}`).then((r) => r.ok ? r.json() : null).catch(() => null)
+  const [news, yuho] = await Promise.all([get('news_stats.json'), get('yuho_stats.json')])
+  const man = (n) => n >= 10000 ? `${(n / 10000).toFixed(n >= 1e6 ? 0 : 1).replace(/\.0$/, '')}<small>万</small>` : n.toLocaleString()
+  const items = [
+    [s.companies_total, '法人番号', '国税庁の全法人'],
+    [s.licenses_current, '建設業許可', '国交省 許可業者'],
+    [s.financial_rows, '決算データ', 'EDINET 行数'],
+    [yuho?.docs, '有報', '役員・関係会社・沿革'],
+    [news?.articles, 'ニュース', '業界紙・官公庁・海外'],
+  ].filter(([n]) => n > 0)
+  el.innerHTML = items.map(([n, l, sub]) => `<li><b>${man(n)}</b><span>${esc(l)}</span><small>${esc(sub)}</small></li>`).join('')
 }
 
 // ---------- 検索 ----------
@@ -149,7 +167,7 @@ function search(raw, push = true, plain = false) {
     hits = scored.map((x) => x[1])
   }
   const ms = Math.round(performance.now() - t0)
-  statusEl.textContent = hits.length ? `${hits.length.toLocaleString()}件（${ms}ミリ秒）${understood ? '　こう読みました: ' + understood : ''}` : '社名には当たりませんでした。下に関連ニュースと「Claudeで深掘りする」（この質問のまま深掘り）を出しています。'
+  statusEl.textContent = hits.length ? `${hits.length.toLocaleString()}件（${ms}ミリ秒）${understood ? '　こう読みました: ' + understood : ''}` : '社名の該当はありません。関連ニュースと「Claudeで深掘りする」を下に出しています。'
   shown = 0
   renderMore()
   {
@@ -765,6 +783,10 @@ function md(src) {
 $('search').addEventListener('submit', (e) => { e.preventDefault(); qInput.blur(); search(qInput.value) })
 document.querySelectorAll('.examples button').forEach((b) => b.addEventListener('click', () => { qInput.value = b.textContent; search(b.textContent) }))
 moreBtn.addEventListener('click', renderMore)
+// 「/」で検索窓へ（入力中は除く）
+addEventListener('keydown', (e) => {
+  if (e.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '') && !e.metaKey && !e.ctrlKey) { e.preventDefault(); qInput.focus(); qInput.select() }
+})
 window.addEventListener('popstate', () => {
   const q = new URLSearchParams(location.search).get('q') || ''
   qInput.value = q
