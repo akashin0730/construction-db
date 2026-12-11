@@ -388,9 +388,26 @@ def cmd_sites(args):
     if not args.test:
         save_items(items)
         save_state(state)
-        zero = [k for k, st, n, _, note in summary if n == 0 and st != "skip"]
+        # 0件の理由を分けて出す。サイトが断った・止まっていた（403/503 など）のに「作り替え」と出すと、
+        # 直すべきでない読み方を直しに行ってしまうため。断られたサイトは迂回せず、そのまま毎日試すか止める。
+        refused, robots, zero = [], [], []
+        for k, st, n, _, _ in summary:
+            if n or st == "skip":
+                continue
+            st = str(st)
+            if st == "robots":
+                robots.append(k)
+            elif st in ("401", "403", "429", "503"):
+                refused.append(f"{k}({st})")
+            else:
+                zero.append(k)
+        if refused:
+            print(f"::warning::サイトがアクセスを断った・止まっていた取り先: {', '.join(refused)}"
+                  "（403=収集サーバーからのアクセス拒否、503=メンテナンスや混雑。読み方の問題ではない）")
+        if robots:
+            print(f"::warning::robots.txt で読むことが禁止された取り先: {', '.join(robots)}")
         if zero:
-            print(f"::warning::記事が取れなかった取り先: {', '.join(zero)}（サイトの作り替えの可能性）")
+            print(f"::warning::ページは読めたが記事が取れなかった取り先: {', '.join(zero)}（サイトの作り替えの可能性）")
 
 
 # ---------- PR TIMES（見出し・日付・URL・会社名だけ） ----------
