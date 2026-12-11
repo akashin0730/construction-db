@@ -475,6 +475,7 @@ def cmd_prtimes(args):
             corp, how = con[0], "exact_name" if len(cands) == 1 else "exact_name_construction"
         else:
             continue          # 建設関連の会社でない・同名が複数で決められない → 持たない
+        state.setdefault("prtimes_corp", {})[corp] = r["company_id"]
         rows.append({"corp_no": corp, "company": cname, "theme": None, "occurred_on": r["occurred_on"],
                      "title": r["title"], "url": r["url"], "category": None, "publisher": "PR TIMES",
                      "match_method": how, "source": "prtimes"})
@@ -514,6 +515,16 @@ def cmd_publish(args):
           ORDER BY corp_no, occurred_on DESC, title
         ) TO '{out}' (FORMAT parquet, COMPRESSION zstd)
     """)
+    # 画面用: 会社ごとのプレスリリースの取り先（自社サイトの一覧・PR TIMES の会社ページ・取れない理由）
+    conf = json.loads(SOURCES.read_text())["sources"]
+    prt = load_state().get("prtimes_corp", {})
+    sites = {}
+    for x in conf:
+        sites[x["corp_no"]] = {"name": x["name"], "url": x["urls"][0].format(year=now_jst().year),
+                               "enabled": x.get("enabled", True), "note": x.get("note")}
+    for corp, cid in prt.items():
+        sites.setdefault(corp, {})["prtimes"] = f"https://prtimes.jp/main/html/searchrlp/company_id/{cid}"
+    (PUBLIC / "data" / "press_sites.json").write_text(json.dumps(sites, ensure_ascii=False, indent=0))
     rel = BUILD / "release"
     rel.mkdir(parents=True, exist_ok=True)
     # DB: sql/schema.sql の event と同じ列
@@ -524,7 +535,7 @@ def cmd_publish(args):
           FROM '{ITEMS}'
         ) TO '{rel / 'event_press.parquet'}' (FORMAT parquet, COMPRESSION zstd)
     """)
-    n = duckdb.sql(f"SELECT count(*), count(DISTINCT corp_no), min(occurred_on), max(occurred_on) FROM '{ITEMS}'").fetchone()
+    n = duckdb.sql(f"SELECT count(*), count(DISTINCT corp_no), min(occurred_on), max(occurred_on) FROM '{ITEMS}'").fetchall()[0]
     log(f"プレスリリース {n[0]}件 / {n[1]}社 / {n[2]}〜{n[3]}")
 
 

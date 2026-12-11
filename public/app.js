@@ -453,11 +453,19 @@ async function showCompare(title, members, want = null, P = null) {
   }))
 }
 
+// 「プレスリリース」「ニュースリリース」「お知らせ」など、その会社の発表そのものを聞く語
+const PRESS_WORDS = /プレスリリース|ニュースリリース|リリース|プレス|発表|お知らせ|press|release/i
+let pressSites = null  // data/press_sites.json: corp_no -> { name, url, enabled, note, prtimes }
+const loadPressSites = () => (pressSites ??= fetch(DATA + 'press_sites.json').then((r) => r.ok ? r.json() : {}).catch(() => ({})))
+
 function showCompanyTopic(idx, topic, others) {
   const r = rows[idx]
   hits = [idx]
   statusEl.textContent = `${r.name} × 「${topic}」`
   resultsEl.innerHTML = ''
+  if (PRESS_WORDS.test(topic) && topic.replace(PRESS_WORDS, '').replace(/[のをが\s一覧最新]/g, '') === '') {
+    return showCompanyPress(r, others)
+  }
   const q = `${r.name.replace(CORP_WORDS, '')} ${topic}`
   const box = document.createElement('article')
   box.className = 'answer'
@@ -466,7 +474,7 @@ function showCompanyTopic(idx, topic, others) {
     <p class="topic-links">
       <a href="https://www.google.com/search?q=${encodeURIComponent(q)}" target="_blank" rel="noopener">Web検索</a>
       <a href="https://news.google.com/search?q=${encodeURIComponent(q)}&hl=ja&gl=JP&ceid=JP:ja" target="_blank" rel="noopener">ニュース</a>
-      <a href="https://prtimes.jp/main/action.php?run=html&page=searchkey&search_word=${encodeURIComponent(q)}" target="_blank" rel="noopener">プレスリリース</a>
+      <a href="https://prtimes.jp/main/action.php?run=html&page=searchkey&search_word=${encodeURIComponent(r.name + ' ' + topic)}" target="_blank" rel="noopener">プレスリリース</a>
       <a href="https://www.google.com/search?q=${encodeURIComponent(q + ' 統合報告書 OR 有価証券報告書 filetype:pdf')}" target="_blank" rel="noopener">IR資料</a>
     </p>
     <p class="meta"><button type="button" class="link plain">「${esc(qInput.value)}」を社名で探す</button></p>
@@ -861,4 +869,41 @@ async function showNews(raw) {
   more.addEventListener('click', page)
   page()
   newsEl.hidden = false
+}
+
+
+// 「積水ハウス プレスリリース」: DB に入っているその会社のプレスリリースを新しい順に出し、
+// 入っていなければ理由と、会社の公式ページ・PR TIMES の会社ページへのリンクを出す
+async function showCompanyPress(r, others) {
+  const [ev, sites] = await Promise.all([detailIndex('event_construction.parquet'), loadPressSites()])
+  const list = (ev?.get(r.corp_no) || []).slice().sort((a, b) => String(b.occurred_on).localeCompare(String(a.occurred_on)))
+  const site = sites[r.corp_no] || {}
+  const short = r.name.replace(CORP_WORDS, '')
+  const links = [
+    site.url ? `<a href="${esc(site.url)}" target="_blank" rel="noopener">${esc(short)}の公式ニュースリリース</a>` : '',
+    `<a href="${esc(site.prtimes || 'https://prtimes.jp/main/action.php?run=html&page=searchkey&search_word=' + encodeURIComponent(r.name))}" target="_blank" rel="noopener">PR TIMES${site.prtimes ? 'の' + esc(short) + 'のページ' : 'で「' + esc(r.name) + '」を探す'}</a>`,
+  ].filter(Boolean).join('')
+  let note = ''
+  if (!list.length) {
+    note = site.enabled === false
+      ? `この会社の公式サイトは自動収集を受け付けていないため（${esc(site.note || '')}）、このDBには PR TIMES で配信された分だけが入ります。まだ1件もありません。`
+      : site.url ? 'このDBにはまだ入っていません（毎朝6:30に更新）。' : 'この会社は公式サイトのプレスリリースをまだ収集対象にしていません。PR TIMES で配信されたものは毎日入ります。'
+  } else if (site.enabled === false) {
+    note = `公式サイトは自動収集を受け付けていないため、PR TIMES で配信された分だけです（${esc(site.note || '')}）。`
+  }
+  const SRC = { '自社サイト': '公式', 'PR TIMES': 'PR TIMES' }
+  const box = document.createElement('article')
+  box.className = 'answer'
+  box.innerHTML = `<h2>${esc(r.name)}のプレスリリース${list.length ? `（${list.length}件）` : ''}</h2>
+    ${note ? `<p class="meta">${note}</p>` : ''}
+    ${list.length ? `<ul class="press-list">${list.slice(0, 100).map((x) => `<li><span class="meta">${esc(fmtDate(x.occurred_on))}</span>
+      ${x.event_type && x.event_type !== 'プレスリリース' ? `<span class="chip">${esc(x.event_type)}</span>` : ''}
+      <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a>
+      <span class="meta">${esc(SRC[x.publisher] || x.publisher || '')}</span></li>`).join('')}</ul>
+      ${list.length > 100 ? `<p class="meta">新しい100件を表示（全${list.length}件）</p>` : ''}` : ''}
+    <p class="topic-links">${links}</p>
+    <p class="meta"><button type="button" class="link plain">「${esc(qInput.value)}」を社名で探す</button></p>
+    ${others ? `<p class="meta">同じ名前の会社が他に${others}社あります。違う会社なら社名と所在地で検索してください。</p>` : ''}`
+  resultsEl.appendChild(box)
+  box.querySelector('.plain').addEventListener('click', () => search(qInput.value, false, true))
 }

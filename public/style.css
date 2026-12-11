@@ -98,3 +98,6 @@ mark { background: transparent; color: inherit; font-weight: 700; }
 .detail .note { margin: 0 0 4px; color: #666; font-size: 12px; }
 .detail details summary { cursor: pointer; color: #1a5fb4; }
 .detail details { max-width: 36em; white-space: normal; }
+.press-list { list-style: none; padding: 0; margin: 8px 0; }
+.press-list li { padding: 6px 0; border-bottom: 1px solid #eef2f6; line-height: 1.5; }
+.press-list li .meta { margin-right: 6px; }
