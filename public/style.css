@@ -352,3 +352,15 @@ details.period[open] summary { border-bottom: 1px solid var(--line-soft); }
 .kyoka { display: flex; flex-wrap: wrap; gap: 3px; }
 .kyoka .chip { margin: 0; font-size: 11px; }
 table.text th, table.text td { text-align: left; }
+
+.callout { background: #fff7e6; border: 1px solid #f5dfb3; color: #7a4b00; border-radius: 10px; padding: 9px 12px; font-size: 13px; margin: 0 0 12px; }
+.asked { display: grid; grid-template-columns: minmax(180px, auto) 1fr; gap: 20px; align-items: center; border: 1px solid #f6dccb; background: linear-gradient(180deg, #fffaf6, #fff); border-radius: 12px; padding: 14px 16px; margin: 4px 0 12px; }
+.asked > div:first-child { display: grid; gap: 2px; }
+.asked > div:first-child > span { font-size: 12px; font-weight: 700; color: var(--accent-ink); }
+.asked > div:first-child > b { font-size: 30px; font-weight: 700; color: var(--ink); line-height: 1.2; font-variant-numeric: tabular-nums; }
+.asked > div:first-child > em { font-style: normal; font-size: 12px; color: var(--muted); }
+.asked .up { color: var(--up); } .asked .down { color: var(--down); }
+.rank-bars .bar-row { grid-template-columns: minmax(120px, 13em) 1fr auto; }
+.rank-more { display: inline-block; margin: 10px 0; font-size: 13.5px; }
+#tail > p.others { background: none; border: 0; box-shadow: none; padding: 2px 4px; }
+@media (max-width: 680px) { .asked { grid-template-columns: 1fr; } .rank-bars .bar-row { grid-template-columns: minmax(96px, 9em) 1fr auto; } }

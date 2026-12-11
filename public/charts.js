@@ -75,7 +75,7 @@ export function columnChart(items, { title = '', note = '', fmt = (v) => v, colo
 
 // ---------- 折れ線（複数社の推移） ----------
 // series: [{ name, color, points: [{ x, y }] }]、xs: x の並び。描く先の幅に合わせて描き直す
-export function lineChart(el, series, xs, { fmt = (v) => v, height = 230 } = {}) {
+export function lineChart(el, series, xs, { fmt = (v) => v, height = 230, zero = true } = {}) {
   ensureTip()
   const draw = () => {
     const W = Math.max(280, el.clientWidth), H = height
@@ -84,7 +84,7 @@ export function lineChart(el, series, xs, { fmt = (v) => v, height = 230 } = {})
     const all = series.flatMap((s) => s.points.map((p) => p.y)).filter((v) => v != null)
     if (!all.length) { el.innerHTML = ''; return }
     let lo = Math.min(...all), hi = Math.max(...all)
-    if (lo > 0) lo = 0
+    if (lo > 0 && zero) lo = 0
     const step = niceStep((hi - lo) / 4)
     lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step
     const X = (i) => m.l + (xs.length === 1 ? (W - m.l - m.r) / 2 : i * (W - m.l - m.r) / (xs.length - 1))

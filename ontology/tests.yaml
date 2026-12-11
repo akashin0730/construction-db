@@ -62,3 +62,11 @@ cases:
     expect: {companies: [大和ハウス], intents: [segments], rest: []}
   - q: 清水建設の役員の変遷
     expect: {companies: [清水建設], intents: [officer_changes], rest: []}
+  - q: 完成工事高ランキング
+    expect: {metrics: [revenue], rest: []}
+  - q: 平均年収ランキング ゼネコン
+    expect: {categories: [general], metrics: [avg_salary], sortMetric: avg_salary, rest: []}
+  - q: 鹿島の年収
+    expect: {companies: [鹿島建設], metrics: [avg_salary], rest: []}
+  - q: スーパーゼネコンの粗利率
+    expect: {categories: [super_general], sortMetric: gross_margin}
