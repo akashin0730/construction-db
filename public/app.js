@@ -24,9 +24,10 @@ const DETAIL_SOURCES = [
 const KIND = { '101': '国の機関', '201': '地方公共団体', '301': '株式会社', '302': '有限会社', '303': '合名会社',
   '304': '合資会社', '305': '合同会社', '399': 'その他の設立登記法人', '401': '外国会社等', '499': 'その他' }
 const METRICS = [
-  ['revenue', '売上高'], ['operating_income', '営業利益'], ['ordinary_income', '経常利益'], ['net_income', '純利益'],
+  ['revenue', '売上高'], ['gross_profit', '粗利（売上総利益）'], ['gross_margin', '粗利率'], ['operating_income', '営業利益'], ['ordinary_income', '経常利益'], ['net_income', '純利益'],
   ['total_assets', '総資産'], ['equity', '純資産'], ['equity_ratio', '自己資本比率'], ['roe', 'ROE'],
-  ['ocf', '営業CF'], ['capex', '設備投資'], ['eps', 'EPS'], ['dps', '配当'], ['employees', '従業員数'],
+  ['sga', '販管費'], ['ocf', '営業CF'], ['capex', '設備投資'], ['eps', 'EPS'], ['dps', '配当'], ['employees', '従業員数'],
+  ['avg_salary', '平均年収（単体）'], ['avg_age', '平均年齢'],
 ]
 const LABELS = { permit_no: '許可番号', authority: '許可行政庁', trade: '業種', grade: '区分', expires_on: '有効期限',
   occurred_on: '日付', title: '見出し', url: 'URL', publisher: '発信元', event_type: '種類', holder_name: '名義',
@@ -390,6 +391,10 @@ async function showCompare(title, members, want = null, P = null) {
     ['決算期', cell((c) => `${c.p.date.slice(0, 7)}<br><span class="meta">${TYPE_JA[c.p.type] || c.p.type}</span>`)],
     ['売上高', cell((c) => fmtValue('revenue', c.p.v('revenue')))],
     ['　前年同期比', cell((c) => fmtYoy(yoy(c.p.v('revenue'), c.p.pv('revenue'))))],
+    ['粗利（売上総利益）', cell((c) => fmtValue('gross_profit', c.p.v('gross_profit')))],
+    ['　前年同期比', cell((c) => fmtYoy(yoy(c.p.v('gross_profit'), c.p.pv('gross_profit'))))],
+    ['粗利率', cell((c) => { const g = c.p.v('gross_profit'), r = c.p.v('revenue'), pg = c.p.pv('gross_profit'), pr = c.p.pv('revenue')
+      return g != null && r ? (g / r * 100).toFixed(1) + '%' + (pg != null && pr ? `<br><span class="meta">前年 ${(pg / pr * 100).toFixed(1)}%</span>` : '') : '' })],
     ['営業利益', cell((c) => fmtValue('operating_income', c.p.v('operating_income')))],
     ['　前年同期比', cell((c) => fmtYoy(yoy(c.p.v('operating_income'), c.p.pv('operating_income'))))],
     ['営業利益率', cell((c) => opm(c) == null ? '' : (opm(c) * 100).toFixed(1) + '%' + (opm(c, true) == null ? '' : `<br><span class="meta">前年 ${(opm(c, true) * 100).toFixed(1)}%</span>`))],
@@ -438,7 +443,7 @@ async function showCompare(title, members, want = null, P = null) {
   </article>`
   resultsEl.querySelector('.plain')?.addEventListener('click', () => search(qInput.value, false, true))
   const ctx = [...(P ? [`検索窓の解釈: ${describe(onto, P)}`] : []), `業界グループ: ${title}（${label}・${sortNote}）`, '会社: ' + cols.map((c) => `${c.m.short}（法人番号${c.m.corp_no}${c.r?.sec_code ? '・証券コード' + c.r.sec_code : ''}${c.p ? '' : '・' + (c.m.note || '決算データなし')}）`).join('、'),
-    ...has.map((c) => `【${c.m.short} ${c.p.date.slice(0, 7)} ${TYPE_JA[c.p.type] || ''}】` + [['revenue', '売上高'], ['operating_income', '営業利益'], ['ordinary_income', '経常利益'], ['net_income', '純利益']]
+    ...has.map((c) => `【${c.m.short} ${c.p.date.slice(0, 7)} ${TYPE_JA[c.p.type] || ''}】` + [['revenue', '売上高'], ['gross_profit', '粗利'], ['operating_income', '営業利益'], ['ordinary_income', '経常利益'], ['net_income', '純利益']]
       .map(([m, l]) => `${l} ${fmtValue(m, c.p.v(m))}（前年同期 ${fmtValue(m, c.p.pv(m)) || '—'}）`).join(' / ')),
     ...cols.filter((c) => c.fyList.length).map((c) => finText(c.m.short, c.fyList))].join('\n')
   resultsEl.append(aiBox(qInput.value, ctx, false))
@@ -549,15 +554,18 @@ async function detailIndex(file) {
 
 function fmtValue(metric, v) {
   if (v == null) return ''
-  if (metric === 'equity_ratio' || metric === 'roe') return (v * 100).toFixed(1) + '%'
+  if (metric === 'equity_ratio' || metric === 'roe' || metric === 'gross_margin') return (v * 100).toFixed(1) + '%'
   if (metric === 'eps' || metric === 'dps') return v.toLocaleString(undefined, { maximumFractionDigits: 2 }) + '円'
   if (metric === 'employees') return v.toLocaleString() + '人'
+  if (metric === 'avg_salary') return Math.round(v / 1e4).toLocaleString() + '万円'
+  if (metric === 'avg_age') return v.toFixed(1) + '歳'
   return (v / 1e8).toLocaleString(undefined, { maximumFractionDigits: 1 }) + '億'
 }
 
 function renderFinancials(list) {
   const periods = [...new Set(list.map((x) => fmtDate(x.period_end)))].sort().reverse().slice(0, 6)
   const val = new Map(list.map((x) => [x.metric + '|' + fmtDate(x.period_end), x.value]))
+  for (const p of periods) { const g = val.get('gross_profit|' + p), r = val.get('revenue|' + p); if (g != null && r) val.set('gross_margin|' + p, g / r) }
   const metrics = METRICS.filter(([m]) => periods.some((p) => val.has(m + '|' + p)))
   return `<div class="table-wrap"><table><thead><tr><th></th>${periods.map((p) => `<th>${p.slice(0, 7)}</th>`).join('')}</tr></thead><tbody>
     ${metrics.map(([m, label]) => `<tr><td>${label}</td>${periods.map((p) => `<td>${fmtValue(m, val.get(m + '|' + p))}</td>`).join('')}</tr>`).join('')}
