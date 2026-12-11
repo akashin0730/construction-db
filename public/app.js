@@ -26,7 +26,7 @@ const DETAIL_SOURCES = [
 const KIND = { '101': '国の機関', '201': '地方公共団体', '301': '株式会社', '302': '有限会社', '303': '合名会社',
   '304': '合資会社', '305': '合同会社', '399': 'その他の設立登記法人', '401': '外国会社等', '499': 'その他' }
 const METRICS = [
-  ['revenue', '売上高'], ['gross_profit', '粗利（売上総利益）'], ['gross_margin', '粗利率'], ['operating_income', '営業利益'], ['ordinary_income', '経常利益'], ['net_income', '純利益'],
+  ['revenue', '売上高'], ['gross_profit', '粗利（売上総利益）'], ['gross_margin', '粗利率（粗利÷売上高）'], ['operating_income', '営業利益'], ['operating_margin', '営業利益率（営業利益÷売上高）'], ['ordinary_income', '経常利益'], ['net_income', '純利益'],
   ['total_assets', '総資産'], ['equity', '純資産'], ['equity_ratio', '自己資本比率'], ['roe', 'ROE'],
   ['sga', '販管費'], ['ocf', '営業CF'], ['capex', '設備投資'], ['eps', 'EPS'], ['dps', '配当'], ['employees', '従業員数'],
   ['avg_salary', '平均年収（単体）'], ['avg_age', '平均年齢'],
@@ -553,11 +553,11 @@ async function showCompare(title, members, want = null, P = null) {
     ['　前年同期比', cell((c) => fmtYoy(yoy(c.p.v('revenue'), c.p.pv('revenue'))))],
     ['粗利（売上総利益）', cell((c) => fmtValue('gross_profit', c.p.v('gross_profit')))],
     ['　前年同期比', cell((c) => fmtYoy(yoy(c.p.v('gross_profit'), c.p.pv('gross_profit'))))],
-    ['粗利率', cell((c) => { const g = c.p.v('gross_profit'), r = c.p.v('revenue'), pg = c.p.pv('gross_profit'), pr = c.p.pv('revenue')
+    ['粗利率（粗利÷売上高）', cell((c) => { const g = c.p.v('gross_profit'), r = c.p.v('revenue'), pg = c.p.pv('gross_profit'), pr = c.p.pv('revenue')
       return g != null && r ? (g / r * 100).toFixed(1) + '%' + (pg != null && pr ? `<br><span class="meta">前年 ${(pg / pr * 100).toFixed(1)}%</span>` : '') : '' })],
     ['営業利益', cell((c) => fmtValue('operating_income', c.p.v('operating_income')))],
     ['　前年同期比', cell((c) => fmtYoy(yoy(c.p.v('operating_income'), c.p.pv('operating_income'))))],
-    ['営業利益率', cell((c) => opm(c) == null ? '' : (opm(c) * 100).toFixed(1) + '%' + (opm(c, true) == null ? '' : `<br><span class="meta">前年 ${(opm(c, true) * 100).toFixed(1)}%</span>`))],
+    ['営業利益率（営業利益÷売上高）', cell((c) => opm(c) == null ? '' : (opm(c) * 100).toFixed(1) + '%' + (opm(c, true) == null ? '' : `<br><span class="meta">前年 ${(opm(c, true) * 100).toFixed(1)}%</span>`))],
     ['経常利益', cell((c) => fmtValue('ordinary_income', c.p.v('ordinary_income')))],
     ['純利益', cell((c) => fmtValue('net_income', c.p.v('net_income')))],
     ['　前年同期比', cell((c) => fmtYoy(yoy(c.p.v('net_income'), c.p.pv('net_income'))))],
@@ -596,9 +596,18 @@ async function showCompare(title, members, want = null, P = null) {
   const chartName = metricName(onto, chartM) || '売上高'
   const fmtM = (v) => fmtValue(chartM, v)
   const colorOf = new Map(cols.map((c, i) => [c.m.corp_no, SERIES[i % SERIES.length]]))
-  const bars1 = barChart(has.map((c) => ({ label: c.m.short, key: c.m.corp_no, value: dv(c, chartM) })), { title: chartName, note: label, fmt: fmtM, onClick: true })
-  const bars2 = barChart(has.map((c) => { const g = metricChange(chartM, dv(c, chartM), dv(c, chartM, true)); return { label: c.m.short, key: c.m.corp_no, value: g == null ? null : g * 100, text: fmtChange(chartM, g) } }),
-    { title: `${chartName}の前年同期比`, note: RATE.has(chartM) ? 'ポイント差' : '', onClick: true })
+  // 棒グラフ: 金額とその前年同期比を先に、率はその後（率には何÷何かを書く）。
+  // 率で聞かれたとき（粗利率・営業利益率）は元の金額（粗利・営業利益）を先に出す。指標の指定が無いときは売上高と粗利
+  const pair = (m, title) => {
+    const nm = title || metricName(onto, m)
+    return barChart(has.map((c) => ({ label: c.m.short, key: c.m.corp_no, value: dv(c, m) })), { title: rateTitle(m, nm), note: label, fmt: (v) => fmtValue(m, v), onClick: true }) +
+      barChart(has.map((c) => { const g = metricChange(m, dv(c, m), dv(c, m, true)); return { label: c.m.short, key: c.m.corp_no, value: g == null ? null : g * 100, text: fmtChange(m, g) } }),
+        { title: RATE.has(m) ? `${nm}の前年同期との差` : `${nm}の前年同期比`, note: RATE.has(m) ? 'ポイント差' : '増減率', onClick: true })
+  }
+  const base = DERIVED[chartM]
+  const bars = base ? pair(base, AMOUNT_NAME[base]) + pair(chartM)
+    : !sortM ? pair('revenue', '売上高') + pair('gross_profit', AMOUNT_NAME.gross_profit)
+    : pair(chartM, chartName)
   const lineCols = cols.filter((c) => c.fyList.length)
   const series = lineCols.length <= SERIES.length ? lineCols.map((c) => ({ name: c.m.short, color: colorOf.get(c.m.corp_no), points: years.map((y) => ({ x: y + '年', y: byYear(c, y) })) })) : []
   resultsEl.innerHTML = `<article class="answer">
@@ -607,9 +616,9 @@ async function showCompare(title, members, want = null, P = null) {
     ${P ? `<p class="meta understood">こう読みました: ${esc(describe(onto, P))}</p>` : ''}
     ${(P?.metrics || []).filter((m) => m.available === false).map((m) => `<p class="callout">${esc(m.name)}はまだこのDBに入っていません。代わりに売上高などの決算を出しています。</p>`).join('')}
     ${summary}
-    <div class="viz-grid">${bars1}${bars2}</div>
+    <div class="viz-grid">${bars}</div>
     <div class="table-wrap"><table><thead>${head}</thead><tbody>${body}</tbody></table></div>
-    <h3>${esc(trendName)}の推移（通期）</h3>
+    <h3>${esc(rateTitle(trendM, trendName))}の推移（通期）</h3>
     ${series.length ? `${legend(series)}<div class="line-chart"></div>` : ''}
     <details class="raw"${series.length ? '' : ' open'}><summary>表で見る</summary><div class="table-wrap"><table>${trend}</table></div></details>
     ${notes.length ? `<p class="meta">${notes.join('<br>')}</p>` : ''}
@@ -673,9 +682,10 @@ async function showRanking(P) {
   const label = periodLabel(P.period)
   const how = byGrowth ? `前年同期からの伸びが${P.direction === 'up' ? '大きい' : '小さい'}順` : '大きい順'
   const title = `${region ? region + 'の' : ''}${name}ランキング`
+  const defNote = RATE_DEF[m] ? `${name} ＝ ${RATE_DEF[m]}。` : ''
   statusEl.textContent = `${title}（${list.length}社・${label}）`
   const short = (r) => onto.companyByCorp.get(r.corp_no)?.short || r.name.replace(CORP_WORDS, '')
-  const item = (x, i) => ({ label: `${i + 1}. ${short(x.r)}`, key: x.r.corp_no, value: byGrowth ? x.g * 100 : x.v, text: byGrowth ? `${fmtChange(m, x.g)}（${fmtValue(m, x.v)}）` : fmtValue(m, x.v), sub: `${x.p.date.slice(0, 7)}期 ${TYPE_JA[x.p.type] || ''}${x.g != null && !byGrowth ? ' ・ 前年同期比 ' + fmtChange(m, x.g) : ''}` })
+  const item = (x, i) => ({ label: `${i + 1}. ${short(x.r)}`, key: x.r.corp_no, value: byGrowth ? x.g * 100 : x.v, text: byGrowth ? `${fmtChange(m, x.g)}（${fmtValue(m, x.v)}）` : fmtValue(m, x.v) + (DERIVED[m] && x.p.v(DERIVED[m]) != null ? `（${AMOUNT_NAME[DERIVED[m]].replace(/（.*/, '')} ${fmtValue(DERIVED[m], x.p.v(DERIVED[m]))}）` : ''), sub: `${x.p.date.slice(0, 7)}期 ${TYPE_JA[x.p.type] || ''}${x.g != null && !byGrowth ? ' ・ 前年同期比 ' + fmtChange(m, x.g) : ''}` })
   const vals = list.map((x) => x.v).sort((a, b) => a - b)
   const median = vals.length ? vals[Math.floor((vals.length - 1) / 2)] : null
   let n = 30
@@ -695,7 +705,7 @@ async function showRanking(P) {
     </div>
     <div class="rank-bars"></div>
     <button type="button" class="link rank-more">全${list.length}社を見る</button>
-    <p class="meta">出典: EDINET（有価証券報告書・半期報告書、連結。平均年収・平均年齢・勤続年数は単体）。会社名を押すと詳細。業界で絞るには「ゼネコンの${esc(name)}」のように聞いてください。${odd.length ? `<br>元データの値が不自然な${odd.length}社（${odd.map((x) => esc(short(x.r))).join('、')}）は順位から外しています。` : ''}</p>
+    <p class="meta">${esc(defNote)}出典: EDINET（有価証券報告書・半期報告書、連結。平均年収・平均年齢・勤続年数は単体）。会社名を押すと詳細。業界で絞るには「ゼネコンの${esc(name)}」のように聞いてください。${odd.length ? `<br>元データの値が不自然な${odd.length}社（${odd.map((x) => esc(short(x.r))).join('、')}）は順位から外しています。` : ''}</p>
   </article>`
   resultsEl.querySelector('.rank-more').addEventListener('click', () => { n = list.length; draw() })
   draw()
@@ -901,18 +911,23 @@ function companyKpis(list, asked = null) {
     const d = withData.at(-1), d0 = withData.at(-2)
     if (d) {
       const g = metricChange(asked, mv(d), d0 ? mv(d0) : null)
-      answerHtml = `<div class="asked"><div><span>${esc(metricName(onto, asked))}</span><b>${esc(fmtValue(asked, mv(d)))}</b>
-          <em>${d.slice(0, 7)}期${g != null ? ` ・ 前期比 <span class="${g >= 0 ? 'up' : 'down'}">${fmtChange(asked, g)}</span>` : ''}</em></div>
+      const baseM = DERIVED[asked], bv = baseM ? v(baseM, d) : null, bg = baseM && d0 ? yoy(bv, v(baseM, d0)) : null
+      answerHtml = `<div class="asked"><div><span>${esc(rateTitle(asked, metricName(onto, asked)))}</span><b>${esc(fmtValue(asked, mv(d)))}</b>
+          <em>${d.slice(0, 7)}期${g != null ? ` ・ 前期${RATE.has(asked) ? 'との差' : '比'} <span class="${g >= 0 ? 'up' : 'down'}">${fmtChange(asked, g)}</span>` : ''}</em>
+          ${bv != null ? `<em>${esc(AMOUNT_NAME[baseM])} ${esc(fmtValue(baseM, bv))}${bg != null ? `（前期比 ${fmtYoy(bg)}）` : ''} ÷ 売上高 ${esc(fmtValue('revenue', v('revenue', d)))}</em>` : ''}</div>
         ${columnChart(withData.map((x) => ({ label: x.slice(2, 4) + '/' + x.slice(5, 7), value: mv(x) })), { fmt: (x) => fmtValue(asked, x), height: 84, color: SERIES[2] })}</div>`
     }
   }
-  const rev = v('revenue', p), op = v('operating_income', p), ni = v('net_income', p)
+  const rev = v('revenue', p), gp = v('gross_profit', p), op = v('operating_income', p), ni = v('net_income', p)
+  const rateOf = (label, x) => rev && x != null ? `${label} ${(x / rev * 100).toFixed(1)}%` : ''
+  const both = (...xs) => xs.filter(Boolean).join('<br>')
   const kpi = (label, value, sub = '') => value ? `<div class="kpi"><span>${label}</span><b>${value}</b>${sub ? `<em>${sub}</em>` : ''}</div>` : ''
   const growth = (m) => { const g = yoy(v(m, p), v(m, pp)); return g == null ? '' : `前期比 ${fmtYoy(g)}` }
   const last = periods.slice(-10)
   return `${answerHtml}<div class="kpi-row">
       ${kpi('売上高', fmtValue('revenue', rev), growth('revenue'))}
-      ${kpi('営業利益', fmtValue('operating_income', op), rev && op != null ? `利益率 ${(op / rev * 100).toFixed(1)}%` : '')}
+      ${kpi('粗利（売上総利益）', fmtValue('gross_profit', gp), both(growth('gross_profit'), rateOf('粗利率', gp)))}
+      ${kpi('営業利益', fmtValue('operating_income', op), both(growth('operating_income'), rateOf('営業利益率', op)))}
       ${kpi('純利益', fmtValue('net_income', ni), growth('net_income'))}
       ${kpi('自己資本比率', fmtValue('equity_ratio', v('equity_ratio', p)))}
       ${kpi('従業員', fmtValue('employees', v('employees', p)))}
@@ -951,6 +966,10 @@ function fmtValue(metric, v) {
 // 割合の指標（前年との比較は「ポイント差」で見る）と、ほかの指標から計算する指標
 const RATE = new Set(['equity_ratio', 'roe', 'gross_margin', 'operating_margin', 'female_mgr', 'male_leave'])
 const DERIVED = { operating_margin: 'operating_income', gross_margin: 'gross_profit' }
+// 率は「何÷何」かを必ず添える（原価率などと読み違えないように）。金額の短い名前も
+const RATE_DEF = { gross_margin: '粗利 ÷ 売上高', operating_margin: '営業利益 ÷ 売上高', equity_ratio: '自己資本 ÷ 総資産', roe: '純利益 ÷ 自己資本' }
+const AMOUNT_NAME = { gross_profit: '粗利（売上総利益）', operating_income: '営業利益' }
+const rateTitle = (m, name) => RATE_DEF[m] ? `${name}（${RATE_DEF[m]}）` : name
 // get(metric) で値を取る関数から、計算する指標も含めて値を出す
 function metricValue(get, m) {
   if (DERIVED[m]) { const r = get('revenue'), o = get(DERIVED[m]); return r && o != null ? o / r : null }
@@ -962,7 +981,7 @@ const fmtChange = (m, g) => g == null ? '' : RATE.has(m) ? `${g >= 0 ? '+' : ''}
 function renderFinancials(list) {
   const periods = [...new Set(list.map((x) => fmtDate(x.period_end)))].sort().reverse().slice(0, 6)
   const val = new Map(list.map((x) => [x.metric + '|' + fmtDate(x.period_end), x.value]))
-  for (const p of periods) { const g = val.get('gross_profit|' + p), r = val.get('revenue|' + p); if (g != null && r) val.set('gross_margin|' + p, g / r) }
+  for (const p of periods) { const g = val.get('gross_profit|' + p), r = val.get('revenue|' + p); if (g != null && r) val.set('gross_margin|' + p, g / r); const o = val.get('operating_income|' + p); if (o != null && r) val.set('operating_margin|' + p, o / r) }
   const metrics = METRICS.filter(([m]) => periods.some((p) => val.has(m + '|' + p)))
   return `<div class="table-wrap"><table><thead><tr><th></th>${periods.map((p) => `<th>${p.slice(0, 7)}</th>`).join('')}</tr></thead><tbody>
     ${metrics.map(([m, label]) => `<tr><td>${label}</td>${periods.map((p) => `<td>${fmtValue(m, val.get(m + '|' + p))}</td>`).join('')}</tr>`).join('')}
