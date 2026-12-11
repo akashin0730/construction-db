@@ -74,8 +74,8 @@
 "7120001004931": {
 "name": "奥村組",
 "url": "https://www.okumuragumi.co.jp/news/",
-"enabled": true,
-"note": "2026-12-10 はメンテナンス中（503）。毎日試す"
+"enabled": false,
+"note": "収集サーバーへの応答が止まっている（12/9〜12/11 の一覧ページがすべて 503）"
 },
 "4010001008789": {
 "name": "前田建設工業",
@@ -176,8 +176,8 @@
 "2030001032649": {
 "name": "ヒノキヤグループ",
 "url": "https://www.hinokiya-group.jp/group-topics",
-"enabled": true,
-"note": null
+"enabled": false,
+"note": "収集サーバーからのアクセスをサイトが拒否（403。12/9 は取れていたが 12/11 から）"
 },
 "2012701012287": {
 "name": "飯田グループホールディングス",
@@ -255,7 +255,8 @@
 "name": "クラフティア",
 "url": "https://www.craftia.jp/news/",
 "enabled": false,
-"note": "社名変更（旧九電工）後のニュース一覧のURLを確認中"
+"note": "社名変更（旧九電工）後のニュース一覧のURLを確認中",
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/137972"
 },
 "3011001031955": {
 "name": "エクシオグループ",
@@ -436,5 +437,101 @@
 },
 "3010401029287": {
 "prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/19100"
+},
+"6240001055385": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/15594"
+},
+"7010501014235": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/5615"
+},
+"2010901038516": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/64723"
+},
+"1310001015774": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/72302"
+},
+"3010401161882": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/96742"
+},
+"1180301034397": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/58495"
+},
+"4120001102102": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/111215"
+},
+"5130001063879": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/24137"
+},
+"7130001041734": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/9311"
+},
+"1390001011790": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/56238"
+},
+"1010901002720": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/105097"
+},
+"3010401091502": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/104972"
+},
+"1010801018437": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/134915"
+},
+"6120101025572": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/188680"
+},
+"6120101041611": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/158595"
+},
+"6013201014415": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/177956"
+},
+"8430001006978": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/166915"
+},
+"6300002005878": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/194041"
+},
+"9010001044409": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/118399"
+},
+"2060001002178": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/123440"
+},
+"2130001026624": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/168513"
+},
+"2240001054060": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/141757"
+},
+"8200001023526": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/183676"
+},
+"7010701011833": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/154410"
+},
+"1011001005060": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/12974"
+},
+"7330001004951": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/144194"
+},
+"3080401005595": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/10701"
+},
+"3021001035179": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/179222"
+},
+"7290001037840": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/187201"
+},
+"1120901040858": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/183326"
+},
+"5030001120087": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/109772"
+},
+"1120001040610": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/161768"
 }
 }
