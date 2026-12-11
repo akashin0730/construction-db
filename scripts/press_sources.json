@@ -139,7 +139,8 @@
     "https://www.okumuragumi.co.jp/news/"
    ],
    "render": true,
-   "note": "2026-12-10 はメンテナンス中（503）。毎日試す"
+   "note": "収集サーバーへの応答が止まっている（12/9〜12/11 の一覧ページがすべて 503）",
+   "enabled": false
   },
   {
    "key": "maeda",
@@ -325,7 +326,9 @@
     "https://www.hinokiya-group.jp/group-topics",
     "https://www.hinokiya-group.jp/hinokiya-information.html"
    ],
-   "render": true
+   "render": true,
+   "note": "収集サーバーからのアクセスをサイトが拒否（403。12/9 は取れていたが 12/11 から）",
+   "enabled": false
   },
   {
    "key": "ighd",
