@@ -70,3 +70,7 @@ cases:
     expect: {companies: [鹿島建設], metrics: [avg_salary], rest: []}
   - q: スーパーゼネコンの粗利率
     expect: {categories: [super_general], sortMetric: gross_margin}
+  - q: 大阪府大阪市の解体工事
+    expect: {trades: [解], prefs: [大阪府], rest: [大阪市]}
+  - q: 福岡市の塗装会社
+    expect: {trades: [塗], rest: [福岡市]}

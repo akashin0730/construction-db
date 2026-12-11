@@ -142,6 +142,7 @@ function search(raw, push = true, plain = false) {
   resultsEl.innerHTML = ''
   tailEl.innerHTML = ''
   moreBtn.hidden = true
+  newsIsMain = false
   const newsP = showNews(raw)
   if (!q) { statusEl.textContent = ''; return }
   const t0 = performance.now()
@@ -188,6 +189,7 @@ function search(raw, push = true, plain = false) {
     if (hits.length) resultsEl.append(box)
     else {
       // 社名に当たらない質問は、ニュース（動向）が答えの本体。深掘りはその下、ニュースも無ければ聞き方の例を出す
+      newsIsMain = true
       tailEl.append(box)
       if (themeQ) {
         tailEl.insertAdjacentHTML('beforeend', `<p class="meta others"><button type="button" class="link plain">社名に「${esc(raw.trim())}」を含む会社を探す</button></p>`)
@@ -197,6 +199,25 @@ function search(raw, push = true, plain = false) {
     }
   }
 }
+
+// ---------- 次に知りたいこと ----------
+// 出した結果（グラフ・表・一覧）の中の目立つ点から、次の質問を作ってボタンにする。押すとその質問で検索し直す
+// items: [{ q: 質問, why: その質問を出した理由（結果の中の事実） }]
+function nextBox(items, max = 6) {
+  const cur = normQuery(qInput.value).replace(/ /g, '')
+  const seen = new Set()
+  const xs = items.filter((x) => x && x.q).filter((x) => { const k = normQuery(x.q).replace(/ /g, ''); if (k === cur || seen.has(k)) return false; seen.add(k); return true }).slice(0, max)
+  if (!xs.length) return null
+  const el = document.createElement('section')
+  el.className = 'next'
+  el.innerHTML = `<h3>次に知りたいこと</h3><div class="next-grid">${xs.map((x) => `<button type="button" data-q="${esc(x.q)}"><span>${esc(x.why)}</span><b>${esc(x.q)}</b></button>`).join('')}</div>`
+  el.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { qInput.value = b.dataset.q; search(b.dataset.q); scrollTo({ top: 0 }) }))
+  return el
+}
+// 質問に書く会社名（辞書にあれば短い名前、なければ法人格を除いた社名）
+const qName = (r) => onto?.companyByCorp.get(r.corp_no)?.short || r.name.replace(CORP_WORDS, '').trim()
+const pct = (g) => `${g >= 0 ? '+' : ''}${(g * 100).toFixed(1)}%`
+let newsIsMain = false
 
 function themeOnly(raw, plain) {
   if (!onto || plain) return false
@@ -236,6 +257,29 @@ function distribution(P, idx) {
       ${barChart(cities.map(([c, n]) => ({ label: c.replace(/^(北海道|.+?[都府県])/, prefs.length > 1 ? '$1 ' : ''), value: n })), { title: prefs.length > 1 ? '市区町村 上位' : '市区町村別の社数（上位）', fmt: (v) => v.toLocaleString() + '社' })}
     </div>
     <p class="meta">所在地は国税庁の法人番号、業種は国交省の建設業許可（許可が取れない会社は社名から推定）。下に一覧があります。</p>`
+  // 次に知りたいこと: いちばん多い市区町村・都道府県、この会社たちが併せ持つ許可、全国
+  {
+    const typed = P.matches.find((m) => m.items.some((x) => x.type === 'trade'))?.word
+    const items = []
+    if (typed) {
+      const topPref = Object.entries(byPref).filter(([p]) => p).sort((a, b) => b[1] - a[1])[0]
+      if (prefs.length > 1 && topPref) items.push({ q: `${topPref[0]}の${typed}`, why: `${what}で最多（${topPref[1].toLocaleString()}社）` })
+      const c0 = cities[0] && idx.map((i) => rows[i]).find((r) => (r.pref_name || '') + (r.city_name || '').replace(/^(.+?[市郡]).*$/, '$1') === cities[0][0])
+      if (c0) { const city = c0.city_name.replace(/^(.+?[市郡]).*$/, '$1'); items.push({ q: `${c0.pref_name}${city}の${typed}`, why: `市区町村で最多（${cities[0][1].toLocaleString()}社）` }) }
+      // 併せ持つ許可（この業種の会社がよく一緒に取っている別の業種）
+      const mine = new Set(P.trades.map((t) => t.abbr)), co = {}
+      for (const i of idx) for (const t of (rows[i].kyoka_trades || '').split(',')) { const k = t.replace(/特$/, ''); if (k && !mine.has(k)) co[k] = (co[k] || 0) + 1 }
+      for (const [k, n] of Object.entries(co).sort((a, b) => b[1] - a[1]).slice(0, 2)) {
+        const t = onto.data.trades.find((x) => x.abbr === k)
+        if (t) items.push({ q: `${what === '全国' ? '' : what + 'の'}${t.words[0]}`, why: `この${idx.length.toLocaleString()}社の${Math.round(n / idx.length * 100)}%が${t.name}の許可も持つ` })
+      }
+      if (P.prefSet) items.push({ q: typed, why: '地域を外して全国で見る' })
+    }
+    const topListed = idx.map((i) => rows[i]).filter((r) => r.sec_code && (r.segments || '').includes('listed_construction'))[0]
+    if (topListed) items.push({ q: `${qName(topListed)}の決算`, why: `該当する上場建設会社の決算を見る（上場は${listed}社）` })
+    const nb = nextBox(items)
+    if (nb) el.append(nb)
+  }
   el.querySelectorAll('button[data-corp]').forEach((b) => b.addEventListener('click', () => {
     const r = rows[byCorp.get(b.dataset.corp)]
     if (r) { qInput.value = r.name; search(r.name) }
@@ -266,6 +310,7 @@ function filterSearch(raw, q, plain) {
   // 社名に含むかを見る語は、質問に書かれた語（「塗装」「電気工事」「解体業」→「解体」）
   const tradeWords = P.matches.filter((m) => m.items.some((x) => x.type === 'trade')).map((m) => norm(m.word).replace(/ /g, '').replace(/(業者|業|屋)$/, '')).filter((w) => w.length >= 2)
   const tokens = P.rest.map(norm)
+  const cityTokens = P.prefs.length ? tokens.filter((t) => /[市区町村郡]$/.test(t)) : []
   const nameQ = q.replace(CORP_WORDS, '').replace(/ /g, '')
   const scored = []
   for (let i = 0; i < rows.length; i++) {
@@ -273,6 +318,7 @@ function filterSearch(raw, q, plain) {
     if (P.prefSet && !P.prefSet.has(r.pref_name)) continue
     if (abbrs.size && !(r.kyoka_trades || '').split(',').some((a) => abbrs.has(a.replace(/特$/, ''))) && !tradeWords.some((w) => hay[i].includes(w))) continue
     if (!tokens.every((t) => hay[i].includes(t))) continue
+    if (cityTokens.length && !cityTokens.every((t) => P.prefs.some((p) => hay[i].includes(norm(p.name) + t)))) continue  // 「大阪府大阪市」で東大阪市を拾わない
     // 業種で聞かれたら: 社名にその業種の語がある会社 → その業種が本業らしい会社（許可の業種が少ない）→ 資本金の大きい順
     let sc = tokens.length ? score(r, nameQ, tokens) : 0
     if (abbrs.size) {
@@ -577,6 +623,25 @@ async function showCompare(title, members, want = null, P = null) {
     ...has.map((c) => `【${c.m.short} ${c.p.date.slice(0, 7)} ${TYPE_JA[c.p.type] || ''}】` + [['revenue', '売上高'], ['gross_profit', '粗利'], ['operating_income', '営業利益'], ['ordinary_income', '経常利益'], ['net_income', '純利益']]
       .map(([m, l]) => `${l} ${fmtValue(m, c.p.v(m))}（前年同期 ${fmtValue(m, c.p.pv(m)) || '—'}）`).join(' / ')),
     ...cols.filter((c) => c.fyList.length).map((c) => finText(c.m.short, c.fyList))].join('\n')
+  // 次に知りたいこと: 伸びが目立つ会社・減収の会社・利益率トップ、同じ顔ぶれの別の指標、中間期、隣の業界区分
+  {
+    const cats = P?.categories || []
+    const region = P ? [...P.regions.map((r) => r.name), ...P.prefs.map((p) => p.name)].join('・') : ''
+    const base = cats.length ? (region ? region + 'の' : '') + cats.map((c) => c.aliases[0]).join('と') : cols.map((c) => c.m.short).join(' ')
+    const join = cats.length ? 'の' : ' '
+    const revG = has.map((c) => [c, yoy(c.p.v('revenue'), c.p.pv('revenue'))]).filter((x) => x[1] != null).sort((a, b) => a[1] - b[1])
+    const topM = has.map((c) => [c, opm(c)]).filter((x) => x[1] != null).sort((a, b) => b[1] - a[1])[0]
+    const items = []
+    if (best) items.push({ q: `${best[0].m.short}の決算`, why: `営業利益の伸びが最大（${pct(best[1])}）` })
+    if (revG[0] && revG[0][1] < 0) items.push({ q: `${revG[0][0].m.short}のニュース`, why: `減収（売上高 ${pct(revG[0][1])}）。何があったか` })
+    if (topM && topM[0] !== best?.[0]) items.push({ q: `${topM[0].m.short} セグメント`, why: `営業利益率がトップ（${(topM[1] * 100).toFixed(1)}%）。どの事業で稼いでいるか` })
+    for (const m of ['avg_salary', 'gross_margin', 'equity_ratio', 'employees'].filter((m) => m !== sortM).slice(0, 2)) items.push({ q: `${base}${join}${metricName(onto, m)}`, why: '同じ顔ぶれを別の指標で並べる' })
+    if (!want && has.some((c) => c.list.some((x) => x.period_type === 'P6'))) items.push({ q: `${base}${join}中間決算`, why: '通期の後に出た最新の中間期を見る' })
+    if (cats.length === 1 && onto) { const all = onto.data.categories, nx = all[(all.findIndex((c) => c.id === cats[0].id) + 1) % all.length]; items.push({ q: `${nx.aliases[0]}の比較`, why: `別の業界区分（${nx.members.length}社）と見比べる` }) }
+    for (const c of cols.filter((c) => !c.p && !c.list.length).slice(0, 1)) items.push({ q: c.m.short, why: '決算データがない会社。役員・関係会社・ニュースを見る' })
+    const nb = nextBox(items)
+    if (nb) resultsEl.append(nb)
+  }
   resultsEl.append(aiBox(qInput.value, ctx, false))
   resultsEl.querySelectorAll('button[data-corp]').forEach((b) => b.addEventListener('click', () => {
     const r = rows[byCorp.get(b.dataset.corp)]
@@ -634,6 +699,24 @@ async function showRanking(P) {
   </article>`
   resultsEl.querySelector('.rank-more').addEventListener('click', () => { n = list.length; draw() })
   draw()
+  // 次に知りたいこと: 1位の会社、伸びが最大の会社、上位に多い業界区分・都道府県、別の指標
+  {
+    const top = list.slice(0, 30), items = []
+    if (list[0]) items.push({ q: `${qName(list[0].r)}の${name}`, why: `1位（${item(list[0], 0).text}）。推移を見る` })
+    const riser = !byGrowth && top.filter((x) => x.g != null).sort((a, b) => b.g - a.g)[0]
+    if (riser && riser !== list[0]) items.push({ q: `${qName(riser.r)}の決算`, why: `上位30社で前年からの伸びが最大（${fmtChange(m, riser.g)}）` })
+    const catCount = onto.data.categories.map((c) => [c, top.filter((x) => c.members.includes(x.r.corp_no)).length]).filter((x) => x[1] >= 2).sort((a, b) => b[1] - a[1])
+    for (const [c, k] of catCount.slice(0, 2)) items.push({ q: `${c.aliases[0]}の${name}`, why: `上位30社に${k}社。この業界だけで並べる` })
+    if (!P.prefSet) {
+      const pc = {}; for (const x of top) pc[x.r.pref_name] = (pc[x.r.pref_name] || 0) + 1
+      const [pref, k] = Object.entries(pc).filter(([p]) => p && p !== '東京都').sort((a, b) => b[1] - a[1])[0] || []
+      if (pref && k >= 2) items.push({ q: `${pref}の${name}`, why: `東京以外では${pref}が最多（上位30社に${k}社）` })
+    }
+    const other = ['operating_margin', 'avg_salary', 'revenue'].find((x) => x !== m)
+    items.push({ q: `${region ? region + 'の' : ''}${metricName(onto, other)}ランキング`, why: '同じ149社を別の指標で並べる' })
+    const nb = nextBox(items)
+    if (nb) resultsEl.append(nb)
+  }
   const ctx = [`検索窓の解釈: ${describe(onto, P)}`, `${title}（${label}・${how}・対象${list.length}社）`, ...list.slice(0, 30).map((x, i) => `${i + 1}位 ${short(x.r)} ${fmtValue(m, x.v)}${x.g != null ? '（前年同期比 ' + fmtChange(m, x.g) + '）' : ''}`)].join('\n')
   resultsEl.append(aiBox(qInput.value, ctx, false))
 }
@@ -724,7 +807,7 @@ function resultItem(r, { focus = null, open = false, metric = null } = {}) {
     <div class="meta">${chips.join('')} ${esc(addr)}<br>法人番号 ${esc(r.corp_no)}${r.furigana ? ' ・ ' + esc(r.furigana) : ''}</div>
     <div class="detail" hidden></div>`
   el.querySelector('h2 button').addEventListener('click', () => toggleDetail(el, r))
-  if (open) queueMicrotask(() => toggleDetail(el, r))
+  if (open) { el._main = true; queueMicrotask(() => toggleDetail(el, r)) }
   return el
 }
 
@@ -776,6 +859,29 @@ async function toggleDetail(el, r) {
   }
   sections.querySelectorAll('[role=tab]').forEach((b) => b.addEventListener('click', () => show(found[b.dataset.i])))
   show(start)
+  // 次に知りたいこと（質問の答えとして開いた企業カードだけ）: 役員の出入り、関係会社、最大セグメント、最近の発表、年収、同業比較、同じ地域の同業
+  if (el._main && onto) {
+    const get = (id) => found.find((x) => x.src.id === id)?.list || []
+    const name = qName(r), items = []
+    const oc = get('officer_changes'), ocP = oc.map((x) => x.period).sort().at(-1)
+    if (ocP) { const xs = oc.filter((x) => x.period === ocP), n = (k) => xs.filter((x) => x.change === k).length; items.push({ id: 'officer_changes', q: `${name}の役員の変遷`, why: `${ocP}期に新任${n('新任')}人・退任${n('退任')}人` }) }
+    const af = get('affiliates'), afNow = af.filter((x) => x.change === '現在'), afP = af.filter((x) => x.change === '加わった').map((x) => x.period).sort().at(-1)
+    if (afNow.length) items.push({ id: 'affiliates', q: `${name}の子会社`, why: `関係会社${afNow.length}社${afP ? `（${afP}期に${af.filter((x) => x.change === '加わった' && x.period === afP).length}社加わった）` : ''}` })
+    const sg = get('segments'), sgP = sg.map((x) => x.period).sort().at(-1), sgTop = sg.filter((x) => x.period === sgP && x.revenue != null).sort((a, b) => Number(b.revenue) - Number(a.revenue))[0]
+    if (sgTop) items.push({ id: 'segments', q: `${name} セグメント推移`, why: `最大の事業は${sgTop.segment}（${fmtValue('revenue', Number(sgTop.revenue))}）` })
+    const pr = get('press'), since = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10), prN = pr.filter((x) => fmtDate(x.occurred_on) >= since).length
+    if (pr.length) items.push({ id: 'press', q: `${name}のプレスリリース`, why: prN ? `直近30日に${prN}件の発表` : `発表${pr.length}件` })
+    const sal = fin && fin.filter((x) => x.metric === 'avg_salary').sort((a, b) => fmtDate(a.period_end).localeCompare(fmtDate(b.period_end))).at(-1)
+    if (sal && el._metric !== 'avg_salary') items.push({ q: `${name}の年収`, why: `平均年収 ${fmtValue('avg_salary', sal.value)}。推移を見る` })
+    const cat = onto.data.categories.find((c) => c.members.includes(r.corp_no))
+    if (cat) items.push({ q: `${cat.aliases[0]}の比較`, why: `同業${cat.members.length}社と決算を比べる` })
+    if (!fin && r.kyoka_trades && r.pref_name && r.kyoka_trades.split(',').length <= 5) {
+      const t = onto.data.trades.find((x) => x.abbr === r.kyoka_trades.split(',')[0].replace(/特$/, ''))
+      if (t) items.push({ q: `${r.pref_name}の${t.words[0]}`, why: `同じ${r.pref_name}で${t.name}の許可を持つ会社` })
+    }
+    const nb = nextBox(items.filter((x) => x.id !== start.src.id))
+    if (nb) el.after(nb)
+  }
 }
 
 const tradeShort = (abbr) => { const t = onto?.data.trades.find((x) => x.abbr === abbr); return t ? t.name.replace(/工事業$|業$/, '') : abbr }
@@ -1245,9 +1351,31 @@ async function showNews(raw) {
       ${columnChart(months.map((m) => ({ label: m.slice(2).replace('-', '/'), value: share(m), text: share(m) == null ? '—' : `${share(m).toFixed(1)}%（${perMonth[m]}件 / 全${newsTotals[m].toLocaleString()}件）` })), { title: '話題の大きさ', note: 'その月の全見出しに占める割合・直近24か月', labelEvery: 6, height: 110 })}
       ${barChart(Object.entries(media).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => ({ label: k, value: v })), { title: '媒体', fmt: (v) => v.toLocaleString() + '件' })}
     </div>
+    <div class="next-slot"></div>
     <h3>${said.length ? '見出し（質問の語を含むものが先）' : '見出し（新しい順）'}</h3>
     <div class="news-tl"></div><button type="button" class="news-more link">もっと見る</button>
     <p class="meta">業界紙・官公庁・海外媒体の見出しとリンクです（本文は各媒体のサイトで）。2026年9月から収集する媒体を増やしたため、件数は最近ほど多くなります。</p>`
+  // 次に知りたいこと（ニュースが答えの本体のとき）: この話題でよく出る会社、一緒に語られる別の話題、関係する業界の決算
+  if (newsIsMain && onto && themes.length) {
+    const P0 = parse(onto, raw)
+    const typed = P0.matches.filter((m) => m.items.some((x) => x.type === 'theme')).map((m) => m.word).join(' ')
+    const cc = {}, tc = {}
+    for (const x of hit) {
+      for (const c of (x.corp_nos || '').split(',')) if (c && onto.companyByCorp.has(c)) cc[c] = (cc[c] || 0) + 1
+      for (const t of (x.themes || '').split(',')) if (t && !themes.some((y) => y.id === t)) tc[t] = (tc[t] || 0) + 1
+    }
+    const items = []
+    for (const [c, k] of Object.entries(cc).sort((a, b) => b[1] - a[1]).slice(0, 2)) items.push({ q: `${onto.companyByCorp.get(c).short} ${typed}`, why: `この話題の見出しによく出る会社（${k}件）` })
+    for (const [t, k] of Object.entries(tc).sort((a, b) => b[1] - a[1]).slice(0, 2)) {
+      const th = onto.data.themes.find((y) => y.id === t)
+      if (th) items.push({ q: `${typed} ${th.query_words[0]}`, why: `一緒に語られる話題「${th.name}」（${k}件）` })
+    }
+    const top = Object.entries(cc).sort((a, b) => b[1] - a[1])[0]
+    const cat = top && onto.data.categories.find((c) => c.members.includes(top[0]))
+    if (cat) items.push({ q: `${cat.aliases[0]}の比較`, why: `よく出る会社の業界（${cat.name}）を決算で見る` })
+    const nb = nextBox(items)
+    if (nb) newsEl.querySelector('.next-slot').append(nb)
+  }
   const box = newsEl.querySelector('.news-tl'), more = newsEl.querySelector('.news-more')
   const page = () => { box.insertAdjacentHTML('beforeend', timeline(byDate.slice(n, n + 20).map(toItem))); n += 20; more.hidden = n >= hit.length }
   more.addEventListener('click', page)
