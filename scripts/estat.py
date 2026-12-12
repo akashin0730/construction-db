@@ -206,9 +206,9 @@ def fetch_census_ts(out: Out, ui: dict):
         st_key = next((k for k, v in m.items() if isinstance(v, dict) and any("雇人のない業主" in n for n in v.values())), None)
         sex_key = next((k for k, v in m.items() if isinstance(v, dict) and k not in (occ_key, st_key) and any(n in ("男", "男性") for n in v.values())), None)
         occ_names = {c: strip_code(n) for c, n in m[occ_key].items()}
-        if year in (1985, 2020):
-            log(f"時系列 {year} 職業名（建設関係）: " + " / ".join(n for n in occ_names.values() if re.search("建設|大工|左官|とび|鉄筋|配管|土木|電気工事|電線|屋根|畳|ブロック|タイル|塗装|板金|植木|造園|技術者|機械運転|クレーン", n)))
-        tot_codes = {c for c, n in occ_names.items() if re.fullmatch(r"総数|総数（職業）|職業総数|職業計|総数（職業大分類）", n)}
+        if year in (1985, 2000, 2010):
+            log(f"時系列 {year} 職業名（確認用）: " + " / ".join(n for n in occ_names.values() if re.search("電|ブロック|タイル|れんが|型枠|鉄筋|塗装|建設|採掘|総数", n)))
+        tot_codes = {c for c, n in occ_names.items() if re.fullmatch(r"総数(（職業.*）)?|職業総数|職業計", n)}
         if not tot_codes:
             log(f"時系列 {year}: 総数が見つからない。先頭: {list(occ_names.values())[:5]}")
         st_ok = {c for c, n in (m.get(st_key) or {}).items() if n in ("総数", "雇人のない業主")}

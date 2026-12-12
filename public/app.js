@@ -1554,6 +1554,9 @@ async function showWorkforce(P, { occ, measure }) {
     viz.push(barChart(subs.map((c) => { const e = econOf(c); return e && { label: W.econ_industries[c], value: e.establishments_total, text: `${e.establishments_total.toLocaleString()}（個人${fmtPct(e.establishments_individual / e.establishments_total)}）` } }).filter(Boolean).sort((a, b) => b.value - a.value), { title: `${place}の工事業別 事業所数（括弧は個人事業の割合）` }))
   } else {
     viz.push(tileMap(pc, { title: `${occ.name}の人数（都道府県）`, fmt: fmtPeople, selected: national ? null : new Set(P.prefSet || []) }))
+    const top = Object.entries(pc).filter(([, v]) => v).sort((a, b) => b[1] - a[1])
+    const shown = national ? top.slice(0, 10) : top.filter(([p]) => P.prefSet.has(p)).slice(0, 15)
+    viz.push(barChart(shown.map(([p, v]) => ({ label: `${top.findIndex((x) => x[0] === p) + 1}. ${p}`, value: v, text: fmtPeople(v) })), { title: national ? '人数の多い都道府県' : '都道府県の順位（47都道府県中）' }))
     viz.push(tsLine('total', `${occ.name}の人数の推移`))
   }
   // 職種くらべの表（いつも出す）
@@ -1597,7 +1600,7 @@ async function showWorkforce(P, { occ, measure }) {
   if (measure !== 'count' && t0 && t1) items.push({ q: `${word}の人数の推移`, why: `${tsYears[0]}年→${tsYears.at(-1)}年で${pct(t1 / t0 - 1)}` })
   if (measure !== 'self_employed' && seShare != null) items.push({ q: `${where}${word}の一人親方`, why: `${place}の${occ.name}の${fmtPct(seShare)}が雇人のない業主` })
   if (measure !== 'age' && old(g) != null) items.push({ q: `${where}${word}の高齢化`, why: `65歳以上が${fmtPct(old(g))}` })
-  if (measure !== 'wage' && wage) items.push({ q: `${word}の年収`, why: `年収の目安 ${fmtMan(annual(wage))}（${wy}年）` })
+  if (measure !== 'wage' && wage && annual(wage)) items.push({ q: `${word}の年収`, why: `年収の目安 ${fmtMan(annual(wage))}（${wy}年）` })
   if (national) {
     const top = Object.entries(pc).filter(([, v]) => v).sort((a, b) => b[1] - a[1])[0]
     if (top) items.push({ q: `${top[0]}の${word}`, why: `都道府県で最多（${fmtPeople(top[1])}）` })
