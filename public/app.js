@@ -1481,7 +1481,7 @@ async function showWorkforce(P, { occ, measure }) {
   }
   const young = (g) => g['00'] ? ((g['01'] || 0) + (g['02'] || 0) + (g['03'] || 0)) / g['00'] : null
   const old = (g) => g['00'] && g.R2 != null ? g.R2 / g['00'] : null
-  const years = Object.keys(W.wage || {}).map((k) => k.split('|')[1]).filter(Boolean).sort()
+  const years = [...new Set(Object.keys(W.wage || {}).map((k) => k.split('|')[1]).filter(Boolean))].sort()
   const wy = years.at(-1)
   const annual = (w) => w && w.monthly_pay != null ? (w.monthly_pay * 12 + (w.annual_bonus || 0)) * 1000 : null
   const wageOf = (code, areas = sel, y = wy) => {
@@ -1511,7 +1511,7 @@ async function showWorkforce(P, { occ, measure }) {
   const where = national ? '' : place + 'の'
   const trade = occ.trade && onto.data.trades.find((t) => t.code === occ.trade)
   const mName = { count: '人数', self_employed: '一人親方', age: '年齢構成', wage: '賃金', women: '女性', establishments: '事業所数' }[measure]
-  const title = `${where}${occ.name}の${mName}`
+  const title = measure === 'establishments' && W.econ_industries?.[occ.industry || 'D'] ? `${where}${W.econ_industries[occ.industry || 'D']}の事業所数` : `${where}${occ.name}の${mName}`
   statusEl.textContent = `${title}（政府統計）`
 
   // KPI

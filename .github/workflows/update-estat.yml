@@ -9,9 +9,6 @@ on:
   schedule:
     - cron: "0 18 5 * *"   # 毎月6日 3:00 JST
   workflow_dispatch:
-  push:
-    branches: [claude/project-thread-skwb25]
-    paths: [".github/workflows/update-estat.yml", "scripts/estat.py"]
 
 permissions:
   contents: write
