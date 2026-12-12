@@ -143,7 +143,7 @@ class Out:
 
 def strip_code(name: str) -> str:
     """時系列表の職業名の頭に付いた分類番号（「227大工」「(47)建設作業者」「091建築技術者」「Ｊ建設・採掘従事者」）を取る"""
-    return re.sub(r"^(?:[(（]\d+[)）]|\d+[a-z]?|[A-ZＡ-Ｚ](?=[^\x00-\x7f]))\s*", "", name)
+    return re.sub(r"^(?:[(（]\d+[)）]|\d+[a-z]?|[A-ZＡ-Ｚ](?=[\s　]|[^\x00-\x7f]))[\s　]*", "", name)
 
 
 def compact(x):
