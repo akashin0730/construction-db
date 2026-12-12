@@ -126,6 +126,15 @@ function fiscalYearOf(O, d) {
   return d.getMonth() + 1 >= start ? d.getFullYear() : d.getFullYear() - 1
 }
 
+function crossesTitle(O, n, i, L) {
+  for (let j = i + 1; j < i + L; j++) {
+    for (const e of O.byHead.get(n[j]) || []) {
+      if (j + e.k.length > i + L && n.slice(j, j + e.k.length) === e.k && e.items.some((x) => x.type === 'ptitle')) return true
+    }
+  }
+  return false
+}
+
 // ---------- 解釈 ----------
 export function parse(O, raw, today = new Date()) {
   const t = squeezeJa((raw || '').normalize('NFKC'))
@@ -146,6 +155,8 @@ export function parse(O, raw, today = new Date()) {
       if (e.ascii && L <= 4 && (asciiAlnum(t[i - 1]) || asciiAlnum(t[i + L]))) continue  // 「IT」「AI」は英単語の途中では取らない
       // 「大阪市」「福岡市」は市の名前。県の短い呼び名（大阪・福岡）としては取らない（残りの語として住所の絞り込みに使う）
       if (t[i + L] === '市' && e.items.every((x) => x.type === 'pref') && !/[都道府県]$/.test(e.k)) continue
+      // 「田中部長」の「中部」は地域ではない: 語の途中から人の役職（部長・支店長）が始まり語の外まで続くなら取らない
+      if (!e.items.some((x) => x.type === 'ptitle') && crossesTitle(O, n, i, L)) continue
       hit = e
       break
     }

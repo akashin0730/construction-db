@@ -85,6 +85,23 @@ cases:
     expect: {companies: [清水建設], titles: [outside]}
   - q: 大林組 社長 プロフィール
     expect: {companies: [大林組], titles: [president], rest: []}
+  # 執行役員・部長・支店長（有報の注記と人事異動。画面では「東京」などを担当の中から探す）
+  - q: 大林組の東京支店長
+    expect: {companies: [大林組], titles: [branch_head], prefs: [東京都], rest: []}
+  - q: 鹿島の名古屋支店長は誰
+    expect: {companies: [鹿島建設], titles: [branch_head], rest: [名古屋]}
+  - q: 清水建設の九州支店長
+    expect: {companies: [清水建設], titles: [branch_head], regions: [kyushu], rest: []}
+  - q: 大成建設の設計本部長
+    expect: {companies: [大成建設], titles: [division_head], rest: [設計]}
+  - q: 積水ハウスの松村耕也
+    expect: {companies: [積水ハウス], rest: [松村耕也]}
+  - q: 竹中工務店の執行役員
+    expect: {companies: [竹中工務店], titles: [officer], rest: []}
+  - q: 積水ハウスの田中部長
+    expect: {companies: [積水ハウス], titles: [dept_head], regions: [], rest: [田中]}
+  - q: 長谷工の人事部長
+    expect: {companies: [長谷工], titles: [dept_head]}
   - q: 佐藤俊美
     expect: {people: [佐藤俊美], companies: [], rest: []}
   - q: 佐藤俊美の経歴

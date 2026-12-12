@@ -4209,6 +4209,102 @@
     "CFO",
     "財務"
    ]
+  },
+  {
+   "id": "branch_head",
+   "name": "支店長",
+   "words": [
+    "支店長",
+    "支社長",
+    "本店長",
+    "営業所長"
+   ],
+   "match": [
+    "支店長",
+    "支社長",
+    "本店長",
+    "営業所長"
+   ],
+   "exclude": [
+    "副支店長",
+    "副支社長",
+    "副本店長"
+   ],
+   "qualify": true
+  },
+  {
+   "id": "vice_branch_head",
+   "name": "副支店長",
+   "words": [
+    "副支店長",
+    "副支社長",
+    "副本店長"
+   ],
+   "match": [
+    "副支店長",
+    "副支社長",
+    "副本店長"
+   ],
+   "qualify": true
+  },
+  {
+   "id": "division_head",
+   "name": "本部長",
+   "words": [
+    "本部長",
+    "事業本部長"
+   ],
+   "match": [
+    "本部長"
+   ],
+   "exclude": [
+    "副本部長"
+   ],
+   "qualify": true
+  },
+  {
+   "id": "dept_head",
+   "name": "部長",
+   "words": [
+    "部長"
+   ],
+   "match": [
+    "部長"
+   ],
+   "exclude": [
+    "副部長",
+    "本部長"
+   ],
+   "qualify": true
+  },
+  {
+   "id": "lab_head",
+   "name": "研究所長",
+   "words": [
+    "研究所長",
+    "技術研究所長"
+   ],
+   "match": [
+    "研究所長"
+   ],
+   "qualify": true
+  },
+  {
+   "id": "site_head",
+   "name": "所長",
+   "words": [
+    "工場長",
+    "事業所長",
+    "作業所長",
+    "事務所長"
+   ],
+   "match": [
+    "工場長",
+    "事業所長",
+    "作業所長",
+    "事務所長"
+   ],
+   "qualify": true
   }
  ],
  "honorifics": [
