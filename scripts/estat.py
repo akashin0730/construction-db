@@ -353,9 +353,14 @@ def build(only: list[str] | None = None):
         log(f"build/estat_values.parquet {len(out.rows):,} 行")
         os.remove(csv_p)
         os.remove(BUILD / "estat_values.raw.parquet")
-    for t, ti, s, u in out.tables:
-        write_source_log({"source": "e-stat", "table_id": t, "title": ti, "survey_date": s, "updated": u,
-                          "fetched_at": now_jst().isoformat()}, "estat_source_log.jsonl")
+    ts = now_jst().isoformat()
+    counts = defaultdict(int)
+    for r in out.rows:
+        counts[r[1]] += 1
+    for t, ti, sv, u in out.tables:
+        write_source_log({"run_id": f"estat-{t}-{ts[:10]}", "source": "e-stat", "url": f"https://www.e-stat.go.jp/dbview?sid={t}",
+                          "started_at": ts, "finished_at": ts, "rows_in": counts.get(t, 0), "sha256": None, "status": "ok",
+                          "message": f"{ti}（調査 {sv}・更新 {u}）"}, "estat_source_log.jsonl")
     if failed:
         sys.exit(f"失敗: {failed}")
 

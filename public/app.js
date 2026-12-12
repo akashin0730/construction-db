@@ -1466,6 +1466,8 @@ async function showWorkforce(P, { occ, measure }) {
   const sel = city ? [city.code] : P.prefSet ? [...P.prefSet].map((p) => prefCode[p]).filter(Boolean) : ['00000']
   const place = city ? city.name : P.prefSet ? [...P.regions.map((r) => r.name), ...P.prefs.map((p) => p.name)].join('・') : '全国'
   const national = sel[0] === '00000'
+  // 地図で色を付ける都道府県（大都市ならその道府県）
+  const focus = city ? new Set([prefs.find((a) => a.code.slice(0, 2) === city.code.slice(0, 2))?.name].filter(Boolean)) : P.prefSet ? new Set(P.prefSet) : null
   const sum = (obj, codes, f) => { let s = null; for (const c of codes) { const v = f(obj[c]); if (v != null) s = (s || 0) + v } return s }
   const st = (code, areas = sel) => {
     const o = {}
@@ -1524,17 +1526,17 @@ async function showWorkforce(P, { occ, measure }) {
 
   // 見方ごとの図
   const viz = []
-  const tsLine = (key, name) => tsYears.length > 1 ? `<figure class="viz"><figcaption>${esc(name)} <span class="meta">全国・国勢調査</span></figcaption><div class="wf-line" data-key="${key}"></div></figure>` : ''
+  const tsLine = (key, name) => tsYears.length > 1 ? `<figure class="viz"><figcaption>${esc(name)} <span class="meta">全国・国勢調査。職業分類の改定（2000年・2010年）で年により範囲が少し違う${occ.id === 'construction_all' ? '（2010年から電気工事従事者を含む）' : ''}</span></figcaption><div class="wf-line line-chart" data-key="${key}"></div></figure>` : ''
   const occList = onto.data.occupations.filter((o) => o.id !== 'construction_all')
   const occBars = (f, fmt, t) => barChart(occList.map((o) => ({ label: o.name, value: f(o), text: fmt(f(o)) })).filter((x) => x.value != null).sort((a, b) => b.value - a.value), { title: t })
   if (measure === 'self_employed') {
-    viz.push(tileMap(byPref((a) => { const x = st(occ.census, a); return x.total ? x.self_employed / x.total : null }), { title: `${occ.name}に占める一人親方の割合`, fmt: fmtPct, relative: true, selected: national ? null : new Set(P.prefSet || []) }))
+    viz.push(tileMap(byPref((a) => { const x = st(occ.census, a); return x.total ? x.self_employed / x.total : null }), { title: `${occ.name}に占める一人親方の割合`, fmt: fmtPct, relative: true, selected: focus }))
     viz.push(occBars((o) => { const x = st(o.census); return x.total ? x.self_employed / x.total : null }, fmtPct, `${place}の職種別 一人親方の割合`))
     viz.push(tsLine('self_employed', '一人親方（雇人のない業主）の推移'))
   } else if (measure === 'age') {
     const ages = (W.age_classes || []).filter((a) => /^\d\d$/.test(a.code) && a.code !== '00' && Number(a.code) <= 14)
     viz.push(columnChart(ages.map((a) => ({ label: a.name.replace('歳', '').replace('～', '-'), value: g[a.code], text: fmtPeople(g[a.code]) })), { title: `${place}の${occ.name} 年齢別の人数`, labelEvery: 2 }))
-    viz.push(tileMap(byPref((a) => old(age(occ.census, a))), { title: '65歳以上の割合（都道府県）', fmt: fmtPct, relative: true, selected: national ? null : new Set(P.prefSet || []) }))
+    viz.push(tileMap(byPref((a) => old(age(occ.census, a))), { title: '65歳以上の割合（都道府県）', fmt: fmtPct, relative: true, selected: focus }))
     viz.push(occBars((o) => old(age(o.census)), fmtPct, `${place}の職種別 65歳以上の割合`))
   } else if (measure === 'women') {
     viz.push(tileMap(byPref((a) => { const x = st(occ.census, a); return x.total ? x.total_f / x.total : null }), { title: `${occ.name}に占める女性の割合`, fmt: fmtPct, relative: true }))
@@ -1545,17 +1547,17 @@ async function showWorkforce(P, { occ, measure }) {
     const all = annual(W.wage?.[`all|${wy}`])
     if (all) items.push({ label: '（参考）全職種', value: all })
     viz.push(barChart(items.sort((a, b) => b.value - a.value).map((x) => ({ ...x, text: fmtMan(x.value) })), { title: `建設の職種別 年収の目安（全国・${wy}年）`, note: 'きまって支給する給与×12＋年間賞与' }))
-    if (occ.wage) viz.push(tileMap(byPref((a) => annual(W.wage_pref?.[`${occ.wage}|${a[0]}|${wy}`])), { title: `${W.wage_names?.[occ.wage] || occ.name}の年収の目安（都道府県）`, fmt: fmtMan, relative: true, selected: national ? null : new Set(P.prefSet || []) }))
-    viz.push(`<figure class="viz"><figcaption>年収の目安の推移 <span class="meta">全国</span></figcaption><div class="wf-wage"></div></figure>`)
+    if (occ.wage) viz.push(tileMap(byPref((a) => annual(W.wage_pref?.[`${occ.wage}|${a[0]}|${wy}`])), { title: `${W.wage_names?.[occ.wage] || occ.name}の年収の目安（都道府県）`, fmt: fmtMan, relative: true, selected: focus }))
+    viz.push(`<figure class="viz"><figcaption>年収の目安の推移 <span class="meta">全国</span></figcaption><div class="wf-wage line-chart"></div></figure>`)
   } else if (measure === 'establishments') {
     const ind = occ.industry || 'D'
-    viz.push(tileMap(byPref((a) => econOf(ind, a)?.establishments_total), { title: `${W.econ_industries?.[ind] || ''}の事業所数（2021年）`, fmt: (n) => n.toLocaleString() + '事業所', selected: national ? null : new Set(P.prefSet || []) }))
+    viz.push(tileMap(byPref((a) => econOf(ind, a)?.establishments_total), { title: `${W.econ_industries?.[ind] || ''}の事業所数（2021年）`, fmt: (n) => n.toLocaleString() + '事業所', selected: focus }))
     const subs = Object.keys(W.econ_industries || {}).filter((c) => /^0\d\d$/.test(c))
     viz.push(barChart(subs.map((c) => { const e = econOf(c); return e && { label: W.econ_industries[c], value: e.establishments_total, text: `${e.establishments_total.toLocaleString()}（個人${fmtPct(e.establishments_individual / e.establishments_total)}）` } }).filter(Boolean).sort((a, b) => b.value - a.value), { title: `${place}の工事業別 事業所数（括弧は個人事業の割合）` }))
   } else {
-    viz.push(tileMap(pc, { title: `${occ.name}の人数（都道府県）`, fmt: fmtPeople, selected: national ? null : new Set(P.prefSet || []) }))
+    viz.push(tileMap(pc, { title: `${occ.name}の人数（都道府県）`, fmt: fmtPeople, selected: focus }))
     const top = Object.entries(pc).filter(([, v]) => v).sort((a, b) => b[1] - a[1])
-    const shown = national ? top.slice(0, 10) : top.filter(([p]) => P.prefSet.has(p)).slice(0, 15)
+    const shown = national ? top.slice(0, 10) : top.filter(([p]) => focus?.has(p)).slice(0, 15)
     viz.push(barChart(shown.map(([p, v]) => ({ label: `${top.findIndex((x) => x[0] === p) + 1}. ${p}`, value: v, text: fmtPeople(v) })), { title: national ? '人数の多い都道府県' : '都道府県の順位（47都道府県中）' }))
     viz.push(tsLine('total', `${occ.name}の人数の推移`))
   }
