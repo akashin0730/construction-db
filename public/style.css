@@ -384,3 +384,12 @@ table.text th, table.text td { text-align: left; }
 .next-grid b { font-size: 14px; color: var(--ink); font-weight: 600; line-height: 1.4; }
 .dist .next, #news .next { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line-soft); }
 .next-slot:empty { display: none; }
+
+/* 職人・担い手の統計 */
+.workforce .wf-table { margin: 14px 0 6px; }
+.workforce .wf-table summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+.workforce .wf-table table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 8px; }
+.workforce .wf-table th, .workforce .wf-table td { padding: 6px 8px; border-bottom: 1px solid var(--line-soft); text-align: left; white-space: nowrap; }
+.workforce .wf-table td.num, .workforce .wf-table th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+.workforce .wf-table tr.on td { background: rgba(37,125,224,.08); font-weight: 600; }
+.workforce .table-wrap { overflow-x: auto; }

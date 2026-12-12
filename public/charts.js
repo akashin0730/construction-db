@@ -148,19 +148,23 @@ const TILES = {
   熊本県: [0, 10], 宮崎県: [1, 10], 鹿児島県: [0, 11], 沖縄県: [3, 11],
 }
 const SEQ = ['#e8f1fc', '#cce3fd', '#9dc8f7', '#6aabf1', '#338ced', '#2370cd', '#1757ac', '#0e3d7e']
-export function tileMap(counts, { title = '', note = '', selected = null } = {}) {
+export function tileMap(counts, { title = '', note = '', selected = null, fmt = (n) => n.toLocaleString() + '社', relative = false } = {}) {
+  // relative: 率のように最小〜最大の差を見せたい値（0 からではなく最小値から色を付ける）
   ensureTip()
-  const max = Math.max(1, ...Object.values(counts))
+  const vals = Object.values(counts).filter((v) => v != null && isFinite(v))
+  const max = Math.max(relative ? -Infinity : 1, ...vals), min = relative ? Math.min(...vals) : 0
   const cell = (name) => {
     const [x, y] = TILES[name]
-    const n = counts[name] || 0
-    const k = n ? Math.min(SEQ.length - 1, 1 + Math.floor(Math.sqrt(n / max) * (SEQ.length - 1))) : 0
+    const n = counts[name]
+    const k = n == null || (!relative && !n) ? 0 : relative
+      ? 1 + Math.min(SEQ.length - 2, Math.floor((n - min) / ((max - min) || 1) * (SEQ.length - 1)))
+      : Math.min(SEQ.length - 1, 1 + Math.floor(Math.sqrt(n / max) * (SEQ.length - 1)))
     const dark = k >= 4
     const off = selected && !selected.has(name)
     return `<span class="tile${off ? ' off' : ''}" style="grid-column:${x + 1};grid-row:${y + 1};background:${off ? '' : SEQ[k]};color:${dark && !off ? '#fff' : ''}"
-      data-tip="${esc(`<b>${esc(name)}</b><br>${n.toLocaleString()}社`)}">${esc(name.replace(/[都府県]$/, '').replace('北海道', '北海道'))}</span>`
+      data-tip="${esc(`<b>${esc(name)}</b><br>${n == null ? '—' : esc(fmt(n))}`)}">${esc(name.replace(/[都府県]$/, '').replace('北海道', '北海道'))}</span>`
   }
   return `<figure class="viz">${title ? `<figcaption>${esc(title)}${note ? ` <span class="meta">${esc(note)}</span>` : ''}</figcaption>` : ''}
     <div class="tilemap">${Object.keys(TILES).map(cell).join('')}</div>
-    <div class="seq-legend"><span>少</span>${SEQ.slice(1).map((c) => `<i style="background:${c}"></i>`).join('')}<span>多（最大 ${max.toLocaleString()}社）</span></div></figure>`
+    <div class="seq-legend"><span>${relative ? '低 ' + esc(fmt(min)) : '少'}</span>${SEQ.slice(1).map((c) => `<i style="background:${c}"></i>`).join('')}<span>${relative ? '高 ' + esc(fmt(max)) : `多（最大 ${esc(fmt(max))}）`}</span></div></figure>`
 }
