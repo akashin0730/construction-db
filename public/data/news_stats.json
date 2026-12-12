@@ -1,28 +1,28 @@
 {
- "built_at": "2026-12-12T05:24:55+09:00",
- "articles": 30464,
- "company_links": 11309,
+ "built_at": "2026-12-12T11:57:13+09:00",
+ "articles": 30469,
+ "company_links": 11311,
  "by_media": {
   "Global Construction Review": 14838,
   "建設通信新聞": 8615,
   "日刊建設工業新聞": 6851,
-  "ENR": 69,
+  "ENR": 72,
   "Construction News (UK)": 32,
   "日経クロステック": 20,
-  "Construction Dive": 17,
+  "Construction Dive": 19,
   "国土交通省": 16,
   "厚生労働省": 5,
   "東京商工リサーチ": 1
  },
  "oldest": "2013-02-06",
  "by_theme": {
-  "overseas": 15202,
+  "overseas": 15207,
   "public_works": 1358,
   "policy": 1329,
   "it_dx": 784,
   "general": 774,
   "super_general": 758,
-  "plant": 662,
+  "plant": 664,
   "ai": 618,
   "environment": 577,
   "safety": 557,
@@ -47,6 +47,6 @@
   "2023": 1188,
   "2024": 1544,
   "2025": 3526,
-  "2026": 12303
+  "2026": 12308
  }
 }
