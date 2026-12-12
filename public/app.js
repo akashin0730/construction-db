@@ -1237,8 +1237,71 @@ function md(src) {
   return out.join('')
 }
 
+// ---------- 音声入力（Web Speech API。Chrome・Edge・Safari・Android・iOS） ----------
+// マイクを押して話す → 話している途中の文字を検索欄に出し、話し終わったら自動で検索する。もう一度押すと止める
+let voice = null
+function stopVoice() { if (voice) { try { voice.stop() } catch {} } }
+function setupVoice() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition
+  const btn = $('mic'), note = $('voicenote')
+  if (!btn) return
+  const say = (t) => { note.textContent = t; note.hidden = !t }
+  if (!SR) return  // 非対応ブラウザ（Firefox など）はボタンを出さない。キーボードの音声入力はそのまま使える
+  btn.hidden = false
+  btn.addEventListener('click', () => {
+    if (voice) { voice.stop(); return }
+    const rec = new SR()
+    rec.lang = 'ja-JP'
+    rec.interimResults = true
+    rec.continuous = false
+    rec.maxAlternatives = 1
+    const before = qInput.value
+    let finalText = '', failed = false
+    rec.onstart = () => { btn.classList.add('on'); btn.setAttribute('aria-label', '音声入力を止める'); say('どうぞ話してください（もう一度押すと止まります）') }
+    rec.onresult = (e) => {
+      let interim = ''
+      finalText = ''
+      for (let i = 0; i < e.results.length; i++) {
+        const t = e.results[i][0].transcript
+        if (e.results[i].isFinal) finalText += t; else interim += t
+      }
+      qInput.value = (finalText + interim).replace(/[。、．，]$/, '')
+      say('聞き取り中…')
+    }
+    rec.onerror = (e) => {
+      failed = true
+      const msg = {
+        'not-allowed': 'マイクが許可されていません。ブラウザのアドレス欄の鍵マークなどから、このサイトのマイクを「許可」にしてください。',
+        'service-not-allowed': 'このブラウザでは音声認識が使えません。キーボードのマイクで入力してください。',
+        'no-speech': '声が聞き取れませんでした。もう一度マイクを押して話してください。',
+        'audio-capture': 'マイクが見つかりません。マイクの接続を確かめてください。',
+        'network': '音声認識サーバーにつながりません。通信を確かめるか、キーボードのマイクで入力してください。',
+        'language-not-supported': '日本語の音声認識が使えません。キーボードのマイクで入力してください。',
+      }[e.error]
+      if (e.error !== 'aborted') say(msg || `音声入力に失敗しました（${e.error}）`)
+    }
+    rec.onend = () => {
+      voice = null
+      btn.classList.remove('on'); btn.setAttribute('aria-label', '音声で入力')
+      const text = (finalText || qInput.value).replace(/[。、．，]$/, '').trim()
+      if (failed) { if (!finalText) qInput.value = before; return }
+      say('')
+      if (text && text !== before.trim()) { qInput.value = text; btn.blur(); qInput.blur(); search(text) }
+      else if (!text) qInput.value = before
+    }
+    voice = rec
+    try { rec.start() } catch (err) { voice = null; say('音声入力を始められませんでした: ' + err.message) }
+  })
+}
+
 // ---------- イベント ----------
-$('search').addEventListener('submit', (e) => { e.preventDefault(); qInput.blur(); search(qInput.value) })
+// 変換中（IME・OSの音声入力で文字が未確定）の Enter では検索しない。確定してから検索する
+let composing = false
+qInput.addEventListener('compositionstart', () => { composing = true })
+qInput.addEventListener('compositionend', () => { setTimeout(() => { composing = false }, 0) })
+qInput.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.isComposing || e.keyCode === 229)) e.preventDefault() })
+$('search').addEventListener('submit', (e) => { e.preventDefault(); if (composing) return; stopVoice(); qInput.blur(); search(qInput.value) })
+setupVoice()
 document.querySelectorAll('.examples button').forEach((b) => b.addEventListener('click', () => { qInput.value = b.textContent; search(b.textContent) }))
 moreBtn.addEventListener('click', renderMore)
 // 「/」で検索窓へ（入力中は除く）
