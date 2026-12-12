@@ -4,7 +4,7 @@
 
 entities:
   company:    {name: 会社, key: corp_no, table: company, note: 国税庁の法人番号（13桁）。全データの軸}
-  person:     {name: 人（役員）, key: "corp_no + name + birth_ym", table: officer, note: 有報の役員欄。個人事業主・代表者名は持たない}
+  person:     {name: 人（役員）, key: "name + birth_ym", table: "officer → public/data/relations.json の people", note: 有報の役員欄。氏名＋生年月が同じなら同じ人（兼任がつながる）。個人事業主・代表者名は持たない}
   category:   {name: 業界区分, key: id, defined_in: ontology/companies.yaml}
   theme:      {name: テーマ, key: id, defined_in: ontology/themes.yaml}
   trade:      {name: 許可業種, key: code, defined_in: ontology/trades.yaml}
@@ -20,14 +20,15 @@ entities:
 
 relations:
   - {name: 属する,     from: company,   to: category,  via: ontology/companies.yaml の members}
-  - {name: 親会社,     from: company,   to: company,   via: "ontology/companies.yaml の parent、有報の関係会社（affiliate）"}
+  - {name: 親会社,     from: company,   to: company,   via: "public/data/relations.json の links（有報の関係会社を法人番号に名寄せ。ontology/companies.yaml の parent も入る）"}
   - {name: 旧社名,     from: company,   to: "名前",    via: "ontology/companies.yaml の former_names、法人番号の変更履歴（company の valid_from/valid_to）"}
   - {name: 所在地,     from: company,   to: place,     via: company.pref_name}
   - {name: 許可を持つ, from: company,   to: trade,     via: "license / companies.kyoka_trades"}
   - {name: 決算,       from: company,   to: financial, via: financials.corp_no}
   - {name: 期,         from: financial, to: period,    via: "financials.period_end, period_type"}
   - {name: 指標,       from: financial, to: metric,    via: financials.metric}
-  - {name: 役員,       from: person,    to: company,   via: officer.corp_no}
+  - {name: 役員,       from: person,    to: company,   via: "relations.json の people[].roles（役職・社外かどうか・どの期の有報か）"}
+  - {name: 経歴,       from: person,    to: company,   via: "relations.json の people[].career_corps（略歴に社名が出てくる会社）"}
   - {name: 言及,       from: news,      to: company,   via: news_company（見出しの社名・別名を法人番号に紐付け）}
   - {name: 話題,       from: news,      to: theme,     via: "news_articles.themes（themes.yaml の news_regex と categories）"}
   - {name: 発表,       from: press,     to: company,   via: event_press.corp_no}

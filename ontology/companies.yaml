@@ -8,6 +8,8 @@
 #   - former_names: 旧社名（昔の記事や質問でも当たるように）
 #   - aliases_en: 英語表記（海外ニュースの紐付けに使う）
 #   - parent: 親会社の法人番号（このファイルに無い親会社は parent_name に名前だけ書く）
+#     ※ 上場会社の親子は有報の「関係会社の状況」から自動で結ぶ（python scripts/ontology.py relations → public/data/relations.json）。
+#       ここには有報から分からないものだけ書く
 #   - note: 画面に出す注意書き（非上場で決算が無い、など）
 # 同じ会社が複数の区分に入ってよい（例: 五洋建設 = 準大手 かつ マリコン）。2回目以降は corp_no と short だけでよい。
 #
@@ -50,7 +52,7 @@ categories:
       - {corp_no: "3010401022812", short: 日本国土開発}
       - {corp_no: "4010001008731", short: ナカノフドー建設, aliases: [ナカノフドー]}
       - {corp_no: "2120001056705", short: 高松コンストラクショングループ, aliases: [高松コンストラクション]}
-      - {corp_no: "8010001008703", short: 飛島建設, aliases: [飛島]}
+      - {corp_no: "8010001008703", short: 飛島建設, aliases: [飛島], note: 飛島ホールディングスの子会社（決算は持株会社の有報）}
       - {corp_no: "5120001026309", short: 鴻池組, note: 非上場のため決算データなし}
 
   - id: general
@@ -71,6 +73,24 @@ categories:
       - {corp_no: "4010601022396", short: 一条工務店, note: 非上場のため決算データなし}
       - {corp_no: "3011101001453", short: 旭化成ホームズ, aliases: [へーベルハウス, ヘーベルハウス], note: 旭化成の子会社のため単体の決算データなし}
       - {corp_no: "2030001032649", short: ヒノキヤグループ, aliases: [ヒノキヤ, 桧家住宅]}
+      - {corp_no: "4010401016607", short: 大東建託, aliases_en: [Daito Trust]}
+      - {corp_no: "5120901024972", short: パナソニックホームズ, aliases: [パナホーム], note: 非上場のため決算データなし}
+      - {corp_no: "9180001052824", short: トヨタホーム, note: 非上場のため決算データなし}
+      - {corp_no: "2011101020537", short: 三井ホーム, note: 非上場のため決算データなし}
+      - {corp_no: "5011101035813", short: ミサワホーム, note: 非上場のため決算データなし}
+      - {corp_no: "6400001001397", short: 日本ハウスHD, aliases: [日本ハウスホールディングス, 日本ハウス]}
+      - {corp_no: "1180001054828", short: 東建コーポレーション, aliases: [東建]}
+      - {corp_no: "3120001039510", short: サンヨーホームズ}
+      - {corp_no: "7430001010659", short: 土屋HD, aliases: [土屋ホールディングス, 土屋ホーム]}
+
+  - id: power_builder
+    name: パワービルダー（分譲住宅）
+    aliases: [パワービルダー, 分譲住宅大手, 建売大手, 建売住宅]
+    members:
+      - {corp_no: "5011001028165", short: オープンハウス}
+      - {corp_no: "3030001060211", short: ケイアイスター不動産, aliases: [ケイアイスター]}
+      - {corp_no: "2012701004557", short: アーネストワン, note: 飯田グループHDの子会社（決算データなし）}
+      - {corp_no: "1012401010815", short: 飯田産業, note: 飯田グループHDの子会社（決算データなし）}
 
   - id: subcon
     name: サブコン（設備工事）
@@ -90,6 +110,19 @@ categories:
       - {corp_no: "2010001062912", short: 新日本空調}
       - {corp_no: "5010401000023", short: 朝日工業社}
       - {corp_no: "9010401025405", short: 日比谷総合設備}
+      - {corp_no: "7470001004244", short: 四電工}
+      - {corp_no: "6230001003007", short: 北陸電気工事, aliases: [北陸電工]}
+      - {corp_no: "7430001021532", short: 北海電工}
+      - {corp_no: "6010401020680", short: 東京エネシス}
+      - {corp_no: "3010401018661", short: テクノ菱和}
+      - {corp_no: "3010701005946", short: 大成温調}
+      - {corp_no: "5011501002891", short: 日本リーテック}
+      - {corp_no: "5011001006550", short: 協和日成}
+      - {corp_no: "2180001035307", short: 川崎設備工業}
+      - {corp_no: "1010601021483", short: 日本電技}
+      - {corp_no: "1010001024087", short: 東光電気工事, note: 非上場のため決算データなし}
+      - {corp_no: "5290001037925", short: 西部電気工業, note: 非上場のため決算データなし}
+      - {corp_no: "1010501032696", short: 須賀工業, note: 非上場のため決算データなし}
 
   - id: telecom_construction
     name: 通信建設
@@ -107,6 +140,11 @@ categories:
       - {corp_no: "3020001018029", short: 千代田化工建設, aliases: [千代田化工], aliases_en: [Chiyoda Corporation]}
       - {corp_no: "9010001024113", short: 東洋エンジ, aliases: [東洋エンジニアリング], aliases_en: [Toyo Engineering]}
       - {corp_no: "2120001049015", short: 中外炉工業, aliases: [中外爐工業, 中外炉]}
+      - {corp_no: "4010001008748", short: 太平電業}
+      - {corp_no: "4290801010231", short: 高田工業所}
+      - {corp_no: "1120001049032", short: 明星工業}
+      - {corp_no: "7010701022491", short: 日鉄エンジニアリング, aliases: [日鉄エンジ], note: 日本製鉄の子会社（決算データなし）}
+      - {corp_no: "8010001008843", short: JFEエンジニアリング, aliases: [ＪＦＥエンジニアリング, JFEエンジ], note: JFEホールディングスの子会社（決算データなし）}
 
   - id: marine
     name: マリコン
@@ -115,14 +153,69 @@ categories:
       - {corp_no: "1010001000006", short: 五洋建設}
       - {corp_no: "3011101055078", short: 東亜建設工業, aliases: [東亜建設]}
       - {corp_no: "6290801012011", short: 若築建設, aliases: [若築]}
+      - {corp_no: "9120001077496", short: 東洋建設, aliases_en: [Toyo Construction]}
+      - {corp_no: "4010001141053", short: 不動テトラ}
 
   - id: road
-    name: 道路・橋梁
-    aliases: [道路舗装会社, 道路会社, 舗装会社, 道路・橋梁, 道路舗装大手, 舗装大手, 橋梁会社]
+    name: 道路舗装
+    aliases: [道路舗装会社, 道路会社, 舗装会社, 道路舗装大手, 舗装大手, 道路大手]
     members:
       - {corp_no: "7010401020201", short: 東亜道路, aliases: [東亜道路工業]}
       - {corp_no: "1010401015438", short: 世紀東急, aliases: [世紀東急工業]}
       - {corp_no: "8010001135778", short: ショーボンド, aliases: [ショーボンドホールディングス, ショーボンドHD]}
-      - {corp_no: "6010701009184", short: 前田道路, parent_name: インフロニア・ホールディングス, note: 非上場のため決算データなし}
+      - {corp_no: "6010701009184", short: 前田道路, note: インフロニアHDグループ（決算データなし）}
       - {corp_no: "4010001034835", short: 大成ロテック, parent: "4011101011880", note: 大成建設の子会社（決算データなし）}
       - {corp_no: "1010001001805", short: 鹿島道路, parent: "8010401006744", note: 鹿島建設の子会社（決算データなし）}
+      - {corp_no: "4010601028815", short: 大林道路, note: 大林組の子会社}
+      - {corp_no: "9010001034987", short: NIPPO, aliases: [ＮＩＰＰＯ], note: ENEOSホールディングスの子会社}
+      - {corp_no: "9010401023409", short: 日本道路, note: 清水建設の子会社}
+      - {corp_no: "5010401031200", short: 佐藤渡辺}
+
+  - id: bridge_pc
+    name: 橋梁・PC
+    aliases: [橋梁, 橋梁メーカー, 橋梁会社, 道路・橋梁, PC橋, プレストレストコンクリート, 鋼橋]
+    members:
+      - {corp_no: "7010601040057", short: オリエンタル白石}
+      - {corp_no: "1010001008742", short: ピーエス・コンストラクション, aliases: [ピーエス三菱]}
+      - {corp_no: "6290001010204", short: 富士ピー・エス}
+      - {corp_no: "2120001028927", short: 駒井ハルテック}
+      - {corp_no: "1180001089667", short: 瀧上工業}
+      - {corp_no: "8120001038994", short: 高田機工}
+      - {corp_no: "7010001084761", short: 宮地エンジニアリンググループ, aliases: [宮地エンジ]}
+      - {corp_no: "6040001022645", short: 横河ブリッジ, note: 横河ブリッジホールディングスの子会社（決算データなし）}
+      - {corp_no: "8010001135778", short: ショーボンド}
+
+  - id: foundation
+    name: 基礎・地盤・特殊土木
+    aliases: [基礎工事会社, 地盤改良, 地盤改良会社, 特殊土木, 基礎・地盤, 杭打ち会社]
+    members:
+      - {corp_no: "7010001008811", short: ライト工業}
+      - {corp_no: "7010001053304", short: 日特建設}
+      - {corp_no: "9120001072753", short: 日本基礎技術}
+      - {corp_no: "7010401018815", short: テノックス}
+      - {corp_no: "4010001141053", short: 不動テトラ}
+      - {corp_no: "7180001019940", short: 太洋基礎工業}
+      - {corp_no: "5021001007060", short: 第一カッター興業}
+
+  - id: regional_general
+    name: 上場の中小・地場ゼネコン
+    aliases: [地場ゼネコン, 地方ゼネコン, 地域ゼネコン, 中小ゼネコン, 地場大手]
+    members:
+      - {corp_no: "7260001001493", short: 大本組}
+      - {corp_no: "7010001034956", short: 松井建設}
+      - {corp_no: "5120001083408", short: 大末建設}
+      - {corp_no: "9070001001420", short: 佐田建設}
+      - {corp_no: "3120001039386", short: 南海辰村建設, aliases: [南海辰村]}
+      - {corp_no: "4120001077567", short: 森組}
+      - {corp_no: "7100001000742", short: 北野建設}
+      - {corp_no: "8110001017149", short: 植木組}
+      - {corp_no: "1180001027354", short: 名工建設}
+      - {corp_no: "6180001018506", short: 矢作建設工業, aliases: [矢作建設]}
+      - {corp_no: "2040001003186", short: 新日本建設}
+      - {corp_no: "5180001038835", short: 徳倉建設}
+      - {corp_no: "8130001040495", short: 金下建設}
+      - {corp_no: "9110001004880", short: 福田組}
+      - {corp_no: "7100001003530", short: 守谷商会}
+      - {corp_no: "6100001021418", short: ヤマウラ}
+      - {corp_no: "4110001002922", short: 第一建設工業}
+      - {corp_no: "5020001011279", short: 工藤建設}

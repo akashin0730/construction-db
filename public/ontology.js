@@ -62,7 +62,24 @@ export function prepare(data) {
   }
   for (const list of byHead.values()) list.sort((a, b) => b.k.length - a.k.length)
   const companyByCorp = new Map(data.companies.map((c) => [c.corp_no, c]))
-  return { data, byHead, companyByCorp, particles: new Set(data.particles) }
+  return { data, dict, byHead, companyByCorp, particles: new Set(data.particles) }
+}
+
+// 有報の役員（data/relations.json の people）を「人」として辞書に足す。氏名は3文字以上だけ（短い名前は普通の語と紛れる）
+export function addPeople(O, people) {
+  for (const p of people) {
+    const k = key(p.name)
+    if ([...k].length < 3) continue
+    if (!O.dict.has(k)) {
+      const e = { k, items: [], hiraOnly: false, ascii: false }
+      O.dict.set(k, e)
+      if (!O.byHead.has(k[0])) O.byHead.set(k[0], [])
+      const list = O.byHead.get(k[0])
+      list.push(e)
+      list.sort((a, b) => b.k.length - a.k.length)
+    }
+    O.dict.get(k).items.push({ type: 'person', ref: p })
+  }
 }
 
 // ---------- 期間 ----------
@@ -138,6 +155,7 @@ export function parse(O, raw, today = new Date()) {
     regions: [], prefs: [], trades: [], occupations: [], wmeasures: [], byArea: false, intents: [], period: null, rest: [] }
   const push = (arr, x) => { if (!arr.includes(x)) arr.push(x) }
   const ptypes = [], rel = []
+  P.people = []  // 人（有報の役員。addPeople で辞書に足したとき）
   for (const m of matches) for (const { type, ref } of m.items) {
     if (type === 'company') push(P.companies, ref)
     else if (type === 'category') push(P.categories, ref)
@@ -152,6 +170,7 @@ export function parse(O, raw, today = new Date()) {
     else if (type === 'wmeasure') push(P.wmeasures, ref)
     else if (type === 'byarea') P.byArea = true
     else if (type === 'intent') push(P.intents, ref.id)
+    else if (type === 'person') push(P.people, ref)
     else if (type === 'ptype') push(ptypes, ref.id)
     else if (type === 'relative') push(rel, ref.id)
   }
@@ -210,6 +229,7 @@ export function periodLabel(p) {
 // 解釈を人が読める1行に（画面の「こう読みました」と、AIに渡す文脈に使う）
 export function describe(O, P) {
   const parts = []
+  if (P.people.length) parts.push('人: ' + [...new Set(P.people.map((p) => p.name))].join('・'))
   if (P.companies.length) parts.push('会社: ' + P.companies.map((c) => c.short).join('・'))
   if (P.categories.length) parts.push('業界: ' + P.categories.map((c) => `${c.name}（${c.members.length}社）`).join('・'))
   const themes = otherThemes(P)
