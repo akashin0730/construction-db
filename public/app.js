@@ -1,6 +1,6 @@
 // 建設業DB 検索画面。データは public/data/ の Parquet をブラウザで読み、すべて手元で検索する（サーバー不要）。
 import { parquetReadObjects, compressors } from './vendor/hyparquet.min.js'
-import { loadOntology, parse, describe, otherThemes, periodLabel as ontoPeriodLabel, metricName } from './ontology.js'
+import { loadOntology, parse, describe, otherThemes, periodLabel as ontoPeriodLabel, metricName, addPeople } from './ontology.js'
 import { barChart, columnChart, lineChart, legend, tileMap, SERIES } from './charts.js'
 
 const V = new URL(import.meta.url).searchParams.get('v') || 'dev'  // 画面の版（公開のたびに変わる。古いファイルを使わない）
@@ -49,6 +49,8 @@ let byCorp = new Map()  // corp_no -> 行番号
 let nameKeys = null  // 社名から法人格を除いて正規化したもの（初回だけ作る）
 let aliasIndex = []  // [正規化した別名, corp_no]（長い順）
 let onto = null      // オントロジー（data/ontology.json。ontology/*.yaml から作る。質問の解釈に使う）
+// 関係（data/relations.json。scripts/ontology.py relations が有報から作る）: 役員を「人」に、関係会社を法人番号の親子に結んだもの
+let rel = { links: [], people: [], parents: new Map(), children: new Map(), byPerson: new Map(), byOfficer: new Map() }
 
 // ---------- 文字の正規化 ----------
 const toKata = (s) => s.replace(/[ぁ-ゖ]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60))
@@ -83,6 +85,17 @@ async function load() {
   } else {
     try { groups = (await (await fetch(`${DATA}groups.json?v=${V}`)).json()).groups || [] } catch { groups = [] }
   }
+  //    関係（人・親子会社）。人の名前を辞書に足すので、URL の質問を読む前に待つ
+  if (onto) await fetch(`${DATA}relations.json?v=${V}`).then((r) => r.ok ? r.json() : null).then((j) => {
+    if (!j) return
+    rel.links = j.links; rel.people = j.people
+    for (const l of j.links) {
+      if (l.child) { if (!rel.parents.has(l.child)) rel.parents.set(l.child, []); rel.parents.get(l.child).push(l) }
+      if (l.parent) { if (!rel.children.has(l.parent)) rel.children.set(l.parent, []); rel.children.get(l.parent).push(l) }
+    }
+    for (const p of j.people) { rel.byPerson.set(p.id, p); for (const r of p.roles) rel.byOfficer.set(r.corp_no + '|' + p.name, p) }
+    addPeople(onto, j.people)
+  }).catch((e) => console.warn(e))
   const al = new Map()
   for (const g of groups) for (const m of g.members) for (const a of [m.short, ...(m.aliases || []), ...(m.former_names || []), ...(m.aliases_en || [])]) al.set(norm(a), m.corp_no)
   aliasIndex = [...al].sort((a, b) => b[0].length - a[0].length)
@@ -396,6 +409,11 @@ function answer(q, raw) {
     if (!gs.length && !P.companies.length && !P.trades.length && !otherThemes(P).length && !P.rest.length && P.sortMetric) {
       if (!rows.length) return false
       return showRanking(P), true
+    }
+    // 1c) 人（有報の役員）の名前（例: 佐藤俊美）→ その人の役職・兼任・略歴に出てくる会社
+    if (P.people.length && !P.companies.length && !P.categories.length) {
+      if (!rows.length) return false
+      return showPeople(P.people), true
     }
     // 2) 会社を2社以上並べたら比較（例: 鹿島 大林 比較、鹿島と大林の純利益）
     if (P.companies.length >= 2) {
@@ -851,6 +869,7 @@ async function toggleDetail(el, r) {
   box.querySelector('.co-top').innerHTML = (fin ? companyKpis(fin, el._metric) : '') + `<dl>
       <dt>法人種別</dt><dd>${esc(KIND[r.kind] || r.kind || '')}</dd>
       <dt>法人番号指定日</dt><dd>${esc(fmtDate(r.assignment_date))}</dd>
+      ${groupRow(r)}
       ${r.capital_thousand_yen ? `<dt>資本金</dt><dd>${esc(fmtCapital(r.capital_thousand_yen))}</dd>` : ''}
       ${r.kyoka_trades ? `<dt>許可業種</dt><dd class="kyoka">${r.kyoka_trades.split(',').filter(Boolean).map((t) => `<span class="chip${/特$/.test(t) ? ' strong' : ''}">${esc(tradeShort(t.replace(/特$/, '')))}</span>`).join('')}</dd>` : ''}
     </dl>`
@@ -892,6 +911,17 @@ async function toggleDetail(el, r) {
     const nb = nextBox(items.filter((x) => x.id !== start.src.id))
     if (nb) el.after(nb)
   }
+}
+
+// 企業カードの「グループ」: 親会社（有報の関係会社と辞書）と、法人番号まで結べた子会社の数
+function groupRow(r) {
+  // 新しい有報の分を先に（上場をやめた会社は古い有報の親会社欄が残るため）。法人番号まで結べたものを優先
+  const ps = (rel.parents.get(r.corp_no) || []).filter((l) => /親会社|連結子会社|非連結子会社/.test(l.category || ''))
+    .sort((a, b) => (b.parent ? 1 : 0) - (a.parent ? 1 : 0) || String(b.period || '').localeCompare(String(a.period || '')))
+  const kids = (rel.children.get(r.corp_no) || []).filter((l) => l.child && /子会社/.test(l.category || ''))
+  if (!ps.length && !kids.length) return ''
+  const parent = ps[0] ? (ps[0].parent ? corpButton(ps[0].parent) : esc(ps[0].parent_name || '')) + (ps[0].ratio != null ? `（議決権 ${esc(ps[0].ratio)}%）` : '') : ''
+  return `<dt>グループ</dt><dd>${parent ? '親会社: ' + parent : ''}${parent && kids.length ? ' ・ ' : ''}${kids.length ? `子会社 ${kids.length}社（法人番号で結べた会社）` : ''}</dd>`
 }
 
 const tradeShort = (abbr) => { const t = onto?.data.trades.find((x) => x.abbr === abbr); return t ? t.name.replace(/工事業$|業$/, '') : abbr }
@@ -1030,6 +1060,13 @@ function renderOfficerChanges(list) {
   }).join('') + '<p class="meta">有報の「役員の状況」を前の期と比べたものです。</p>'
 }
 
+// 関係会社の名前: 法人番号まで結べた会社はその会社の検索へ
+function affiliateCell(x) {
+  const l = (rel.children.get(x.corp_no) || []).find((y) => y.child_name === x.name && y.child) || (rel.parents.get(x.corp_no) || []).find((y) => y.parent_name === x.name && y.parent)
+  const c = l && (l.child_name === x.name ? l.child : l.parent)
+  return c && byCorp.has(c) ? corpButton(c, x.name) : esc(x.name)
+}
+
 // 関係会社: 現在の一覧（区分ごと）と、期ごとに加わった・外れた会社
 function renderAffiliates(list) {
   const now = list.filter((x) => x.change === '現在')
@@ -1038,7 +1075,7 @@ function renderAffiliates(list) {
   const periods = [...new Set(moves.map((x) => x.period))].sort().reverse()
   return `${now.length ? `<p class="meta">${esc(now[0].period)}期の有報: ${cats.map((c) => `${esc(c)} ${now.filter((x) => (x.category || 'その他') === c).length}社`).join('・')}</p>
     <div class="table-wrap"><table class="text"><thead><tr><th>会社名</th><th>区分</th><th>議決権</th></tr></thead><tbody>
-    ${now.slice(0, 200).map((x) => `<tr><td>${esc(x.name)}</td><td>${esc(x.category || '')}</td><td>${x.ratio != null ? esc(x.ratio) + '%' : ''}</td></tr>`).join('')}</tbody></table></div>` : ''}
+    ${now.slice(0, 200).map((x) => `<tr><td>${affiliateCell(x)}</td><td>${esc(x.category || '')}</td><td>${x.ratio != null ? esc(x.ratio) + '%' : ''}</td></tr>`).join('')}</tbody></table></div>` : ''}
     ${periods.length ? `<h4 class="sub">出入り</h4>` + periods.slice(0, 8).map((p) => {
       const xs = moves.filter((x) => x.period === p)
       return `<details class="period"${p === periods[0] ? ' open' : ''}><summary><b>${esc(p)}期</b><span class="badge in">加わった ${xs.filter((x) => x.change === '加わった').length}</span><span class="badge out">外れた ${xs.filter((x) => x.change === '外れた').length}</span></summary>
@@ -1061,10 +1098,37 @@ function renderHistory(list) {
   return `<ol class="history">${xs.map((x) => `<li><time>${esc(String(x.ym || '').replace('-', '.'))}</time><span>${esc(x.event)}</span></li>`).join('')}</ol>`
 }
 
+// 役員の氏名: 押すとその人の検索。ほかの会社でも役員なら「兼任」を添える
+function personCell(x) {
+  const p = rel.byOfficer.get(x.corp_no + '|' + String(x.name || '').replace(/[\s　]+/g, ''))
+  const others = p ? [...new Set(p.roles.map((r) => r.corp_no))].filter((c) => c !== x.corp_no) : []
+  return `<button type="button" class="link" data-goto="${esc(p?.name || x.name)}">${esc(x.name)}</button>${others.length ? ` <span class="chip">兼任 ${others.map((c) => esc(corpName(c))).join('・')}</span>` : ''}`
+}
+const corpName = (c) => { const i = byCorp.get(c); return onto?.companyByCorp.get(c)?.short || (i == null ? c : rows[i].name.replace(CORP_WORDS, '')) }
+const corpButton = (c, label) => byCorp.has(c) ? `<button type="button" class="link" data-goto="${esc(rows[byCorp.get(c)].name)}">${esc(label || corpName(c))}</button>` : esc(label || corpName(c))
+
+// 人: 役職（会社ごと）、兼任、略歴に出てくる会社
+async function showPeople(people) {
+  hits = []
+  const officers = await detailIndex('officer_construction.parquet')
+  statusEl.textContent = people.length > 1 ? `同じ名前の役員が${people.length}人います` : `${people[0].name}（有報の役員）`
+  const latestPeriod = (() => { const d = new Date(); d.setMonth(d.getMonth() - 18); return d.toISOString().slice(0, 7) })()
+  resultsEl.innerHTML = people.map((p) => {
+    const careers = p.roles.map((r) => (officers?.get(r.corp_no) || []).find((x) => String(x.name).replace(/[\s　]+/g, '') === p.name)?.career).filter(Boolean)
+    return `<article class="answer person"><p class="eyebrow">人（有報の役員欄）</p>
+      <h2>${esc(p.name)} <span class="meta">${p.birth_ym ? esc(p.birth_ym.replace('-', '年') + '月生まれ') : ''}</span></h2>
+      <ul class="roles">${p.roles.map((r) => `<li>${corpButton(r.corp_no)} <span class="meta">${esc(r.title || '')}${r.outside ? '（社外）' : ''}・${esc(r.period)}期の有報${r.period < latestPeriod ? '（当時。その後の有報なし）' : ''}</span></li>`).join('')}</ul>
+      ${p.career_corps.length ? `<p>略歴に出てくる会社: ${p.career_corps.map((c) => corpButton(c)).join('、')}</p>` : ''}
+      ${careers[0] ? `<details><summary>略歴</summary><p class="career">${esc(careers[0])}</p></details>` : ''}
+    </article>`
+  }).join('') + '<p class="meta">氏名と生年月が同じ人を同一人物としてまとめています。出典: 各社の有価証券報告書（EDINET）。</p>'
+  resultsEl.append(aiBox(qInput.value, people.map((p) => `${p.name}（${p.birth_ym || ''}生）: ` + p.roles.map((r) => `${corpName(r.corp_no)} ${r.title}${r.outside ? '（社外）' : ''}`).join(' / ')).join('\n'), false))
+}
+
 function renderOfficers(list) {
   const period = list[0]?.period || ''
   return `<p class="note">${esc(period)}期の有報より</p><div class="table-wrap"><table class="text"><thead><tr><th>役職</th><th>氏名</th><th>生年月</th><th>社外</th><th>所有株式</th><th>略歴</th></tr></thead><tbody>
-    ${list.map((x) => `<tr><td>${esc(x.title)}</td><td>${esc(x.name)}</td><td>${esc(x.birth_ym || '')}</td><td>${x.outside ? '社外' : ''}</td>
+    ${list.map((x) => `<tr><td>${esc(x.title)}</td><td>${personCell(x)}</td><td>${esc(x.birth_ym || '')}</td><td>${x.outside ? '社外' : ''}</td>
       <td>${x.shares != null ? Number(x.shares).toLocaleString() : ''}</td>
       <td>${x.career ? `<details><summary>見る</summary>${esc(x.career)}</details>` : ''}</td></tr>`).join('')}
   </tbody></table></div>`
@@ -1238,6 +1302,14 @@ function md(src) {
 }
 
 // ---------- イベント ----------
+// 表の中の会社名・人名のボタン（data-goto）: その語で検索し直す
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-goto]')
+  if (!b) return
+  qInput.value = b.dataset.goto
+  search(b.dataset.goto)
+  window.scrollTo({ top: 0 })
+})
 $('search').addEventListener('submit', (e) => { e.preventDefault(); qInput.blur(); search(qInput.value) })
 document.querySelectorAll('.examples button').forEach((b) => b.addEventListener('click', () => { qInput.value = b.textContent; search(b.textContent) }))
 moreBtn.addEventListener('click', renderMore)

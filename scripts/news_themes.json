@@ -15,8 +15,11 @@
    "groups": [
     "semi_major_general",
     "mid_general",
+    "regional_general",
     "marine",
-    "road"
+    "road",
+    "bridge_pc",
+    "foundation"
    ],
    "keywords": "ゼネコン|総合建設|準大手|マリコン|道路舗装|舗装大手"
   },
@@ -24,7 +27,8 @@
    "id": "house_maker",
    "name": "ハウスメーカー・住宅",
    "groups": [
-    "house_maker"
+    "house_maker",
+    "power_builder"
    ],
    "keywords": "ハウスメーカー|住宅メーカー|戸建|注文住宅|分譲住宅|賃貸住宅|住宅着工|新設住宅|ZEH|省エネ住宅|木造住宅|プレハブ|(?i:house ?builder|homebuild)"
   },

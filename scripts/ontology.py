@@ -10,6 +10,9 @@
   python scripts/ontology.py check          # 法人番号の検査用数字・参照切れ・別名の衝突・正規表現を確かめる（作り直した結果が最新かも見る）
   python scripts/ontology.py test           # ontology/tests.yaml の質問を検索窓と同じ解釈エンジン（node）で読んで答え合わせ
   python scripts/ontology.py tag "見出し"   # 収集した文章にテーマ・会社・業種・地域の印を付けて見る
+  python scripts/ontology.py relations [--master build/company.parquet]
+                                            # 有報の役員を「人」に、関係会社を法人番号の親子に結んで public/data/relations.json を作る
+                                            # （--master は全法人の企業マスタ。無ければ建設関連の会社だけで名寄せする）
 
 収集スクリプトからは:
   from ontology import Ontology
@@ -293,7 +296,7 @@ def cmd_test() -> int:
     cases = yaml.safe_load((SRC / "tests.yaml").read_text(encoding="utf-8"))
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as f:
         json.dump(cases, f, ensure_ascii=False)
-    return subprocess.call(["node", str(ROOT / "tests" / "ontology.test.mjs"), f.name, str(OUT)])
+    return subprocess.call(["node", str(ROOT / "tests" / "ontology.test.mjs"), f.name, str(OUT), str(RELATIONS)])
 
 
 # ---------------------------------------------------------------- 収集スクリプト用
@@ -350,6 +353,117 @@ class Ontology:
         return out
 
 
+# ---------------------------------------------------------------- 関係（人・親子会社）
+
+RELATIONS = PUBLIC / "data" / "relations.json"
+LEGAL_ABBR = [("(株)", "株式会社"), ("(有)", "有限会社"), ("(同)", "合同会社"), ("(資)", "合資会社"), ("(名)", "合名会社"),
+              ("(一社)", "一般社団法人"), ("(一財)", "一般財団法人"), ("(社)", "社団法人"), ("(財)", "財団法人")]
+LEGAL_WORDS = re.compile(r"株式会社|有限会社|合同会社|合資会社|合名会社|一般社団法人|一般財団法人|社団法人|財団法人")
+# 有報の「関係会社の状況」の区分 → 親子のどちら向きか（child: その会社が有報を出した会社の子、parent: 親）
+AFFILIATE_DIR = {"連結子会社": "child", "非連結子会社": "child", "持分法適用関連会社": "child", "持分法適用の関連会社": "child",
+                 "持分法適用非連結子会社": "child", "関連会社": "child", "親会社": "parent", "その他の関係会社": "parent"}
+
+
+def houjin_key(name: str) -> str:
+    """社名を国税庁の商号の書き方（英数字は全角、空白なし、(株)は株式会社）にそろえる。"""
+    t = unicodedata.normalize("NFKC", name or "")
+    t = re.sub(r"[\s　]+", "", t)
+    for a, b in LEGAL_ABBR:
+        t = t.replace(a, b)
+    t = re.sub(r"[※\*]+\d*$|\(注\d*\)$", "", t)
+    return "".join(chr(ord(c) + 0xFEE0) if "!" <= c <= "~" and c not in "()" else c for c in t).replace("(", "（").replace(")", "）")
+
+
+def person_id(name: str, birth_ym: str | None) -> str:
+    return re.sub(r"[\s　]+", "", unicodedata.normalize("NFKC", name or "")) + "|" + (birth_ym or "")
+
+
+def cmd_relations(master: Path | None) -> None:
+    import duckdb
+
+    data = PUBLIC / "data"
+    o = json.loads(OUT.read_text(encoding="utf-8"))
+    con = duckdb.connect()
+    comp = data / "companies_construction.parquet"
+    listed = dict(con.sql(f"SELECT corp_no, name FROM '{comp}' WHERE sec_code IS NOT NULL").fetchall())
+    pref_of = dict(con.sql(f"SELECT corp_no, pref_name FROM '{comp}'").fetchall())
+
+    # 1) 関係会社 → 法人番号（名前が全国で1社、または有報を出した会社と同じ都道府県で1社のときだけ結ぶ）
+    aff = con.sql(f"""SELECT corp_no, period, name, category, ratio FROM '{data / "affiliate_construction.parquet"}'
+                      WHERE change = '現在'""").fetchall()
+    keys = sorted({houjin_key(n) for _, _, n, _, _ in aff if LEGAL_WORDS.search(houjin_key(n))})
+    src = f"'{master}'" if master and Path(master).exists() else f"'{comp}'"
+    where = "close_date IS NULL AND valid_to IS NULL" if src != f"'{comp}'" else "TRUE"
+    con.execute("CREATE TEMP TABLE k (key VARCHAR)")
+    con.executemany("INSERT INTO k VALUES (?)", [(x,) for x in keys])
+    cand: dict[str, list[tuple[str, str]]] = {}
+    for key, corp, pref in con.sql(f"""SELECT k.key, m.corp_no, m.pref_name FROM {src} m
+                                       JOIN k ON replace(replace(m.name, ' ', ''), '　', '') = k.key WHERE {where}""").fetchall():
+        cand.setdefault(key, []).append((corp, pref))
+    links, matched = [], 0
+    for corp, period, name, category, ratio in aff:
+        d = AFFILIATE_DIR.get(category or "")
+        if not d:
+            continue
+        cs = cand.get(houjin_key(name), [])
+        other, method = None, None
+        if len(cs) == 1:
+            other, method = cs[0][0], "name_unique"
+        elif len(cs) > 1:
+            same = [c for c, p in cs if p == pref_of.get(corp)]
+            if len(same) == 1:
+                other, method = same[0], "name_same_pref"
+        if other == corp:
+            other = None
+        matched += other is not None
+        e = {"category": category, "ratio": ratio, "period": period, "method": method or "unmatched"}
+        if d == "child":
+            e |= {"parent": corp, "child": other, "child_name": name}
+        else:
+            e |= {"parent": other, "parent_name": name, "child": corp}
+        links.append(e)
+    # 辞書（companies.yaml）に人が書いた親会社
+    for c in o["companies"]:
+        if c.get("parent") or c.get("parent_name"):
+            links.append({"parent": c.get("parent"), "parent_name": c.get("parent_name"), "child": c["corp_no"],
+                          "child_name": c["short"], "category": "親会社（辞書）", "method": "curated"})
+
+    # 2) 役員 → 人（氏名＋生年月で同じ人とみなす。社外取締役の兼任がつながる）。略歴に出てくる会社も結ぶ
+    names = []  # (正規化した社名, corp_no)
+    for c in o["companies"]:
+        for a in [c["short"], *c["aliases"], *c["former_names"]]:
+            if len(a) >= 2:
+                names.append((unicodedata.normalize("NFKC", a), c["corp_no"]))
+    for corp, n in listed.items():
+        k = LEGAL_WORDS.sub("", unicodedata.normalize("NFKC", n)).replace(" ", "")
+        if len(k) >= 3:
+            names.append((k, corp))
+    names.sort(key=lambda x: -len(x[0]))
+    people: dict[str, dict] = {}
+    for corp, period, title, name, birth, outside, career in con.sql(f"""
+            SELECT corp_no, period, title, name, birth_ym, outside, career FROM '{data / "officer_construction.parquet"}'
+            ORDER BY corp_no, period""").fetchall():
+        pid = person_id(name, birth)
+        p = people.setdefault(pid, {"id": pid, "name": re.sub(r"[\s　]+", "", name or ""), "birth_ym": birth, "roles": [], "career_corps": []})
+        p["roles"].append({"corp_no": corp, "title": title, "period": period, "outside": bool(outside)})
+        t = unicodedata.normalize("NFKC", career or "")
+        for k, c in names:
+            if k in t and c != corp and c not in p["career_corps"]:
+                p["career_corps"].append(c)
+                t = t.replace(k, "\0")
+    for p in people.values():  # 略歴の会社から、本人が役員をしている会社を除く
+        own = {r["corp_no"] for r in p["roles"]}
+        p["career_corps"] = [c for c in p["career_corps"] if c not in own]
+    out = {"_about": "有報（役員・関係会社）と ontology/companies.yaml から scripts/ontology.py relations で作るファイル。直接直さない。"
+                     " links: 親会社(parent)→子会社(child)。法人番号が分からない側は *_name だけ。method は名寄せの方法。"
+                     " people: 役員を氏名＋生年月で1人にまとめたもの。career_corps は略歴に名前が出てくる会社。",
+           "links": links, "people": sorted(people.values(), key=lambda p: p["id"])}
+    RELATIONS.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+    multi = sum(1 for p in people.values() if len({r["corp_no"] for r in p["roles"]}) > 1)
+    print(f"wrote {RELATIONS.relative_to(ROOT)} ({RELATIONS.stat().st_size:,} bytes): 親子 {len(links)}件（法人番号まで結べた {matched}件）・"
+          f"人 {len(people)}人（2社以上の役員 {multi}人）")
+
+
 def main() -> int:
     cmd = sys.argv[1] if len(sys.argv) > 1 else ""
     if cmd == "build":
@@ -359,6 +473,10 @@ def main() -> int:
         return cmd_check()
     if cmd == "test":
         return cmd_test()
+    if cmd == "relations":
+        m = sys.argv[sys.argv.index("--master") + 1] if "--master" in sys.argv else None
+        cmd_relations(Path(m) if m else None)
+        return 0
     if cmd == "tag":
         print(json.dumps(Ontology.load().tag(" ".join(sys.argv[2:])), ensure_ascii=False, indent=1))
         return 0

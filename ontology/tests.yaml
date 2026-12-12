@@ -56,6 +56,23 @@ cases:
     expect: {prefs: [大阪府], trades: [塗]}
   - q: 前期のスーパーゼネコンの自己資本比率
     expect: {categories: [super_general], period: {fiscalYear: 2025}, sortMetric: equity_ratio}
+  - q: 地場ゼネコンの業績
+    expect: {categories: [regional_general], rest: []}
+  - q: 橋梁会社の比較
+    expect: {categories: [bridge_pc], rest: []}
+  - q: パワービルダーの売上
+    expect: {categories: [power_builder], sortMetric: revenue, rest: []}
+  - q: 大林道路の親会社
+    expect: {companies: [大林道路], intents: [affiliates], rest: []}
+  - q: 東洋建設の受注
+    expect: {companies: [東洋建設], rest: []}
+  - q: 基礎工事会社の営業利益率
+    expect: {categories: [foundation], sortMetric: operating_margin}
+  # 人（data/relations.json の people。有報の役員）
+  - q: 佐藤俊美
+    expect: {people: [佐藤俊美], companies: [], rest: []}
+  - q: 佐藤俊美の経歴
+    expect: {people: [佐藤俊美]}
   - q: 大成建設の子会社
     expect: {companies: [大成建設], intents: [affiliates], rest: []}
   - q: 大和ハウス セグメント推移

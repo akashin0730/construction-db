@@ -21,14 +21,14 @@ themes:
     name: ゼネコン
     query_words: [準大手, 中堅ゼネコン, ゼネコン, マリコン, 総合建設]
     news_regex: "ゼネコン|総合建設|準大手|マリコン|道路舗装|舗装大手"
-    categories: [semi_major_general, mid_general, marine, road]
+    categories: [semi_major_general, mid_general, regional_general, marine, road, bridge_pc, foundation]
     related: [super_general, public_works]
 
   - id: house_maker
     name: ハウスメーカー・住宅
     query_words: [ハウスメーカー, 住宅メーカー, ハウメ, 注文住宅, 戸建, 戸建て, 住宅着工, 分譲住宅, 賃貸住宅]
     news_regex: "ハウスメーカー|住宅メーカー|戸建|注文住宅|分譲住宅|賃貸住宅|住宅着工|新設住宅|ZEH|省エネ住宅|木造住宅|プレハブ|(?i:house ?builder|homebuild)"
-    categories: [house_maker]
+    categories: [house_maker, power_builder]
     related: [koumuten, environment]
 
   - id: subcon
@@ -47,7 +47,7 @@ themes:
 
   - id: koumuten
     name: 工務店・地域建設業
-    query_words: [工務店, 地場ゼネコン, 地域建設業, 地場, 中小建設, 中小建設業, リフォーム, リノベ, リノベーション, ビルダー]
+    query_words: [工務店, 地域建設業, 地場, 中小建設, 中小建設業, リフォーム, リノベ, リノベーション, ビルダー]
     news_regex: "(?<!竹中)工務店|地場|地域建設|中小建設|ビルダー|リフォーム|リノベ|建設業協会"
     related: [house_maker, shokunin]
 

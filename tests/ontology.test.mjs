@@ -1,14 +1,17 @@
 // 検索窓の解釈エンジン（public/ontology.js）の答え合わせ。python scripts/ontology.py test から呼ぶ
 //   node tests/ontology.test.mjs <cases.json> <public/data/ontology.json>
 import { readFileSync } from 'node:fs'
-import { prepare, parse, describe } from '../public/ontology.js'
+import { existsSync } from 'node:fs'
+import { prepare, parse, describe, addPeople } from '../public/ontology.js'
 
-const [casesFile, ontoFile] = process.argv.slice(2)
+const [casesFile, ontoFile, relFile] = process.argv.slice(2)
 const { today, cases } = JSON.parse(readFileSync(casesFile, 'utf8'))
 const O = prepare(JSON.parse(readFileSync(ontoFile, 'utf8')))
+if (relFile && existsSync(relFile)) addPeople(O, JSON.parse(readFileSync(relFile, 'utf8')).people)
 const now = new Date(today + 'T12:00:00+09:00')
 
 const view = (P) => ({
+  people: [...new Set(P.people.map((p) => p.name))],
   companies: P.companies.map((c) => c.short),
   categories: P.categories.map((c) => c.id),
   themes: P.themes.map((t) => t.id),

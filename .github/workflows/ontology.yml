@@ -5,9 +5,9 @@ name: オントロジーの確認
 on:
   push:
     branches: [main]
-    paths: ["ontology/**", "scripts/ontology.py", "public/ontology.js", "tests/**", "public/data/ontology.json", "public/data/groups.json", "scripts/news_themes.json", ".github/workflows/ontology.yml"]
+    paths: ["ontology/**", "scripts/ontology.py", "public/ontology.js", "tests/**", "public/data/ontology.json", "public/data/relations.json", "public/data/groups.json", "scripts/news_themes.json", ".github/workflows/ontology.yml"]
   pull_request:
-    paths: ["ontology/**", "scripts/ontology.py", "public/ontology.js", "tests/**", "public/data/ontology.json", "public/data/groups.json", "scripts/news_themes.json", ".github/workflows/ontology.yml"]
+    paths: ["ontology/**", "scripts/ontology.py", "public/ontology.js", "tests/**", "public/data/ontology.json", "public/data/relations.json", "public/data/groups.json", "scripts/news_themes.json", ".github/workflows/ontology.yml"]
   workflow_dispatch:
 
 permissions:
