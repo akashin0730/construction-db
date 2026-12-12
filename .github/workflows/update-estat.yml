@@ -1,0 +1,56 @@
+name: 政府統計（e-Stat）の更新
+
+# e-Stat API から建設業の「人」と「事業所」の統計を取る。scripts/estat.py
+# 国勢調査（職業別・一人親方・年齢）、経済センサス（建設業の事業所・従業者）、賃金構造基本統計（職種別賃金）。
+# 統計は年1回程度しか更新されないので月1回。取得物は Releases の data-latest（estat_values.parquet）に、
+# 画面用の public/data/workforce.json はコミットする。
+# アプリケーションIDは Actions のシークレット ESTAT_APP_ID。
+on:
+  schedule:
+    - cron: "0 18 5 * *"   # 毎月6日 3:00 JST
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-skwb25]
+    paths: [".github/workflows/update-estat.yml", "scripts/estat.py"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-estat
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      LATEST_TAG: data-latest
+      ESTAT_APP_ID: ${{ secrets.ESTAT_APP_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet "duckdb>=1.1"
+
+      - name: 統計を取る
+        run: python scripts/estat.py build
+
+      - name: Releases に置く
+        if: always() && github.ref == 'refs/heads/main'
+        run: |
+          cd build
+          ls estat_values.parquet >/dev/null 2>&1 || exit 0
+          gh release upload "$LATEST_TAG" --clobber estat_values.parquet estat_source_log.jsonl
+
+      - name: 画面用のファイルをコミット
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/workforce.json
+          if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
+          git commit -q -m "政府統計（e-Stat）更新 $(TZ=Asia/Tokyo date +%Y-%m-%d)"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 10; done
