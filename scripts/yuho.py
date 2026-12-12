@@ -530,6 +530,122 @@ def shares_num(s: str):
     return v
 
 
+# ---------- 執行役員（役員の状況の注記） ----------
+# 有報の役員の表は取締役・監査役だけ。多くの会社は注記に「取締役を兼務しない執行役員」を表や文で載せる。
+EXEC_TITLE = (r"(?:代表|社長|副社長|専務|常務|上席|上級|常勤|シニア|エグゼクティブ|チーフ|主席|執行役員\s*)?"
+              r"(?:専務|常務|上席|上級|副社長)?\s*執行役員(?:\s*(?:社長|副社長|会長|専務|常務))?|執行役(?:社長|副社長|専務|常務)?|"
+              r"(?:上席|上級)?理事|フェロー|技師長|技監")
+EXEC_TITLE_RE = re.compile(EXEC_TITLE)
+NAME_CHARS = re.compile(r"^[々〆〻぀-ヿ一-鿿豈-﫿A-Za-z・]+$")
+NOT_NAME = ("部", "担当", "室", "管掌", "支店", "支社", "事業", "会社", "役員", "執行", "取締", "監査", "氏名", "社長", "本部",
+            "工場", "センター", "統括", "推進", "グループ", "営業", "技術", "研究", "企画", "開発", "所長", "店長", "株式",
+            "CEO", "COO", "CFO", "CTO", "就任", "兼務", "現在", "以下", "次の", "とおり", "名", "役位", "地位", "職名")
+
+
+def looks_name(c: str) -> bool:
+    s = squash(NAME_PAREN.sub("", c or "")).lstrip("※*＊")
+    return 2 <= len(s) <= 7 and bool(NAME_CHARS.match(s)) and not any(w in s for w in NOT_NAME)
+
+
+def name_from_tokens(toks: list[str]) -> tuple[str, int]:
+    """「藤 原 元 彦」「土田 正次」「美濃越 晃一」のように空白で区切られた氏名を前から読む。(氏名, 使った語の数)"""
+    if not toks or not NAME_CHARS.match(toks[0]) or any(w in toks[0] for w in NOT_NAME):
+        return "", 0
+    if len(toks[0]) >= 2:
+        if len(toks) > 1 and 1 <= len(toks[1]) <= 4 and NAME_CHARS.match(toks[1]) and not any(w in toks[1] for w in NOT_NAME):
+            n = 2
+            if len(toks[1]) == 1 and len(toks) > 2 and len(toks[2]) == 1 and NAME_CHARS.match(toks[2]):
+                n = 3
+            return "".join(toks[:n]), n
+        return "", 0
+    n = 1
+    while n < len(toks) and n < 5 and len(toks[n]) == 1 and NAME_CHARS.match(toks[n]):
+        n += 1
+    if n == 1 and len(toks) > 1 and len(toks[1]) <= 3 and NAME_CHARS.match(toks[1]) and not any(w in toks[1] for w in NOT_NAME):
+        n = 2
+    name = "".join(toks[:n])
+    return (name, n) if 2 <= len(name) <= 6 else ("", 0)
+
+
+def execs_from_html(s: str) -> list[dict]:
+    """注記の執行役員の一覧を [{title, name, duty, how}] で返す。同じ人が2度出たら後（総会後の体制）を使う。"""
+    root = html_root(s)
+    if root is None:
+        return []
+    out: dict[str, dict] = {}
+
+    def add(title, name, duty, how):
+        title = one_line(title).lstrip("※*＊○◎● ")
+        name = squash(NAME_PAREN.sub("", name)).lstrip("※*＊")
+        duty = one_line(duty).strip(" 、,，:：|")
+        if not looks_name(name) or not EXEC_TITLE_RE.search(squash(title)):
+            return
+        if re.search(r"取締役|監査役", squash(title)):   # 取締役を兼ねる人は役員の表にいる
+            return
+        t = squash(title)
+        m = re.match(r"(?:経営)?(?:" + EXEC_TITLE + r")", t)
+        if m and m.end() < len(t):    # 「執行役員九州支店長」→ 役位「執行役員」＋担当「九州支店長」
+            duty = (t[m.end():] + " " + duty).strip()
+            t = t[:m.end()]
+        duty = re.sub(r"^[※*＊]\s*|^[(（](.*)[)）]$", lambda x: x.group(1) or "", duty).strip()
+        out.pop(name, None)
+        out[name] = {"title": t, "name": name, "duty": duty[:200], "how": how}
+
+    # 1) 表: 役位の列・氏名の列があり、生年月日の列がない（または役位が執行役員だけの）表
+    for table in root.iter("table"):
+        g = grid(table)
+        has_birth = any("生年月日" in squash(c) for row in g[:3] for c in row)
+        for row in g:
+            cells = list(dict.fromkeys(c for c in row if c))
+            ti = [i for i, c in enumerate(cells) if EXEC_TITLE_RE.search(squash(c)) and len(squash(c)) <= 24
+                  and not looks_name(c) and not re.search(r"取締役|監査役|就任|入社", c)]
+            ni = [i for i, c in enumerate(cells) if looks_name(c) and i not in ti]
+            lists = [c for i, c in enumerate(cells) if i not in ti and re.search(r"[、,，]", c)
+                     and all(looks_name(x) for x in re.split(r"[、,，]", c) if x.strip())]
+            if ti and not ni and lists and not has_birth:   # 「常務執行役員 | 朝日理登、永渕克己、…」
+                for x in re.split(r"[、,，]", lists[0]):
+                    if x.strip():
+                        add(cells[ti[0]], x, "", "table_list")
+                continue
+            if not ti or not ni:
+                continue
+            if has_birth and not re.fullmatch(EXEC_TITLE, squash(cells[ti[0]]).lstrip("※*＊")):
+                continue
+            i, n = ti[0], ni[0]
+            duty = " ".join(c for k, c in enumerate(cells) if k not in (i, n) and not birth_ym(c) and not re.fullmatch(r"[\d,.\s]+|\(注\)\s*\d*", c))
+            add(cells[i], cells[n], duty, "table")
+    # 2) 文: 表の外の段落
+    paras = []
+    for el in root.iter("p", "span", "div", "li"):
+        if el.xpath("ancestor::table") or el.xpath(".//p|.//div|.//table"):
+            continue
+        t = one_line(text_of(el))
+        if "執行役員" in t or "執行役" in t:
+            paras.append(t)
+    text = " ".join(dict.fromkeys(paras))
+    # 2a) 氏名（役位：担当） / 氏名（役位担当）
+    for m in re.finditer(r"([^\s、。，,（(：:]{1,6}(?:\s[^\s、。，,（(：:]{1,4})?)\s*[（(]\s*(" + EXEC_TITLE + r")\s*[:：]?\s*([^）)]{0,120})[）)]", text):
+        add(m.group(2), m.group(1), m.group(3), "text_paren")
+    # 2b) 役位 氏名 担当 が並ぶ文（「常務執行役員 土田 正次 新潟本店長 執行役員 ...」）
+    marks = list(re.finditer(r"(?:^|(?<=[\s。、]))[※*＊]?(" + EXEC_TITLE + r")(?=\s)", text))
+    for k, m in enumerate(marks):
+        end = marks[k + 1].start() if k + 1 < len(marks) else min(len(text), m.end() + 160)
+        seg = text[m.end():end].strip()
+        seg = re.split(r"\s(?:\(注\)|（注）|注\s*\d|[②-⑳]|[イロハニ][\s.．])", seg)[0]
+        seg = re.split(r"\s*(?:(?:取締役を兼務|上記|以上|なお|また)[^\s]*|執行役員(?:は|が|の)|[。])", seg)[0]
+        toks = seg.split()
+        # 「専務執行役員 岩﨑泰彦、外村浩次」のように担当なしで氏名を読点で並べる書き方
+        if toks and "、" in toks[0] and all(looks_name(x) for x in toks[0].split("、") if x):
+            for x in toks[0].split("、"):
+                if x:
+                    add(m.group(1), x, "", "text_list")
+            continue
+        name, used = name_from_tokens(toks)
+        if name:
+            add(m.group(1), name, " ".join(toks[used:]), "text_seq")
+    return list(out.values())
+
+
 AFF_CAT = re.compile(r"^\s*(?:[(（]?\s*\d+\s*[)）.．]|[①-⑳]|[\(（]?[a-zA-Zａ-ｚ][)）])?\s*[(（\[【〔<＜]?\s*"
                      r"((?:連結|非連結)子会社|持分法適用(?:の)?(?:非連結子会社|関連会社|会社)|関連会社|親会社|その他の関係会社)"
                      r"\s*[)）\]】〕>＞]?")
@@ -694,7 +810,7 @@ def cmd_parse(a):
         key = (m.get("edinet"), period_end(r))
         if key not in latest or (m.get("submitted") or "") > (raw[latest[key]]["meta"].get("submitted") or ""):
             latest[key] = k
-    docs_rows, off, aff, his, seg = [], [], [], [], []
+    docs_rows, off, aff, his, seg, ex = [], [], [], [], [], []
     for k in latest.values():
         r = raw[k]
         m = r["meta"]
@@ -718,6 +834,13 @@ def cmd_parse(a):
                         "birth_ym": birth_ym(p.get("birth") or ""), "term": nfkc(p.get("term")),
                         "shares": shares_num(p.get("shares")), "outside": bool(outside),
                         "career": nfkc(p.get("career"))[:4000], "parsed_by": how})
+        directors = {norm_person(p.get("name")) for p in people}
+        for i, x in enumerate(execs_from_html(txt.get("officers", ""))):
+            nk = norm_person(x["name"])
+            if nk in directors:   # 取締役を兼ねる人は役員の表のほう
+                continue
+            ex.append({**base, "seq": i + 1, "title": x["title"], "name": x["name"], "name_key": nk,
+                       "duty": x["duty"], "parsed_by": x["how"]})
         for i, x in enumerate(affiliates_from_html(txt.get("affiliates", ""))):
             aff.append({**base, "seq": i + 1, **x, "name_key": company_key(x["name"])})
         for i, x in enumerate(history_from_html(txt.get("history", ""))):
@@ -741,6 +864,7 @@ def cmd_parse(a):
     save("doc", docs_rows, f"{B}, filer VARCHAR, sec_code VARCHAR, submitted VARCHAR, description VARCHAR")
     save("officer", off, f"{B}, seq INTEGER, title VARCHAR, name VARCHAR, name_key VARCHAR, birth_ym VARCHAR, "
                          "basis VARCHAR, effective BOOLEAN, term VARCHAR, shares DOUBLE, outside BOOLEAN, career VARCHAR, parsed_by VARCHAR")
+    save("exec", ex, f"{B}, seq INTEGER, title VARCHAR, name VARCHAR, name_key VARCHAR, duty VARCHAR, parsed_by VARCHAR")
     save("affiliate", aff, f"{B}, seq INTEGER, category VARCHAR, name VARCHAR, name_raw VARCHAR, address VARCHAR, "
                            "capital VARCHAR, business VARCHAR, ratio_text VARCHAR, ratio DOUBLE, relation VARCHAR, "
                            "name_key VARCHAR")
@@ -806,6 +930,12 @@ def cmd_parse(a):
               ORDER BY corp_no, period DESC, change, name)
         TO '{pub / "officer_change_construction.parquet"}' (FORMAT parquet, COMPRESSION zstd)
     """)
+    # 執行役員（取締役を兼ねない人。注記の一覧から）: 期ごとに全部（変遷を見るため）
+    con.execute(f"""
+        COPY (SELECT corp_no, strftime(period_end, '%Y-%m') AS period, title, name, duty
+              FROM exec WHERE corp_no IS NOT NULL ORDER BY corp_no, period DESC, seq)
+        TO '{pub / "exec_construction.parquet"}' (FORMAT parquet, COMPRESSION zstd)
+    """)
     con.execute(f"""
         COPY (
           SELECT corp_no, strftime(period_end, '%Y-%m') AS period, change, name, category, ratio
@@ -837,6 +967,8 @@ def cmd_parse(a):
         "docs_without_affiliates": q("SELECT count(*) FROM doc WHERE doc_id NOT IN (SELECT doc_id FROM affiliate)")[0],
         "docs_without_history": q("SELECT count(*) FROM doc WHERE doc_id NOT IN (SELECT doc_id FROM history)")[0],
         "docs_without_segments": q("SELECT count(*) FROM doc WHERE doc_id NOT IN (SELECT doc_id FROM segment)")[0],
+        "exec_rows": q("SELECT count(*) FROM exec")[0],
+        "exec_companies": q("SELECT count(DISTINCT edinet) FROM exec")[0],
         "affiliate_rows": q("SELECT count(*) FROM affiliate")[0],
         "history_rows": q("SELECT count(*) FROM history")[0],
         "segment_rows": q("SELECT count(*) FROM segment")[0],

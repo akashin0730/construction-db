@@ -31,6 +31,13 @@ person_titles:
   - {id: officer, name: 執行役員, words: [執行役員], match: [執行役員]}
   - {id: auditor, name: 監査役, words: [監査役, 監査等委員], match: [監査]}
   - {id: cfo, name: CFO, words: [CFO, 財務担当], match: [CFO, 財務]}
+  # 執行役員より下（有報の注記の担当・人事異動の新しい職で探す）。qualify: すぐ前の語は姓ではなく所属（東京支店長・営業部長）
+  - {id: branch_head, name: 支店長, words: [支店長, 支社長, 本店長, 営業所長], match: [支店長, 支社長, 本店長, 営業所長], exclude: [副支店長, 副支社長, 副本店長], qualify: true}
+  - {id: vice_branch_head, name: 副支店長, words: [副支店長, 副支社長, 副本店長], match: [副支店長, 副支社長, 副本店長], qualify: true}
+  - {id: division_head, name: 本部長, words: [本部長, 事業本部長], match: [本部長], exclude: [副本部長], qualify: true}
+  - {id: dept_head, name: 部長, words: [部長], match: [部長], exclude: [副部長, 本部長], qualify: true}
+  - {id: lab_head, name: 研究所長, words: [研究所長, 技術研究所長], match: [研究所長], qualify: true}
+  - {id: site_head, name: 所長, words: [工場長, 事業所長, 作業所長, 事務所長], match: [工場長, 事業所長, 作業所長, 事務所長], qualify: true}
 honorifics: [さん, 氏, 様, さま, くん]
 
 filler: [調べ, しらべて, 検索して, 探して, 見せて, みせて, 経歴, 略歴, プロフィール, 人物, どんな人, どれくらい, どのくらい, どれだけ, 何人いる, したい, しりたい, 知りたい, 教えて, おしえて, ください, 下さい, について, に関する, に関して, の件, です, ます, でした,
