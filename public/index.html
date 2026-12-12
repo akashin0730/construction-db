@@ -19,6 +19,8 @@
         <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
         <input id="q" type="search" name="q" enterkeyhint="search" placeholder="会社名、業界、決算期、地域×業種、テーマで質問" aria-label="質問や社名">
         <kbd class="kbd" aria-hidden="true">/</kbd>
+        <button type="button" id="mic" class="mic" hidden aria-label="音声で入力" title="音声で入力"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+        <p id="voicenote" class="voicenote" aria-live="polite" hidden></p>
         <button type="submit" aria-label="検索"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       </form>
     </div>
