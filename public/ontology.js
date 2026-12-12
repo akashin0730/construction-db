@@ -48,6 +48,9 @@ export function prepare(data) {
   for (const r of data.places.regions) for (const w of r.words) add(w, 'region', r)
   for (const p of data.places.prefectures) for (const w of new Set([p.name, p.short])) add(w, 'pref', p)
   for (const t of data.trades) for (const w of t.words) add(w, 'trade', t)
+  for (const o of data.occupations || []) for (const w of o.words) add(w, 'occupation', o)
+  for (const m of data.workforce?.measures || []) for (const w of m.words) add(w, 'wmeasure', m)
+  for (const w of data.workforce?.by_area_words || []) add(w, 'byarea', w)
   for (const i of data.intents) for (const w of i.words) add(w, 'intent', i)
   for (const w of data.filler) add(w, 'filler', w, { hiraOnly: isHira(w) })
   // 頭の文字ごとに、長い語から並べる
@@ -149,7 +152,7 @@ export function parse(O, raw, today = new Date()) {
   }
 
   const P = { raw, text: t, matches, companies: [], categories: [], themes: [], metrics: [], concepts: [], directions: [],
-    regions: [], prefs: [], trades: [], intents: [], period: null, rest: [] }
+    regions: [], prefs: [], trades: [], occupations: [], wmeasures: [], byArea: false, intents: [], period: null, rest: [] }
   const push = (arr, x) => { if (!arr.includes(x)) arr.push(x) }
   const ptypes = [], rel = []
   P.people = []  // 人（有報の役員。addPeople で辞書に足したとき）
@@ -163,6 +166,9 @@ export function parse(O, raw, today = new Date()) {
     else if (type === 'region') push(P.regions, ref)
     else if (type === 'pref') push(P.prefs, ref)
     else if (type === 'trade') push(P.trades, ref)
+    else if (type === 'occupation') push(P.occupations, ref)
+    else if (type === 'wmeasure') push(P.wmeasures, ref)
+    else if (type === 'byarea') P.byArea = true
     else if (type === 'intent') push(P.intents, ref.id)
     else if (type === 'person') push(P.people, ref)
     else if (type === 'ptype') push(ptypes, ref.id)
@@ -229,6 +235,8 @@ export function describe(O, P) {
   const themes = otherThemes(P)
   if (themes.length) parts.push('テーマ: ' + themes.map((t) => t.name).join('・'))
   if (P.trades.length) parts.push('業種: ' + P.trades.map((t) => t.name).join('・'))
+  if (P.occupations.length) parts.push('職種: ' + P.occupations.map((o) => o.name).join('・'))
+  if (P.wmeasures.length) parts.push('統計: ' + P.wmeasures.map((m) => m.name).join('・') + (P.byArea ? '（地域別）' : ''))
   if (P.regions.length || P.prefs.length) parts.push('地域: ' + [...P.regions.map((r) => r.name), ...P.prefs.map((p) => p.name)].join('・'))
   if (P.period) parts.push('期間: ' + periodLabel(P.period))
   const ms = [...P.metrics.map((m) => m.name + (m.available === false ? '（データ未収録）' : '')), ...P.concepts.map((c) => c.name)]

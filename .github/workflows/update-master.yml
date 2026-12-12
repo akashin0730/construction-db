@@ -49,6 +49,7 @@ jobs:
           gh release download "$LATEST_TAG" --dir build --pattern 'kyoka_*' || echo "建設業許可はまだ無い"
           gh release download "$LATEST_TAG" --dir build --pattern event_press.parquet --pattern press_source_log.jsonl || echo "プレスリリースはまだ無い"
           gh release download "$LATEST_TAG" --dir build --pattern 'yuho_*.parquet' --pattern yuho_source_log.jsonl || echo "有報はまだ無い"
+          gh release download "$LATEST_TAG" --dir build --pattern estat_values.parquet --pattern estat_source_log.jsonl || echo "政府統計はまだ無い"
 
       - name: 法人番号
         run: |

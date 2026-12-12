@@ -48,6 +48,7 @@ SELECT * FROM 'https://github.com/akashin0730/construction-db/releases/download/
 | yuho_affiliate / yuho_affiliate_change | 関係会社の状況（区分・名称・住所・資本金・事業・議決権割合・関係内容）と、前の期との差（加わった・外れた） | 同上 |
 | yuho_history / yuho_segment | 沿革（年月・出来事）、セグメント（名称・売上・利益・資産・従業員数） | 同上 |
 | event（event_type=press） | プレスリリースの日付・見出し・URL（本文は持たない） | 各社サイトのニュースリリース一覧（`scripts/press_sources.json`）、[PR TIMES](https://prtimes.jp/)（見出しとリンクのみ。規約上、閲覧・引用の範囲で使う） |
+| stat_value | 政府統計（職人の人数・一人親方・年齢・女性、職種別賃金、建設業の事業所数）。long 形式（dataset・表ID・地域・次元・値） | [e-Stat](https://www.e-stat.go.jp/) API: 総務省「国勢調査」（2020年抽出詳細集計、1985〜2020年の時系列）、「経済センサス‐活動調査」（2021年）、厚生労働省「賃金構造基本統計調査」（2020年〜）。政府標準利用規約に沿い出典を明記して加工 |
 
 ## 建設業許可の取り方と名寄せ
 - 取得元を選んだ理由: 国交省の検索システムは国交省ウェブサイトの利用規約（PDL1.0）で、出典と加工の記載で再配布できる。都道府県の許可業者名簿は東京都・大阪府などが公開・再配布を禁止しているので使わない
@@ -83,6 +84,14 @@ SELECT * FROM 'https://github.com/akashin0730/construction-db/releases/download/
 - PR TIMES: Google ニュース用サイトマップ（直近の全リリース）と RSS から、社名が法人番号の建設関連の会社に一意に一致したものだけ残す。社名は RSS と会社ページの見出しから引き、`press_state.json` に覚える
 - TDnet（適時開示）は robots.txt で全面的にクロールを断っているので取らない（公式の TDnet API は有料）
 - 蓄積は Releases の `press_items.parquet`（1行=1リリース×1社。消さずに `first_seen` / `last_seen` を更新）、DB には `event_press.parquet` として入る。画面用は `public/data/event_construction.parquet`
+
+## 政府統計の取り方（scripts/estat.py）
+- e-Stat API（アプリケーションIDは Actions のシークレット `ESTAT_APP_ID`）。`.github/workflows/update-estat.yml` が毎月6日 3:00 JST に取り直す（統計は年1回程度の更新）
+- 職種（大工・とび職・左官・配管工…）と各統計のコードの対応は `ontology/occupations.yaml`。検索窓の「大工の人数 都道府県別」「とび職の年収」「大阪の左官の高齢化」「一人親方」「建設業の事業所数」もこの辞書で読む
+- 「一人親方」は国勢調査の「雇人のない業主」で近似（定義は一致しない）。賃金は雇われて働く一般労働者（企業規模10人以上）の値で一人親方を含まない
+- 時系列（1985〜2020年）は職業分類が2000年・2010年に変わるので名前で合わせている（`ts` の正規表現）。合わせた名前は実行ログに出る
+- 新しい調査（2025年国勢調査など）が出たら `scripts/estat.py` の表IDを足す。表は `python scripts/estat.py search "<語>" --code <統計コード>` と `meta <表ID>` で探す
+- 蓄積は Releases の `estat_values.parquet`（DB の `stat_value`）、画面用は `public/data/workforce.json`
 
 ## オントロジー（意味の辞書）
 - `ontology/*.yaml` に、業界区分と会社（法人番号）・略称と旧社名・テーマ・指標・期間・地域・建設業許可の業種・質問の言い回し・データのつながり方を書いている。詳しくは [ontology/README.md](ontology/README.md)

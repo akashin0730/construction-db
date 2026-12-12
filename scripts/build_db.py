@@ -78,6 +78,11 @@ def build():
     if p.exists():
         con.execute(f"INSERT OR REPLACE INTO event SELECT * FROM '{p}'")
 
+    # 政府統計（scripts/estat.py が作る。国勢調査・経済センサス・賃金構造。long 形式のまま）
+    p = BUILD / "estat_values.parquet"
+    con.execute(f"CREATE TABLE stat_value AS SELECT * FROM '{p}'" if p.exists() else
+                "CREATE TABLE stat_value (dataset VARCHAR, table_id VARCHAR, area_code VARCHAR, value DOUBLE)")
+
     # 有報から: 役員・関係会社・沿革・セグメント（scripts/yuho.py が作る。表はそのまま入れる）
     for name in YUHO_TABLES:
         p = BUILD / f"yuho_{name}.parquet"
@@ -95,7 +100,7 @@ def build():
     """)
 
     for log_p in (BUILD / "source_log.jsonl", BUILD / "kyoka_source_log.jsonl", BUILD / "press_source_log.jsonl",
-                  BUILD / "yuho_source_log.jsonl"):
+                  BUILD / "yuho_source_log.jsonl", BUILD / "estat_source_log.jsonl"):
         if not log_p.exists():
             continue
         con.execute(f"""
@@ -111,7 +116,7 @@ def build():
     rel = BUILD / "release"
     rel.mkdir(parents=True, exist_ok=True)
     for t in ("company", "segment", "company_id", "license", "license_trade", "license_detail", "license_match",
-              "financials", "event", "source_log", *(f"yuho_{n}" for n in YUHO_TABLES)):
+              "financials", "event", "source_log", "stat_value", *(f"yuho_{n}" for n in YUHO_TABLES)):
         con.execute(f"COPY {t} TO '{rel / (t + '.parquet')}' (FORMAT parquet, COMPRESSION zstd)")
 
     (PUBLIC / "data").mkdir(parents=True, exist_ok=True)

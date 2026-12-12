@@ -91,3 +91,20 @@ cases:
     expect: {trades: [解], prefs: [大阪府], rest: [大阪市]}
   - q: 福岡市の塗装会社
     expect: {trades: [塗], rest: [福岡市]}
+  # 職人・担い手の統計（政府統計 e-Stat。ontology/occupations.yaml）
+  - q: 大工の人数 都道府県別
+    expect: {occupations: [daiku], wmeasures: [count], rest: []}
+  - q: 一人親方はどれくらいいる
+    expect: {occupations: [], wmeasures: [self_employed]}
+  - q: とび職の年収
+    expect: {occupations: [tobi], wmeasures: [wage], rest: []}
+  - q: 大阪の左官の高齢化
+    expect: {occupations: [sakan], wmeasures: [age], prefs: [大阪府], rest: []}
+  - q: 配管工の一人親方比率
+    expect: {occupations: [haikan], wmeasures: [self_employed], rest: []}
+  - q: 大阪の大工工事業者
+    expect: {trades: [大], prefs: [大阪府], occupations: []}
+  - q: 職人の数の推移
+    expect: {occupations: [construction_all], wmeasures: [count]}
+  - q: 建設業の事業所数 都道府県別
+    expect: {wmeasures: [establishments]}
