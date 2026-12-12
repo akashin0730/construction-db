@@ -14,6 +14,8 @@ const view = (P) => ({
   themes: P.themes.map((t) => t.id),
   metrics: P.metrics.map((m) => m.id),
   trades: P.trades.map((t) => t.abbr),
+  occupations: P.occupations.map((o) => o.id),
+  wmeasures: P.wmeasures.map((m) => m.id),
   regions: P.regions.map((r) => r.id),
   prefs: P.prefs.map((p) => p.name),
   intents: P.intents,

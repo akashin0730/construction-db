@@ -377,6 +377,9 @@ function answer(q, raw) {
   if (onto) {
     // オントロジーで質問を部品に分ける（業界・会社・テーマ・指標・期間・良し悪し・地域・業種）
     const P = parse(onto, raw)
+    // 0) 職人・担い手の統計（例: 大工の人数 都道府県別、とび職の年収、大阪の左官の高齢化、一人親方）
+    const wf = workforceRoute(P)
+    if (wf) return showWorkforce(P, wf), true
     // 1) 業界区分（例: スーゼネ比較、26年9月末のゼネコン決算が良かった件を深掘りしたい、準大手の営業利益率ランキング）
     //    ほかの話題（「スーパーゼネコンのDX」など）や残りの語があり、決算の話でもなければ、比較表ではなくニュースと検索に回す
     //    区分が2つ以上なら合わせて比べる（例: スーパーゼネコンと準大手の比較）。地域があれば本社がその地域の会社だけ（例: 関西のサブコン）
@@ -1429,4 +1432,183 @@ async function pressPanel(r, given) {
       src: SRC[x.publisher] || x.publisher || '', chips: x.event_type && x.event_type !== 'プレスリリース' ? [x.event_type] : [] })))
       + (list.length > 100 ? `<p class="meta">新しい100件を表示（全${list.length}件）</p>` : '') : ''}
     <p class="topic-links">${links}</p>`
+}
+
+// ---------- 職人・担い手の統計（政府統計 e-Stat。data/workforce.json は scripts/estat.py が作る） ----------
+// 「大工の人数 都道府県別」「とび職の年収」「大阪の左官の高齢化」「一人親方」「建設業の事業所数」:
+// 職種（ontology/occupations.yaml）と見方（人数・一人親方・年齢・賃金・女性・事業所数）を読み、国勢調査・経済センサス・賃金構造で答える
+let workforce = null
+const loadWorkforce = () => (workforce ??= fetch(`${DATA}workforce.json?v=${V}`).then((r) => r.ok ? r.json() : null).catch(() => null))
+const fmtPeople = (n) => n == null ? '—' : n >= 1e4 ? `${(n / 1e4).toFixed(n >= 1e5 ? 1 : 2)}万人` : `${Math.round(n).toLocaleString()}人`
+const fmtPct = (x) => x == null || !isFinite(x) ? '—' : `${(x * 100).toFixed(1)}%`
+const fmtMan = (yen) => yen == null ? '—' : `${Math.round(yen / 1e4).toLocaleString()}万円`
+
+// 質問が統計の話か。会社・業界区分の話は決算などへ。賃金だけ（「年収ランキング」）は上場企業のランキングへ
+function workforceRoute(P) {
+  const O = onto?.data
+  if (!O?.occupations || P.companies.length || P.categories.length) return null
+  const ms = P.wmeasures.map((m) => m.id)
+  let occ = P.occupations[0]
+  if (!occ && P.trades.length && ms.length) occ = O.occupations.find((o) => P.trades.some((t) => t.code === o.trade))
+  if (!occ && ms.some((m) => m !== 'wage')) occ = O.occupations.find((o) => o.id === O.workforce.default)
+  if (!occ) return null
+  return { occ, measure: ms.find((m) => m !== 'count') || 'count' }
+}
+
+async function showWorkforce(P, { occ, measure }) {
+  hits = []
+  const W = await loadWorkforce()
+  if (!W || !W.census_status) { resultsEl.innerHTML = '<article class="answer"><p class="meta">統計データを読み込めませんでした。</p></article>'; return }
+  const prefs = W.areas.filter((a) => /^\d\d000$/.test(a.code) && a.code !== '00000')
+  const prefCode = Object.fromEntries(prefs.map((a) => [a.name, a.code]))
+  // 地域: 1都道府県 / 地方（複数の都道府県を合計）/ 大都市（「札幌市の大工」）/ 全国
+  const city = W.areas.find((a) => !/000$/.test(a.code) && P.rest.some((t) => a.name === t || a.name.endsWith(t)))
+  const sel = city ? [city.code] : P.prefSet ? [...P.prefSet].map((p) => prefCode[p]).filter(Boolean) : ['00000']
+  const place = city ? city.name : P.prefSet ? [...P.regions.map((r) => r.name), ...P.prefs.map((p) => p.name)].join('・') : '全国'
+  const national = sel[0] === '00000'
+  const sum = (obj, codes, f) => { let s = null; for (const c of codes) { const v = f(obj[c]); if (v != null) s = (s || 0) + v } return s }
+  const st = (code, areas = sel) => {
+    const o = {}
+    for (const k of ['total', 'employee', 'officer', 'employer', 'self_employed', 'family', 'total_f']) o[k] = sum(W.census_status, areas.map((a) => `${code}|${a}`), (x) => x?.[k])
+    return o
+  }
+  const age = (code, areas = sel) => {
+    const o = {}
+    for (const a of W.age_classes || []) o[a.code] = sum(W.census_age || {}, areas.map((x) => `${code}|${x}`), (x) => x?.[a.code])
+    return o
+  }
+  const young = (g) => g['00'] ? ((g['01'] || 0) + (g['02'] || 0) + (g['03'] || 0)) / g['00'] : null
+  const old = (g) => g['00'] && g.R2 != null ? g.R2 / g['00'] : null
+  const years = Object.keys(W.wage || {}).map((k) => k.split('|')[1]).filter(Boolean).sort()
+  const wy = years.at(-1)
+  const annual = (w) => w && w.monthly_pay != null ? (w.monthly_pay * 12 + (w.annual_bonus || 0)) * 1000 : null
+  const wageOf = (code, areas = sel, y = wy) => {
+    if (!code) return null
+    if (areas.length === 1 && areas[0] !== '00000') {
+      const w = W.wage_pref?.[`${code}|${areas[0]}|${y}`]
+      if (w?.monthly_pay != null) return { ...w, where: 'pref' }
+    }
+    const w = W.wage?.[`${code}|${y}`]
+    return w ? { ...w, where: 'national' } : null
+  }
+  const econOf = (ind, areas = sel) => {
+    if (!ind || !W.econ) return null
+    const o = {}
+    for (const k of ['establishments_total', 'establishments_individual', 'establishments_corporate', 'workers_total', 'workers_individual']) o[k] = sum(W.econ, areas.map((a) => `${ind}|${a}`), (x) => x?.[k])
+    return o.establishments_total == null ? null : o
+  }
+  const s = st(occ.census), sN = st(occ.census, ['00000']), g = age(occ.census), wage = wageOf(occ.wage), econ = econOf(occ.industry)
+  const allJobs = st('0', ['00000'])
+  const seShare = s.total ? s.self_employed / s.total : null, seShareN = sN.total ? sN.self_employed / sN.total : null
+  // 都道府県ごとの値（地図）
+  const byPref = (f) => Object.fromEntries(prefs.map((a) => [a.name, f([a.code])]))
+  const rank = (m, v) => v == null ? null : Object.values(m).filter((x) => x != null && x > v).length + 1
+  const pc = byPref((a) => st(occ.census, a).total)
+  const ts = W.census_ts?.[occ.id] || {}, tsYears = Object.keys(ts).sort()
+  const word = occ.words[0]
+  const where = national ? '' : place + 'の'
+  const trade = occ.trade && onto.data.trades.find((t) => t.code === occ.trade)
+  const mName = { count: '人数', self_employed: '一人親方', age: '年齢構成', wage: '賃金', women: '女性', establishments: '事業所数' }[measure]
+  const title = `${where}${occ.name}の${mName}`
+  statusEl.textContent = `${title}（政府統計）`
+
+  // KPI
+  const prefRank = !national && sel.length === 1 && !city ? rank(pc, s.total) : null
+  const k = []
+  k.push(`<div class="kpi"><span>就業者数（2020年）</span><b>${esc(fmtPeople(s.total))}</b><em>${national ? `全職業の${fmtPct(s.total / allJobs.total)}` : `全国の${fmtPct(s.total / sN.total)}${prefRank ? `・47都道府県で${prefRank}位` : ''}`}</em></div>`)
+  k.push(`<div class="kpi"><span>一人親方（雇人のない業主）</span><b>${esc(fmtPct(seShare))}</b><em>${esc(fmtPeople(s.self_employed))}${national ? '' : `（全国 ${fmtPct(seShareN)}）`}</em></div>`)
+  if (old(g) != null) k.push(`<div class="kpi"><span>65歳以上</span><b>${esc(fmtPct(old(g)))}</b><em>29歳以下 ${esc(fmtPct(young(g)))}</em></div>`)
+  if (wage && annual(wage)) k.push(`<div class="kpi"><span>年収の目安（${esc(wy)}年）</span><b>${esc(fmtMan(annual(wage)))}</b><em>月給${(wage.monthly_pay / 10).toFixed(1)}万円×12＋賞与${Math.round((wage.annual_bonus || 0) / 10)}万円・平均${wage.age ?? '—'}歳${wage.where === 'national' && !national ? '（全国）' : ''}</em></div>`)
+  if (measure === 'establishments' && econ) k.push(`<div class="kpi"><span>事業所数（2021年）</span><b>${econ.establishments_total.toLocaleString()}</b><em>うち個人 ${fmtPct(econ.establishments_individual / econ.establishments_total)}・${esc(W.econ_industries?.[occ.industry] || '')}</em></div>`)
+  else if (s.total_f != null) k.push(`<div class="kpi"><span>女性</span><b>${esc(fmtPct(s.total_f / s.total))}</b><em>${esc(fmtPeople(s.total_f))}</em></div>`)
+
+  // 見方ごとの図
+  const viz = []
+  const tsLine = (key, name) => tsYears.length > 1 ? `<figure class="viz"><figcaption>${esc(name)} <span class="meta">全国・国勢調査</span></figcaption><div class="wf-line" data-key="${key}"></div></figure>` : ''
+  const occList = onto.data.occupations.filter((o) => o.id !== 'construction_all')
+  const occBars = (f, fmt, t) => barChart(occList.map((o) => ({ label: o.name, value: f(o), text: fmt(f(o)) })).filter((x) => x.value != null).sort((a, b) => b.value - a.value), { title: t })
+  if (measure === 'self_employed') {
+    viz.push(tileMap(byPref((a) => { const x = st(occ.census, a); return x.total ? x.self_employed / x.total : null }), { title: `${occ.name}に占める一人親方の割合`, fmt: fmtPct, relative: true, selected: national ? null : new Set(P.prefSet || []) }))
+    viz.push(occBars((o) => { const x = st(o.census); return x.total ? x.self_employed / x.total : null }, fmtPct, `${place}の職種別 一人親方の割合`))
+    viz.push(tsLine('self_employed', '一人親方（雇人のない業主）の推移'))
+  } else if (measure === 'age') {
+    const ages = (W.age_classes || []).filter((a) => /^\d\d$/.test(a.code) && a.code !== '00' && Number(a.code) <= 14)
+    viz.push(columnChart(ages.map((a) => ({ label: a.name.replace('歳', '').replace('～', '-'), value: g[a.code], text: fmtPeople(g[a.code]) })), { title: `${place}の${occ.name} 年齢別の人数`, labelEvery: 2 }))
+    viz.push(tileMap(byPref((a) => old(age(occ.census, a))), { title: '65歳以上の割合（都道府県）', fmt: fmtPct, relative: true, selected: national ? null : new Set(P.prefSet || []) }))
+    viz.push(occBars((o) => old(age(o.census)), fmtPct, `${place}の職種別 65歳以上の割合`))
+  } else if (measure === 'women') {
+    viz.push(tileMap(byPref((a) => { const x = st(occ.census, a); return x.total ? x.total_f / x.total : null }), { title: `${occ.name}に占める女性の割合`, fmt: fmtPct, relative: true }))
+    viz.push(occBars((o) => { const x = st(o.census); return x.total ? x.total_f / x.total : null }, fmtPct, `${place}の職種別 女性の割合`))
+  } else if (measure === 'wage') {
+    const wl = [...new Set(occList.map((o) => o.wage).filter(Boolean)), '1093']
+    const items = wl.map((c) => ({ label: W.wage_names?.[c] || c, value: annual(W.wage?.[`${c}|${wy}`]) })).filter((x) => x.value)
+    const all = annual(W.wage?.[`all|${wy}`])
+    if (all) items.push({ label: '（参考）全職種', value: all })
+    viz.push(barChart(items.sort((a, b) => b.value - a.value).map((x) => ({ ...x, text: fmtMan(x.value) })), { title: `建設の職種別 年収の目安（全国・${wy}年）`, note: 'きまって支給する給与×12＋年間賞与' }))
+    if (occ.wage) viz.push(tileMap(byPref((a) => annual(W.wage_pref?.[`${occ.wage}|${a[0]}|${wy}`])), { title: `${W.wage_names?.[occ.wage] || occ.name}の年収の目安（都道府県）`, fmt: fmtMan, relative: true, selected: national ? null : new Set(P.prefSet || []) }))
+    viz.push(`<figure class="viz"><figcaption>年収の目安の推移 <span class="meta">全国</span></figcaption><div class="wf-wage"></div></figure>`)
+  } else if (measure === 'establishments') {
+    const ind = occ.industry || 'D'
+    viz.push(tileMap(byPref((a) => econOf(ind, a)?.establishments_total), { title: `${W.econ_industries?.[ind] || ''}の事業所数（2021年）`, fmt: (n) => n.toLocaleString() + '事業所', selected: national ? null : new Set(P.prefSet || []) }))
+    const subs = Object.keys(W.econ_industries || {}).filter((c) => /^0\d\d$/.test(c))
+    viz.push(barChart(subs.map((c) => { const e = econOf(c); return e && { label: W.econ_industries[c], value: e.establishments_total, text: `${e.establishments_total.toLocaleString()}（個人${fmtPct(e.establishments_individual / e.establishments_total)}）` } }).filter(Boolean).sort((a, b) => b.value - a.value), { title: `${place}の工事業別 事業所数（括弧は個人事業の割合）` }))
+  } else {
+    viz.push(tileMap(pc, { title: `${occ.name}の人数（都道府県）`, fmt: fmtPeople, selected: national ? null : new Set(P.prefSet || []) }))
+    viz.push(tsLine('total', `${occ.name}の人数の推移`))
+  }
+  // 職種くらべの表（いつも出す）
+  const rowsHtml = onto.data.occupations.map((o) => {
+    const x = st(o.census), gg = age(o.census), w = annual(wageOf(o.wage))
+    return `<tr${o.id === occ.id ? ' class="on"' : ''}><td><button type="button" class="link" data-q="${esc(`${where}${o.words[0]}の${mName === '人数' ? '人数' : mName}`)}">${esc(o.name)}</button></td>
+      <td class="num">${esc(fmtPeople(x.total))}</td><td class="num">${esc(fmtPct(x.total ? x.self_employed / x.total : null))}</td>
+      <td class="num">${esc(fmtPct(old(gg)))}</td><td class="num">${esc(fmtPct(x.total ? x.total_f / x.total : null))}</td><td class="num">${esc(fmtMan(w))}</td></tr>`
+  }).join('')
+  const src = (W.sources || []).map((x) => x.table_id)
+  resultsEl.innerHTML = `<article class="answer workforce">
+    <p class="eyebrow">職人・担い手の統計</p>
+    <h2>${esc(title)}</h2>
+    <p class="meta understood">こう読みました: ${esc(describe(onto, P))}</p>
+    <div class="kpi-row">${k.join('')}</div>
+    <div class="viz-grid">${viz.filter(Boolean).join('')}</div>
+    <details class="wf-table" ${measure === 'count' && national ? '' : 'open'}><summary>建設の職種くらべ（${esc(place)}）</summary>
+      <div class="table-wrap"><table><thead><tr><th>職種</th><th>就業者</th><th>一人親方</th><th>65歳以上</th><th>女性</th><th>年収の目安</th></tr></thead><tbody>${rowsHtml}</tbody></table></div></details>
+    <p class="meta">人数・一人親方・年齢・女性は国勢調査（2020年、抽出詳細集計。推計値）。「一人親方」は国勢調査の「雇人のない業主」で、建設業の一人親方の定義とは一致しません。
+      年収の目安は賃金構造基本統計調査（${esc(wy || '')}年、雇われて働く一般労働者・企業規模10人以上。一人親方は含まない）の「きまって支給する現金給与額×12＋年間賞与」。${occ.wage_note ? esc(occ.wage_note) + '。' : ''}
+      ${occ.id === 'toso' ? '塗装工は看板制作・画工を含みます。' : ''}${occ.id === 'bankin' ? '板金工は建築以外の板金を含みます。' : ''}
+      事業所数は経済センサス‐活動調査（2021年）。${esc(W.credit || '')}（表ID ${esc(src.join(', '))}）</p>
+  </article>`
+  // 推移の折れ線
+  for (const el of resultsEl.querySelectorAll('.wf-line')) {
+    const key = el.dataset.key
+    const series = [{ name: occ.name, color: SERIES[0], points: tsYears.map((y) => ({ x: y, y: ts[y]?.[key] ?? null })) }]
+    lineChart(el, series, tsYears, { fmt: fmtPeople, height: 200 })
+  }
+  const wl = resultsEl.querySelector('.wf-wage')
+  if (wl) {
+    const ser = [{ name: occ.name, color: SERIES[0], points: years.map((y) => ({ x: y, y: annual(W.wage?.[`${occ.wage}|${y}`]) })) },
+      { name: '全職種', color: SERIES[1], points: years.map((y) => ({ x: y, y: annual(W.wage?.[`all|${y}`]) })) }].filter((x) => x.points.some((p) => p.y != null))
+    lineChart(wl, ser, years, { fmt: fmtMan, height: 200, zero: false })
+  }
+  resultsEl.querySelectorAll('.wf-table button[data-q]').forEach((b) => b.addEventListener('click', () => { qInput.value = b.dataset.q; search(b.dataset.q); scrollTo({ top: 0 }) }))
+
+  // 次に知りたいこと: 同じ職種の別の見方・目立つ都道府県・多い職種・許可業者
+  const items = []
+  const t0 = ts[tsYears[0]]?.total, t1 = ts[tsYears.at(-1)]?.total
+  if (measure !== 'count' && t0 && t1) items.push({ q: `${word}の人数の推移`, why: `${tsYears[0]}年→${tsYears.at(-1)}年で${pct(t1 / t0 - 1)}` })
+  if (measure !== 'self_employed' && seShare != null) items.push({ q: `${where}${word}の一人親方`, why: `${place}の${occ.name}の${fmtPct(seShare)}が雇人のない業主` })
+  if (measure !== 'age' && old(g) != null) items.push({ q: `${where}${word}の高齢化`, why: `65歳以上が${fmtPct(old(g))}` })
+  if (measure !== 'wage' && wage) items.push({ q: `${word}の年収`, why: `年収の目安 ${fmtMan(annual(wage))}（${wy}年）` })
+  if (national) {
+    const top = Object.entries(pc).filter(([, v]) => v).sort((a, b) => b[1] - a[1])[0]
+    if (top) items.push({ q: `${top[0]}の${word}`, why: `都道府県で最多（${fmtPeople(top[1])}）` })
+  } else if (sel.length === 1) items.push({ q: `${word}の${mName === '人数' ? '人数' : mName} 都道府県別`, why: '全国と比べる' })
+  if (trade) items.push({ q: `${national ? '' : place + 'の'}${trade.words[0]}業者`, why: `${trade.name}の許可を持つ会社を探す` })
+  if (measure !== 'establishments' && occ.industry) items.push({ q: `${where}${occ.trade ? trade.words[0] : word}の事業所数`, why: `${W.econ_industries?.[occ.industry] || '建設業'}の事業所（経済センサス）` })
+  const nb = nextBox(items)
+  if (nb) resultsEl.querySelector('article').append(nb)
+  const ctx = [`検索窓の解釈: ${describe(onto, P)}`, `${place}の${occ.name}（国勢調査2020）: 就業者 ${fmtPeople(s.total)}、雇人のない業主（一人親方の目安）${fmtPeople(s.self_employed)}（${fmtPct(seShare)}）、65歳以上 ${fmtPct(old(g))}、29歳以下 ${fmtPct(young(g))}、女性 ${fmtPct(s.total_f / s.total)}`,
+    wage ? `年収の目安（賃金構造基本統計調査 ${wy}年、${W.wage_names?.[occ.wage]}）: ${fmtMan(annual(wage))}、平均年齢 ${wage.age}歳` : '',
+    tsYears.length ? `全国の人数の推移: ${tsYears.map((y) => `${y}年 ${fmtPeople(ts[y]?.total)}`).join('、')}` : '',
+    econ ? `事業所数（経済センサス2021、${W.econ_industries?.[occ.industry]}）: ${econ.establishments_total.toLocaleString()}（個人 ${fmtPct(econ.establishments_individual / econ.establishments_total)}）` : ''].filter(Boolean).join('\n')
+  resultsEl.append(aiBox(qInput.value, ctx, false))
 }

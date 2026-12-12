@@ -26,54 +26,17 @@ import urllib.parse
 from collections import defaultdict
 
 sys.path.insert(0, os.path.dirname(__file__))
-from common import BUILD, PUBLIC, http_get, log, now_jst, write_source_log  # noqa: E402
+from common import BUILD, PUBLIC, ROOT, http_get, log, now_jst, write_source_log  # noqa: E402
 
 API = "https://api.e-stat.go.jp/rest/3.0/app/json/"
 
-# ---------- 職種（画面で使う職人の呼び名） ----------
-# census: 国勢調査2020の職業コード / ts: 時系列表（1985〜2020）で当てる職業名の正規表現（複数当たれば合計）
-# wage: 賃金構造基本統計調査の職種コード（2020年〜。職種のくくりが国勢調査より粗いものは wage_note に書く）
-# industry: 経済センサスの産業小分類（その職人が主に働く工事業）/ trade: 建設業許可の29業種コード（ontology/trades.yaml）
-OCCUPATIONS = [
-    {"id": "construction_all", "name": "建設・採掘従事者", "census": "J", "ts": r"^建設・採掘従事者$|^建設作業者$|^採掘作業者$", "industry": "D",
-     "words": ["建設・採掘従事者", "建設技能者", "建設技能労働者", "技能労働者", "技能者", "建設職人", "職人"]},
-    {"id": "katawaku", "name": "型枠大工", "census": "651", "ts": r"^型枠大工$", "wage": "1651", "wage_note": "賃金は「建設躯体工事従事者」（型枠大工・とび職・鉄筋工の合計）", "industry": "072", "trade": 2,
-     "words": ["型枠大工", "型枠工", "型枠"]},
-    {"id": "tobi", "name": "とび職", "census": "652", "ts": r"^とび職$", "wage": "1651", "wage_note": "賃金は「建設躯体工事従事者」（型枠大工・とび職・鉄筋工の合計）", "industry": "072", "trade": 5,
-     "words": ["とび職", "とび", "鳶職", "鳶", "鳶職人", "とび職人"]},
-    {"id": "tekkin", "name": "鉄筋工", "census": "653", "ts": r"^鉄筋作業従事者$|^鉄筋工$", "wage": "1651", "wage_note": "賃金は「建設躯体工事従事者」（型枠大工・とび職・鉄筋工の合計）", "industry": "073", "trade": 12,
-     "words": ["鉄筋工", "鉄筋作業従事者", "鉄筋職人"]},
-    {"id": "daiku", "name": "大工", "census": "661", "ts": r"^大工$", "wage": "1661", "industry": "071", "trade": 3,
-     "words": ["大工", "大工さん", "大工職人"]},
-    {"id": "block_tile", "name": "ブロック積・タイル張", "census": "662", "ts": r"^ブロック積・タイル張従事者$|^ブロック積工$|^タイル張工$|^れんが積工", "wage": "1669", "wage_note": "賃金は「その他の建設従事者」（左官・屋根ふき・畳職などを含む）", "industry": "074", "trade": 10,
-     "words": ["タイル職人", "タイル工", "ブロック工", "タイル張り"]},
-    {"id": "yane", "name": "屋根ふき", "census": "663", "ts": r"^屋根ふき", "wage": "1669", "wage_note": "賃金は「その他の建設従事者」（左官・屋根ふき・畳職などを含む）", "industry": "076", "trade": 7,
-     "words": ["屋根職人", "屋根ふき", "屋根葺き", "瓦職人"]},
-    {"id": "sakan", "name": "左官", "census": "664", "ts": r"^左官$", "wage": "1669", "wage_note": "賃金は「その他の建設従事者」（左官・屋根ふき・畳職などを含む）", "industry": "075", "trade": 4,
-     "words": ["左官", "左官職人", "左官屋"]},
-    {"id": "tatami", "name": "畳職", "census": "665", "ts": r"^畳職$", "wage": "1669", "wage_note": "賃金は「その他の建設従事者」（左官・屋根ふき・畳職などを含む）", "industry": "078",
-     "words": ["畳職", "畳職人", "畳屋"]},
-    {"id": "haikan", "name": "配管工", "census": "666", "ts": r"^配管従事者$|^配管工$", "wage": "1666", "industry": "083", "trade": 9,
-     "words": ["配管工", "配管従事者", "配管職人", "設備職人"]},
-    {"id": "doboku", "name": "土木作業者", "census": "681", "ts": r"^土木従事者$|^土木作業者$|^土木作業従事者$", "wage": "1681", "wage_note": "賃金は「土木従事者，鉄道線路工事従事者」", "industry": "062", "trade": 1,
-     "words": ["土木作業員", "土木作業者", "土木従事者", "土工"]},
-    {"id": "denki", "name": "電気工事従事者", "census": "67", "ts": r"^電気工事従事者$|^電気工事作業者$|^電線架線・敷設従事者$|^電気通信設備工事従事者$|^その他の電気工事従事者$|^電気工事作業者$|^電線架線工$|^電気通信設備工$|^その他の電気工事作業者$", "wage": "1671", "industry": "081", "trade": 8,
-     "words": ["電気工事士", "電気工事従事者", "電工", "電気職人"]},
-    {"id": "kikai", "name": "建設機械オペレーター", "census": "645", "ts": r"^建設・さく井機械運転従事者$|^建設機械運転作業者$|^建設機械運転工$", "wage": "1645", "industry": "062",
-     "words": ["建設機械オペレーター", "重機オペレーター", "オペレーター", "重機運転手", "建設機械運転"]},
-    {"id": "crane", "name": "クレーン運転", "census": "643", "ts": r"^クレーン・ウインチ運転従事者$|^クレーン・ウインチ運転作業者$|^クレーン", "wage": "1643",
-     "words": ["クレーンオペレーター", "クレーン運転士", "クレーン運転"]},
-    {"id": "toso", "name": "塗装工（看板制作・画工を含む）", "census": "59n", "ts": r"^画工，塗装・看板制作従事者$|^塗装作業者$|^塗装工$", "industry": "077", "trade": 17,
-     "words": ["塗装工", "塗装職人", "ペンキ屋"]},
-    {"id": "bankin", "name": "板金工（建築以外を含む）", "census": "49g", "ts": r"^板金従事者$|^板金工$|^板金作業者$", "industry": "076", "trade": 15,
-     "words": ["板金工", "板金職人"]},
-    {"id": "zoen", "name": "植木職・造園師", "census": "463", "ts": r"^植木職，造園師$|^植木職・造園師$", "trade": 23,
-     "words": ["造園師", "植木職", "植木職人", "庭師"]},
-    {"id": "kenchiku_eng", "name": "建築技術者", "census": "091", "ts": r"^建築技術者$", "wage": "1091", "industry": "064",
-     "words": ["建築技術者", "施工管理", "現場監督", "建築士", "設計士"]},
-    {"id": "doboku_eng", "name": "土木・測量技術者", "census": "09a", "ts": r"^土木・測量技術者$|^土木技術者$|^測量技術者$", "wage": "1092", "wage_note": "賃金は「土木技術者」（測量技術者は別に 1093）", "industry": "062",
-     "words": ["土木技術者", "測量技術者", "測量士", "土木施工管理"]},
-]
+# ---------- 職種（職人の呼び名と各統計のコード）は ontology/occupations.yaml ----------
+def load_occupations() -> list[dict]:
+    import yaml
+    return yaml.safe_load((ROOT / "ontology" / "occupations.yaml").read_text(encoding="utf-8"))["occupations"]
+
+
+OCCUPATIONS = load_occupations()
 CENSUS_TOTAL = "0"  # 職業 総数（全職業）
 
 # 国勢調査 2020 抽出詳細集計
@@ -92,9 +55,11 @@ ECON_TAB = {"102-2021": "establishments", "113-2021": "workers", "121-2021": "re
 # 賃金構造基本統計調査（一般労働者、2020年〜）
 WAGE_TABLE = "0003426315"        # 一般_職種（小分類）DB（全国、企業規模別）
 WAGE_PREF_TABLE = "0003445758"   # 一般_都道府県別_職種（特掲）DB
-WAGE_ALL_TABLE = "0003426334"    # 一般_職種（大分類）DB（全職種の計を取る）
 WAGE_TAB = {"01": "age", "02": "tenure", "04": "hours", "06": "overtime_hours", "08": "monthly_pay",
             "10": "scheduled_pay", "12": "annual_bonus", "13": "workers_10"}
+# 全国の表は同じ項目が 33〜45 の番号で入っている
+WAGE_TAB.update({"33": "age", "34": "tenure", "36": "hours", "38": "overtime_hours", "40": "monthly_pay",
+                 "42": "scheduled_pay", "44": "annual_bonus", "45": "workers_10"})
 WAGE_EXTRA = {"1093": "測量技術者"}
 
 
@@ -176,6 +141,22 @@ class Out:
         self.rows.append([dataset, table_id, area_code, area_name, time, *[x[0] for x in d], *[x[1] for x in d], measure, value, unit])
 
 
+def strip_code(name: str) -> str:
+    """時系列表の職業名の頭に付いた分類番号（「227大工」「(47)建設作業者」「091建築技術者」「Ｊ建設・採掘従事者」）を取る"""
+    return re.sub(r"^(?:[(（]\d+[)）]|\d+[a-z]?|[A-ZＡ-Ｚ](?=[^\x00-\x7f]))\s*", "", name)
+
+
+def compact(x):
+    """JSON を小さく: 整数の小数は整数に"""
+    if isinstance(x, float):
+        return int(x) if x.is_integer() else round(x, 2)
+    if isinstance(x, dict):
+        return {k: compact(v) for k, v in x.items()}
+    if isinstance(x, list):
+        return [compact(v) for v in x]
+    return x
+
+
 def census_occ_codes():
     return [CENSUS_TOTAL] + sorted({o["census"] for o in OCCUPATIONS})
 
@@ -224,10 +205,12 @@ def fetch_census_ts(out: Out, ui: dict):
         occ_key = next(k for k, v in m.items() if isinstance(v, dict) and any("大工" in n for n in v.values()))
         st_key = next((k for k, v in m.items() if isinstance(v, dict) and any("雇人のない業主" in n for n in v.values())), None)
         sex_key = next((k for k, v in m.items() if isinstance(v, dict) and k not in (occ_key, st_key) and any(n in ("男", "男性") for n in v.values())), None)
-        occ_names = m[occ_key]
+        occ_names = {c: strip_code(n) for c, n in m[occ_key].items()}
         if year in (1985, 2020):
             log(f"時系列 {year} 職業名（建設関係）: " + " / ".join(n for n in occ_names.values() if re.search("建設|大工|左官|とび|鉄筋|配管|土木|電気工事|電線|屋根|畳|ブロック|タイル|塗装|板金|植木|造園|技術者|機械運転|クレーン", n)))
-        tot_codes = {c for c, n in occ_names.items() if re.fullmatch(r"総数|総数（職業）|職業総数", n)}
+        tot_codes = {c for c, n in occ_names.items() if re.fullmatch(r"総数|総数（職業）|職業総数|職業計|総数（職業大分類）", n)}
+        if not tot_codes:
+            log(f"時系列 {year}: 総数が見つからない。先頭: {list(occ_names.values())[:5]}")
         st_ok = {c for c, n in (m.get(st_key) or {}).items() if n in ("総数", "雇人のない業主")}
         sex_ok = {c for c, n in (m.get(sex_key) or {}).items() if n in ("総数", "男女計")}
         for r in stats_data(tid):
@@ -247,6 +230,8 @@ def fetch_census_ts(out: Out, ui: dict):
                 d = series[t].setdefault(str(year), {})
                 d[key] = d.get(key, 0) + r["value"]
                 matched[t].add(f"{year}:{name}")
+    for k, v in sorted(matched.items()):
+        log(f"時系列 {k}: " + " / ".join(sorted(v)))
     ui["census_ts"] = series
     ui["census_ts_matched"] = {k: sorted(v) for k, v in matched.items()}
 
@@ -286,23 +271,25 @@ def fetch_wage(out: Out, ui: dict):
         nat[(r[occ_key], r["time"][:4])][WAGE_TAB.get(tab, "tab" + tab)] = r["value"]
     ui["wage_names"] = {c: m[occ_key].get(c, "") for c in codes}
     ui["wage"] = {f"{o}|{y}": v for (o, y), v in nat.items()}
-    # 全職種の計（比べる物差し）
-    try:
-        ma = meta_classes(WAGE_ALL_TABLE)
-        out.tables.append((WAGE_ALL_TABLE, ma["_title"], ma["_survey"], ma["_updated"]))
-        okey = next(k for k, v in ma.items() if isinstance(v, dict) and any("職種計" in n or n == "計" for n in v.values()))
-        skey = next((k for k, v in ma.items() if isinstance(v, dict) and k != okey and any("企業規模計" in n for n in v.values())), None)
-        xkey = next((k for k, v in ma.items() if isinstance(v, dict) and k not in (okey, skey) and any(n == "男女計" for n in v.values())), None)
-        f = {f"cd{okey.capitalize()}": next(c for c, n in ma[okey].items() if "職種計" in n or n == "計")}
-        if skey:
-            f[f"cd{skey.capitalize()}"] = next(c for c, n in ma[skey].items() if "企業規模計" in n)
-        if xkey:
-            f[f"cd{xkey.capitalize()}"] = next(c for c, n in ma[xkey].items() if n == "男女計")
-        for r in stats_data(WAGE_ALL_TABLE, **f):
-            if r["tab"] in WAGE_TAB:
-                ui["wage"].setdefault(f"all|{r['time'][:4]}", {})[WAGE_TAB[r["tab"]]] = r["value"]
-    except Exception as e:  # noqa: BLE001
-        log(f"全職種の賃金: {e}")
+    # 全職種の平均（比べる物差し）: 全職種（小分類）を労働者数で重み付けして平均する
+    acc = defaultdict(lambda: defaultdict(float))
+    for r in stats_data(WAGE_TABLE, **{f"cd{size_key.capitalize()}": size_tot, f"cd{sex_key.capitalize()}": sex_tot}):
+        k = WAGE_TAB.get(r["tab"])
+        if k and r["value"] is not None:
+            acc[(r[occ_key], r["time"][:4])][k] = r["value"]
+    tot = defaultdict(lambda: defaultdict(float))
+    for (occ, y), v in acc.items():
+        w = v.get("workers_10")
+        if not w:
+            continue
+        tot[y]["workers_10"] += w
+        for f in ("age", "tenure", "monthly_pay", "scheduled_pay", "annual_bonus"):
+            if f in v:
+                tot[y][f] += v[f] * w
+                tot[y]["_w_" + f] += w
+    for y, v in tot.items():
+        ui["wage"][f"all|{y}"] = {f: round(v[f] / v["_w_" + f], 1) for f in ("age", "tenure", "monthly_pay", "scheduled_pay", "annual_bonus") if v.get("_w_" + f)}
+        ui["wage"][f"all|{y}"]["workers_10"] = v["workers_10"]
     # 都道府県（男女計）
     m = meta_classes(WAGE_PREF_TABLE)
     out.tables.append((WAGE_PREF_TABLE, m["_title"], m["_survey"], m["_updated"]))
@@ -345,7 +332,7 @@ def build(only: list[str] | None = None):
     ui["sources"] = [{"table_id": t, "title": ti, "survey": s, "updated": u} for t, ti, s, u in out.tables] or prev.get("sources", [])
     ui["fetched_at"] = now_jst().isoformat()
     ui["credit"] = "出典: 政府統計の総合窓口(e-Stat)（総務省「国勢調査」「経済センサス‐活動調査」、厚生労働省「賃金構造基本統計調査」）を加工して作成"
-    pj.write_text(json.dumps(ui, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    pj.write_text(json.dumps(compact(ui), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     log(f"public/data/workforce.json {pj.stat().st_size / 1e3:.0f} KB")
 
     if out.rows:

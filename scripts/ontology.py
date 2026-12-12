@@ -33,7 +33,7 @@ PUBLIC = ROOT / "public"
 OUT = PUBLIC / "data" / "ontology.json"
 GROUPS = PUBLIC / "data" / "groups.json"
 NEWS_THEMES = ROOT / "scripts" / "news_themes.json"
-FILES = ["companies", "themes", "metrics", "periods", "places", "trades", "lexicon", "schema"]
+FILES = ["companies", "themes", "metrics", "periods", "places", "trades", "occupations", "lexicon", "schema"]
 GENERATED = "ontology/*.yaml から scripts/ontology.py build で作るファイル。直接直さず ontology/ を直す。"
 
 
@@ -107,6 +107,9 @@ def compile_ontology(src: dict) -> dict:
                     "eras": p["eras"], "relative": p["relative"]},
         "places": {"prefectures": [{"name": n, "short": short_pref(n)} for n in pl["prefectures"]], "regions": pl["regions"]},
         "trades": src["trades"]["trades"],
+        "occupations": src["occupations"]["occupations"],
+        "workforce": {"measures": src["occupations"]["measures"], "default": src["occupations"]["default"],
+                      "by_area_words": src["occupations"]["by_area_words"]},
         "intents": lx["intents"],
         "filler": uniq(lx["filler"]),
         "particles": lx["particles"],
@@ -236,6 +239,18 @@ def cmd_check() -> int:
                 errors.append(f"地方 {r['id']} に無い都道府県: {x}")
     if sorted(t["code"] for t in o["trades"]) != list(range(1, 30)):
         errors.append("許可業種が1〜29そろっていない")
+    occ_ids = [x["id"] for x in o["occupations"]]
+    for dup in {x for x in occ_ids if occ_ids.count(x) > 1}:
+        errors.append(f"職種の id が重複: {dup}")
+    if o["workforce"]["default"] not in occ_ids:
+        errors.append(f"occupations.yaml の default が職種に無い: {o['workforce']['default']}")
+    for x in o["occupations"]:
+        if x.get("trade") and x["trade"] not in range(1, 30):
+            errors.append(f"職種 {x['id']} の trade が1〜29ではない: {x['trade']}")
+        try:
+            re.compile(x["ts"])
+        except (re.error, KeyError) as e:
+            errors.append(f"職種 {x['id']} の ts が読めない: {e}")
     for dup in {x for x in [c["id"] for c in o["categories"]] if [c["id"] for c in o["categories"]].count(x) > 1}:
         errors.append(f"区分の id が重複: {dup}")
     for dup in {x for x in theme_ids if [t["id"] for t in o["themes"]].count(x) > 1}:
