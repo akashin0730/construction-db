@@ -114,6 +114,8 @@ def compile_ontology(src: dict) -> dict:
         "workforce": {"measures": src["occupations"]["measures"], "default": src["occupations"]["default"],
                       "by_area_words": src["occupations"]["by_area_words"]},
         "intents": lx["intents"],
+        "person_titles": lx.get("person_titles", []),
+        "honorifics": lx.get("honorifics", []),
         "filler": uniq(lx["filler"]),
         "particles": lx["particles"],
     }

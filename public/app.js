@@ -390,6 +390,12 @@ function answer(q, raw) {
   if (onto) {
     // オントロジーで質問を部品に分ける（業界・会社・テーマ・指標・期間・良し悪し・地域・業種）
     const P = parse(onto, raw)
+    // 0) 人を聞く質問（例: 積水ハウスの松村常務、鹿島の社長、大村さんの経歴、仲井社長）→ 役員から探して人のページ
+    const pq = personQuery(P)
+    if (pq) {
+      if (!rows.length) return false
+      return showPersonQuery(pq), true
+    }
     // 0) 職人・担い手の統計（例: 大工の人数 都道府県別、とび職の年収、大阪の左官の高齢化、一人親方）
     const wf = workforceRoute(P)
     if (wf) return showWorkforce(P, wf), true
@@ -412,11 +418,6 @@ function answer(q, raw) {
     if (!gs.length && !P.companies.length && !P.trades.length && !otherThemes(P).length && !P.rest.length && P.sortMetric) {
       if (!rows.length) return false
       return showRanking(P), true
-    }
-    // 1c) 人（有報の役員）の名前（例: 佐藤俊美）→ その人の役職・兼任・略歴に出てくる会社
-    if (P.people.length && !P.companies.length && !P.categories.length) {
-      if (!rows.length) return false
-      return showPeople(P.people), true
     }
     // 2) 会社を2社以上並べたら比較（例: 鹿島 大林 比較、鹿島と大林の純利益）
     if (P.companies.length >= 2) {
@@ -1111,20 +1112,113 @@ const corpName = (c) => { const i = byCorp.get(c); return onto?.companyByCorp.ge
 const corpButton = (c, label) => byCorp.has(c) ? `<button type="button" class="link" data-goto="${esc(rows[byCorp.get(c)].name)}">${esc(label || corpName(c))}</button>` : esc(label || corpName(c))
 
 // 人: 役職（会社ごと）、兼任、略歴に出てくる会社
-async function showPeople(people) {
+// ---------- 人を聞く質問 ----------
+// 「積水ハウスの松村常務」: 会社＋姓＋役職。「鹿島の社長」: 会社＋役職。「大村さんの経歴」「仲井社長」: 姓＋敬称/役職。「佐藤俊美」: 氏名
+const KANA_KANJI = /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー々]{1,5}$/u
+function personQuery(P) {
+  const corps = P.companies.map((c) => c.corp_no)
+  if (P.people.length && !P.categories.length) {
+    const inCorp = corps.length ? P.people.filter((p) => p.roles.some((r) => corps.includes(r.corp_no))) : P.people
+    return { people: inCorp.length ? inCorp : P.people, corps, titles: P.titles }
+  }
+  const asksPerson = P.titles.length || P.honorific
+  if (!asksPerson) return null
+  // 辞書に無い会社（例: ノバックの山田社長）: 残りの語のうち社名と完全に一致するもの
+  const rest = [...P.rest]
+  if (!corps.length && rows.length && rest.length >= 2) {
+    nameKeys ??= rows.map((r) => norm(r.name).replace(CORP_WORDS, '').replace(/ /g, ''))
+    for (const t of rest) {
+      const k = norm(t).replace(CORP_WORDS, '').replace(/ /g, '')
+      if (k.length < 2) continue
+      const idx = []
+      for (let i = 0; i < nameKeys.length; i++) if (nameKeys[i] === k) idx.push(i)
+      if (idx.length) { idx.sort((a, b) => (rows[b].sec_code ? 1 : 0) - (rows[a].sec_code ? 1 : 0)); corps.push(rows[idx[0]].corp_no); rest.splice(rest.indexOf(t), 1); break }
+    }
+  }
+  // 姓は役職・敬称のすぐ前（松村常務・大村さん）か、「社長の大村」のようにすぐ後ろにある語だけ（「社長交代」の「交代」は姓にしない）
+  const marks = P.matches.filter((m) => m.items.some((x) => x.type === 'ptitle' || x.type === 'honorific'))
+  const nextTo = (t) => {
+    const i = P.text.indexOf(t), e = i + t.length
+    return marks.some((m) => m.start === e || (P.text[m.end] === 'の' && m.end + 1 === i))
+  }
+  const surname = rest.filter((t) => KANA_KANJI.test(t) && nextTo(t)).at(-1) || null
+  if (!surname && !(corps.length && P.titles.length)) return null  // 「積水ハウスの役員」などは企業カードの役員タブ
+  return { surname, corps, titles: P.titles }
+}
+
+const squash = (n) => String(n || '').replace(/[\s　]+/g, '')
+const titleHit = (title, titles, outside = false) => !titles.length || titles.some((t) => (t.id === 'outside' && outside) || t.match.some((m) => String(title || '').includes(m)) && !(t.exclude || []).some((x) => String(title || '').includes(x)))
+
+async function showPersonQuery(pq) {
+  if (pq.people) return showPeople(pq.people, { titles: pq.titles })
+  const [officers, changes] = await Promise.all([detailIndex('officer_construction.parquet'), detailIndex('officer_change_construction.parquet')])
+  const label = `${pq.corps.length ? pq.corps.map(corpName).join('・') + 'の' : ''}${pq.surname ? `「${pq.surname}」` : ''}${pq.titles.map((t) => t.name).join('・')}`
+  // 候補: 今の役員（最新の有報）→ 過去の役員（役員の変遷）→ 会社の指定が無ければ全社の役員
+  const cands = new Map()  // 氏名 -> 人
+  const nameOk = (n) => !pq.surname || squash(n).startsWith(pq.surname) || (pq.surname.length >= 3 && squash(n).includes(pq.surname))
+  const corpsToSee = pq.corps.length ? pq.corps : [...new Set(rel.people.flatMap((p) => p.roles.map((r) => r.corp_no)))]
+  for (const c of corpsToSee) {
+    for (const x of officers?.get(c) || []) {
+      if (!nameOk(x.name)) continue
+      const p = rel.byOfficer.get(c + '|' + squash(x.name)) || { id: squash(x.name), name: squash(x.name), birth_ym: x.birth_ym, roles: [{ corp_no: c, title: x.title, period: x.period, outside: x.outside }], career_corps: [] }
+      cands.set(p.id, { p, now: true, titleOk: titleHit(x.title, pq.titles, x.outside) })
+    }
+    for (const x of changes?.get(c) || []) {
+      if (!nameOk(x.name) || [...cands.values()].some((v) => v.p.name === squash(x.name))) continue
+      const id = 'past|' + c + '|' + squash(x.name)
+      const v = cands.get(id) || { p: { id, name: squash(x.name), birth_ym: '', roles: [], career_corps: [], past: true }, now: false, titleOk: false }
+      v.p.roles.push({ corp_no: c, title: x.title_after || x.title_before, period: x.period, change: x.change })
+      v.titleOk ||= titleHit(x.title_after || x.title_before, pq.titles)
+      cands.set(id, v)
+    }
+  }
+  let list = [...cands.values()]
+  const withTitle = list.filter((v) => v.titleOk)
+  if (withTitle.length) list = withTitle
+  if (pq.titles.length && list.some((v) => v.now)) list = list.filter((v) => v.now)  // 役職で聞かれたら今の人を（いなければ過去の人）
+  list.sort((a, b) => (b.now ? 1 : 0) - (a.now ? 1 : 0))
+  if (list.length && list.length <= 30) return showPeople(list.map((v) => v.p), { heading: `${label}の候補`, titles: pq.titles, surname: pq.surname, titleMissing: pq.titles.length && !withTitle.length })
+  return showPersonNotFound(pq, label, list.length)
+}
+
+// 見つからないとき: 理由（有報の役員欄に載る人の範囲）と、ニュース見出し・外部検索・役員一覧
+async function showPersonNotFound(pq, label, many) {
+  hits = []
+  const corp = pq.corps[0]
+  const co = corp ? corpName(corp) : ''
+  const news = (await loadNews()).filter((x) => pq.surname && x.title.includes(pq.surname) && (!corp || (x.corp_nos || '').includes(corp) || x.title.includes(co))).slice(0, 20)
+  const ext = [co, pq.surname, ...pq.titles.map((t) => t.name)].filter(Boolean).join(' ')
+  statusEl.textContent = many ? `${label}に当たる役員が${many}人いて絞れません` : `${label}は有報の役員欄に見つかりませんでした`
+  resultsEl.innerHTML = `<article class="answer person"><p class="eyebrow">人を探す</p>
+    <h2>${many ? `${esc(label)}に当たる役員が${many}人います` : `${esc(co ? co + 'の役員に' : '')}「${esc(pq.surname || '')}」${pq.titles.length ? esc(pq.titles.map((t) => t.name).join('・')) : 'さん'}は見つかりませんでした`}</h2>
+    ${many ? '<p>会社名も入れると絞れます（例: 鹿島の佐藤社長）。</p>' : `<p>このDBの役員は有価証券報告書の「役員の状況」から取っています。そこに載るのは<b>取締役と監査役だけ</b>で、取締役でない常務執行役員・執行役員や、部長・支店長は載りません。${corp ? `${esc(co)}の役員欄（${esc(((await detailIndex('officer_change_construction.parquet'))?.get(corp) || []).map((x) => x.period).sort()[0] || '')}期〜）に「${esc(pq.surname || '')}」姓の人はいませんでした。` : ''}</p>`}
+    ${news.length ? `<h3>見出しに「${esc(pq.surname)}」が出てくるニュース</h3><ul class="news-list">${news.map((x) => `<li><span class="meta">${esc(fmtDate(x.date))} ${esc(x.media)}</span> <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a></li>`).join('')}</ul>` : ''}
+    <p class="topic-links">
+      <a href="https://www.google.com/search?q=${encodeURIComponent(ext)}" target="_blank" rel="noopener">Web検索「${esc(ext)}」</a>
+      <a href="https://news.google.com/search?q=${encodeURIComponent(ext)}&hl=ja&gl=JP&ceid=JP:ja" target="_blank" rel="noopener">ニュース</a>
+      ${co ? `<a href="https://www.google.com/search?q=${encodeURIComponent(co + ' 役員一覧 執行役員')}" target="_blank" rel="noopener">${esc(co)}の役員一覧（会社サイト）</a>` : ''}
+    </p></article>`
+  if (corp && byCorp.has(corp)) resultsEl.appendChild(resultItem(rows[byCorp.get(corp)], { focus: 'officers', open: true }))
+  resultsEl.append(aiBox(qInput.value, [corp && byCorp.has(corp) ? companyText(rows[byCorp.get(corp)]) : '', `DBの有報の役員欄（取締役・監査役）には ${label} が見つからない。執行役員などは有報に載らないので、Webで調べて答えてほしい。`].filter(Boolean).join('\n'), true))
+}
+
+async function showPeople(people, opt = {}) {
   hits = []
   const officers = await detailIndex('officer_construction.parquet')
-  statusEl.textContent = people.length > 1 ? `同じ名前の役員が${people.length}人います` : `${people[0].name}（有報の役員）`
+  statusEl.textContent = opt.heading ? (people.length === 1 ? `${opt.heading.replace(/の候補$/, '')}: ${people[0].name}` : `${opt.heading}（${people.length}人）`) : people.length > 1 ? `同じ名前の役員が${people.length}人います` : `${people[0].name}（有報の役員）`
+  const allNews = await loadNews()
+  const newsOf = (p) => allNews.filter((x) => x.title.includes(p.name) || (p.name.length >= 3 && p.roles.some((r) => (x.corp_nos || '').includes(r.corp_no)) && x.title.includes(p.name.slice(0, 2)) && /人事|社長|就任|役員|昇格/.test(x.title))).slice(0, 8)
   const latestPeriod = (() => { const d = new Date(); d.setMonth(d.getMonth() - 18); return d.toISOString().slice(0, 7) })()
   resultsEl.innerHTML = people.map((p) => {
     const careers = p.roles.map((r) => (officers?.get(r.corp_no) || []).find((x) => String(x.name).replace(/[\s　]+/g, '') === p.name)?.career).filter(Boolean)
     return `<article class="answer person"><p class="eyebrow">人（有報の役員欄）</p>
       <h2>${esc(p.name)} <span class="meta">${p.birth_ym ? esc(p.birth_ym.replace('-', '年') + '月生まれ') : ''}</span></h2>
-      <ul class="roles">${p.roles.map((r) => `<li>${corpButton(r.corp_no)} <span class="meta">${esc(r.title || '')}${r.outside ? '（社外）' : ''}・${esc(r.period)}期の有報${r.period < latestPeriod ? '（当時。その後の有報なし）' : ''}</span></li>`).join('')}</ul>
+      <ul class="roles">${p.roles.map((r) => `<li>${corpButton(r.corp_no)} <span class="meta">${r.change ? `<span class="badge ${r.change === '新任' ? 'in' : r.change === '退任' ? 'out' : 'move'}">${esc(r.change)}</span>` : ''}${esc(r.title || '')}${r.outside ? '（社外）' : ''}・${esc(r.period)}期の有報${!r.change && r.period < latestPeriod ? '（当時。その後の有報なし）' : ''}</span></li>`).join('')}</ul>
       ${p.career_corps.length ? `<p>略歴に出てくる会社: ${p.career_corps.map((c) => corpButton(c)).join('、')}</p>` : ''}
-      ${careers[0] ? `<details><summary>略歴</summary><p class="career">${esc(careers[0])}</p></details>` : ''}
+      ${careers[0] ? `<details${people.length === 1 ? ' open' : ''}><summary>略歴</summary><p class="career">${esc(careers[0])}</p></details>` : ''}
+      ${(() => { const ns = newsOf(p); return ns.length ? `<h3>関連する見出し</h3><ul class="news-list">${ns.map((x) => `<li><span class="meta">${esc(fmtDate(x.date))} ${esc(x.media)}</span> <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a></li>`).join('')}</ul>` : '' })()}
     </article>`
-  }).join('') + '<p class="meta">氏名と生年月が同じ人を同一人物としてまとめています。出典: 各社の有価証券報告書（EDINET）。</p>'
+  }).join('') + `${opt.titleMissing ? `<p class="meta">「${esc(opt.titles.map((t) => t.name).join('・'))}」の役職の人は見つからなかったので、名前が合う人を出しています。</p>` : ''}<p class="meta">氏名と生年月が同じ人を同一人物としてまとめています。役員は有報の「役員の状況」（取締役・監査役）から。出典: 各社の有価証券報告書（EDINET）。</p>`
   resultsEl.append(aiBox(qInput.value, people.map((p) => `${p.name}（${p.birth_ym || ''}生）: ` + p.roles.map((r) => `${corpName(r.corp_no)} ${r.title}${r.outside ? '（社外）' : ''}`).join(' / ')).join('\n'), false))
 }
 

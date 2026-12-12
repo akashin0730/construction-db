@@ -20,6 +20,9 @@ const isHira = (s) => /^[ぁ-ゖー]+$/.test(s)
 const isAsciiWord = (s) => /^[a-z0-9]+$/.test(s)
 const asciiAlnum = (c) => !!c && /[a-z0-9]/i.test(c)
 
+// 日本語の文字どうしの間の空白を詰める（音声入力は「積水 ハウス の 松村 常務」のように語ごとに空白を入れる）。英数字の間は残す
+export const squeezeJa = (s) => (s || '').replace(/(?<=[^\x00-\x7F])[ \u3000]+(?=[^\x00-\x7F])/g, '')
+
 export async function loadOntology(url) {
   const res = await fetch(url)
   if (!res.ok) throw new Error(`ontology.json: ${res.status}`)
@@ -52,6 +55,8 @@ export function prepare(data) {
   for (const m of data.workforce?.measures || []) for (const w of m.words) add(w, 'wmeasure', m)
   for (const w of data.workforce?.by_area_words || []) add(w, 'byarea', w)
   for (const i of data.intents) for (const w of i.words) add(w, 'intent', i)
+  for (const t of data.person_titles || []) for (const w of t.words) add(w, 'ptitle', t)
+  for (const w of data.honorifics || []) add(w, 'honorific', w, { hiraOnly: isHira(w) })
   for (const w of data.filler) add(w, 'filler', w, { hiraOnly: isHira(w) })
   // 頭の文字ごとに、長い語から並べる
   const byHead = new Map()
@@ -123,7 +128,7 @@ function fiscalYearOf(O, d) {
 
 // ---------- 解釈 ----------
 export function parse(O, raw, today = new Date()) {
-  const t = (raw || '').normalize('NFKC')
+  const t = squeezeJa((raw || '').normalize('NFKC'))
   const n = normChars(t)  // t と同じ長さ
   const used = new Array(t.length).fill(false)
   const matches = []
@@ -156,6 +161,9 @@ export function parse(O, raw, today = new Date()) {
   const push = (arr, x) => { if (!arr.includes(x)) arr.push(x) }
   const ptypes = [], rel = []
   P.people = []  // 人（有報の役員。addPeople で辞書に足したとき）
+  P.titles = []  // 人の役職（常務・社長など）
+  P.honorific = false  // 「さん」「氏」
+
   for (const m of matches) for (const { type, ref } of m.items) {
     if (type === 'company') push(P.companies, ref)
     else if (type === 'category') push(P.categories, ref)
@@ -170,6 +178,8 @@ export function parse(O, raw, today = new Date()) {
     else if (type === 'wmeasure') push(P.wmeasures, ref)
     else if (type === 'byarea') P.byArea = true
     else if (type === 'intent') push(P.intents, ref.id)
+    else if (type === 'ptitle') push(P.titles, ref)
+    else if (type === 'honorific') P.honorific = true
     else if (type === 'person') push(P.people, ref)
     else if (type === 'ptype') push(ptypes, ref.id)
     else if (type === 'relative') push(rel, ref.id)

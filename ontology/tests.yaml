@@ -69,6 +69,22 @@ cases:
   - q: 基礎工事会社の営業利益率
     expect: {categories: [foundation], sortMetric: operating_margin}
   # 人（data/relations.json の people。有報の役員）
+  - q: 積水 ハウス の 松村 常務 調べ て
+    expect: {companies: [積水ハウス], titles: [md], rest: [松村]}
+  - q: 積水ハウスの大村専務
+    expect: {companies: [積水ハウス], titles: [senior_md], rest: [大村]}
+  - q: 鹿島の社長
+    expect: {companies: [鹿島建設], titles: [president], rest: []}
+  - q: 大村さんの経歴
+    expect: {honorific: true, rest: [大村]}
+  - q: 仲井社長
+    expect: {titles: [president], rest: [仲井]}
+  - q: 大村泰志
+    expect: {people: [大村泰志], rest: []}
+  - q: 清水建設の社外取締役は誰
+    expect: {companies: [清水建設], titles: [outside]}
+  - q: 大林組 社長 プロフィール
+    expect: {companies: [大林組], titles: [president], rest: []}
   - q: 佐藤俊美
     expect: {people: [佐藤俊美], companies: [], rest: []}
   - q: 佐藤俊美の経歴

@@ -22,6 +22,8 @@ const view = (P) => ({
   regions: P.regions.map((r) => r.id),
   prefs: P.prefs.map((p) => p.name),
   intents: P.intents,
+  titles: (P.titles || []).map((t) => t.id),
+  honorific: P.honorific,
   period: P.period,
   direction: P.direction,
   sortMetric: P.sortMetric,
