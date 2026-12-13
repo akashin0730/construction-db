@@ -1,12 +1,12 @@
 {
- "built_at": "2026-12-13T18:27:18+09:00",
- "articles": 30469,
+ "built_at": "2026-12-14T03:46:35+09:00",
+ "articles": 30470,
  "company_links": 11429,
  "by_media": {
   "Global Construction Review": 14838,
   "建設通信新聞": 8615,
   "日刊建設工業新聞": 6851,
-  "ENR": 72,
+  "ENR": 73,
   "Construction News (UK)": 32,
   "日経クロステック": 20,
   "Construction Dive": 19,
@@ -16,7 +16,7 @@
  },
  "oldest": "2013-02-06",
  "by_theme": {
-  "overseas": 15207,
+  "overseas": 15208,
   "public_works": 1358,
   "policy": 1329,
   "general": 966,
@@ -47,6 +47,6 @@
   "2023": 1188,
   "2024": 1544,
   "2025": 3526,
-  "2026": 12308
+  "2026": 12309
  }
 }
