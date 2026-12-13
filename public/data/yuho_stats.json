@@ -1,5 +1,5 @@
 {
- "built_at": "2026-12-12T22:21:03+09:00",
+ "built_at": "2026-12-13T19:04:59+09:00",
  "docs": 1704,
  "companies": 198,
  "period_range": [
@@ -17,8 +17,8 @@
  "history_rows": 55802,
  "segment_rows": 4887,
  "scan_range": [
-  null,
-  null
+  "2016-12-10",
+  "2026-12-12"
  ],
- "known_docs": 0
+ "known_docs": 1704
 }
