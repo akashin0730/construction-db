@@ -1,0 +1,539 @@
+// 関係図（ネットワーク図）。検索した会社・人・業界区分・テーマを真ん中に置き、DBにあるつながりを点と線で見せる。
+// 点を押すとその点が真ん中になり、その先のつながりが開く（たどれる）。ライブラリなし（SVG と簡単な力学配置）。
+//
+// つながりの出どころ（すべて public/data/ にあるもの。新しいデータは作らない）
+//   親子会社       relations.json の links（有報の関係会社を商号で法人番号に名寄せしたもの）
+//   役員・兼任     relations.json の people（氏名＋生年月で同一人物にまとめた取締役・監査役）
+//   略歴の会社     relations.json の people[].career_corps（略歴に出てくる会社）
+//   執行役員       exec_construction.parquet・jinji_construction.parquet（app.js の loadStaff）
+//   ニュース       news.parquet の corp_nos（同じ見出しに一緒に出た会社）と themes（テーマ）
+//   業界区分       ontology.json の categories
+//   セグメント     segment_construction.parquet（最新の期）
+//
+// 図のほかに「示唆」（つながりから読めること）と「次に聞くこと」（押すとその質問で検索）も作る。
+
+import { ensureTip } from './charts.js'
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+
+export const TYPES = {
+  company: { name: '会社', color: '#257de0' },
+  category: { name: '業界区分', color: '#6a4ce2' },
+  person: { name: '人', color: '#f47230' },
+  theme: { name: 'テーマ', color: '#00a383' },
+  segment: { name: '事業', color: '#8a99ad' },
+}
+// 線の種類（凡例と線の見た目）
+const EDGES = {
+  parent: { name: '親子会社', color: '#1e293b', dash: '' },
+  officer: { name: '役員', color: '#f47230', dash: '' },
+  exec: { name: '執行役員', color: '#f4a274', dash: '' },
+  career: { name: '略歴', color: '#f47230', dash: '3 4' },
+  news: { name: 'ニュースで同時に', color: '#257de0', dash: '5 4' },
+  theme: { name: 'テーマ', color: '#00a383', dash: '2 3' },
+  member: { name: '業界区分', color: '#6a4ce2', dash: '' },
+  segment: { name: '事業', color: '#b6c2d1', dash: '' },
+}
+
+// ---------- 索引（初回だけ作る） ----------
+// ctx: app.js から渡す道具 { onto, rel, loadNews, loadStaff, detailIndex, corpName(c) -> 名前|null, corpInfo(c), search(q) }
+let IDX = null
+export function graphIndex(ctx) {
+  IDX ??= (async () => {
+    const [news, staff, segs, fins] = await Promise.all([
+      ctx.loadNews().catch(() => []), ctx.loadStaff().catch(() => null),
+      ctx.detailIndex('segment_construction.parquet'), ctx.detailIndex('financials_construction.parquet')])
+    const sureMemo = new Map()
+    const sure = (c) => { if (!sureMemo.has(c)) sureMemo.set(c, ctx.isListed(c) || SURE_NAME.test(ctx.corpName(c) || '')); return sureMemo.get(c) }
+    const inc = (m, a, b, n = 1) => { if (!m.has(a)) m.set(a, new Map()); const x = m.get(a); x.set(b, (x.get(b) || 0) + n) }
+    const coNews = new Map(), corpTheme = new Map(), themeCorp = new Map(), themeTheme = new Map(), newsCount = new Map(), themeCount = new Map()
+    const coNewsHead = new Map()  // 'a|b' -> 直近の見出し
+    for (const x of news) {
+      // 見出しの会社の印は社名の文字で付けているので、普通の言葉と同じ社名（「スコープ」など）は当て違いが混じる。確かな会社だけ使う
+      const cs = [...new Set(String(x.corp_nos || '').split(/[ ,;|]+/).filter((c) => c && sure(c)))]
+      const ts = [...new Set(String(x.themes || '').split(/[ ,;|]+/).filter(Boolean))]
+      for (const c of cs) newsCount.set(c, (newsCount.get(c) || 0) + 1)
+      for (const t of ts) themeCount.set(t, (themeCount.get(t) || 0) + 1)
+      for (const a of cs) for (const b of cs) if (a !== b) {
+        inc(coNews, a, b)
+        const k = a + '|' + b
+        if (!coNewsHead.has(k)) coNewsHead.set(k, x)
+      }
+      for (const c of cs) for (const t of ts) { inc(corpTheme, c, t); inc(themeCorp, t, c) }
+      for (const a of ts) for (const b of ts) if (a !== b) inc(themeTheme, a, b)
+    }
+    // 取締役・監査役: 会社ごとに、その会社の最新の期にいる人
+    const latestOfCorp = new Map()
+    for (const p of ctx.rel.people) for (const r of p.roles) if (!(latestOfCorp.get(r.corp_no) >= r.period)) latestOfCorp.set(r.corp_no, r.period)
+    const officersOf = new Map(), careerOf = new Map(), persons = new Map()
+    for (const p of ctx.rel.people) {
+      persons.set(p.id, p)
+      for (const r of p.roles) {
+        if (!officersOf.has(r.corp_no)) officersOf.set(r.corp_no, [])
+        officersOf.get(r.corp_no).push({ p, r, now: r.period === latestOfCorp.get(r.corp_no) })
+      }
+      for (const c of p.career_corps || []) { if (!careerOf.has(c)) careerOf.set(c, []); careerOf.get(c).push(p) }
+    }
+    // 執行役員・部長（取締役を兼ねない人）
+    const execsOf = new Map()
+    for (const p of staff?.people || []) {
+      persons.set(p.id, p)
+      if (!p.now) continue
+      const c = p.roles[0].corp_no
+      if (!execsOf.has(c)) execsOf.set(c, [])
+      execsOf.get(c).push(p)
+    }
+    const catsOf = new Map()
+    for (const g of ctx.onto?.data.categories || []) for (const c of g.members) { if (!catsOf.has(c)) catsOf.set(c, []); catsOf.get(c).push(g) }
+    return { coNews, coNewsHead, corpTheme, themeCorp, themeTheme, newsCount, themeCount, officersOf, careerOf, execsOf, persons, catsOf, segs, fins, total: news.length }
+  })()
+  return IDX
+}
+
+// 上場していない会社でも、建設会社らしい社名ならニュースの印を信じる（鴻池組・〇〇建設など）
+const SURE_NAME = /建設|組$|工務店|工業|土木|電設|設備|ハウス|ホーム|住宅|道路|舗装|技研|エンジニアリング|ゼネコン/
+
+// 役職の重み（多いときに上の人から出す）
+const titleRank = (t) => { t = String(t || ''); return /会長|社長|CEO/.test(t) && !/副/.test(t) ? 0 : /副社長/.test(t) ? 1 : /専務/.test(t) ? 2 : /常務/.test(t) ? 3 : /代表/.test(t) ? 1 : /社外/.test(t) ? 6 : /監査/.test(t) ? 7 : 4 }
+const top = (m, n) => m ? [...m].sort((a, b) => b[1] - a[1]).slice(0, n) : []
+// 業界そのもののテーマ（スーパーゼネコン・ハウスメーカーなど）。会社の「話題の偏り」には使わない
+const INDUSTRY = new Set(['super_general', 'general', 'house_maker', 'subcon', 'plant', 'koumuten'])
+const themeName = (ctx, id) => ctx.onto?.data.themes.find((t) => t.id === id)?.name || id
+const catOf = (ctx, id) => ctx.onto?.data.categories.find((g) => g.id === id)
+// 質問に書く区分の名前（「ゼネコン（大手・準大手）」の括弧は外す。括弧の中が別の区分に読まれるため）
+const catQ = (g) => g.name.replace(/[（(].*?[)）]/g, '')
+
+// ---------- 点のつながり ----------
+// 返り値: [{ id, type, label, kind, w, note }]（w は線の太さ・強さ、note は線の説明）
+function neighbors(ctx, I, id, full = true) {
+  const [type, key] = [id.slice(0, 1), id.slice(2)]
+  const out = []
+  const add = (nid, ntype, label, kind, w = 1, note = '') => { if (label && nid !== id) out.push({ id: nid, type: ntype, label, kind, w, note }) }
+  const co = (c) => ctx.corpName(c)
+  if (type === 'c') {
+    const c = key
+    for (const g of I.catsOf.get(c) || []) add('g:' + g.id, 'category', g.name, 'member', 1, `${g.name}に入る`)
+    for (const l of ctx.rel.parents.get(c) || []) if (l.parent) add('c:' + l.parent, 'company', co(l.parent), 'parent', 2, `${co(l.parent)}の${l.category}${l.ratio != null ? `（${l.ratio}%）` : ''}`)
+    const kids = (ctx.rel.children.get(c) || []).filter((l) => l.child).sort((a, b) => (b.ratio ?? 0) - (a.ratio ?? 0))
+    for (const l of kids.slice(0, full ? 10 : 4)) add('c:' + l.child, 'company', co(l.child) || l.child_name, 'parent', 2, `${l.category}${l.ratio != null ? `（${l.ratio}%）` : ''}`)
+    const offs = (I.officersOf.get(c) || []).filter((x) => x.now)
+    // 他社ともつながる人（兼任・略歴）を先に、次に役職の高い順
+    const linked = (p) => new Set([...p.roles.map((r) => r.corp_no), ...(p.career_corps || [])].filter((x) => x !== c && co(x))).size
+    offs.sort((a, b) => linked(b.p) - linked(a.p) || titleRank(a.r.title) - titleRank(b.r.title))
+    for (const { p, r } of offs.slice(0, full ? 9 : 3)) add('p:' + p.id, 'person', p.name, 'officer', 1.4, `${r.title}${r.outside ? '（社外）' : ''}`)
+    const ex = [...(I.execsOf.get(c) || [])].sort((a, b) => titleRank(a.roles[0].title) - titleRank(b.roles[0].title))
+    for (const p of ex.slice(0, full ? 4 : 0)) add('p:' + p.id, 'person', p.name, 'exec', 1, p.roles[0].title)
+    for (const p of (I.careerOf.get(c) || []).slice(0, full ? 5 : 2)) add('p:' + p.id, 'person', p.name, 'career', 1, `略歴に${co(c)}`)
+    for (const [o, n] of top(I.coNews.get(c), full ? 7 : 3)) if (co(o)) add('c:' + o, 'company', co(o), 'news', Math.min(4, 1 + n / 3), `ニュースで同時に${n}件`)
+    for (const [t, n] of top(I.corpTheme.get(c), full ? 4 : 2)) add('t:' + t, 'theme', themeName(ctx, t), 'theme', Math.min(3, 1 + n / 10), `ニュース${n}件`)
+    if (full) {
+      const segs = latest(I.segs?.get(c), 'period')
+      for (const s of segs.slice(0, 6)) add('s:' + c + '|' + s.segment, 'segment', s.segment, 'segment', 1, s.revenue ? `売上 ${oku(s.revenue)}` : '')
+    }
+  } else if (type === 'p') {
+    const p = I.persons.get(key)
+    if (p) {
+      for (const r of p.roles) add('c:' + r.corp_no, 'company', co(r.corp_no), p.staff ? 'exec' : 'officer', 1.6, `${r.title || ''}${r.outside ? '（社外）' : ''}・${r.period || ''}`)
+      for (const h of p.history || []) add('c:' + h.corp_no, 'company', co(h.corp_no), 'exec', 1, `${h.title || ''}・${h.when || ''}`)
+      for (const c of p.career_corps || []) add('c:' + c, 'company', co(c), 'career', 1, '略歴に出てくる会社')
+    }
+  } else if (type === 'g') {
+    const g = catOf(ctx, key)
+    if (g) {
+      for (const c of g.members) add('c:' + c, 'company', co(c), 'member', 1, g.name)
+      const sum = new Map()
+      for (const c of g.members) for (const [t, n] of I.corpTheme.get(c) || []) sum.set(t, (sum.get(t) || 0) + n)
+      for (const [t, n] of top(new Map([...sum].filter(([t]) => t !== key)), 4)) add('t:' + t, 'theme', themeName(ctx, t), 'theme', Math.min(3, 1 + n / 20), `ニュース${n}件`)
+    }
+  } else if (type === 't') {
+    for (const [c, n] of top(I.themeCorp.get(key), full ? 16 : 6)) if (co(c)) add('c:' + c, 'company', co(c), 'theme', Math.min(4, 1 + n / 4), `このテーマのニュース${n}件`)
+    for (const [t, n] of top(I.themeTheme.get(key), 4)) add('t:' + t, 'theme', themeName(ctx, t), 'theme', 1, `同じ記事に${n}件`)
+  } else if (type === 's') {
+    const c = key.split('|')[0]
+    add('c:' + c, 'company', co(c), 'segment', 1, '')
+  }
+  // 同じ点が2回出たら最初のものだけ
+  const seen = new Set()
+  return out.filter((x) => !seen.has(x.id) && seen.add(x.id))
+}
+
+function latest(list, col) {
+  if (!list?.length) return []
+  const p = list.reduce((m, x) => String(x[col]) > m ? String(x[col]) : m, '')
+  return list.filter((x) => String(x[col]) === p).sort((a, b) => (b.revenue ?? 0) - (a.revenue ?? 0))
+}
+const oku = (v) => { const o = v / 1e8; return Math.abs(o) >= 10000 ? `${(o / 10000).toFixed(2)}兆円` : `${Math.round(o).toLocaleString()}億円` }
+
+// 図にのせた点どうしの、ほかのつながり（例: 中心の2社が同じ人を役員に持つ、子会社どうしがニュースで一緒に出る）
+function crossEdges(ctx, I, nodes, edges) {
+  const has = (a, b) => edges.some((e) => (e.a === a && e.b === b) || (e.a === b && e.b === a))
+  const ids = [...nodes.keys()]
+  const corps = ids.filter((x) => x[0] === 'c').map((x) => x.slice(2))
+  const cs = new Set(corps)
+  const add = (a, b, kind, w, note) => { if (nodes.has(a) && nodes.has(b) && a !== b && !has(a, b)) edges.push({ a, b, kind, w, note }) }
+  for (const c of corps) {
+    for (const l of ctx.rel.children.get(c) || []) if (l.child && cs.has(l.child)) add('c:' + c, 'c:' + l.child, 'parent', 2, `${l.category}${l.ratio != null ? `（${l.ratio}%）` : ''}`)
+    for (const [o, n] of I.coNews.get(c) || []) if (cs.has(o) && n >= 2 && c < o) add('c:' + c, 'c:' + o, 'news', Math.min(4, 1 + n / 3), `ニュースで同時に${n}件`)
+    for (const g of I.catsOf.get(c) || []) add('g:' + g.id, 'c:' + c, 'member', 1, g.name)
+    // テーマと会社の線は、その会社で多いテーマ2つまで（全部引くと図が線で埋まる）
+    for (const [t, n] of top(I.corpTheme.get(c), 2)) if (n >= 5) add('t:' + t, 'c:' + c, 'theme', Math.min(3, 1 + n / 10), `ニュース${n}件`)
+  }
+  for (const id of ids) if (id[0] === 'p') {
+    const p = I.persons.get(id.slice(2))
+    for (const r of p?.roles || []) add(id, 'c:' + r.corp_no, p.staff ? 'exec' : 'officer', 1.4, r.title || '')
+    for (const c of p?.career_corps || []) add(id, 'c:' + c, 'career', 1, '略歴に出てくる会社')
+  }
+}
+
+// 中心（focus: ['c:法人番号' ...]）から図を組み立てる
+export async function buildGraph(ctx, focus, opt = {}) {
+  const I = await graphIndex(ctx)
+  const max = opt.max || 64
+  const nodes = new Map(), edges = []
+  const label = (id) => {
+    const [t, k] = [id[0], id.slice(2)]
+    if (t === 'c') return ctx.corpName(k)
+    if (t === 'p') return I.persons.get(k)?.name
+    if (t === 'g') return catOf(ctx, k)?.name
+    if (t === 't') return themeName(ctx, k)
+    if (t === 's') return k.split('|')[1]
+  }
+  const TYPE_OF = { c: 'company', p: 'person', g: 'category', t: 'theme', s: 'segment' }
+  for (const f of focus) { const l = label(f); if (l) nodes.set(f, { id: f, type: TYPE_OF[f[0]], label: l, level: 0 }) }
+  if (!nodes.size) return null
+  const many = nodes.size > 1
+  // スマホは線の種類ごとに3つまで（子会社ばかりにならないように）
+  const perKind = opt.small ? 3 : many ? 5 : 99
+  for (const f of [...nodes.keys()]) {
+    const k = new Map()
+    for (const n of neighbors(ctx, I, f, !many || nodes.size <= 2)) {
+      k.set(n.kind, (k.get(n.kind) || 0) + 1)
+      if (k.get(n.kind) > perKind && !nodes.has(n.id)) continue
+      if (nodes.size >= max && !nodes.has(n.id)) continue
+      if (!nodes.has(n.id)) nodes.set(n.id, { id: n.id, type: n.type, label: n.label, level: 1 })
+      edges.push({ a: f, b: n.id, kind: n.kind, w: n.w, note: n.note })
+    }
+  }
+  // 人が真ん中の1点だけのとき、その人の会社の先（同じ会社の役員で他社ともつながる人）も少し出す
+  if (!many && focus[0][0] === 'p') {
+    for (const id of [...nodes.keys()].filter((x) => x[0] === 'c')) {
+      for (const n of neighbors(ctx, I, id, false)) {
+        if (nodes.size >= 40) break
+        if (n.type === 'segment' || n.kind === 'news' || n.kind === 'member') continue
+        if (!nodes.has(n.id)) nodes.set(n.id, { id: n.id, type: n.type, label: n.label, level: 2 })
+        edges.push({ a: id, b: n.id, kind: n.kind, w: n.w, note: n.note })
+      }
+    }
+  }
+  crossEdges(ctx, I, nodes, edges)
+  // 同じ2点の線は1本だけ（先に引いたもの＝中心から見たつながりを残す）
+  const seenE = new Set()
+  for (let i = 0; i < edges.length; i++) {
+    const k = [edges[i].a, edges[i].b].sort().join('~')
+    if (seenE.has(k)) edges.splice(i--, 1); else seenE.add(k)
+  }
+  for (const e of edges) { nodes.get(e.a).deg = (nodes.get(e.a).deg || 0) + 1; nodes.get(e.b).deg = (nodes.get(e.b).deg || 0) + 1 }
+  return { focus: [...nodes.values()].filter((n) => n.level === 0).map((n) => n.id), nodes: [...nodes.values()], edges, I }
+}
+
+// ---------- 示唆と次の質問 ----------
+// 図のつながりから読めることを文にする（数字は件数・比率を添える）。q は「次に聞くこと」の質問
+export function insights(ctx, G) {
+  const { I } = G
+  const co = (c) => ctx.corpName(c)
+  const qn = (c) => ctx.shortName(c)
+  const per = [], perN = []
+  for (const f of G.focus) {
+    const out = [], next = []
+    per.push(out); perN.push(next)
+    const [t, k] = [f[0], f.slice(2)]
+    if (t === 'c') {
+      const name = co(k)
+      const par = (ctx.rel.parents.get(k) || []).filter((l) => l.parent)
+      for (const l of par) {
+        out.push({ text: `${name}は${co(l.parent)}の${l.category}${l.ratio != null ? `（議決権${l.ratio}%）` : ''}。`, go: 'c:' + l.parent })
+        next.push({ q: `${qn(l.parent)}の関係会社`, why: `親会社 ${co(l.parent)} のグループ全体` })
+      }
+      const kids = ctx.rel.children.get(k) || []
+      if (kids.length) {
+        const by = new Map(); for (const l of kids) by.set(l.category, (by.get(l.category) || 0) + 1)
+        const named = kids.filter((l) => l.child).length
+        out.push({ text: `${name}の関係会社は${kids.length}社（${[...by].map(([c, n]) => `${c}${n}社`).join('・')}）。うち${named}社は法人番号で特定でき、図にたどれます。` })
+        next.push({ q: `${qn(k)}の子会社`, why: `関係会社${kids.length}社の一覧と出入り` })
+      }
+      // 兼任（ほかの上場会社の役員も務める人）と、役員の略歴に多い会社
+      const offs = (I.officersOf.get(k) || []).filter((x) => x.now)
+      const inter = offs.filter(({ p }) => p.roles.some((r) => r.corp_no !== k))
+      for (const { p, r } of inter.slice(0, 3)) {
+        const others = [...new Set(p.roles.filter((x) => x.corp_no !== k).map((x) => x.corp_no))]
+        out.push({ text: `${p.name}（${r.title}）は${others.map(co).join('・')}の役員も務めています（兼任）。`, go: 'p:' + p.id })
+        next.push({ q: p.name, why: `${name}と${co(others[0])}をつなぐ人` })
+      }
+      const origin = new Map()
+      for (const { p } of offs) for (const c of p.career_corps || []) if (c !== k && co(c)) origin.set(c, (origin.get(c) || 0) + 1)
+      const [o1] = top(origin, 1)
+      if (o1) out.push({ text: `${name}の今の役員${offs.length}人のうち${o1[1]}人の略歴に${co(o1[0])}が出てきます。`, go: 'c:' + o1[0] })
+      const execs = I.execsOf.get(k) || []
+      if (offs.length || execs.length) next.push({ q: `${qn(k)}の役員`, why: `取締役・監査役${offs.length}人${execs.length ? `、執行役員など${execs.length}人` : ''}` })
+      // ニュースで一緒に出る会社
+      const pals = top(I.coNews.get(k), 3).filter(([c]) => co(c))
+      if (pals.length) {
+        const h = I.coNewsHead.get(k + '|' + pals[0][0])
+        out.push({ text: `${name}とニュースで一緒に名前が出るのは${pals.map(([c, n]) => `${co(c)}（${n}件）`).join('・')}。${h ? `直近は「${h.title}」。` : ''}`, go: 'c:' + pals[0][0] })
+        if (ctx.isListed(pals[0][0]) && ctx.isListed(k)) next.push({ q: `${qn(k)}と${qn(pals[0][0])}の比較`, why: `ニュースで${pals[0][1]}件一緒に出る相手と決算を並べる` })
+      }
+      // テーマの偏り（全体の記事に占める割合と比べる）
+      const ct = I.corpTheme.get(k), nk = I.newsCount.get(k) || 0
+      if (ct && nk >= 5) {
+        const lift = [...ct].filter(([tt, n]) => n >= 3 && !INDUSTRY.has(tt)).map(([tt, n]) => [tt, n / nk, (I.themeCount.get(tt) || 0) / I.total, n]).sort((a, b) => b[1] / b[2] - a[1] / a[2])
+        const L = lift[0]
+        if (L && L[1] / L[2] >= 1.5) {
+          out.push({ text: `${name}のニュース${nk}件のうち「${themeName(ctx, L[0])}」が${L[3]}件（${Math.round(L[1] * 100)}%）。記事全体での割合（${Math.round(L[2] * 100)}%）より目立ちます。`, go: 't:' + L[0] })
+          next.push({ q: `${qn(k)}の${themeName(ctx, L[0]).split('・')[0]}`, why: `${name}で多い話題（${L[3]}件）` })
+        }
+      }
+      const segs = latest(I.segs?.get(k), 'period')
+      const tot = segs.reduce((s, x) => s + (x.revenue > 0 ? x.revenue : 0), 0)
+      if (segs.length >= 2 && tot > 0 && segs[0].revenue > 0) {
+        out.push({ text: `${name}の事業の柱は${segs[0].segment}（売上 ${oku(segs[0].revenue)}、セグメント合計の${Math.round(segs[0].revenue / tot * 100)}%）。次が${segs[1].segment}（${oku(segs[1].revenue)}）。` })
+        next.push({ q: `${qn(k)}のセグメント推移`, why: `${segs.length}つの事業の売上・利益の推移` })
+      }
+      for (const g of (I.catsOf.get(k) || []).slice(0, 1)) next.push({ q: `${catQ(g)}の決算比較`, why: `${name}が入る区分（${g.members.length}社）で並べる` })
+    } else if (t === 'p') {
+      const p = I.persons.get(k)
+      if (!p) continue
+      const cs = [...new Set([...p.roles.map((r) => r.corp_no), ...(p.history || []).map((h) => h.corp_no)])].filter(co)
+      if (cs.length) out.push({ text: `${p.name}が役職を持つ会社: ${cs.map((c) => `${co(c)}（${(p.roles.find((r) => r.corp_no === c) || p.history?.find((h) => h.corp_no === c))?.title || ''}）`).join('・')}。`, go: 'c:' + cs[0] })
+      const car = (p.career_corps || []).filter(co)
+      if (car.length) out.push({ text: `略歴に出てくる会社: ${car.map(co).join('・')}。` , go: 'c:' + car[0] })
+      // 同じ会社の役員で、ほかの会社ともつながる人
+      for (const c of cs.slice(0, 2)) {
+        const mates = (I.officersOf.get(c) || []).filter((x) => x.now && x.p.id !== p.id && x.p.roles.some((r) => r.corp_no !== c))
+        if (mates.length) out.push({ text: `${co(c)}の役員では、${mates.slice(0, 3).map((x) => x.p.name).join('・')}がほかの会社の役員も兼ねています。`, go: 'p:' + mates[0].p.id })
+        next.push({ q: `${qn(c)}の役員`, why: `${p.name}と同じ会社の役員の一覧` })
+        if (ctx.isListed(c)) next.push({ q: `${qn(c)}の決算`, why: `${p.name}の会社の業績` })
+      }
+    } else if (t === 'g') {
+      const g = catOf(ctx, k)
+      if (!g) continue
+      // 区分の中のつながり（親子・同じ人・ニュースで一緒）
+      const m = new Set(g.members)
+      const pairs = []
+      for (const a of g.members) for (const [b, n] of I.coNews.get(a) || []) if (m.has(b) && a < b) pairs.push([a, b, n])
+      pairs.sort((x, y) => y[2] - x[2])
+      if (pairs.length) {
+        out.push({ text: `${g.name}${g.members.length}社のうち、ニュースでよく一緒に出る組み合わせは${pairs.slice(0, 2).map(([a, b, n]) => `${co(a)}と${co(b)}（${n}件）`).join('、')}。共同企業体（JV）や同じ発注の記事が多いと考えられます。`, go: 'c:' + pairs[0][0] })
+        next.push({ q: `${qn(pairs[0][0])}と${qn(pairs[0][1])}の比較`, why: `区分の中でいちばんよく一緒に出る2社` })
+      }
+      const shared = []
+      for (const c of g.members) for (const { p } of (I.officersOf.get(c) || []).filter((x) => x.now)) if (p.roles.some((r) => r.corp_no !== c && m.has(r.corp_no))) shared.push(p)
+      if (shared.length) out.push({ text: `区分の中で役員を兼ねる人: ${[...new Set(shared.map((p) => p.name))].slice(0, 3).join('・')}。`, go: 'p:' + shared[0].id })
+      const hot = g.members.map((c) => [c, I.newsCount.get(c) || 0]).sort((a, b) => b[1] - a[1])
+      if (hot[0]?.[1]) {
+        out.push({ text: `ニュースの件数がいちばん多いのは${co(hot[0][0])}（${hot[0][1]}件）、少ないのは${co(hot.at(-1)[0])}（${hot.at(-1)[1]}件）。`, go: 'c:' + hot[0][0] })
+        next.push({ q: qn(hot[0][0]), why: `${g.name}でニュースがいちばん多い会社のつながり` })
+      }
+      const sum = new Map()
+      for (const c of g.members) for (const [tt, n] of I.corpTheme.get(c) || []) sum.set(tt, (sum.get(tt) || 0) + n)
+      const [t1] = top(new Map([...sum].filter(([x]) => !INDUSTRY.has(x))), 1)
+      if (t1) next.push({ q: `${catQ(g)}の${themeName(ctx, t1[0]).split('・')[0]}`, why: `区分の記事で多い話題（${t1[1]}件）` })
+      next.push({ q: `${catQ(g)}の営業利益ランキング`, why: `${g.members.length}社の決算を金額で並べる` })
+    } else if (t === 't') {
+      const tn = themeName(ctx, k)
+      const cs = top(I.themeCorp.get(k), 5).filter(([c]) => co(c))
+      if (cs.length) {
+        out.push({ text: `「${tn}」の記事でよく名前が出る会社は${cs.slice(0, 3).map(([c, n]) => `${co(c)}（${n}件）`).join('・')}。`, go: 'c:' + cs[0][0] })
+        next.push({ q: `${qn(cs[0][0])}の${tn.split('・')[0]}`, why: `このテーマでいちばん名前が出る会社` })
+      }
+      // どの業界区分の会社が多いか
+      const byCat = new Map()
+      for (const [c, n] of I.themeCorp.get(k) || []) for (const g of I.catsOf.get(c) || []) byCat.set(g.id, (byCat.get(g.id) || 0) + n)
+      const [g1] = top(byCat, 1)
+      if (g1) {
+        const g = catOf(ctx, g1[0])
+        out.push({ text: `業界区分で見ると、このテーマの記事に出る会社は${g.name}が多い（延べ${g1[1]}件）。`, go: 'g:' + g.id })
+        next.push({ q: `${catQ(g)}の${tn.split('・')[0]}`, why: `このテーマで記事の多い区分` })
+      }
+      const tt = top(I.themeTheme.get(k), 2)
+      if (tt.length) out.push({ text: `一緒に扱われやすいテーマは${tt.map(([x, n]) => `「${themeName(ctx, x)}」（${n}件）`).join('・')}。`, go: 't:' + tt[0][0] })
+    }
+  }
+  // 真ん中ごとの示唆を交互に並べる（1つ目の会社のことばかりにならないように）
+  const out = []
+  for (let i = 0; per.some((x) => i < x.length); i++) for (const x of per) if (x[i]) out.push(x[i])
+  const next = []
+  for (let i = 0; perN.some((x) => i < x.length); i++) for (const x of perN) if (x[i]) next.push(x[i])
+  // 2つ以上が真ん中のとき: 共通のつながり
+  if (G.focus.length >= 2) {
+    const nb = G.focus.map((f) => new Set(G.edges.filter((e) => e.a === f || e.b === f).map((e) => e.a === f ? e.b : e.a)))
+    const nm = (id) => G.nodes.find((n) => n.id === id)?.label
+    const common = [...new Map([...nb[0]].filter((x) => nb.slice(1).every((s) => s.has(x)) && !G.focus.includes(x)).map((x) => [nm(x), x])).values()]
+    if (common.length) out.unshift({ text: `${G.focus.map(nm).join('と')}の共通のつながり: ${common.slice(0, 6).map(nm).join('・')}${common.length > 6 ? ` ほか${common.length - 6}` : ''}。`, go: common[0] })
+    else out.unshift({ text: `${G.focus.map(nm).join('と')}は、図の範囲では直接の共通点（同じ人・同じ親会社・同じ記事）が見当たりません。` })
+  }
+  return { insights: out.slice(0, 7), next }
+}
+
+// ---------- 配置（力学） ----------
+// 前の図の位置（同じ点はそこから動かす）
+const lastPos = new Map()
+function seeded(seed) { let s = seed >>> 0 || 1; return () => (s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32 }
+function hash(str) { let h = 2166136261; for (const ch of str) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0 }
+
+function layout(G, W, H) {
+  const N = G.nodes, rnd = seeded(hash(G.focus.join()))
+  const idx = new Map(N.map((n, i) => [n.id, i]))
+  const fx = G.focus.length
+  const ANG = { category: -Math.PI / 2, company: 0, person: Math.PI * 0.75, theme: -Math.PI * 0.2, segment: Math.PI * 0.4 }
+  N.forEach((n, i) => {
+    if (n.level === 0) { const k = G.focus.indexOf(n.id); n.x = W / 2 + (fx > 1 ? (k - (fx - 1) / 2) * Math.min(260, W * 0.6 / (fx - 1)) : 0); n.y = H / 2; n.pin = true; return }
+    const p = lastPos.get(n.id)
+    if (p) { n.x = p.x; n.y = p.y; return }
+    const r = n.level === 1 ? 150 : 250, a = (ANG[n.type] ?? 0) + (rnd() - 0.5) * 2.2
+    n.x = W / 2 + Math.cos(a) * r; n.y = H / 2 + Math.sin(a) * r * 0.8
+  })
+  const E = G.edges.map((e) => [idx.get(e.a), idx.get(e.b), e])
+  const rad = (n) => nodeR(n) + 6
+  for (let it = 0; it < 320; it++) {
+    const cool = 1 - it / 320
+    for (let i = 0; i < N.length; i++) for (let j = i + 1; j < N.length; j++) {
+      const a = N[i], b = N[j]
+      let dx = b.x - a.x, dy = b.y - a.y
+      let d2 = dx * dx + dy * dy
+      if (d2 < 0.01) { dx = rnd() - 0.5; dy = rnd() - 0.5; d2 = 0.5 }
+      const d = Math.sqrt(d2)
+      // 反発＋ラベルの幅ぶんの重なり防止
+      let f = 2600 / d2
+      const min = rad(a) + rad(b) + 26
+      if (d < min) f += (min - d) * 0.5
+      const ux = dx / d * f, uy = dy / d * f
+      if (!a.pin) { a.x -= ux; a.y -= uy }
+      if (!b.pin) { b.x += ux; b.y += uy }
+    }
+    for (const [i, j, e] of E) {
+      const a = N[i], b = N[j]
+      const dx = b.x - a.x, dy = b.y - a.y, d = Math.sqrt(dx * dx + dy * dy) || 1
+      const want = e.kind === 'segment' ? 70 : a.level === 0 || b.level === 0 ? 140 : 120
+      const f = (d - want) * 0.035
+      const ux = dx / d * f, uy = dy / d * f
+      if (!a.pin) { a.x += ux; a.y += uy }
+      if (!b.pin) { b.x -= ux; b.y -= uy }
+    }
+    for (const n of N) if (!n.pin) {
+      n.x += (W / 2 - n.x) * 0.006 * cool; n.y += (H / 2 - n.y) * 0.012 * cool
+    }
+    // 後半は文字（ラベル）の箱どうしが重ならないように押し分ける
+    if (it > 160) for (let i = 0; i < N.length; i++) for (let j = i + 1; j < N.length; j++) {
+      const a = N[i], b = N[j], A = box(a), B = box(b)
+      const dx = b.x - a.x, dy = (b.y + B.dy) - (a.y + A.dy)
+      const ox = A.w + B.w + 6 - Math.abs(dx), oy = A.h + B.h + 2 - Math.abs(dy)
+      if (ox <= 0 || oy <= 0) continue
+      const share = a.pin ? [0, 1] : b.pin ? [1, 0] : [0.5, 0.5]
+      if (ox / (A.w + B.w) < oy / (A.h + B.h)) { const m = ox * (dx < 0 ? -1 : 1); a.x -= m * share[0]; b.x += m * share[1] }
+      else { const m = oy * (dy < 0 ? -1 : 1); a.y -= m * share[0]; b.y += m * share[1] }
+    }
+  }
+}
+// 点と文字を合わせた箱（半分の幅・高さと、中心のずれ）
+function box(n) {
+  const r = nodeR(n), len = Math.min(14, [...n.label].length)
+  const tw = len * (n.level === 0 ? 14 : 11.5) / 2
+  return { w: Math.max(r, tw), h: (r * 2 + 16) / 2, dy: 8 }
+}
+function nodeR(n) {
+  if (n.level === 0) return 20
+  const base = { company: 9, category: 11, person: 7, theme: 10, segment: 5 }[n.type] || 8
+  return base + Math.min(6, (n.deg || 1) - 1)
+}
+
+// ---------- 描画 ----------
+// el: 図を入れる要素。G: buildGraph の結果。on: { select(node), open(node) }
+export function drawGraph(el, G, on = {}) {
+  ensureTip()
+  const W = Math.max(320, el.clientWidth || 760), H = W < 600 ? 420 : 520
+  layout(G, W, H)
+  // 図の範囲（はみ出しを含めて全体が入るように）
+  const xs = G.nodes.map((n) => n.x), ys = G.nodes.map((n) => n.y)
+  const pad = 46
+  let x0 = Math.min(...xs) - pad - 40, x1 = Math.max(...xs) + pad + 40, y0 = Math.min(...ys) - pad, y1 = Math.max(...ys) + pad
+  if (x1 - x0 < W) { const c = (x0 + x1) / 2; x0 = c - W / 2; x1 = c + W / 2 }
+  if (y1 - y0 < H) { const c = (y0 + y1) / 2; y0 = c - H / 2; y1 = c + H / 2 }
+  const byId = new Map(G.nodes.map((n) => [n.id, n]))
+  const hidden = el._hidden || new Set()
+  const vis = (n) => n.level === 0 || !hidden.has(n.type)
+  const edgeSvg = G.edges.map((e, i) => {
+    const a = byId.get(e.a), b = byId.get(e.b), s = EDGES[e.kind] || EDGES.news
+    if (!vis(a) || !vis(b)) return ''
+    const tipText = `<b>${esc(a.label)} — ${esc(b.label)}</b><br>${esc(s.name)}${e.note ? '：' + esc(e.note) : ''}`
+    return `<line data-e="${i}" x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" stroke="${s.color}" stroke-width="${(e.w || 1).toFixed(1)}" ${s.dash ? `stroke-dasharray="${s.dash}"` : ''} data-tip="${esc(tipText)}"/>`
+  }).join('')
+  const nodeSvg = G.nodes.filter(vis).map((n) => {
+    const r = nodeR(n), c = TYPES[n.type].color
+    const lab = n.label.length > 14 ? n.label.slice(0, 13) + '…' : n.label
+    const tipText = `<b>${esc(n.label)}</b><br>${esc(TYPES[n.type].name)}・つながり${n.deg || 0}本<br><span>押すと、ここを中心にたどります</span>`
+    return `<g class="gn gn-${n.type}${n.level === 0 ? ' focus' : ''}" data-id="${esc(n.id)}" transform="translate(${n.x.toFixed(1)},${n.y.toFixed(1)})" tabindex="0" role="button" aria-label="${esc(n.label)}（${TYPES[n.type].name}）" data-tip="${esc(tipText)}">
+      ${n.level === 0 ? `<circle r="${r + 7}" class="halo" fill="${c}"/>` : ''}<circle r="${r}" fill="${n.level === 0 ? c : '#fff'}" stroke="${c}" stroke-width="${n.level === 0 ? 0 : 2.2}"/>
+      ${n.type === 'person' && n.level !== 0 ? `<circle r="${Math.max(2, r - 4.5)}" fill="${c}"/>` : ''}
+      <text y="${r + 14}" text-anchor="middle">${esc(lab)}</text></g>`
+  }).join('')
+  el.innerHTML = `<svg viewBox="${x0.toFixed(0)} ${y0.toFixed(0)} ${(x1 - x0).toFixed(0)} ${(y1 - y0).toFixed(0)}" role="img" aria-label="関係図"><g class="ge">${edgeSvg}</g><g class="gns">${nodeSvg}</g></svg>`
+  for (const n of G.nodes) lastPos.set(n.id, { x: n.x, y: n.y })
+  const svg = el.querySelector('svg')
+  // 点に乗ると、その点の線だけ濃くする
+  const lit = (id) => {
+    svg.classList.toggle('dim', !!id)
+    svg.querySelectorAll('.lit').forEach((x) => x.classList.remove('lit'))
+    if (!id) return
+    G.edges.forEach((e, i) => { if (e.a === id || e.b === id) { svg.querySelector(`line[data-e="${i}"]`)?.classList.add('lit'); for (const x of [e.a, e.b]) svg.querySelector(`g[data-id="${CSS.escape(x)}"]`)?.classList.add('lit') } })
+  }
+  // 押す（ドラッグとの区別: 4px 以上動いたらドラッグ）
+  let drag = null
+  const toSvg = (ev) => { const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; return pt.matrixTransform(svg.getScreenCTM().inverse()) }
+  svg.querySelectorAll('g.gn').forEach((g) => {
+    const n = byId.get(g.dataset.id)
+    g.addEventListener('pointerenter', () => lit(n.id))
+    g.addEventListener('pointerleave', () => { if (!drag) lit(null) })
+    g.addEventListener('focus', () => lit(n.id))
+    g.addEventListener('blur', () => lit(null))
+    g.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); on.select?.(n) } })
+    g.addEventListener('pointerdown', (ev) => { drag = { n, g, sx: ev.clientX, sy: ev.clientY, moved: false }; g.setPointerCapture(ev.pointerId) })
+    g.addEventListener('pointermove', (ev) => {
+      if (!drag || drag.n !== n) return
+      if (Math.abs(ev.clientX - drag.sx) + Math.abs(ev.clientY - drag.sy) > 4) drag.moved = true
+      if (!drag.moved) return
+      const p = toSvg(ev); n.x = p.x; n.y = p.y
+      g.setAttribute('transform', `translate(${n.x.toFixed(1)},${n.y.toFixed(1)})`)
+      lastPos.set(n.id, { x: n.x, y: n.y })
+      G.edges.forEach((e, i) => {
+        const l = svg.querySelector(`line[data-e="${i}"]`)
+        if (!l) return
+        if (e.a === n.id) { l.setAttribute('x1', n.x); l.setAttribute('y1', n.y) }
+        if (e.b === n.id) { l.setAttribute('x2', n.x); l.setAttribute('y2', n.y) }
+      })
+    })
+    g.addEventListener('pointerup', () => { const d = drag; drag = null; if (d && !d.moved) on.select?.(n) })
+  })
+}
+
+export const legendHtml = (G, hidden = new Set()) => {
+  const count = new Map()
+  for (const n of G.nodes) if (n.level !== 0) count.set(n.type, (count.get(n.type) || 0) + 1)
+  return Object.entries(TYPES).filter(([t]) => count.has(t)).map(([t, x]) =>
+    `<button type="button" class="gchip${hidden.has(t) ? ' off' : ''}" data-type="${t}" aria-pressed="${!hidden.has(t)}"><i style="--c:${x.color}"></i>${x.name}<small>${count.get(t)}</small></button>`).join('')
+}
+export const edgeLegendHtml = (G) => {
+  const kinds = [...new Set(G.edges.map((e) => e.kind))]
+  return kinds.map((k) => `<span class="gl"><svg width="22" height="8" aria-hidden="true"><line x1="1" y1="4" x2="21" y2="4" stroke="${EDGES[k].color}" stroke-width="2" ${EDGES[k].dash ? `stroke-dasharray="${EDGES[k].dash}"` : ''}/></svg>${EDGES[k].name}</span>`).join('')
+}
+// 点の一覧（線の種類ごと）。パネルに出す
+export function connectionsOf(G, id) {
+  const groups = new Map()
+  for (const e of G.edges) {
+    if (e.a !== id && e.b !== id) continue
+    const o = e.a === id ? e.b : e.a
+    const n = G.nodes.find((x) => x.id === o)
+    if (!groups.has(e.kind)) groups.set(e.kind, [])
+    groups.get(e.kind).push({ n, note: e.note })
+  }
+  return [...groups].map(([k, xs]) => ({ kind: k, name: EDGES[k].name, items: xs }))
+}

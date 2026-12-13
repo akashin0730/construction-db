@@ -7,7 +7,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 
 // ---------- ツールチップ（ページに1つ） ----------
 let tip = null
-function ensureTip() {
+export function ensureTip() {
   if (tip) return
   tip = document.createElement('div')
   tip.className = 'viz-tip'

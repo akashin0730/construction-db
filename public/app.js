@@ -2,6 +2,7 @@
 import { parquetReadObjects, compressors } from './vendor/hyparquet.min.js'
 import { loadOntology, parse, describe, otherThemes, periodLabel as ontoPeriodLabel, metricName, addPeople } from './ontology.js'
 import { barChart, columnChart, lineChart, legend, tileMap, SERIES } from './charts.js'
+import { buildGraph, drawGraph, insights as graphInsights, legendHtml, edgeLegendHtml, connectionsOf, TYPES as GTYPES } from './graph.js'
 
 const V = new URL(import.meta.url).searchParams.get('v') || 'dev'  // 画面の版（公開のたびに変わる。古いファイルを使わない）
 const DATA = 'data/'
@@ -162,6 +163,7 @@ function search(raw, push = true, plain = false) {
   moreBtn.hidden = true
   newsIsMain = false
   const newsP = showNews(raw)
+  const graphShown = showGraphFor(raw, q)
   if (!q) { statusEl.textContent = ''; return }
   const t0 = performance.now()
   if (!plain && answer(q, raw)) return
@@ -195,6 +197,8 @@ function search(raw, push = true, plain = false) {
     hits = scored.map((x) => x[1])
     // 社名がぴったり（法人格を除いて一致）で、上場企業か候補が1社なら、その会社の企業カードを開いて出す
     openFirst = scored.length > 0 && scored[0][0] >= 100 && (scored.length === 1 || !!rows[scored[0][1]].sec_code || (scored[1]?.[0] ?? 0) < 100)
+    // 辞書にない会社でも、社名がぴったりならその会社の関係図を出す（つながりが無ければ出さない）
+    if (!graphShown && openFirst) showGraph(['c:' + rows[scored[0][1]].corp_no], true)
   }
   const ms = Math.round(performance.now() - t0)
   statusEl.textContent = hits.length ? `${hits.length.toLocaleString()}件（${ms}ミリ秒）${understood ? '　こう読みました: ' + understood : ''}` : '会社名ではなくテーマとして読みました。業界の動き（ニュース）と「Claudeで深掘りする」を下に出しています。'
@@ -221,14 +225,14 @@ function search(raw, push = true, plain = false) {
 // ---------- 次に知りたいこと ----------
 // 出した結果（グラフ・表・一覧）の中の目立つ点から、次の質問を作ってボタンにする。押すとその質問で検索し直す
 // items: [{ q: 質問, why: その質問を出した理由（結果の中の事実） }]
-function nextBox(items, max = 6) {
+function nextBox(items, max = 6, heading = '次に知りたいこと') {
   const cur = normQuery(qInput.value).replace(/ /g, '')
   const seen = new Set()
   const xs = items.filter((x) => x && x.q).filter((x) => { const k = normQuery(x.q).replace(/ /g, ''); if (k === cur || seen.has(k)) return false; seen.add(k); return true }).slice(0, max)
   if (!xs.length) return null
   const el = document.createElement('section')
   el.className = 'next'
-  el.innerHTML = `<h3>次に知りたいこと</h3><div class="next-grid">${xs.map((x) => `<button type="button" data-q="${esc(x.q)}"><span>${esc(x.why)}</span><b>${esc(x.q)}</b></button>`).join('')}</div>`
+  el.innerHTML = `<h3>${esc(heading)}</h3><div class="next-grid">${xs.map((x) => `<button type="button" data-q="${esc(x.q)}"><span>${esc(x.why)}</span><b>${esc(x.q)}</b></button>`).join('')}</div>`
   el.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { qInput.value = b.dataset.q; search(b.dataset.q); scrollTo({ top: 0 }) }))
   return el
 }
@@ -456,7 +460,7 @@ function answer(q, raw) {
     // 辞書の会社1社＋目的（例: 鹿島 役員、大成 子会社、大和ハウス セグメント推移）→ その会社の企業カード
     const c = P.companies[0]
     if (P.companies.length === 1 && byCorp.has(c.corp_no) && !otherThemes(P).length && !P.rest.length) {
-      const topic = P.matches.filter((m) => !m.items.some((x) => x.type === 'company')).map((m) => m.word).join(' ')
+      const topic = P.matches.filter((m) => !m.items.some((x) => x.type === 'company' || (x.type === 'intent' && x.ref.id === 'network'))).map((m) => m.word).join(' ')
       if (topic) return showCompanyTopic(byCorp.get(c.corp_no), topic, 0), true
       if (!P.categories.length) return showCompanyTopic(byCorp.get(c.corp_no), "", 0), true
     }
@@ -1976,4 +1980,175 @@ async function showWorkforce(P, { occ, measure }) {
     tsYears.length ? `全国の人数の推移: ${tsYears.map((y) => `${y}年 ${fmtPeople(ts[y]?.total)}`).join('、')}` : '',
     econ ? `事業所数（経済センサス2021、${W.econ_industries?.[occ.industry]}）: ${econ.establishments_total.toLocaleString()}（個人 ${fmtPct(econ.establishments_individual / econ.establishments_total)}）` : ''].filter(Boolean).join('\n')
   resultsEl.append(aiBox(qInput.value, ctx, false))
+}
+
+// ---------- 関係図（ネットワーク図） ----------
+// 検索した会社・人・業界区分・テーマを真ん中に、DBにあるつながりを図で見せる（public/graph.js）。
+// 関係を聞く質問（会社名だけ、人、テーマ、「〜のつながり」）では図が主役で結果の一番上。
+// 決算・一覧・ランキング・統計の質問ではその表やグラフが主役のまま、図は下に添える（または出さない）。
+const graphEl = (() => { const el = document.createElement('section'); el.id = 'graph'; el.hidden = true; resultsEl.before(el); return el })()
+let graphToken = 0
+let graphTrail = []   // たどった中心の履歴 [[id...], ...]
+const gctx = {
+  get onto() { return onto },
+  rel,
+  loadNews, loadStaff, detailIndex,
+  // 名前が分からない会社（建設関連の外の会社）は図に出さない
+  corpName: (c) => { const o = onto?.companyByCorp.get(c)?.short; if (o) return o; const i = byCorp.get(c); return i == null ? null : rows[i].name.replace(CORP_WORDS, '').trim() },
+  shortName: (c) => onto?.companyByCorp.get(c)?.short || (byCorp.has(c) ? rows[byCorp.get(c)].name.replace(CORP_WORDS, '').trim() : c),
+  isListed: (c) => !!(byCorp.has(c) && rows[byCorp.get(c)].sec_code) || !!onto?.companyByCorp.has(c),
+}
+
+// 質問から図の中心を決める。返り値: 図を出すことにしたら true（同期で決める。描くのは後）
+function showGraphFor(raw, q) {
+  graphToken++
+  graphEl.hidden = true
+  graphEl.innerHTML = ''
+  graphTrail = []
+  if (!q || !onto) return false
+  const P = parse(onto, raw)
+  const net = P.intents.includes('network')
+  const topicIntents = ['financials', 'compare', 'officers', 'officer_changes', 'affiliates', 'segments', 'history', 'license', 'press', 'news', 'list']
+  const topical = P.intents.some((i) => topicIntents.includes(i)) || !!P.sortMetric || P.metrics.length > 0 || !!P.period
+  // 一覧・統計の質問（業種×地域、職人の統計、指標だけのランキング）は図にしない
+  if (!net && (P.trades.length || P.occupations?.length || P.wmeasures?.length || P.prefSet)) return false
+  let focus = [], main = false
+  if (P.people.length) {
+    // 同じ名前の人が複数なら、質問の会社に役職がある人
+    const corps = new Set(P.companies.map((c) => c.corp_no))
+    const ps = P.people.filter((p) => !corps.size || p.roles.some((r) => corps.has(r.corp_no)))
+    const uniq = [...new Map((ps.length ? ps : P.people).map((p) => [p.id, p])).values()]
+    focus = uniq.slice(0, 2).map((p) => 'p:' + p.id)
+    main = true
+  } else if (P.companies.length) {
+    focus = P.companies.slice(0, 3).map((c) => 'c:' + c.corp_no)
+    main = net || (P.companies.length === 1 && !topical && !otherThemes(P).length)
+  } else if (P.categories.length) {
+    focus = P.categories.slice(0, 2).map((c) => 'g:' + c.id)
+    main = net || !topical
+  } else if (P.themes.length) {
+    focus = P.themes.slice(0, 2).map((t) => 't:' + t.id)
+    main = true
+  }
+  if (!focus.length) return false
+  showGraph(focus, main)
+  return true
+}
+
+async function showGraph(focus, main) {
+  const token = ++graphToken
+  await ready  // 社名（34万社）を読み終えてから（つながりの索引で使う）
+  if (token !== graphToken) return
+  if (main) resultsEl.before(graphEl); else moreBtn.after(graphEl)
+  graphEl.className = main ? 'main' : 'sub'
+  graphTrail = [focus]
+  await renderGraph(focus, token)
+}
+
+async function renderGraph(focus, token = graphToken) {
+  const small = (graphEl.clientWidth || innerWidth) < 600  // スマホは点を減らして文字を読める大きさに
+  const G = await buildGraph(gctx, focus, { small, max: small ? 34 : 64 }).catch((e) => { console.warn(e); return null })
+  if (token !== graphToken) return
+  if (!G || G.nodes.length < 3) { graphEl.hidden = true; graphEl.innerHTML = ''; return }
+  const { insights, next } = graphInsights(gctx, G)
+  const names = G.focus.map((f) => G.nodes.find((n) => n.id === f).label)
+  const hidden = graphEl._hidden || new Set()
+  graphEl.hidden = false
+  graphEl.innerHTML = `<article class="answer graph-card">
+    <div class="graph-top">
+      <div><p class="eyebrow">関係図</p><h2>${esc(names.join('・'))}のつながり <span class="meta">点${G.nodes.length}・線${G.edges.length}。点を押すとそこを中心にたどれます（線に乗ると何のつながりか出ます）</span></h2></div>
+      ${graphTrail.length > 1 ? `<nav class="trail" aria-label="たどった順">${graphTrail.map((f, i) => `<button type="button" data-i="${i}"${i === graphTrail.length - 1 ? ' aria-current="true"' : ''}>${esc(f.map(labelOf).join('・'))}</button>`).join('<span aria-hidden="true">›</span>')}</nav>` : ''}
+    </div>
+    <div class="graph-legend"><div class="gchips">${legendHtml(G, hidden)}</div><div class="glines">${edgeLegendHtml(G)}</div></div>
+    <div class="graph-body"><div class="graph-canvas"></div><aside class="graph-side" aria-live="polite"></aside></div>
+    ${insights.length ? `<div class="graph-insights"><h3>つながりから読めること</h3><ul>${insights.map((x) => `<li>${x.go ? `<span class="ilink" role="button" tabindex="0" data-go="${esc(x.go)}">${esc(x.text)}</span>` : esc(x.text)}</li>`).join('')}</ul></div>` : ''}
+    <div class="next-slot"></div>
+    <p class="meta">つながりの出典: 有報（EDINET）の関係会社・役員の状況（氏名＋生年月で同一人物）・略歴、各社の人事異動のお知らせ、ニュースの見出し（同じ見出しに名前が出た会社・テーマ）、業界区分（このサイトの辞書）。ニュースで一緒に出ることは取引や提携を意味しません（JV・同じ発注・業界記事など）。</p>
+  </article>`
+  const canvas = graphEl.querySelector('.graph-canvas')
+  canvas._hidden = hidden
+  const select = (n) => {
+    if (n.type === 'segment' || G.focus.includes(n.id)) return showSide(G, n)
+    graphTrail.push([n.id])
+    renderGraph([n.id]).then(() => graphEl.querySelector('.graph-card')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }))
+  }
+  drawGraph(canvas, G, { select })
+  showSide(G, G.nodes.find((n) => n.id === G.focus[0]))
+  const nb = nextBox(next, 6, 'つながりから次に聞くこと')
+  if (nb) graphEl.querySelector('.next-slot').append(nb)
+  graphEl.querySelectorAll('.gchip').forEach((b) => b.addEventListener('click', () => {
+    const t = b.dataset.type
+    hidden.has(t) ? hidden.delete(t) : hidden.add(t)
+    graphEl._hidden = hidden
+    b.classList.toggle('off', hidden.has(t)); b.setAttribute('aria-pressed', String(!hidden.has(t)))
+    drawGraph(canvas, G, { select })
+  }))
+  graphEl.querySelectorAll('[data-go]').forEach((b) => {
+    const go = () => {
+      const n = G.nodes.find((x) => x.id === b.dataset.go)
+      if (n) select(n); else { graphTrail.push([b.dataset.go]); renderGraph([b.dataset.go]) }
+    }
+    b.addEventListener('click', go)
+    b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go() } })
+  })
+  graphEl.querySelectorAll('.trail button').forEach((b) => b.addEventListener('click', () => {
+    const i = Number(b.dataset.i)
+    graphTrail = graphTrail.slice(0, i + 1)
+    renderGraph(graphTrail[i])
+  }))
+}
+const labelOf = (id) => {
+  const k = id.slice(2)
+  if (id[0] === 'c') return gctx.corpName(k) || k
+  if (id[0] === 'g') return onto?.data.categories.find((g) => g.id === k)?.name || k
+  if (id[0] === 't') return onto?.data.themes.find((t) => t.id === k)?.name || k
+  if (id[0] === 'p') return rel.byPerson.get(k)?.name || k.split('|').pop()
+  return k
+}
+
+// 右のパネル: 選んだ点の要点（会社なら直近の売上・営業利益を金額→前年比の順で）と、つながりの一覧、詳しく見るボタン
+async function showSide(G, n) {
+  const side = graphEl.querySelector('.graph-side')
+  if (!side || !n) return
+  const k = n.id.slice(2)
+  let facts = '', open = null
+  if (n.type === 'company') {
+    const r = rows[byCorp.get(k)]
+    const fin = (await detailIndex('financials_construction.parquet'))?.get(k) || []
+    const val = (m) => { const xs = fin.filter((x) => x.metric === m).sort((a, b) => String(fmtDate(b.period_end)).localeCompare(String(fmtDate(a.period_end)))); return xs }
+    const line = (m, label) => { const xs = val(m); if (!xs.length) return ''; const g = xs[1] ? yoy(xs[0].value, xs[1].value) : null; return `<li><span>${label}</span><b>${fmtValue(m, xs[0].value)}円</b>${g != null ? `<em class="${g >= 0 ? 'up' : 'down'}">${pct(g)}</em>` : ''}</li>` }
+    const pe = val('revenue')[0]
+    facts = `${r ? `<p class="meta">${esc(r.name)}・${esc((r.pref_name || '') + (r.city_name || ''))}${r.sec_code ? `・証券コード ${esc(String(r.sec_code).slice(0, 4))}` : ''}</p>` : ''}
+      ${pe ? `<ul class="gfacts">${line('revenue', '売上高')}${line('operating_income', '営業利益')}${line('net_income', '純利益')}</ul><p class="meta">${esc(fmtDate(pe.period_end).slice(0, 7))}期・前年比（有報）</p>` : ''}`
+    open = { q: r?.sec_code || onto?.companyByCorp.has(k) ? gctx.shortName(k) : r?.name, label: '企業カードを開く（決算・役員・沿革など）' }
+  } else if (n.type === 'person') {
+    const p = rel.byPerson.get(k) || (await loadStaff()).people.find((x) => x.id === k)
+    facts = p ? `<ul class="groles">${p.roles.map((r) => `<li>${esc(gctx.corpName(r.corp_no) || '')} <span class="meta">${esc(r.title || '')}${r.outside ? '（社外）' : ''}</span></li>`).join('')}</ul>${p.birth_ym ? `<p class="meta">${esc(p.birth_ym.replace('-', '年'))}月生まれ</p>` : ''}` : ''
+    open = { q: n.label, label: '人のページを開く（経歴・略歴）' }
+  } else if (n.type === 'category') {
+    const g = onto?.data.categories.find((x) => x.id === k)
+    facts = g ? `<p class="meta">${g.members.length}社</p>` : ''
+    open = { q: `${n.label}の決算比較`, label: 'この区分の決算を比べる' }
+  } else if (n.type === 'theme') {
+    const all = await loadNews()
+    const cnt = all.filter((x) => String(x.themes || '').split(',').includes(k)).length
+    facts = `<p class="meta">ニュースの見出し ${cnt.toLocaleString()}件（全${all.length.toLocaleString()}件中）</p>`
+    open = { q: n.label, label: 'このテーマのニュースを見る' }
+  } else if (n.type === 'segment') {
+    const [c, seg] = [k.split('|')[0], k.split('|').slice(1).join('|')]
+    const s = (await detailIndex('segment_construction.parquet'))?.get(c)?.filter((x) => x.segment === seg).sort((a, b) => String(b.period).localeCompare(String(a.period))) || []
+    facts = s[0] ? `<ul class="gfacts"><li><span>売上</span><b>${fmtValue('revenue', s[0].revenue)}円</b>${s[1]?.revenue ? `<em class="${s[0].revenue >= s[1].revenue ? 'up' : 'down'}">${pct(yoy(s[0].revenue, s[1].revenue))}</em>` : ''}</li>${s[0].profit != null ? `<li><span>利益</span><b>${fmtValue('revenue', s[0].profit)}円</b></li>` : ''}</ul><p class="meta">${esc(s[0].period)}期・${esc(gctx.corpName(c))}のセグメント</p>` : ''
+    open = { q: `${gctx.shortName(c)}のセグメント推移`, label: 'セグメントの推移を見る' }
+  }
+  const conns = connectionsOf(G, n.id)
+  side.innerHTML = `<p class="gtype"><i style="--c:${GTYPES[n.type].color}"></i>${esc(GTYPES[n.type].name)}</p><h3>${esc(n.label)}</h3>${facts}
+    ${open ? `<button type="button" class="gopen" data-q="${esc(open.q)}">${esc(open.label)}</button>` : ''}
+    ${conns.map((g) => `<details${conns.length <= 3 ? ' open' : ''}><summary>${esc(g.name)} <small>${g.items.length}</small></summary><ul>${g.items.map((x) => `<li><button type="button" class="link" data-id="${esc(x.n.id)}">${esc(x.n.label)}</button>${x.note ? ` <span class="meta">${esc(x.note)}</span>` : ''}</li>`).join('')}</ul></details>`).join('')}`
+  side.querySelector('.gopen')?.addEventListener('click', (e) => { const q = e.currentTarget.dataset.q; qInput.value = q; search(q); scrollTo({ top: 0 }) })
+  side.querySelectorAll('[data-id]').forEach((b) => b.addEventListener('click', () => {
+    const m = G.nodes.find((x) => x.id === b.dataset.id)
+    if (!m) return
+    if (m.type === 'segment') return showSide(G, m)
+    graphTrail.push([m.id]); renderGraph([m.id])
+  }))
 }
