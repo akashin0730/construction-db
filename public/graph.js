@@ -24,7 +24,7 @@ export const TYPES = {
   person: { name: '人', color: '#f47230' },
   theme: { name: 'テーマ', color: '#00a383' },
   segment: { name: '事業', color: '#8a99ad' },
-  agency: { name: '発注者', color: '#b45309' },
+  agency: { name: '発注者・行政', color: '#b45309' },
   news: { name: 'ニュース', color: '#64748b' },
   event: { name: '処分', color: '#dc2626' },
 }

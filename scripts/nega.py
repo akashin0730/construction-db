@@ -161,6 +161,10 @@ def cmd_fetch(minutes: float) -> None:
 def period(d: dict, action: str) -> tuple[str | None, str | None]:
     """営業停止・指名停止の期間（「令和8年12月1日から…」「2026年12月1日～2027年1月31日」）。"""
     s = " ".join(v for k, v in d.items() if "期間" in k or "処分の内容" in k or "措置" in k)
+    s = re.sub(r"\s+", "", s)
+    # 「令和8年12月7日から同年12月29日まで」: 同年・同月を前の日付の年・月に置き換える
+    s = re.sub(r"((?:令和|平成)(?:\d+|元)年|\d{4}年)(\d{1,2})月(\d{1,2})日(から|～|~|-|より)同年", lambda m: f"{m.group(1)}{m.group(2)}月{m.group(3)}日{m.group(4)}{m.group(1)}", s)
+    s = re.sub(r"((?:令和|平成)(?:\d+|元)年|\d{4}年)(\d{1,2})月(\d{1,2})日(から|～|~|-|より)同月", lambda m: f"{m.group(1)}{m.group(2)}月{m.group(3)}日{m.group(4)}{m.group(1)}{m.group(2)}月", s)
     ds = re.findall(r"(\d{4})年(\d{1,2})月(\d{1,2})日", s)
     if not ds:
         wa = re.findall(r"令和\s*(\d+|元)年\s*(\d{1,2})月\s*(\d{1,2})日", s)
