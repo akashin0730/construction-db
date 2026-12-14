@@ -2066,7 +2066,7 @@ async function renderGraph(focus, token = graphToken) {
     <div class="graph-body"><div class="graph-canvas"></div><aside class="graph-side" aria-live="polite"></aside></div>
     ${insights.length ? `<div class="graph-insights"><h3>つながりから読めること</h3><ul>${insights.map((x) => `<li>${x.go ? `<span class="ilink" role="button" tabindex="0" data-go="${esc(x.go)}">${esc(x.text)}</span>` : esc(x.text)}</li>`).join('')}</ul></div>` : ''}
     <div class="next-slot"></div>
-    <p class="meta">つながりの出典: 有報（EDINET）の関係会社・役員の状況（氏名＋生年月で同一人物）・略歴、各社の人事異動のお知らせ、ニュースの見出し（同じ見出しに名前が出た会社・テーマ）、業界区分（このサイトの辞書）。ニュースで一緒に出ることは取引や提携を意味しません（JV・同じ発注・業界記事など）。</p>
+    <p class="meta">つながりの出典: 有報（EDINET）の関係会社・役員の状況（氏名＋生年月で同一人物）・略歴、各社の人事異動のお知らせ、ニュースの見出し（同じ見出しに名前が出た会社・テーマ）、業界区分（このサイトの辞書）、国の工事の入札結果（各地方整備局）、合併（国税庁 法人番号の承継先）。「JV（推定）」は略称からの推定です。ニュースで一緒に出ることは取引や提携を意味しません（JV・同じ発注・業界記事など）。</p>
   </article>`
   const canvas = graphEl.querySelector('.graph-canvas')
   canvas._hidden = hidden

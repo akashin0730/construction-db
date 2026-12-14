@@ -322,7 +322,9 @@ export function insights(ctx, G) {
       const won = lines(k, 'won_from').sort((a, b) => b.e.n - a.e.n)
       if (won.length) {
         const n = won.reduce((s, x) => s + x.e.n, 0), amt = won.reduce((s, x) => s + (x.e.amount || 0), 0)
-        out.push({ text: `${name}は国の工事を${won.map((x) => `${x.e.b_name}から${x.e.n}件`).join('・')}落札（合計 ${oku(amt)}${span(won[0].e) ? '、' + span(won[0].e) : ''}）。`, go: 'a:' + won[0].other })
+        const ds = (f) => won.map((x) => x.e[f]).filter(Boolean).map((d) => (d instanceof Date ? d.toISOString() : String(d)))
+        const all = { valid_from: ds('valid_from').sort()[0], valid_to: ds('valid_to').sort().at(-1) }
+        out.push({ text: `${name}は国の工事を${won.map((x) => `${x.e.b_name}から${x.e.n}件`).join('・')}落札（合計 ${oku(amt)}${span(all) ? '、' + span(all) : ''}）。`, go: 'a:' + won[0].other })
       }
       const riv = lines(k, 'bid_against').sort((a, b) => b.e.n - a.e.n).filter((x) => co(x.other))
       if (riv.length) out.push({ text: `同じ入札でよく競う相手は${riv.slice(0, 3).map((x) => `${co(x.other)}（${x.e.n}回）`).join('・')}。`, go: 'c:' + riv[0].other })
