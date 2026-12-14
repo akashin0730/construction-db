@@ -17,8 +17,9 @@ entities:
   press:      {name: プレスリリース, key: url, table: event_press, note: 見出し・日付・URLだけ}
   segment:    {name: 事業セグメント, key: "corp_no + period + segment", table: segment}
   affiliate:  {name: 関係会社, key: "corp_no + period + name", table: affiliate}
-  agency:     {name: 発注者, key: "局の id（thr, qsr など）", defined_in: scripts/bid_sources.json, note: 国の地方整備局。自治体は未対応}
+  agency:     {name: 発注者, key: "局の id（thr, qsr など）/ 自治体は lg:全国地方公共団体コード（lg:300004 = 和歌山県）", defined_in: "scripts/bid_sources.json（国）・scripts/bid_sources_local.json（自治体）", note: "国の地方整備局と、CSV・Excel で再利用を認めている都道府県・市"}
   tender:     {name: 工事（入札）, key: tender_id, table: public/data/tender_construction.parquet, note: "局＋部局名＋工事名＋入札日から作る id。落札者・契約額・入札した社数を持つ"}
+  tender_local: {name: 自治体の工事（入札）, key: tender_id, table: public/data/tender_local.parquet, note: "自治体＋担当課＋工事名＋契約日（なければ入札日）から作る id（L で始まる）。多くの自治体は落札者だけ。bidder_local・jv_member_local は国と同じ形"}
   jv:         {name: 共同企業体（JV）, key: "tender_id + JV名", table: public/data/jv_member_construction.parquet, note: 構成員は略称から推定（確からしさ C）}
 
 # 線の共通の形（public/data/edges.parquet。scripts/edges.py が作る）
@@ -49,11 +50,11 @@ relations:
   - {name: 担い手,     from: trade,     to: theme,     via: "trades.yaml の craft → themes.yaml の shokunin（職人・担い手）"}
   - {name: 関係が深い, from: theme,     to: theme,     via: themes.yaml の related}
   - {name: 合併した,   id: merged_into, from: company, to: company, via: "国税庁 法人番号の閉鎖事由（合併）と承継先法人番号 → edges.parquet", confidence: A}
-  - {name: 国の工事を受注, id: won_from, from: company, to: agency, via: "入札結果の落札者 → edges.parquet（件数・契約額・最初と最後の契約日）", confidence: "A（法人番号の列あり）/ B（社名で名寄せ）"}
+  - {name: 公共工事を受注, id: won_from, from: company, to: agency, via: "国（整備局）と自治体の入札結果の落札者 → edges.parquet（件数・契約額・最初と最後の契約日。出典は発注者ごと）", confidence: "A（法人番号の列あり）/ B（社名で名寄せ）"}
   - {name: 落札した,   from: company,   to: tender,    via: tender_construction.winner_corp_no}
   - {name: 入札した,   from: company,   to: tender,    via: bidder_construction（入札額・技術点・結果）}
   - {name: JVを組んだ, id: jv_with, from: company, to: company, via: "jv_member_construction の同じ JV → edges.parquet", confidence: C}
-  - {name: 同じ入札で競った, id: bid_against, from: company, to: company, via: "同じ工事に2回以上入札 → edges.parquet", confidence: "A/B"}
+  - {name: 同じ入札で競った, id: bid_against, from: company, to: company, via: "同じ工事に2回以上入札 → edges.parquet（入札した全社が載る発注者だけ。国と自治体の回数は足して1本）", confidence: "A/B"}
   - {name: 発注した,   from: agency,    to: tender,    via: tender_construction.bureau・office}
   - {name: 親会社（共通の形）, id: parent_of, from: company, to: company, via: relations.json の links → edges.parquet}
   - {name: 役員（共通の形）, id: officer_of, from: person, to: company, via: relations.json の people → edges.parquet}

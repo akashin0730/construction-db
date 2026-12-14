@@ -69,6 +69,7 @@ def find_files(s: dict) -> dict[str, dict]:
             log(f"[{s['id']}] page NG {url}: {e}")
             continue
         time.sleep(1)
+        before = len(found)
         for a, text in links(decode(body), final):
             if urllib.parse.urlparse(a).netloc not in host | {urllib.parse.urlparse(final).netloc}:
                 continue
@@ -76,6 +77,7 @@ def find_files(s: dict) -> dict[str, dict]:
                 found.setdefault(a, {"text": text, "page": final})
             elif depth < 1 and s.get("follow_text") and re.search(s["follow_text"], text) and not a.lower().endswith((".pdf", ".xls", ".xlsx", ".csv")):
                 queue.append((a, depth + 1))
+        log(f"[{s['id']}] page {final} → files {len(found) - before}")
     return found
 
 
@@ -139,7 +141,7 @@ def unpack() -> None:
 
 # ---------------------------------------------------------------- parse
 COLS = [  # (列名, 見出しの言い方)。見出しは NFKC・空白なしにして前方一致。先に書いたものを優先
-    ("title", r"工事名|工事件名|案件名|件名|工事\(委託\)名|調達案件名称|入札件名"),
+    ("title", r"工事名|工事・業務名|工事件名|案件名|件名|工事\(委託\)名|調達案件名称|入札件名"),
     ("dept", r"担当部局名|部局名"),
     ("office", r"執行課所名|執行課名|担当課名|担当課|事務所名|組織名|発注課|所管課|契約担当課"),
     ("place", r"工事場所|施工場所|履行場所|工事箇所|納入場所"),
@@ -153,10 +155,14 @@ COLS = [  # (列名, 見出しの言い方)。見出しは NFKC・空白なし�
     ("amount", r"落札価格|落札金額|落札\(決定\)金額|契約金額|当初契約金額|落札額|契約額"),
     ("winner", r"契約業者名|契約者名|落札者|落札業者|請負業者名|契約相手方|受注者|契約の相手方|落札者名称|事業者名"),
     ("bidders", r"入札業者名|入札参加者名|入札者名"),
-    ("n_bidders", r"応札業者数|入札参加者数|応札者数|入札者数|参加者数"),
+    ("n_bidders", r"応札業者数|入札参加者数|応札者数|入札者数|参加者数|指名業者数"),
+    ("case_no", r"工事番号|工事・業務番号|契約番号|整理番号|入札公告番号|案件番号"),
     ("winner_corp_no", r"法人番号|落札者法人番号"),
 ]
 NOT_HEAD = re.compile(r"率|番号$|^no\.?$|^番号$")
+PAREN = r"(\s*[（(][^）)]*[）)])*$"
+NOT_WORK = re.compile(r"(業務|委託|設計|測量|調査|点検|購入|借上|賃貸借|監理)" + PAREN)  # 件名の終わりで工事かどうかを見る
+IS_WORK = re.compile(r"工事" + PAREN)
 
 
 def to_date(v) -> str | None:
@@ -185,10 +191,18 @@ REP = re.compile(r"[\s　]+(代表|取締役|社長|理事長|会長|専務|常�
 PERSONAL = re.compile(r"^(個人|一人親方)$")
 
 
+BRANCH = re.compile(r"^(.+?(?:株式会社|有限会社|合同会社|合資会社|合名会社|\(株\)|\(有\)|\(同\)|\(資\)|\(名\)))\s*(\S*(?:支店|支社|営業所|出張所|事業所|本店|本社)\S*)$")
+BRANCH_TAIL = re.compile(r"^(.+?(?:株式会社|有限会社|合同会社|合資会社|合名会社|\(株\)|\(有\)|\(同\)|\(資\)|\(名\))?\S*)\s+\S*(?:支店|支社|営業所|出張所|事業所)\S*$")
+
+
 def clean_company(s) -> str:
     raw = unicodedata_norm(str(s or "")).strip()
     raw = REP.sub("", raw)
     raw = re.sub(r"\s+", " ", raw).strip(" 　\n\t")
+    # 「日本調理機(株)東北支店青森営業所」「○○株式会社 青森営業所」→ 会社の名前だけ（支店は法人番号を持たない）
+    m = BRANCH.match(raw) or BRANCH_TAIL.match(raw)
+    if m and re.search(r"株式会社|有限会社|合同会社|合資会社|合名会社|\((株|有|同|資|名)\)", m.group(1)):
+        raw = m.group(1).strip()
     return raw
 
 
@@ -252,7 +266,7 @@ def parse_sheet(rows: list[list], src: dict, key: str) -> list[dict]:
         # 工事だけ（委託・物品・役務は外す）。種別の列がなければ件名で見る
         if kind and not re.search(r"工事", kind) or kind and re.search(r"委託|業務", kind):
             continue
-        if not kind and re.search(r"(業務|委託|設計|測量|調査|点検|購入|借上|賃貸借)(（.*）)?$", title) and not re.search(r"工事", title):
+        if not kind and NOT_WORK.search(title) and not IS_WORK.search(title):
             continue
         office = " ".join(x for x in (norm(cell("dept")), norm(cell("office"))) if x)
         rec = {"source": src["id"], "agency": f"lg:{src['code']}", "agency_name": src["name"], "agency_kind": src["kind"], "pref": src["pref"],
@@ -260,7 +274,7 @@ def parse_sheet(rows: list[list], src: dict, key: str) -> list[dict]:
                "bid_date": to_date(cell("bid_date")), "contract_date": to_date(cell("contract_date")),
                "work_type": wt or None, "method": norm(cell("method")) or None,
                "yotei": money(cell("yotei")), "kijun": money(cell("kijun")),
-               "n_bidders": int(money(cell("n_bidders")) or 0) or None, "source_key": key}
+               "n_bidders": int(money(cell("n_bidders")) or 0) or None, "case_no": norm(cell("case_no")) or None, "source_key": key}
         last = rec
         amount = money(cell("amount"))
         names = []
@@ -278,7 +292,7 @@ def parse_sheet(rows: list[list], src: dict, key: str) -> list[dict]:
             if not nm or PERSONAL.search(nm):
                 continue
             won = bool(winner) and nm == winner
-            out.append(rec | {"bidder": nm, "won": won, "amount": amount if won else None, "result": note or None,
+            out.append(rec | {"bidder": nm, "won": won, "winner_name": winner, "amount": amount if won else None, "result": note or None,
                               "corp_no_raw": re.sub(r"\D", "", norm(cell("winner_corp_no"))) or None if won else None})
     return out
 
@@ -306,7 +320,8 @@ def cmd_parse() -> None:
             zero.append(url)
     for r in recs:
         d = r["contract_date"] or r["bid_date"] or ""
-        r["tender_id"] = "L" + hashlib.sha1("|".join([r["agency"], r["office"], r["title"], d]).encode()).hexdigest()[:15]
+        # 同じ日に同じ件名の工事（工区違いなど）が別の会社に落ちることがあるので、番号と落札者も id に入れる
+        r["tender_id"] = "L" + hashlib.sha1("|".join([r["agency"], r["office"], r["title"], d, r.get("case_no") or "", r.get("winner_name") or ""]).encode()).hexdigest()[:15]
     # 同じ工事が2つのファイル（訂正版・年度と月の両方・BODIK と県サイト）に出たら、後から取った方だけ残す
     newest = {}
     for r in recs:
@@ -335,6 +350,16 @@ def cmd_parse() -> None:
 
 
 # ---------------------------------------------------------------- publish（名寄せ）
+BRANCH_END = re.compile(r".{0,10}(支店|支社|営業所|出張所|事業所|本社|本店)$")
+
+
+def stem(city: str) -> str:
+    """市区町村名の語幹（「真岡市」→「真岡」、「有田郡広川町」→「広川」）。担当事務所の名前（真岡土木事務所）にも当たるように。"""
+    c = re.sub(r"^.+?郡", "", city or "")
+    c = re.sub(r"^(.+?市).+区$", r"\1", c)
+    return re.sub(r"[市区町村]$", "", c)
+
+
 def cmd_publish() -> None:
     import duckdb
 
@@ -342,21 +367,30 @@ def cmd_publish() -> None:
     comp = DATA / "companies_construction.parquet"
     srcs = {s["id"]: s for s in load_sources()}
     exact, short = {}, {}
-    for corp, name, pref, official in con.sql(f"SELECT corp_no, name, pref_name, official FROM '{comp}'").fetchall():
+    for corp, name, pref, official, city, lic in con.sql(
+            f"SELECT corp_no, name, pref_name, official, city_name, kyoka_expires IS NOT NULL FROM '{comp}'").fetchall():
         k = re.sub(r"[\s　]+", "", name or "")
-        exact.setdefault(k, []).append((corp, pref, bool(official)))
+        c = (corp, pref, bool(official), city or "", bool(lic))
+        exact.setdefault(k, []).append(c)
         sk = LEGAL_WORDS.sub("", k)
         if len(sk) >= 2 and official:
-            short.setdefault(sk, []).append((corp, pref, True))
+            short.setdefault(sk, []).append(c)
 
-    def pick(cands, pref):
+    def pick(cands, pref, where=""):
+        """同じ名前の会社が何社もあるときは、発注した自治体の都道府県 → 今も建設業許可がある → 工事場所・担当課に市区町村名が出る、の順で1社に絞る。"""
         if len(cands) == 1:
             return cands[0][0]
         off = [c for c in cands if c[2]]
         if len(off) == 1:
             return off[0][0]
         loc = [c for c in (off or cands) if c[1] == pref]
-        return loc[0][0] if len(loc) == 1 else None
+        if len(loc) == 1:
+            return loc[0][0]
+        lic = [c for c in loc if c[4]]
+        if len(lic) == 1:
+            return lic[0][0]
+        near = [c for c in (lic or loc) if len(stem(c[3])) >= 2 and stem(c[3]) in where]
+        return near[0][0] if len(near) == 1 else None
 
     rows = con.sql(f"SELECT * FROM '{TABLE}'").fetchall()
     cols = [d[0] for d in con.sql(f"SELECT * FROM '{TABLE}' LIMIT 0").description]
@@ -364,16 +398,22 @@ def cmd_publish() -> None:
     for row in rows:
         r = dict(zip(cols, row))
         name, pref = r["bidder"], r["pref"]
+        where = f"{r['place'] or ''} {r['office'] or ''} {r['title'] or ''}"
         corp, conf, method = None, None, None
         if r.get("corp_no_raw") and len(r["corp_no_raw"]) == 13:
             corp, conf, method = r["corp_no_raw"], "A", "corp_no"
         elif not JV_RE.search(name):
-            key = (name, pref)
+            key = (name, pref, where)
             if key not in memo:
                 k = houjin_key(name)
-                c = pick(exact.get(k, []), pref)
+                c = pick(exact.get(k, []), pref, where)
                 if not c and not LEGAL_WORDS.search(k):  # 「○○建設」のように法人の種類を省いた書き方
-                    c = pick(short.get(k, []), pref)
+                    c = pick(short.get(k, []), pref, where)
+                if not c and BRANCH_END.search(k):  # 「株式会社ウエスコ和歌山営業所」→ 前から縮めて商号に当たるところ
+                    for i in range(len(k) - 2, 3, -1):
+                        if k[:i] in exact and BRANCH_END.fullmatch(k[i:]):
+                            c = pick(exact[k[:i]], pref, where)
+                            break
                 memo[key] = c
             corp = memo[key]
             conf, method = ("B", "name") if corp else (None, "unmatched")
@@ -382,10 +422,10 @@ def cmd_publish() -> None:
             for m in [x for x in re.split(r"[・･、,]", JV_RE.sub("", name)) if x]:
                 k = houjin_key(m)
                 if LEGAL_WORDS.search(k):
-                    c = pick(exact.get(k, []), pref)
+                    c = pick(exact.get(k, []), pref, where)
                 else:
                     cands = [x for suf in JV_SHORT_SUFFIX for x in short.get(k + houjin_key(suf), [])]
-                    c = pick(list({x[0]: x for x in cands}.values()), pref)
+                    c = pick(list({x[0]: x for x in cands}.values()), pref, where)
                 jv_members.append({"tender_id": r["tender_id"], "jv_name": name, "member": m, "corp_no": c, "confidence": "C" if c else None})
         bidders.append({"tender_id": r["tender_id"], "corp_no": corp, "name": name, "amount": r["amount"], "result": r["result"],
                         "won": bool(r["won"]), "confidence": conf, "match": method})

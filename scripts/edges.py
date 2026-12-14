@@ -64,7 +64,7 @@ def bids(con) -> list[dict]:
             continue
         cols = {d[0] for d in con.execute(f"SELECT * FROM '{t}' LIMIT 0").description}
         agency = "t.bureau, t.bureau_name" if "bureau" in cols else "t.agency, t.agency_name"
-        srcname = f"'{src}'" if src else "any_value(t.source_name)"
+        srcname = f"'{src}'" if src else "string_agg(DISTINCT t.source_name, '・')"
         cdate = "t.contract_date" if src else "coalesce(t.contract_date, t.bid_date)"
         # 受注: 会社 → 発注者（地方整備局・自治体）。落札した工事の件数・契約額の合計
         for corp, ag, aname, n, amt, d0, d1, confs, url, sname in con.execute(f"""

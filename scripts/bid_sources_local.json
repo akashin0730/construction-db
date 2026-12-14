@@ -53,7 +53,7 @@
       "start": ["https://www.city.toyota.aichi.jp/shisei/keiyaku/nyusatsu/nyusatsujoho/index.html"],
       "follow_text": "豊田市入札・見積結果（建設工事）",
       "file": "\\.csv$",
-      "file_text": "オープンデータ",
+      "file_text": "結果",
       "note": "年度ページに月ごとの CSV（令和3年度〜）。落札者のみ。落札金額は税抜"
     },
     {
