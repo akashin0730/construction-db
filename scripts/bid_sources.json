@@ -2,6 +2,20 @@
   "_about": "国の公共工事の入札結果（地方整備局が月ごとに出す Excel）の置き場所。scripts/bids.py が start のページから同じサイトの中を辿り、file の正規表現に合う Excel を集める。国交省サイトの利用規約（PDL1.0 相当）で出典を書けば加工・再配布できる。ページの場所が変わったら start を直す。",
   "bureaus": [
     {
+      "id": "hkd",
+      "name": "北海道開発局",
+      "prefectures": [
+        "北海道"
+      ],
+      "start": [
+        "https://www.hkd.mlit.go.jp/ky/jg/koujikanri/ud49g70000002230.html"
+      ],
+      "follow": "ky/jg/koujikanri/[a-z0-9]+\\.html$",
+      "file": "-att/[a-z0-9]+\\.xlsx?$",
+      "file_text": "建設工事",
+      "note": "年度ごとのページに「○月契約分建設工事」の Excel（2026-12 確認）"
+    },
+    {
       "id": "thr",
       "name": "東北地方整備局",
       "prefectures": [
@@ -80,10 +94,12 @@
         "福井県"
       ],
       "start": [
+        "https://www.kkr.mlit.go.jp/n_info/kekka/nyusatukekka/index.html",
         "https://www.kkr.mlit.go.jp/n_info/nyusatukekka/index.html"
       ],
-      "follow": "nyusatukekka/.*\\.html$",
-      "file": "_k\\d*\\.xlsx?$"
+      "follow": "n_info/(kekka/)?nyusatukekka/.*\\.html$",
+      "file": "\\.xlsx?$",
+      "note": "令和の年度は n_info/kekka/nyusatukekka/ に移った（2026-12 確認）。建設コンサルタント業務の Excel も拾うが、工事名の列がないので parse で飛ばす"
     },
     {
       "id": "cgr",

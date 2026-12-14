@@ -104,6 +104,47 @@ def yuho(con) -> list[dict]:
     return out
 
 
+BUREAU_ID = {"北海道開発局": "hkd", "東北地方整備局": "thr", "関東地方整備局": "ktr", "北陸地方整備局": "hrr", "中部地方整備局": "cbr",
+             "近畿地方整備局": "kkr", "中国地方整備局": "cgr", "四国地方整備局": "skr", "九州地方整備局": "qsr", "沖縄総合事務局": "ogb"}
+
+
+def sanctions(con) -> list[dict]:
+    """国交省ネガティブ情報: 会社 → 処分した機関（監督処分・指名停止）。1件の処分 = 1本の線。"""
+    p = DATA / "sanction_construction.parquet"
+    if not p.exists():
+        return []
+    out = []
+    for corp, name, agency, kind, action, d, p1, law, cause, url in con.execute(
+            f"SELECT corp_no, name, agency, kind, action, date, period_to, law, cause, source_url FROM '{p}'").fetchall():
+        out.append({"a": corp, "a_type": "company", "rel": "sanctioned_by", "b": BUREAU_ID.get(agency, agency), "b_type": "agency",
+                    "a_name": name, "b_name": agency, "valid_from": d, "valid_to": p1, "n": 1, "confidence": "A",
+                    "source": f"国土交通省 ネガティブ情報等検索サイト（{kind}）", "source_url": url,
+                    "evidence": f"{action}・{law or ''}・{(cause or '')[:120]}"})
+    return out
+
+
+def holders(con) -> list[dict]:
+    """有報の大株主（信託口などは除く）と政策保有株式（特定投資株式）。"""
+    out = []
+    sh, ch = DATA / "shareholder_construction.parquet", DATA / "crossholding_construction.parquet"
+    if sh.exists():
+        for corp, period, rank, name, ratio, holder, conf in con.execute(
+                f"SELECT corp_no, period, rank, name, ratio, holder_corp_no, confidence FROM '{sh}' "
+                f"WHERE holder_corp_no IS NOT NULL AND holder_corp_no <> corp_no QUALIFY row_number() OVER (PARTITION BY corp_no, holder_corp_no ORDER BY period DESC) = 1").fetchall():
+            out.append({"a": holder, "a_type": "company", "rel": "shareholder_of", "b": corp, "b_type": "company", "a_name": name,
+                        "valid_from": f"{period}-01" if period else None, "n": rank, "amount": ratio, "confidence": conf,
+                        "source": "有価証券報告書「大株主の状況」", "evidence": f"{rank}位・{ratio}%（{period}期末）"})
+    if ch.exists():
+        for corp, period, name, shares, amount, purpose, mutual, issuer, conf in con.execute(
+                f"SELECT corp_no, period, name, shares, amount, purpose, mutual, issuer_corp_no, confidence FROM '{ch}' "
+                f"WHERE issuer_corp_no IS NOT NULL AND issuer_corp_no <> corp_no QUALIFY row_number() OVER (PARTITION BY corp_no, issuer_corp_no ORDER BY period DESC, amount DESC NULLS LAST) = 1").fetchall():
+            out.append({"a": corp, "a_type": "company", "rel": "holds_shares_of", "b": issuer, "b_type": "company", "b_name": name,
+                        "valid_from": f"{period}-01" if period else None, "n": int(shares) if shares else None, "amount": amount, "confidence": conf,
+                        "source": "有価証券報告書「株式の保有状況（特定投資株式）」",
+                        "evidence": f"{'相手も当社株を保有・' if mutual else ''}{(purpose or '')[:120]}"})
+    return out
+
+
 def main() -> int:
     import duckdb
 
@@ -111,7 +152,7 @@ def main() -> int:
     ap.add_argument("--master", type=Path)
     a = ap.parse_args()
     con = duckdb.connect()
-    parts = {"合併": mergers(con, a.master), "入札": bids(con), "有報": yuho(con)}
+    parts = {"合併": mergers(con, a.master), "入札": bids(con), "有報": yuho(con), "処分": sanctions(con), "株主": holders(con)}
     rows = [x for v in parts.values() for x in v]
     con.execute(f"CREATE TABLE e ({', '.join(f'{k} {v}' for k, v in COLS.items())})")
     con.executemany(f"INSERT INTO e VALUES ({', '.join('?' * len(COLS))})", [[x.get(k) for k in COLS] for x in rows])
