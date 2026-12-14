@@ -1988,11 +1988,14 @@ async function showWorkforce(P, { occ, measure }) {
 // 決算・一覧・ランキング・統計の質問ではその表やグラフが主役のまま、図は下に添える（または出さない）。
 const graphEl = (() => { const el = document.createElement('section'); el.id = 'graph'; el.hidden = true; resultsEl.before(el); return el })()
 let graphToken = 0
+let edgesP = null, tendersP = null
 let graphTrail = []   // たどった中心の履歴 [[id...], ...]
+const BUREAU = { thr: '東北地方整備局', ktr: '関東地方整備局', hrr: '北陸地方整備局', cbr: '中部地方整備局', kkr: '近畿地方整備局', cgr: '中国地方整備局', skr: '四国地方整備局', qsr: '九州地方整備局' }
 const gctx = {
   get onto() { return onto },
   rel,
   loadNews, loadStaff, detailIndex,
+  loadEdges: () => (edgesP ??= readParquet('edges.parquet')),
   // 名前が分からない会社（建設関連の外の会社）は図に出さない
   corpName: (c) => { const o = onto?.companyByCorp.get(c)?.short; if (o) return o; const i = byCorp.get(c); return i == null ? null : rows[i].name.replace(CORP_WORDS, '').trim() },
   shortName: (c) => onto?.companyByCorp.get(c)?.short || (byCorp.has(c) ? rows[byCorp.get(c)].name.replace(CORP_WORDS, '').trim() : c),
@@ -2103,6 +2106,7 @@ const labelOf = (id) => {
   if (id[0] === 'g') return onto?.data.categories.find((g) => g.id === k)?.name || k
   if (id[0] === 't') return onto?.data.themes.find((t) => t.id === k)?.name || k
   if (id[0] === 'p') return rel.byPerson.get(k)?.name || k.split('|').pop()
+  if (id[0] === 'a') return BUREAU[k] || k
   return k
 }
 
@@ -2120,6 +2124,10 @@ async function showSide(G, n) {
     const pe = val('revenue')[0]
     facts = `${r ? `<p class="meta">${esc(r.name)}・${esc((r.pref_name || '') + (r.city_name || ''))}${r.sec_code ? `・証券コード ${esc(String(r.sec_code).slice(0, 4))}` : ''}</p>` : ''}
       ${pe ? `<ul class="gfacts">${line('revenue', '売上高')}${line('operating_income', '営業利益')}${line('net_income', '純利益')}</ul><p class="meta">${esc(fmtDate(pe.period_end).slice(0, 7))}期・前年比（有報）</p>` : ''}`
+    // 国の工事（地方整備局の入札結果）で落札したもの。直近3件
+    const won = (await (tendersP ??= readParquet('tender_construction.parquet')).catch(() => [])).filter((x) => x.winner_corp_no === k)
+      .sort((a, b) => String(fmtDate(b.contract_date)).localeCompare(String(fmtDate(a.contract_date))))
+    if (won.length) facts += `<p class="meta">国の工事の落札 ${won.length}件（直近）</p><ul class="groles">${won.slice(0, 3).map((x) => `<li>${esc(x.title)} <span class="meta">${esc(x.bureau_name || '')}・${esc(fmtDate(x.contract_date))}${x.contract_amount ? `・${fmtValue('revenue', x.contract_amount)}円` : ''}${x.source_url ? ` <a href="${esc(x.source_url)}" target="_blank" rel="noopener">出典</a>` : ''}</span></li>`).join('')}</ul>`
     open = { q: r?.sec_code || onto?.companyByCorp.has(k) ? gctx.shortName(k) : r?.name, label: '企業カードを開く（決算・役員・沿革など）' }
   } else if (n.type === 'person') {
     const p = rel.byPerson.get(k) || (await loadStaff()).people.find((x) => x.id === k)
@@ -2134,6 +2142,10 @@ async function showSide(G, n) {
     const cnt = all.filter((x) => String(x.themes || '').split(',').includes(k)).length
     facts = `<p class="meta">ニュースの見出し ${cnt.toLocaleString()}件（全${all.length.toLocaleString()}件中）</p>`
     open = { q: n.label, label: 'このテーマのニュースを見る' }
+  } else if (n.type === 'agency') {
+    const ts = (await (tendersP ??= readParquet('tender_construction.parquet')).catch(() => [])).filter((x) => x.bureau === k)
+    const recent = ts.sort((a, b) => String(fmtDate(b.contract_date)).localeCompare(String(fmtDate(a.contract_date)))).slice(0, 5)
+    facts = `<p class="meta">入札結果 ${ts.length.toLocaleString()}件（国土交通省の入札結果データ）</p>${recent.length ? `<ul class="groles">${recent.map((x) => `<li>${esc(x.title)} <span class="meta">${esc(fmtDate(x.contract_date))}・${esc(x.winner || '')}${x.source_url ? ` <a href="${esc(x.source_url)}" target="_blank" rel="noopener">出典</a>` : ''}</span></li>`).join('')}</ul>` : ''}`
   } else if (n.type === 'segment') {
     const [c, seg] = [k.split('|')[0], k.split('|').slice(1).join('|')]
     const s = (await detailIndex('segment_construction.parquet'))?.get(c)?.filter((x) => x.segment === seg).sort((a, b) => String(b.period).localeCompare(String(a.period))) || []

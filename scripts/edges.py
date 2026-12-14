@@ -1,0 +1,128 @@
+"""つながり（線）を全部、同じ1つの形にそろえる → public/data/edges.parquet
+
+どのデータから来た線も、次の列を持つ（ontology/schema.yaml の relations と ontology/README.md「線の共通の形」）。
+  a, a_type, rel, b, b_type   どこから・どこへ・何の線か（会社は法人番号、人は 氏名|生年月、発注者は局の id）
+  a_name, b_name              画面に出す名前（法人番号が閉鎖済みで会社一覧にない側のため）
+  valid_from, valid_to        いつからいつまで（合併は合併日。受注・JV・競合はデータで見えた最初と最後の契約日）
+  n, amount                   回数・金額の合計（受注した工事の件数と契約額など）
+  confidence                  A = 公式の番号で一致 / B = 名前で1社に名寄せ / C = 推定（略称・文字一致）
+  source, source_url          出典（名前とURL）
+  evidence                    根拠の文字（元の社名・JV名など）
+
+  python scripts/edges.py [--master build/company.parquet]
+
+線を上書きしない・消さない作りの元データ（法人番号の履歴、有報、入札結果）から毎回作り直すので、このファイルは直接直さない。
+誤った名寄せは元の辞書（ontology/*.yaml）や名寄せの規則を直して作り直す。
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from common import PUBLIC, log, now_jst  # noqa: E402
+
+DATA = PUBLIC / "data"
+OUT = DATA / "edges.parquet"
+COLS = {"a": "VARCHAR", "a_type": "VARCHAR", "rel": "VARCHAR", "b": "VARCHAR", "b_type": "VARCHAR", "a_name": "VARCHAR", "b_name": "VARCHAR",
+        "valid_from": "DATE", "valid_to": "DATE", "n": "INTEGER", "amount": "DOUBLE", "confidence": "VARCHAR",
+        "source": "VARCHAR", "source_url": "VARCHAR", "evidence": "VARCHAR"}
+WORST = lambda xs: max((x for x in xs if x), default=None)  # noqa: E731  A < B < C（文字の大きい方が弱い）
+
+
+def mergers(con, master: Path | None) -> list[dict]:
+    """国税庁の法人番号: 合併で閉鎖した会社 → 合併先（承継先法人番号）。建設関連の会社が片方にあるものだけ。"""
+    if not master or not master.exists():
+        log("企業マスタなし: 合併の線は前回のものを使う")
+        if OUT.exists():
+            return [dict(zip(COLS, r)) for r in con.execute(f"SELECT {', '.join(COLS)} FROM '{OUT}' WHERE rel = 'merged_into'").fetchall()]
+        return []
+    comp = DATA / "companies_construction.parquet"
+    rows = con.execute(f"""
+        SELECT m.corp_no, m.name, m.successor_corp_no, s.name, m.close_date
+        FROM '{master}' m LEFT JOIN '{master}' s ON s.corp_no = m.successor_corp_no AND s.valid_to IS NULL
+        WHERE m.valid_to IS NULL AND m.close_cause = '11' AND m.successor_corp_no IS NOT NULL
+          AND (m.successor_corp_no IN (SELECT corp_no FROM '{comp}') OR m.corp_no IN (SELECT corp_no FROM '{comp}'))""").fetchall()
+    return [{"a": a, "a_type": "company", "rel": "merged_into", "b": b, "b_type": "company", "a_name": an, "b_name": bn,
+             "valid_from": d, "valid_to": d, "n": 1, "confidence": "A", "source": "国税庁 法人番号公表サイト（閉鎖事由: 合併・承継先法人番号）",
+             "source_url": f"https://www.houjin-bangou.nta.go.jp/henkorireki-johoto.html?selHouzinNo={a}", "evidence": an} for a, an, b, bn, d in rows]
+
+
+def bids(con) -> list[dict]:
+    t, b, j = DATA / "tender_construction.parquet", DATA / "bidder_construction.parquet", DATA / "jv_member_construction.parquet"
+    if not t.exists():
+        return []
+    src = "国土交通省 各地方整備局「入札結果データ」"
+    out = []
+    # 受注: 会社 → 発注者（地方整備局）。落札した工事の件数・契約額の合計
+    for corp, bureau, bname, n, amt, d0, d1, confs, url in con.execute(f"""
+            SELECT x.corp_no, t.bureau, t.bureau_name, count(*), sum(x.amount), min(t.contract_date), max(t.contract_date),
+                   list(DISTINCT x.confidence), any_value(t.source_url)
+            FROM '{b}' x JOIN '{t}' t USING (tender_id) WHERE x.won AND x.corp_no IS NOT NULL GROUP BY ALL""").fetchall():
+        out.append({"a": corp, "a_type": "company", "rel": "won_from", "b": bureau, "b_type": "agency", "b_name": bname, "valid_from": d0, "valid_to": d1,
+                    "n": n, "amount": amt, "confidence": WORST(confs), "source": src, "source_url": url})
+    # JV の構成員 → 落札した JV では一緒に受注、入札だけなら一緒に入札（どちらも「JVを組んだ」）
+    for a, b2, n, d0, d1, ev in con.execute(f"""
+            WITH m AS (SELECT DISTINCT tender_id, jv_name, corp_no FROM '{j}' WHERE corp_no IS NOT NULL)
+            SELECT m1.corp_no, m2.corp_no, count(DISTINCT m1.tender_id), min(t.contract_date), max(t.contract_date), any_value(m1.jv_name)
+            FROM m m1 JOIN m m2 ON m1.tender_id = m2.tender_id AND m1.jv_name = m2.jv_name AND m1.corp_no < m2.corp_no
+            JOIN '{t}' t ON t.tender_id = m1.tender_id GROUP BY ALL""").fetchall():
+        out.append({"a": a, "a_type": "company", "rel": "jv_with", "b": b2, "b_type": "company", "valid_from": d0, "valid_to": d1, "n": n,
+                    "confidence": "C", "source": src, "evidence": ev})
+    # 競合: 同じ工事に入札した会社どうし（2回以上）
+    for a, b2, n, wa, wb, d0, d1, ca, cb in con.execute(f"""
+            WITH x AS (SELECT DISTINCT tender_id, corp_no, won, confidence FROM '{b}' WHERE corp_no IS NOT NULL)
+            SELECT x1.corp_no, x2.corp_no, count(*), sum(x1.won::INT), sum(x2.won::INT), min(t.contract_date), max(t.contract_date),
+                   max(x1.confidence), max(x2.confidence)
+            FROM x x1 JOIN x x2 ON x1.tender_id = x2.tender_id AND x1.corp_no < x2.corp_no JOIN '{t}' t ON t.tender_id = x1.tender_id
+            GROUP BY x1.corp_no, x2.corp_no HAVING count(*) >= 2""").fetchall():
+        out.append({"a": a, "a_type": "company", "rel": "bid_against", "b": b2, "b_type": "company", "valid_from": d0, "valid_to": d1, "n": n,
+                    "confidence": WORST([ca, cb]), "source": src, "evidence": f"同じ工事に{n}回入札（落札 {wa}回 対 {wb}回）"})
+    return out
+
+
+def yuho(con) -> list[dict]:
+    """有報から作った親子会社・役員（relations.json）を同じ形にする。"""
+    p = DATA / "relations.json"
+    if not p.exists():
+        return []
+    r = json.loads(p.read_text(encoding="utf-8"))
+    out = []
+    for l in r["links"]:
+        if not (l.get("parent") and l.get("child")):
+            continue
+        conf = {"curated": "A", "name_unique": "B", "name_same_pref": "B"}.get(l.get("method"), "C")
+        out.append({"a": l["parent"], "a_type": "company", "rel": "parent_of", "b": l["child"], "b_type": "company", "b_name": l.get("child_name"),
+                    "valid_to": None, "n": 1, "amount": l.get("ratio"), "confidence": conf,
+                    "source": "有価証券報告書「関係会社の状況」" if conf != "A" else "ontology/companies.yaml", "evidence": f"{l.get('category')}・{l.get('period') or ''}"})
+    for pe in r["people"]:
+        for x in pe["roles"]:
+            out.append({"a": pe["id"], "a_type": "person", "rel": "officer_of", "b": x["corp_no"], "b_type": "company", "a_name": pe["name"],
+                        "n": 1, "confidence": "B", "source": "有価証券報告書「役員の状況」", "evidence": f"{x.get('title') or ''}・{x.get('period') or ''}"})
+    return out
+
+
+def main() -> int:
+    import duckdb
+
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--master", type=Path)
+    a = ap.parse_args()
+    con = duckdb.connect()
+    parts = {"合併": mergers(con, a.master), "入札": bids(con), "有報": yuho(con)}
+    rows = [x for v in parts.values() for x in v]
+    con.execute(f"CREATE TABLE e ({', '.join(f'{k} {v}' for k, v in COLS.items())})")
+    con.executemany(f"INSERT INTO e VALUES ({', '.join('?' * len(COLS))})", [[x.get(k) for k in COLS] for x in rows])
+    con.execute(f"COPY (SELECT * FROM e ORDER BY rel, a, b) TO '{OUT}' (FORMAT parquet, COMPRESSION zstd)")
+    by = dict(con.execute("SELECT rel, count(*) FROM e GROUP BY 1 ORDER BY 1").fetchall())
+    stats = {"updated": now_jst().isoformat(), "edges": len(rows), "by_rel": by,
+             "by_confidence": dict(con.execute("SELECT coalesce(confidence, '-'), count(*) FROM e GROUP BY 1 ORDER BY 1").fetchall())}
+    (DATA / "edges_stats.json").write_text(json.dumps(stats, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    log(f"wrote {OUT.name} ({OUT.stat().st_size:,} bytes): {json.dumps(stats, ensure_ascii=False)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -17,6 +17,19 @@ entities:
   press:      {name: プレスリリース, key: url, table: event_press, note: 見出し・日付・URLだけ}
   segment:    {name: 事業セグメント, key: "corp_no + period + segment", table: segment}
   affiliate:  {name: 関係会社, key: "corp_no + period + name", table: affiliate}
+  agency:     {name: 発注者, key: "局の id（thr, qsr など）", defined_in: scripts/bid_sources.json, note: 国の地方整備局。自治体は未対応}
+  tender:     {name: 工事（入札）, key: tender_id, table: public/data/tender_construction.parquet, note: "局＋部局名＋工事名＋入札日から作る id。落札者・契約額・入札した社数を持つ"}
+  jv:         {name: 共同企業体（JV）, key: "tender_id + JV名", table: public/data/jv_member_construction.parquet, note: 構成員は略称から推定（確からしさ C）}
+
+# 線の共通の形（public/data/edges.parquet。scripts/edges.py が作る）
+# どの線も「どこから(a)・何の線か(rel)・どこへ(b)・いつからいつまで(valid_from/valid_to)・回数と金額(n/amount)・
+# 確からしさ(confidence)・出典(source/source_url)・根拠の文字(evidence)」を持つ。
+# 確からしさ: A = 公式の番号で一致（法人番号・承継先法人番号） / B = 名前で1社に名寄せ / C = 推定（略称・文字一致）。画面では C を「推定」と書く。
+# 元データ（法人番号の履歴・有報・入札結果の元ファイル）は上書きせず Releases に残し、線は毎回そこから作り直す。
+confidence:
+  A: 公式の番号で一致
+  B: 名前で1社に名寄せ
+  C: 推定（略称・文字一致）
 
 relations:
   - {name: 属する,     from: company,   to: category,  via: ontology/companies.yaml の members}
@@ -35,3 +48,12 @@ relations:
   - {name: 話題,       from: press,     to: theme,     via: themes.yaml の news_regex（見出しに当てる）}
   - {name: 担い手,     from: trade,     to: theme,     via: "trades.yaml の craft → themes.yaml の shokunin（職人・担い手）"}
   - {name: 関係が深い, from: theme,     to: theme,     via: themes.yaml の related}
+  - {name: 合併した,   id: merged_into, from: company, to: company, via: "国税庁 法人番号の閉鎖事由（合併）と承継先法人番号 → edges.parquet", confidence: A}
+  - {name: 国の工事を受注, id: won_from, from: company, to: agency, via: "入札結果の落札者 → edges.parquet（件数・契約額・最初と最後の契約日）", confidence: "A（法人番号の列あり）/ B（社名で名寄せ）"}
+  - {name: 落札した,   from: company,   to: tender,    via: tender_construction.winner_corp_no}
+  - {name: 入札した,   from: company,   to: tender,    via: bidder_construction（入札額・技術点・結果）}
+  - {name: JVを組んだ, id: jv_with, from: company, to: company, via: "jv_member_construction の同じ JV → edges.parquet", confidence: C}
+  - {name: 同じ入札で競った, id: bid_against, from: company, to: company, via: "同じ工事に2回以上入札 → edges.parquet", confidence: "A/B"}
+  - {name: 発注した,   from: agency,    to: tender,    via: tender_construction.bureau・office}
+  - {name: 親会社（共通の形）, id: parent_of, from: company, to: company, via: relations.json の links → edges.parquet}
+  - {name: 役員（共通の形）, id: officer_of, from: person, to: company, via: relations.json の people → edges.parquet}

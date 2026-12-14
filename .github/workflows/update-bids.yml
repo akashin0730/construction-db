@@ -1,0 +1,73 @@
+name: 国の公共工事の入札結果とつながりの更新
+
+# 各地方整備局が月ごとに公表する「入札結果データ」（Excel）を集め、工事・入札した会社・落札した会社にする（scripts/bids.py）。
+# そのあと、全部の線（合併・受注・JV・競合・親子会社・役員）を1つの形にそろえる（scripts/edges.py → public/data/edges.parquet）。
+# - 毎日 5:10 JST: 新しく出た Excel だけ取る（出てから120日のあいだは訂正に備えて週1回取り直す）
+# - 読み方を直したとき: 手動実行（取り直しは不要。parse から作り直す）
+on:
+  schedule:
+    - cron: "10 20 * * *"     # 5:10 JST
+  workflow_dispatch:
+    inputs:
+      refetch:
+        description: "取った Excel も全部取り直す（true/false）"
+        required: false
+        default: "false"
+  push:
+    branches: [claude/project-thread-d3kr5p]
+    paths: [scripts/bids.py, scripts/bid_sources.json, scripts/edges.py, .github/workflows/update-bids.yml]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-bids
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+      LATEST_TAG: data-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet "duckdb>=1.1" openpyxl xlrd
+      - name: 前回取った Excel（Releases）
+        run: |
+          mkdir -p build
+          gh release download "$LATEST_TAG" --dir build --pattern bids_raw.tar.gz --pattern bids_source_log.jsonl || echo "初回"
+          python scripts/bids.py unpack
+      - name: Excel を集める
+        run: |
+          ARGS=""
+          [ "${{ github.event.inputs.refetch }}" = "true" ] && ARGS="--refetch"
+          python scripts/bids.py fetch --minutes 80 $ARGS
+          python scripts/bids.py pack
+      - name: 表にして名寄せする
+        run: |
+          python scripts/bids.py parse
+          python scripts/bids.py publish
+      - name: 線を1つの形にそろえる（合併は企業マスタから）
+        run: |
+          gh release download "$LATEST_TAG" --dir build --pattern 'company.parquet' --clobber || echo "企業マスタなし"
+          python scripts/edges.py --master build/company.parquet
+      - name: Releases に置く
+        if: github.ref == 'refs/heads/main'
+        run: |
+          cd build
+          gh release upload "$LATEST_TAG" --clobber bids_raw.tar.gz bids.parquet bids_source_log.jsonl || true
+      - name: 画面用ファイルをコミット
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/tender_construction.parquet public/data/bidder_construction.parquet public/data/jv_member_construction.parquet \
+            public/data/bids_stats.json public/data/edges.parquet public/data/edges_stats.json
+          if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
+          git commit -q -m "入札結果・つながり 更新 $(TZ=Asia/Tokyo date +%Y-%m-%d)"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 10; done
+          exit 1
