@@ -2071,7 +2071,7 @@ async function renderGraph(focus, token = graphToken) {
   const canvas = graphEl.querySelector('.graph-canvas')
   canvas._hidden = hidden
   const select = (n) => {
-    if (n.type === 'segment' || G.focus.includes(n.id)) return showSide(G, n)
+    if (G.focus.includes(n.id)) return showSide(G, n)
     graphTrail.push([n.id])
     renderGraph([n.id]).then(() => graphEl.querySelector('.graph-card')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }))
   }
@@ -2160,7 +2160,6 @@ async function showSide(G, n) {
   side.querySelectorAll('[data-id]').forEach((b) => b.addEventListener('click', () => {
     const m = G.nodes.find((x) => x.id === b.dataset.id)
     if (!m) return
-    if (m.type === 'segment') return showSide(G, m)
     graphTrail.push([m.id]); renderGraph([m.id])
   }))
 }

@@ -39,6 +39,8 @@ const EDGES = {
   won: { name: '国の工事を受注', color: '#b45309', dash: '' },
   jv: { name: 'JV（推定）', color: '#0e7490', dash: '4 3' },
   rival: { name: '同じ入札で競合', color: '#94a3b8', dash: '1 3' },
+  colleague: { name: '同じ会社の役員', color: '#f4a274', dash: '2 3' },
+  sameseg: { name: '同じ名前の事業', color: '#b6c2d1', dash: '3 3' },
 }
 
 // ---------- 索引（初回だけ作る） ----------
@@ -101,7 +103,18 @@ export function graphIndex(ctx) {
       if (e.b_type === 'agency') agencyName.set(e.b, e.b_name)
       push(e.a, { e, other: e.b, dir: 1 }); push(e.b, { e, other: e.a, dir: -1 })
     }
-    return { lineOf, nameOf, agencyName, coNews, coNewsHead, corpTheme, themeCorp, themeTheme, newsCount, themeCount, officersOf, careerOf, execsOf, persons, catsOf, segs, fins, total: news.length }
+    // 子会社など会社一覧にない会社の名前（有報の関係会社に書かれた社名）
+    for (const l of ctx.rel.links || []) {
+      if (l.child && l.child_name && !nameOf.has(l.child)) nameOf.set(l.child, l.child_name.replace(/\(株\)|（株）|株式会社/g, '').trim())
+      if (l.parent && l.parent_name && !nameOf.has(l.parent)) nameOf.set(l.parent, l.parent_name.replace(/\(株\)|（株）|株式会社/g, '').trim())
+    }
+    // 事業（セグメント）の名前 → その名前の事業を持つ会社（「土木事業」から同じ事業の会社へ広げる）
+    const segName = (x) => String(x || '').replace(/[（(].*?[)）]/g, '').replace(/事業|部門|関連|セグメント/g, '').trim()
+    const corpsBySeg = new Map()
+    for (const [c, list] of segs || []) {
+      for (const x of latest(list, 'period')) { const k = segName(x.segment); if (k.length < 2) continue; if (!corpsBySeg.has(k)) corpsBySeg.set(k, []); corpsBySeg.get(k).push({ c, seg: x.segment, revenue: x.revenue }) }
+    }
+    return { lineOf, nameOf, agencyName, segName, corpsBySeg, coNews, coNewsHead, corpTheme, themeCorp, themeTheme, newsCount, themeCount, officersOf, careerOf, execsOf, persons, catsOf, segs, fins, total: news.length }
   })()
   return IDX
 }
@@ -138,6 +151,12 @@ function neighbors(ctx, I, id, full = true) {
     for (const l of ctx.rel.parents.get(c) || []) if (l.parent) add('c:' + l.parent, 'company', co(l.parent), 'parent', 2, `${co(l.parent)}の${l.category}${l.ratio != null ? `（${l.ratio}%）` : ''}`)
     const kids = (ctx.rel.children.get(c) || []).filter((l) => l.child).sort((a, b) => (b.ratio ?? 0) - (a.ratio ?? 0))
     for (const l of kids.slice(0, full ? 10 : 4)) add('c:' + l.child, 'company', co(l.child) || l.child_name, 'parent', 2, `${l.category}${l.ratio != null ? `（${l.ratio}%）` : ''}`)
+    // グループ会社（同じ親会社の子会社どうし）。親から先へも、横へもたどれるように
+    for (const l of ctx.rel.parents.get(c) || []) {
+      if (!l.parent) continue
+      const sib = (ctx.rel.children.get(l.parent) || []).filter((x) => x.child && x.child !== c).sort((a, b) => (b.ratio ?? 0) - (a.ratio ?? 0))
+      for (const x of sib.slice(0, full ? 6 : 2)) add('c:' + x.child, 'company', co(x.child), 'parent', 1, `${co(l.parent)}のグループ会社`)
+    }
     const offs = (I.officersOf.get(c) || []).filter((x) => x.now)
     // 他社ともつながる人（兼任・略歴）を先に、次に役職の高い順
     const linked = (p) => new Set([...p.roles.map((r) => r.corp_no), ...(p.career_corps || [])].filter((x) => x !== c && co(x))).size
@@ -166,6 +185,15 @@ function neighbors(ctx, I, id, full = true) {
       for (const r of p.roles) add('c:' + r.corp_no, 'company', co(r.corp_no), p.staff ? 'exec' : 'officer', 1.6, `${r.title || ''}${r.outside ? '（社外）' : ''}・${r.period || ''}`)
       for (const h of p.history || []) add('c:' + h.corp_no, 'company', co(h.corp_no), 'exec', 1, `${h.title || ''}・${h.when || ''}`)
       for (const c of p.career_corps || []) add('c:' + c, 'company', co(c), 'career', 1, '略歴に出てくる会社')
+      // 同じ会社の役員（他社ともつながる人を先に）。人から人へたどれるように
+      const mine = new Set(p.roles.map((r) => r.corp_no))
+      const linked = (q) => new Set([...q.roles.map((r) => r.corp_no), ...(q.career_corps || [])].filter((x) => !mine.has(x))).size
+      for (const c of [...mine].slice(0, 3)) {
+        const cols = [...(I.officersOf.get(c) || []).filter((x) => x.now && x.p.id !== key).map((x) => ({ q: x.p, t: x.r.title })),
+          ...(I.execsOf.get(c) || []).filter((q) => q.id !== key).map((q) => ({ q, t: q.roles[0].title }))]
+        cols.sort((a, b) => linked(b.q) - linked(a.q) || titleRank(a.t) - titleRank(b.t))
+        for (const { q, t } of cols.slice(0, full ? 6 : 2)) add('p:' + q.id, 'person', q.name, 'colleague', 1, `${co(c)}の${t || '役員'}`)
+      }
     }
   } else if (type === 'g') {
     const g = catOf(ctx, key)
@@ -183,8 +211,11 @@ function neighbors(ctx, I, id, full = true) {
     for (const { e, other } of lines(key, 'won_from').sort((a, b) => b.e.n - a.e.n).slice(0, full ? 16 : 6))
       add('c:' + other, 'company', co(other), 'won', Math.min(4, 1 + e.n / 3), `落札${e.n}件・${oku(e.amount || 0)}${guess(e)}`)
   } else if (type === 's') {
-    const c = key.split('|')[0]
-    add('c:' + c, 'company', co(c), 'segment', 1, '')
+    const [c, seg] = [key.split('|')[0], key.split('|').slice(1).join('|')]
+    add('c:' + c, 'company', co(c), 'segment', 2, '')
+    // 同じ名前の事業を持つほかの会社（売上の大きい順）
+    for (const x of (I.corpsBySeg.get(I.segName(seg)) || []).filter((x) => x.c !== c && co(x.c)).sort((a, b) => (b.revenue ?? 0) - (a.revenue ?? 0)).slice(0, full ? 10 : 4))
+      add('c:' + x.c, 'company', co(x.c), 'sameseg', 1, `${x.seg}${x.revenue ? ` 売上 ${oku(x.revenue)}` : ''}`)
   }
   // 同じ点が2回出たら最初のものだけ
   const seen = new Set()
@@ -226,7 +257,7 @@ export async function buildGraph(ctx, focus, opt = {}) {
   const nodes = new Map(), edges = []
   const label = (id) => {
     const [t, k] = [id[0], id.slice(2)]
-    if (t === 'c') return ctx.corpName(k) || I.nameOf.get(k)
+    if (t === 'c') return ctx.corpName(k) || I.nameOf.get(k) || k
     if (t === 'a') return I.agencyName.get(k)
     if (t === 'p') return I.persons.get(k)?.name
     if (t === 'g') return catOf(ctx, k)?.name
@@ -249,9 +280,9 @@ export async function buildGraph(ctx, focus, opt = {}) {
       edges.push({ a: f, b: n.id, kind: n.kind, w: n.w, note: n.note })
     }
   }
-  // 人が真ん中の1点だけのとき、その人の会社の先（同じ会社の役員で他社ともつながる人）も少し出す
-  if (!many && focus[0][0] === 'p') {
-    for (const id of [...nodes.keys()].filter((x) => x[0] === 'c')) {
+  // 真ん中が1点で、つながりが少ないとき（人・子会社・発注者・事業など）は、その先（2段目）も出して行き止まりにしない
+  if (!many && (focus[0][0] === 'p' || nodes.size < 14)) {
+    for (const id of [...nodes.keys()].filter((x) => x !== focus[0] && (x[0] === 'c' || x[0] === 'p'))) {
       for (const n of neighbors(ctx, I, id, false)) {
         if (nodes.size >= 40) break
         if (n.type === 'segment' || n.kind === 'news' || n.kind === 'member') continue
