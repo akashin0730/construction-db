@@ -2,7 +2,7 @@
 import { parquetReadObjects, compressors } from './vendor/hyparquet.min.js'
 import { loadOntology, parse, describe, otherThemes, periodLabel as ontoPeriodLabel, metricName, addPeople } from './ontology.js'
 import { barChart, columnChart, lineChart, legend, tileMap, SERIES } from './charts.js'
-import { buildGraph, drawGraph, insights as graphInsights, legendHtml, edgeLegendHtml, connectionsOf, TYPES as GTYPES } from './graph.js'
+import { buildGraph, drawGraph, insights as graphInsights, legendHtml, edgeLegendHtml, connectionsOf, TYPES as GTYPES, EDGES as GEDGES, LENSES, defaultKinds } from './graph.js'
 
 const V = new URL(import.meta.url).searchParams.get('v') || 'dev'  // 画面の版（公開のたびに変わる。古いファイルを使わない）
 const DATA = 'data/'
@@ -1990,6 +1990,9 @@ const graphEl = (() => { const el = document.createElement('section'); el.id = '
 let graphToken = 0
 let edgesP = null, tendersP = null
 let graphTrail = []   // たどった中心の履歴 [[id...], ...]
+let graphLens = null  // 質問から決めた、最初に見せる線の種類（Set）。点を押して移ったら点の種類ごとの既定に戻る
+let graphExtra = new Set()
+const graphLabels = new Map()  // 図に出た点の名前（ニュースなど、履歴の表示用）  // 「＋ほかのつながり」で足した線の種類
 const BUREAU = { thr: '東北地方整備局', ktr: '関東地方整備局', hrr: '北陸地方整備局', cbr: '中部地方整備局', kkr: '近畿地方整備局', cgr: '中国地方整備局', skr: '四国地方整備局', qsr: '九州地方整備局' }
 const gctx = {
   get onto() { return onto },
@@ -2011,6 +2014,16 @@ function showGraphFor(raw, q) {
   if (!q || !onto) return false
   const P = parse(onto, raw)
   const net = P.intents.includes('network')
+  // 質問の内容に合う線だけを最初に見せる（人・役員→人のつながり、入札・受注→取引、子会社・合併→資本、ニュース→話題）
+  const lens = new Set()
+  const want = (id) => LENSES[id].kinds.forEach((k) => lens.add(k))
+  if (P.intents.some((i) => ['officers', 'officer_changes'].includes(i)) || P.people.length || /人脈|人間関係|経歴|出身|同期|同年代/.test(raw)) want('people')
+  if (P.intents.includes('deals') || /取引/.test(raw)) want('deals')
+  if (P.intents.some((i) => ['affiliates', 'merger'].includes(i)) || /資本/.test(raw)) want('capital')
+  if (P.intents.some((i) => ['news', 'press'].includes(i))) want('topics')
+  if (P.intents.includes('segments')) want('business')
+  graphLens = lens.size ? lens : null
+  graphExtra = new Set()
   const topicIntents = ['financials', 'compare', 'officers', 'officer_changes', 'affiliates', 'segments', 'history', 'license', 'press', 'news', 'list']
   const topical = P.intents.some((i) => topicIntents.includes(i)) || !!P.sortMetric || P.metrics.length > 0 || !!P.period
   // 一覧・統計の質問（業種×地域、職人の統計、指標だけのランキング）は図にしない
@@ -2050,10 +2063,17 @@ async function showGraph(focus, main) {
 
 async function renderGraph(focus, token = graphToken) {
   const small = (graphEl.clientWidth || innerWidth) < 600  // スマホは点を減らして文字を読める大きさに
-  const G = await buildGraph(gctx, focus, { small, max: small ? 34 : 64 }).catch((e) => { console.warn(e); return null })
+  const base = graphTrail.length <= 1 && graphLens ? graphLens : defaultKinds(focus[0][0])
+  const kinds = graphExtra.has('*') ? null : new Set([...base, ...graphExtra])
+  const G = await buildGraph(gctx, focus, { small, max: small ? 34 : 64, kinds }).catch((e) => { console.warn(e); return null })
   if (token !== graphToken) return
-  if (!G || G.nodes.length < 3) { graphEl.hidden = true; graphEl.innerHTML = ''; return }
-  const { insights, next } = graphInsights(gctx, G)
+  if (!G || (G.nodes.length < 3 && !G.more?.size)) { graphEl.hidden = true; graphEl.innerHTML = ''; return }
+  // 見せていない線の種類（数の多い順）。押すとその線を足して描き直す
+  const moreBtns = [...(G.more || [])].sort((a, b) => b[1] - a[1]).map(([k, n]) => `<button type="button" class="gmore" data-kind="${esc(k)}">＋${esc(GEDGES[k]?.name || k)} <small>${n}</small></button>`).join('')
+  for (const n of G.nodes) graphLabels.set(n.id, n.label)
+  const all = graphInsights(gctx, G)
+  // 示唆も、見せている線の種類に合うものだけ（印のない示唆はいつも出す）
+  const insights = all.insights.filter((x) => !x.k || !G.kinds || G.kinds.has(x.k)), next = all.next
   const names = G.focus.map((f) => G.nodes.find((n) => n.id === f).label)
   const hidden = graphEl._hidden || new Set()
   graphEl.hidden = false
@@ -2063,6 +2083,7 @@ async function renderGraph(focus, token = graphToken) {
       ${graphTrail.length > 1 ? `<nav class="trail" aria-label="たどった順">${graphTrail.map((f, i) => `<button type="button" data-i="${i}"${i === graphTrail.length - 1 ? ' aria-current="true"' : ''}>${esc(f.map(labelOf).join('・'))}</button>`).join('<span aria-hidden="true">›</span>')}</nav>` : ''}
     </div>
     <div class="graph-legend"><div class="gchips">${legendHtml(G, hidden)}</div><div class="glines">${edgeLegendHtml(G)}</div></div>
+    ${moreBtns ? `<div class="graph-more"><span class="meta">ほかのつながりも見る:</span> ${moreBtns} <button type="button" class="gmore" data-kind="*">全部</button></div>` : ''}
     <div class="graph-body"><div class="graph-canvas"></div><aside class="graph-side" aria-live="polite"></aside></div>
     ${insights.length ? `<div class="graph-insights"><h3>つながりから読めること</h3><ul>${insights.map((x) => `<li>${x.go ? `<span class="ilink" role="button" tabindex="0" data-go="${esc(x.go)}">${esc(x.text)}</span>` : esc(x.text)}</li>`).join('')}</ul></div>` : ''}
     <div class="next-slot"></div>
@@ -2071,7 +2092,8 @@ async function renderGraph(focus, token = graphToken) {
   const canvas = graphEl.querySelector('.graph-canvas')
   canvas._hidden = hidden
   const select = (n) => {
-    if (n.type === 'segment' || G.focus.includes(n.id)) return showSide(G, n)
+    if (G.focus.includes(n.id)) return showSide(G, n)
+    graphExtra = new Set()
     graphTrail.push([n.id])
     renderGraph([n.id]).then(() => graphEl.querySelector('.graph-card')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }))
   }
@@ -2079,6 +2101,7 @@ async function renderGraph(focus, token = graphToken) {
   showSide(G, G.nodes.find((n) => n.id === G.focus[0]))
   const nb = nextBox(next, 6, 'つながりから次に聞くこと')
   if (nb) graphEl.querySelector('.next-slot').append(nb)
+  graphEl.querySelectorAll('.gmore').forEach((b) => b.addEventListener('click', () => { graphExtra.add(b.dataset.kind); renderGraph(focus) }))
   graphEl.querySelectorAll('.gchip').forEach((b) => b.addEventListener('click', () => {
     const t = b.dataset.type
     hidden.has(t) ? hidden.delete(t) : hidden.add(t)
@@ -2107,6 +2130,7 @@ const labelOf = (id) => {
   if (id[0] === 't') return onto?.data.themes.find((t) => t.id === k)?.name || k
   if (id[0] === 'p') return rel.byPerson.get(k)?.name || k.split('|').pop()
   if (id[0] === 'a') return BUREAU[k] || k
+  if (graphLabels.has(id)) return graphLabels.get(id)
   return k
 }
 
@@ -2142,6 +2166,9 @@ async function showSide(G, n) {
     const cnt = all.filter((x) => String(x.themes || '').split(',').includes(k)).length
     facts = `<p class="meta">ニュースの見出し ${cnt.toLocaleString()}件（全${all.length.toLocaleString()}件中）</p>`
     open = { q: n.label, label: 'このテーマのニュースを見る' }
+  } else if (n.type === 'news') {
+    const x = G.I.items[+k]
+    facts = x ? `<p>${esc(x.title)}</p><p class="meta">${esc(fmtDate(x.date))}・${esc(x.media || '')} <a href="${esc(x.url)}" target="_blank" rel="noopener">記事を開く</a></p>` : ''
   } else if (n.type === 'agency') {
     const ts = (await (tendersP ??= readParquet('tender_construction.parquet')).catch(() => [])).filter((x) => x.bureau === k)
     const recent = ts.sort((a, b) => String(fmtDate(b.contract_date)).localeCompare(String(fmtDate(a.contract_date)))).slice(0, 5)
@@ -2160,7 +2187,6 @@ async function showSide(G, n) {
   side.querySelectorAll('[data-id]').forEach((b) => b.addEventListener('click', () => {
     const m = G.nodes.find((x) => x.id === b.dataset.id)
     if (!m) return
-    if (m.type === 'segment') return showSide(G, m)
     graphTrail.push([m.id]); renderGraph([m.id])
   }))
 }
