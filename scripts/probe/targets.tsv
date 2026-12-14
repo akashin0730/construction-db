@@ -1,6 +1,6 @@
-options	https://www.mlit.go.jp/nega-inf/cgi-bin/search.cgi?jigyoubunya=kensetugyousya
-post	https://www.mlit.go.jp/nega-inf/cgi-bin/search.cgi	{"jigyoubunya":"kensetugyousya","EID":"search","agency":"","start_year":"","start_month":"","end_year":"","end_month":"","disposal_name1":"","address":"","disposal_name2":"","shobun":"","reason_con":"1","reason1":"","reason2":"","reason3":""}	15000
+raw	https://www.mlit.go.jp/nega-inf/cgi-bin/search.cgi?jigyoubunya=kensetugyousya&EID=search&no=2131	30000
 options	https://www.mlit.go.jp/nega-inf/cgi-bin/search.cgi?jigyoubunya=shimeiteishi
-crawl	https://www.hkd.mlit.go.jp/ky/jg/koujikanri/ud49g70000002230.html	.	0	1	all
-raw	https://www.kkr.mlit.go.jp/n_info/nyusatukekka/index.html	8000
-crawl	https://www.dc.ogb.go.jp/	入札|契約|結果	2	25
+crawl	https://www.hkd.mlit.go.jp/ky/jg/koujikanri/jtfkjs0000008vwt.html	att|xls|csv|pdf|部	0	1	all
+crawl	https://www.hkd.mlit.go.jp/ky/jg/koujikanri/slo5pa000001g8o9.html	att|xls|csv|pdf	0	1	all
+crawl	https://www.ogb.go.jp/kaiken	.	0	1	all
+crawl	https://www.kkr.mlit.go.jp/n_info/nyusatu.html	.	0	1	all
