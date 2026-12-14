@@ -98,7 +98,7 @@
         "https://www.kkr.mlit.go.jp/n_info/nyusatukekka/index.html"
       ],
       "follow": "n_info/(kekka/)?nyusatukekka/.*\\.html$",
-      "file": "\\.xlsx?$",
+      "file": "nyusatukekka/.*\\.xlsx?$",
       "note": "令和の年度は n_info/kekka/nyusatukekka/ に移った（2026-12 確認）。建設コンサルタント業務の Excel も拾うが、工事名の列がないので parse で飛ばす"
     },
     {

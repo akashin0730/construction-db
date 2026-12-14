@@ -218,7 +218,9 @@ def holdings_from_html(s: str) -> list[dict]:
 
 
 def norm_issuer(name: str) -> str:
-    n = re.sub(r"[(（][^)）]*[)）]|※\d*|\*\d*|\(注\d*\)", "", nfkc(name)).strip()
+    """注記の印（※1、*、(注)2）と、社名の後ろの括弧書き（(信託口)など。(株)は残す）を外す。"""
+    n = re.sub(r"※\d*|\*+\d*|[(（]注\d*[)）]\d*", "", nfkc(name)).strip()
+    n = re.sub(r"[(（](?!株|有|同)[^)）]*[)）]\s*$", "", n).strip()
     return n
 
 
@@ -235,6 +237,18 @@ def cmd_parse(a) -> None:
         m = r["meta"]
         if m.get("corp_no"):
             filer[houjin_key(m.get("filer"))] = m["corp_no"]
+    # EDINET コードリスト（有報を出す全社。上場会社の法人番号）: 政策保有株の銘柄はほぼ上場会社
+    listed = {}
+    try:
+        from edinet_link import CODELIST, read_codelist
+        for r in read_codelist(http_get(CODELIST)):
+            if len(r.get("corp_no") or "") == 13:
+                k = houjin_key(r["name"])
+                if r.get("listed") == "上場" or k not in listed:
+                    listed[k] = r["corp_no"]
+        log(f"EDINET コードリスト {len(listed):,} 社")
+    except Exception as e:  # noqa: BLE001
+        log(f"EDINET コードリストが取れない: {e}")
     keys = {}
     for corp, name in con.execute(f"SELECT corp_no, name FROM '{comp}'").fetchall():
         keys.setdefault(houjin_key(name), set()).add(corp)
@@ -256,6 +270,10 @@ def cmd_parse(a) -> None:
             k = houjin_key(c)
             if k in filer:
                 return filer[k], "A"
+        for c in cands:
+            k = houjin_key(c)
+            if k in listed:
+                return listed[k], "A"
         for c in cands:
             k = houjin_key(c)
             if len(keys.get(k, ())) == 1:
