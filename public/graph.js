@@ -9,7 +9,8 @@
 //   ニュース       news.parquet の corp_nos（同じ見出しに一緒に出た会社）と themes（テーマ）
 //   業界区分       ontology.json の categories
 //   セグメント     segment_construction.parquet（最新の期）
-//   合併・受注・JV・競合  edges.parquet（scripts/edges.py が出典・日付・確からしさをそろえた線。確からしさ C は「推定」と書く）
+//   合併・受注・JV・競合・大株主・政策保有株  edges.parquet（scripts/edges.py が出典・日付・確からしさをそろえた線。確からしさ C は「推定」と書く）
+//   処分（監督処分・指名停止）  sanction_construction.parquet（国交省ネガティブ情報。1件の処分を1つの点にして、会社・処分した機関・同じ日の同じ処分の会社とつなぐ）
 //
 // 図のほかに「示唆」（つながりから読めること）と「次に聞くこと」（押すとその質問で検索）も作る。
 
@@ -23,8 +24,9 @@ export const TYPES = {
   person: { name: '人', color: '#f47230' },
   theme: { name: 'テーマ', color: '#00a383' },
   segment: { name: '事業', color: '#8a99ad' },
-  agency: { name: '発注者', color: '#b45309' },
+  agency: { name: '発注者・行政', color: '#b45309' },
   news: { name: 'ニュース', color: '#64748b' },
+  event: { name: '処分', color: '#dc2626' },
 }
 // 線の種類（凡例と線の見た目）
 export const EDGES = {
@@ -45,13 +47,17 @@ export const EDGES = {
   peer: { name: '同じ会社の経歴・同年代（推定）', color: '#f47230', dash: '1 4' },
   headline: { name: 'ニュースの見出し', color: '#64748b', dash: '' },
   similar: { name: '似たニュース', color: '#64748b', dash: '2 3' },
+  holder: { name: '大株主', color: '#0f766e', dash: '' },
+  xhold: { name: '政策保有株（持ち合い）', color: '#14b8a6', dash: '6 3' },
+  sanction: { name: '処分・指名停止', color: '#dc2626', dash: '' },
 }
 
 // 質問に合わせて最初に見せる線（レンズ）。ほかの線は図の上のボタンで足せる
 export const LENSES = {
   people: { name: '人のつながり', kinds: ['officer', 'exec', 'career', 'colleague', 'peer'] },
   deals: { name: '取引・入札', kinds: ['won', 'rival', 'jv'] },
-  capital: { name: '資本・グループ', kinds: ['parent', 'merged'] },
+  capital: { name: '資本・グループ', kinds: ['parent', 'merged', 'holder', 'xhold'] },
+  risk: { name: '処分', kinds: ['sanction'] },
   topics: { name: 'ニュース・テーマ', kinds: ['news', 'theme', 'headline', 'similar'] },
   business: { name: '業界・事業', kinds: ['member', 'segment', 'sameseg'] },
 }
@@ -59,11 +65,12 @@ export const LENSES = {
 export function defaultKinds(type) {
   const L = (...ids) => new Set(ids.flatMap((i) => LENSES[i].kinds))
   if (type === 'p') return L('people')
-  if (type === 'a') return L('deals')
+  if (type === 'a') return L('deals', 'risk')
+  if (type === 'e') return L('risk')
   if (type === 'g') return L('business', 'topics')
   if (type === 't' || type === 'n') return L('topics')
   if (type === 's') return L('business')
-  return new Set(['parent', 'merged', 'won', 'rival', 'officer'])  // 会社: 資本・取引・今の役員
+  return new Set(['parent', 'merged', 'holder', 'won', 'rival', 'officer', 'sanction'])  // 会社: 資本・大株主・取引・今の役員・処分
 }
 
 // ---------- 索引（初回だけ作る） ----------
@@ -71,9 +78,9 @@ export function defaultKinds(type) {
 let IDX = null
 export function graphIndex(ctx) {
   IDX ??= (async () => {
-    const [news, staff, segs, fins, lines] = await Promise.all([
+    const [news, staff, segs, fins, lines, sanctions] = await Promise.all([
       ctx.loadNews().catch(() => []), ctx.loadStaff().catch(() => null),
-      ctx.detailIndex('segment_construction.parquet'), ctx.detailIndex('financials_construction.parquet'), ctx.loadEdges().catch(() => [])])
+      ctx.detailIndex('segment_construction.parquet'), ctx.detailIndex('financials_construction.parquet'), ctx.loadEdges().catch(() => []), (ctx.loadSanctions?.() || Promise.resolve([])).catch(() => [])])
     const sureMemo = new Map()
     const sure = (c) => { if (!sureMemo.has(c)) sureMemo.set(c, ctx.isListed(c) || SURE_NAME.test(ctx.corpName(c) || '')); return sureMemo.get(c) }
     const inc = (m, a, b, n = 1) => { if (!m.has(a)) m.set(a, new Map()); const x = m.get(a); x.set(b, (x.get(b) || 0) + n) }
@@ -127,12 +134,22 @@ export function graphIndex(ctx) {
     const lineOf = new Map(), nameOf = new Map(), agencyName = new Map()
     const push = (k, x) => { if (!lineOf.has(k)) lineOf.set(k, []); lineOf.get(k).push(x) }
     for (const e of lines) {
-      if (!['merged_into', 'won_from', 'jv_with', 'bid_against'].includes(e.rel)) continue
+      if (!['merged_into', 'won_from', 'jv_with', 'bid_against', 'shareholder_of', 'holds_shares_of'].includes(e.rel)) continue
       if (e.a_name) nameOf.set(e.a, e.a_name.replace(CORP_WORDS, '').trim())
       if (e.b_name && e.b_type === 'company') nameOf.set(e.b, e.b_name.replace(CORP_WORDS, '').trim())
       if (e.b_type === 'agency') agencyName.set(e.b, e.b_name)
       push(e.a, { e, other: e.b, dir: 1 }); push(e.b, { e, other: e.a, dir: -1 })
     }
+    // 処分（監督処分・指名停止）: 会社ごと・機関ごと・同じ日の同じ機関（同じ事件で複数社が処分されることが多い）
+    const sanctionsOf = new Map(), sanctionsBy = new Map(), sameCase = new Map()
+    sanctions.forEach((x, i) => {
+      x.ag = AGENCY_ID[x.agency] || x.agency
+      x.d = ymd(x.date)
+      if (!agencyName.has(x.ag)) agencyName.set(x.ag, x.agency)
+      if (x.name && !nameOf.has(x.corp_no)) nameOf.set(x.corp_no, x.name.replace(CORP_WORDS, '').trim())
+      for (const [m, k] of [[sanctionsOf, x.corp_no], [sanctionsBy, x.ag], [sameCase, x.ag + '|' + x.d + '|' + x.kind]]) { if (!m.has(k)) m.set(k, []); m.get(k).push(i) }
+    })
+    for (const m of [sanctionsOf, sanctionsBy]) for (const v of m.values()) v.sort((a, b) => sanctions[b].d.localeCompare(sanctions[a].d))
     // 子会社など会社一覧にない会社の名前（有報の関係会社に書かれた社名）
     for (const l of ctx.rel.links || []) {
       if (l.child && l.child_name && !nameOf.has(l.child)) nameOf.set(l.child, l.child_name.replace(/\(株\)|（株）|株式会社/g, '').trim())
@@ -152,12 +169,16 @@ export function graphIndex(ctx) {
     }
     const dkey = (i) => String(items[i].date instanceof Date ? items[i].date.toISOString() : items[i].date)
     for (const m of [newsOfCorp, newsOfTheme]) for (const v of m.values()) v.sort((a, b) => dkey(b).localeCompare(dkey(a)))
-    return { items, newsOfCorp, newsOfTheme, dkey, peopleByCorp, lineOf, nameOf, agencyName, segName, corpsBySeg, coNews, coNewsHead, corpTheme, themeCorp, themeTheme, newsCount, themeCount, officersOf, careerOf, execsOf, persons, catsOf, segs, fins, total: news.length }
+    return { sanctions, sanctionsOf, sanctionsBy, sameCase, items, newsOfCorp, newsOfTheme, dkey, peopleByCorp, lineOf, nameOf, agencyName, segName, corpsBySeg, coNews, coNewsHead, corpTheme, themeCorp, themeTheme, newsCount, themeCount, officersOf, careerOf, execsOf, persons, catsOf, segs, fins, total: news.length }
   })()
   return IDX
 }
 
-const CORP_WORDS = /株式会社|有限会社|合同会社|合資会社|合名会社/g
+const CORP_WORDS = /株式会社|有限会社|合同会社|合資会社|合名会社|\(株\)|（株）|㈱/g
+// 処分した機関の名前 → 入札結果の発注者と同じ点にする id
+const AGENCY_ID = { 北海道開発局: 'hkd', 東北地方整備局: 'thr', 関東地方整備局: 'ktr', 北陸地方整備局: 'hrr', 中部地方整備局: 'cbr', 近畿地方整備局: 'kkr', 中国地方整備局: 'cgr', 四国地方整備局: 'skr', 九州地方整備局: 'qsr', 沖縄総合事務局: 'ogb' }
+// 処分の点の名前（「指名停止 2026-11」）
+export const evLabel = (x) => x ? `${x.action || x.kind} ${String(x.d || '').slice(0, 7)}` : ''
 const ym = (d) => d == null ? '' : (d instanceof Date ? d.toISOString() : String(d)).slice(0, 7).replace('-', '年') + '月'
 const span = (e) => { const a = ym(e.valid_from), b = ym(e.valid_to); return !a ? '' : a === b || !b ? a : `${a}〜${b}` }
 const guess = (e) => e.confidence === 'C' ? '（推定）' : ''
@@ -205,6 +226,16 @@ function neighbors(ctx, I, id, full = true) {
     for (const p of (I.careerOf.get(c) || []).slice(0, full ? 5 : 2)) add('p:' + p.id, 'person', p.name, 'career', 1, `略歴に${co(c)}`)
     for (const { e, other, dir } of lines(c, 'merged_into').slice(0, full ? 8 : 3))
       add('c:' + other, 'company', co(other), 'merged', 2, dir > 0 ? `${ym(e.valid_from)}に${co(other)}へ合併` : `${ym(e.valid_from)}に合併して承継`)
+    // 大株主（信託口などを除いた会社の株主）と、政策保有株式（取引先などの株を持ち合う）
+    for (const { e, other, dir } of lines(c, 'shareholder_of').sort((a, b) => (b.e.amount ?? 0) - (a.e.amount ?? 0)).slice(0, full ? 8 : 3))
+      add('c:' + other, 'company', co(other), 'holder', Math.min(4, 1 + (e.amount || 0) / 5), dir < 0 ? `大株主 ${e.evidence}` : `${co(other)}の大株主（${e.evidence}）`)
+    for (const { e, other, dir } of lines(c, 'holds_shares_of').sort((a, b) => (b.e.amount ?? 0) - (a.e.amount ?? 0)).slice(0, full ? 8 : 3))
+      add('c:' + other, 'company', co(other), 'xhold', Math.min(3, 1 + Math.log10(1 + (e.amount || 0)) / 1.5),
+        `${dir > 0 ? `${co(other)}の株を保有` : `${co(other)}がこの会社の株を保有`}${e.amount != null ? `（${Math.round(e.amount).toLocaleString()}百万円）` : ''}${/相手も/.test(e.evidence || '') ? '・持ち合い' : ''}`)
+    for (const i of (I.sanctionsOf.get(c) || []).slice(0, full ? 8 : 3)) {
+      const x = I.sanctions[i]
+      add('e:' + i, 'event', evLabel(x), 'sanction', 2, `${x.agency}・${x.kind}${x.law ? '・' + x.law : ''}`)
+    }
     for (const { e, other } of lines(c, 'won_from').sort((a, b) => b.e.n - a.e.n))
       add('a:' + other, 'agency', e.b_name, 'won', Math.min(4, 1 + e.n / 3), `落札${e.n}件・${oku(e.amount || 0)}${span(e) ? `（${span(e)}）` : ''}${guess(e)}`)
     for (const { e, other } of lines(c, 'jv_with').sort((a, b) => b.e.n - a.e.n).slice(0, full ? 6 : 2))
@@ -259,6 +290,21 @@ function neighbors(ctx, I, id, full = true) {
     // 発注者（地方整備局）: 落札の多い会社から
     for (const { e, other } of lines(key, 'won_from').sort((a, b) => b.e.n - a.e.n).slice(0, full ? 16 : 6))
       add('c:' + other, 'company', co(other), 'won', Math.min(4, 1 + e.n / 3), `落札${e.n}件・${oku(e.amount || 0)}${guess(e)}`)
+    for (const i of (I.sanctionsBy.get(key) || []).slice(0, full ? 12 : 4)) {
+      const x = I.sanctions[i]
+      add('e:' + i, 'event', evLabel(x), 'sanction', 1.5, `${x.name}・${x.d}`)
+    }
+  } else if (type === 'e') {
+    // 処分: 処分された会社・処分した機関・同じ日に同じ機関から同じ処分を受けた会社（同じ事件のことが多い）・その会社のほかの処分
+    const x = I.sanctions[+key]
+    if (x) {
+      add('c:' + x.corp_no, 'company', co(x.corp_no) || x.name, 'sanction', 3, `${x.action}を受けた会社`)
+      add('a:' + x.ag, 'agency', x.agency, 'sanction', 2, `${x.kind}をした機関`)
+      for (const j of (I.sameCase.get(x.ag + '|' + x.d + '|' + x.kind) || []).filter((j) => j !== +key).slice(0, full ? 10 : 4))
+        add('c:' + I.sanctions[j].corp_no, 'company', co(I.sanctions[j].corp_no) || I.sanctions[j].name, 'sanction', 1.5, `同じ日に同じ機関から${I.sanctions[j].action}`)
+      for (const j of (I.sanctionsOf.get(x.corp_no) || []).filter((j) => j !== +key).slice(0, full ? 6 : 2))
+        add('e:' + j, 'event', evLabel(I.sanctions[j]), 'sanction', 1, `この会社のほかの処分（${I.sanctions[j].agency}）`)
+    }
   } else if (type === 's') {
     const [c, seg] = [key.split('|')[0], key.split('|').slice(1).join('|')]
     add('c:' + c, 'company', co(c), 'segment', 2, '')
@@ -361,13 +407,14 @@ export async function buildGraph(ctx, focus, opt = {}) {
     const [t, k] = [id[0], id.slice(2)]
     if (t === 'c') return ctx.corpName(k) || I.nameOf.get(k) || k
     if (t === 'a') return I.agencyName.get(k)
+    if (t === 'e') return evLabel(I.sanctions[+k])
     if (t === 'n') return short(I.items[+k]?.title)
     if (t === 'p') return I.persons.get(k)?.name
     if (t === 'g') return catOf(ctx, k)?.name
     if (t === 't') return themeName(ctx, k)
     if (t === 's') return k.split('|')[1]
   }
-  const TYPE_OF = { c: 'company', p: 'person', g: 'category', t: 'theme', s: 'segment', a: 'agency', n: 'news' }
+  const TYPE_OF = { c: 'company', p: 'person', g: 'category', t: 'theme', s: 'segment', a: 'agency', n: 'news', e: 'event' }
   for (const f of focus) { const l = label(f); if (l) nodes.set(f, { id: f, type: TYPE_OF[f[0]], label: l, level: 0 }) }
   if (!nodes.size) return null
   const many = nodes.size > 1
@@ -470,6 +517,20 @@ export function insights(ctx, G) {
       const into = mg.filter((x) => x.dir < 0), outOf = mg.filter((x) => x.dir > 0)
       if (into.length) out.push({ k: 'merged', text: `${name}はこれまでに${into.length}社を合併しています（直近は${ym(into.sort((a, b) => String(b.e.valid_from).localeCompare(String(a.e.valid_from)))[0].e.valid_from)}の${co(into[0].other)}）。`, go: 'c:' + into[0].other })
       for (const x of outOf.slice(0, 1)) out.push({ k: 'merged', text: `${name}は${ym(x.e.valid_from)}に${co(x.other)}へ合併し、法人としては閉鎖されています。`, go: 'c:' + x.other })
+      // 大株主・政策保有株（持ち合い）
+      const hs = lines(k, 'shareholder_of').filter((x) => x.dir < 0 && co(x.other)).sort((a, b) => (b.e.amount ?? 0) - (a.e.amount ?? 0))
+      if (hs.length) out.push({ k: 'holder', text: `${name}の大株主（信託銀行の信託口などを除く会社）: ${hs.slice(0, 4).map((x) => `${co(x.other)} ${x.e.amount}%`).join('・')}（有報の大株主の状況）。`, go: 'c:' + hs[0].other })
+      const holds = lines(k, 'shareholder_of').filter((x) => x.dir > 0)
+      if (holds.length) out.push({ k: 'holder', text: `${name}は${holds.slice(0, 3).map((x) => `${co(x.other)}（${x.e.amount}%）`).join('・')}の大株主です。`, go: 'c:' + holds[0].other })
+      const xh = lines(k, 'holds_shares_of').filter((x) => x.dir > 0).sort((a, b) => (b.e.amount ?? 0) - (a.e.amount ?? 0))
+      const mutual = xh.filter((x) => /相手も/.test(x.e.evidence || ''))
+      if (xh.length) out.push({ k: 'xhold', text: `${name}が持つ政策保有株（取引先などの株）は名寄せできた分で${xh.length}社。多いのは${xh.slice(0, 3).map((x) => `${co(x.other)}（${Math.round(x.e.amount || 0).toLocaleString()}百万円）`).join('・')}。${mutual.length ? `うち相手も${name}の株を持つ（持ち合い）のは${mutual.slice(0, 4).map((x) => co(x.other)).join('・')}${mutual.length > 4 ? `など${mutual.length}社` : ''}。` : ''}`, go: 'c:' + xh[0].other })
+      // 処分（国交省ネガティブ情報: 監督処分・指名停止）
+      const sx = (I.sanctionsOf.get(k) || []).map((i) => I.sanctions[i])
+      if (sx.length) {
+        const cnt = {}; for (const x of sx) cnt[x.action] = (cnt[x.action] || 0) + 1
+        out.push({ k: 'sanction', text: `${name}は国交省のネガティブ情報に${sx.length}件（${Object.entries(cnt).map(([a, n]) => `${a}${n}件`).join('・')}）。直近は${sx[0].d}の${sx[0].agency}による${sx[0].action}${sx[0].cause ? `（${sx[0].cause.slice(0, 60)}…）` : ''}。`, go: 'e:' + I.sanctionsOf.get(k)[0] })
+      }
       // テーマの偏り（全体の記事に占める割合と比べる）
       const ct = I.corpTheme.get(k), nk = I.newsCount.get(k) || 0
       if (ct && nk >= 5) {
@@ -498,7 +559,22 @@ export function insights(ctx, G) {
     } else if (t === 'a') {
       const w = lines(k, 'won_from').sort((a, b) => b.e.n - a.e.n)
       const n = w.reduce((s, x) => s + x.e.n, 0)
-      if (w.length) out.push({ text: `${I.agencyName.get(k)}の工事を落札した会社は${w.length}社・${n}件（名寄せできた分）。多いのは${w.slice(0, 3).map((x) => `${co(x.other)}（${x.e.n}件）`).join('・')}。`, go: 'c:' + w[0].other })
+      if (w.length) out.push({ k: 'won', text: `${I.agencyName.get(k)}の工事を落札した会社は${w.length}社・${n}件（名寄せできた分）。多いのは${w.slice(0, 3).map((x) => `${co(x.other)}（${x.e.n}件）`).join('・')}。`, go: 'c:' + w[0].other })
+      const sb = I.sanctionsBy.get(k) || []
+      if (sb.length) {
+        const cnt = {}; for (const i of sb) cnt[I.sanctions[i].action] = (cnt[I.sanctions[i].action] || 0) + 1
+        out.push({ k: 'sanction', text: `${I.agencyName.get(k)}の処分・指名停止は${sb.length}件（${Object.entries(cnt).map(([a, c]) => `${a}${c}件`).join('・')}）。直近は${I.sanctions[sb[0]].d}の${I.sanctions[sb[0]].name}。`, go: 'e:' + sb[0] })
+      }
+    } else if (t === 'e') {
+      const x = I.sanctions[+k]
+      if (x) {
+        out.push({ k: 'sanction', text: `${x.d} ${x.agency}が${x.name}に${x.action}${x.period_from ? `（${ymd(x.period_from)}〜${ymd(x.period_to)}）` : ''}。${x.law ? `根拠: ${x.law}。` : ''}${x.cause ? `原因: ${x.cause.slice(0, 160)}${x.cause.length > 160 ? '…' : ''}` : ''}`, go: 'c:' + x.corp_no })
+        const same = (I.sameCase.get(x.ag + '|' + x.d + '|' + x.kind) || []).filter((j) => j !== +k)
+        if (same.length) out.push({ k: 'sanction', text: `同じ日に${x.agency}から${x.kind}を受けた会社が、ほかに${same.length}社: ${same.slice(0, 5).map((j) => I.sanctions[j].name).join('・')}${same.length > 5 ? 'ほか' : ''}（同じ事件の可能性）。`, go: 'c:' + I.sanctions[same[0]].corp_no })
+        const other = (I.sanctionsOf.get(x.corp_no) || []).filter((j) => j !== +k)
+        if (other.length) out.push({ k: 'sanction', text: `${x.name}のほかの処分: ${other.slice(0, 3).map((j) => `${I.sanctions[j].d} ${I.sanctions[j].agency} ${I.sanctions[j].action}`).join('・')}。`, go: 'e:' + other[0] })
+        next.push({ q: `${x.name.replace(CORP_WORDS, '').trim()}のつながり`, why: '処分を受けた会社の取引・資本・役員' })
+      }
     } else if (t === 'p') {
       const p = I.persons.get(k)
       if (!p) continue
@@ -576,7 +652,7 @@ export function insights(ctx, G) {
     if (common.length) out.unshift({ text: `${G.focus.map(nm).join('と')}の共通のつながり: ${common.slice(0, 6).map(nm).join('・')}${common.length > 6 ? ` ほか${common.length - 6}` : ''}。`, go: common[0] })
     else out.unshift({ text: `${G.focus.map(nm).join('と')}は、図の範囲では直接の共通点（同じ人・同じ親会社・同じ記事）が見当たりません。` })
   }
-  return { insights: out.slice(0, 7), next }
+  return { insights: out, next }  // 何件見せるかは呼ぶ側（見せている線の種類で絞ってから7件）
 }
 
 // ---------- 配置（力学） ----------

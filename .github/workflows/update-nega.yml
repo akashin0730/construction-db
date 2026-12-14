@@ -1,0 +1,50 @@
+name: 監督処分・指名停止の更新
+
+# 国土交通省「ネガティブ情報等検索サイト」の建設業者の監督処分と指名停止を集める（scripts/nega.py）。
+# そのあと線（edges.parquet）を作り直す。
+# - 毎日 6:20 JST: 一覧の新しい行と、その詳細ページだけ取る（初回は全件で約1時間）
+on:
+  schedule:
+    - cron: "20 21 * * *"     # 6:20 JST
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-d3kr5p]
+    paths: [scripts/nega.py, .github/workflows/update-nega.yml, scripts/commit_data.sh]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: links-update-${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      GH_TOKEN: ${{ github.token }}
+      LATEST_TAG: data-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet "duckdb>=1.1"
+      - name: 前回の取得記録（Releases）
+        run: |
+          mkdir -p build
+          gh release download "$LATEST_TAG" --dir build --pattern nega_state.json --pattern nega_source_log.jsonl || echo "初回"
+          gh release download "$LATEST_TAG" --dir build --pattern 'company.parquet' --clobber || echo "企業マスタなし（合併の線は前回のもの）"
+      - name: 集める
+        run: python scripts/nega.py fetch --minutes 110
+      - name: 表にする
+        run: python scripts/nega.py publish
+      - name: 取得記録を Releases に置く
+        if: always()
+        run: |
+          cd build
+          F=""; for f in nega_state.json nega_source_log.jsonl; do [ -f "$f" ] && F="$F $f"; done
+          [ -n "$F" ] && gh release upload "$LATEST_TAG" --clobber $F || true
+      - name: 画面用ファイルをコミット（線はいちばん新しいデータで作り直す）
+        run: scripts/commit_data.sh "監督処分・指名停止 更新" public/data/sanction_construction.parquet public/data/nega_stats.json

@@ -57,3 +57,6 @@ relations:
   - {name: 発注した,   from: agency,    to: tender,    via: tender_construction.bureau・office}
   - {name: 親会社（共通の形）, id: parent_of, from: company, to: company, via: relations.json の links → edges.parquet}
   - {name: 役員（共通の形）, id: officer_of, from: person, to: company, via: relations.json の people → edges.parquet}
+  - {name: 大株主,     id: shareholder_of, from: company, to: company, via: "有報「大株主の状況」→ shareholder_construction.parquet → edges.parquet（信託口・カストディ・個人は線にしない）", confidence: "A/B"}
+  - {name: 政策保有株を持つ, id: holds_shares_of, from: company, to: company, via: "有報「株式の保有状況」の特定投資株式 → crossholding_construction.parquet → edges.parquet（相手も当社株を持つ＝持ち合い）", confidence: "A/B"}
+  - {name: 処分を受けた, id: sanctioned_by, from: company, to: agency, via: "国交省ネガティブ情報等検索サイト（監督処分・指名停止）→ sanction_construction.parquet → edges.parquet。画面では1件の処分を点（出来事）にする", confidence: A}
