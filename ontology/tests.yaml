@@ -147,3 +147,11 @@ cases:
     expect: {categories: [super_general], intents: [network], rest: []}
   - q: 鹿島の関係会社
     expect: {companies: [鹿島建設], intents: [affiliates], rest: []}
+  - q: 鹿島の大株主
+    expect: {companies: [鹿島建設], intents: [holders], rest: []}
+  - q: 大林組の持ち合い
+    expect: {companies: [大林組], intents: [crossholdings], rest: []}
+  - q: 五洋建設の指名停止
+    expect: {companies: [五洋建設], intents: [sanctions], rest: []}
+  - q: 大成建設の処分
+    expect: {companies: [大成建設], intents: [sanctions], rest: []}

@@ -25,6 +25,10 @@ const DETAIL_SOURCES = [
   { id: 'license', tab: '建設業許可', file: 'license_construction.parquet', title: '建設業許可', render: renderLicense },
   { id: 'press', tab: 'プレスリリース', file: 'event_construction.parquet', title: 'プレスリリース（各社サイト・PR TIMES）', render: renderDated },
   { id: 'news', tab: 'ニュース', file: 'news_construction.parquet', title: 'ニュース（業界紙・官公庁ほか。見出しとリンク）', render: renderDated },
+  // 国交省ネガティブ情報（監督処分・指名停止）: scripts/nega.py。有報の大株主・政策保有株式: scripts/holders.py
+  { id: 'sanctions', tab: '処分', file: 'sanction_construction.parquet', title: '監督処分・指名停止（国土交通省 ネガティブ情報等検索サイト）', render: renderSanctions },
+  { id: 'holders', tab: '大株主', file: 'shareholder_construction.parquet', title: '大株主（最新の有報「大株主の状況」）', render: renderHolders },
+  { id: 'crossholdings', tab: '政策保有株', file: 'crossholding_construction.parquet', title: '政策保有株式（最新の有報「特定投資株式」。取引先などの株）', render: renderCrossholdings },
 ]
 
 const KIND = { '101': '国の機関', '201': '地方公共団体', '301': '株式会社', '302': '有限会社', '303': '合名会社',
@@ -1105,6 +1109,33 @@ function renderLicense(list) {
   }).join('') + '<p class="meta">濃い色は特定建設業、薄い色は一般建設業。出典: 国土交通省 建設業者・宅建業者等企業情報検索システム。</p>'
 }
 
+// 監督処分・指名停止（国交省ネガティブ情報）: 新しい順。原因となった事実と出典
+function renderSanctions(list) {
+  const xs = list.slice().sort((a, b) => fmtDate(b.date).localeCompare(fmtDate(a.date)))
+  return `<div class="table-wrap"><table class="text"><thead><tr><th>日付</th><th>処分した機関</th><th>種類</th><th>根拠・原因となった事実</th></tr></thead><tbody>
+    ${xs.map((x) => `<tr><td>${esc(fmtDate(x.date))}</td><td>${esc(x.agency || '')}</td><td><b>${esc(x.action || '')}</b>${x.period_from ? `<br><span class="meta">${esc(fmtDate(x.period_from))}〜${esc(fmtDate(x.period_to) || '')}</span>` : ''}</td>
+      <td>${x.law ? `<span class="meta">${esc(x.law)}</span><br>` : ''}${esc((x.cause || '').slice(0, 300))}${(x.cause || '').length > 300 ? '…' : ''} <a href="${esc(x.source_url)}" target="_blank" rel="noopener">詳細</a>${x.press_url ? ` <a href="${esc(x.press_url)}" target="_blank" rel="noopener">発表資料</a>` : ''}</td></tr>`).join('')}
+  </tbody></table></div><p class="meta">出典: 国土交通省 ネガティブ情報等検索サイト（国交大臣・都道府県知事の監督処分、国交省の各機関の指名停止）。処分した時点の公表内容で、その後の取消・訴訟の結果は入っていません。</p>`
+}
+
+// 大株主: 順位・割合。信託口などは「信託」と印をつける（中身は年金・投信の持ち分）
+function renderHolders(list) {
+  const p = [...new Set(list.map((x) => x.period))].sort().at(-1)
+  const xs = list.filter((x) => x.period === p).sort((a, b) => (a.rank ?? 99) - (b.rank ?? 99))
+  return `<p class="note">${esc(p)}期末の有報。</p><div class="table-wrap"><table class="text"><thead><tr><th>順位</th><th>株主</th><th class="num">割合</th><th class="num">株数</th></tr></thead><tbody>
+    ${xs.map((x) => `<tr><td>${x.rank ?? ''}</td><td>${x.holder_corp_no && byCorp.has(x.holder_corp_no) ? corpButton(x.holder_corp_no, x.name) : esc(x.name)}${x.holder_type === 'custody' ? ' <span class="chip">信託・管理口</span>' : ''}</td><td class="num">${x.ratio != null ? x.ratio.toFixed(2) + '%' : ''}</td><td class="num">${x.shares != null ? Math.round(x.shares).toLocaleString() : ''}</td></tr>`).join('')}
+  </tbody></table></div><p class="meta">出典: 有価証券報告書「大株主の状況」（EDINET）。</p>`
+}
+
+// 政策保有株式（特定投資株式）: 貸借対照表計上額の大きい順。相手も当社株を持つ（持ち合い）に印
+function renderCrossholdings(list) {
+  const p = [...new Set(list.map((x) => x.period))].sort().at(-1)
+  const xs = list.filter((x) => x.period === p).sort((a, b) => (b.amount ?? -1) - (a.amount ?? -1))
+  return `<p class="note">${esc(p)}期末の有報。${xs.filter((x) => x.mutual).length}銘柄は相手も当社の株を持っています（持ち合い）。</p><div class="table-wrap"><table class="text"><thead><tr><th>銘柄</th><th class="num">計上額（百万円）</th><th class="num">株数</th><th>保有目的</th></tr></thead><tbody>
+    ${xs.map((x) => `<tr><td>${x.issuer_corp_no && byCorp.has(x.issuer_corp_no) ? corpButton(x.issuer_corp_no, x.name) : esc(x.name)}${x.mutual ? ' <span class="chip strong">持ち合い</span>' : ''}${x.kind === 'みなし保有株式' ? ' <span class="chip">みなし</span>' : ''}</td><td class="num">${x.amount != null ? Math.round(x.amount).toLocaleString() : ''}</td><td class="num">${x.shares != null ? Math.round(x.shares).toLocaleString() : ''}</td><td class="meta">${esc((x.purpose || '').slice(0, 120))}</td></tr>`).join('')}
+  </tbody></table></div><p class="meta">出典: 有価証券報告書「株式の保有状況」（EDINET）。</p>`
+}
+
 // 沿革: 年表
 function renderHistory(list) {
   const xs = list.slice().sort((a, b) => String(b.ym).localeCompare(String(a.ym)))
@@ -1988,17 +2019,18 @@ async function showWorkforce(P, { occ, measure }) {
 // 決算・一覧・ランキング・統計の質問ではその表やグラフが主役のまま、図は下に添える（または出さない）。
 const graphEl = (() => { const el = document.createElement('section'); el.id = 'graph'; el.hidden = true; resultsEl.before(el); return el })()
 let graphToken = 0
-let edgesP = null, tendersP = null
+let edgesP = null, tendersP = null, sanctionsP = null
 let graphTrail = []   // たどった中心の履歴 [[id...], ...]
 let graphLens = null  // 質問から決めた、最初に見せる線の種類（Set）。点を押して移ったら点の種類ごとの既定に戻る
 let graphExtra = new Set()
 const graphLabels = new Map()  // 図に出た点の名前（ニュースなど、履歴の表示用）  // 「＋ほかのつながり」で足した線の種類
-const BUREAU = { thr: '東北地方整備局', ktr: '関東地方整備局', hrr: '北陸地方整備局', cbr: '中部地方整備局', kkr: '近畿地方整備局', cgr: '中国地方整備局', skr: '四国地方整備局', qsr: '九州地方整備局' }
+const BUREAU = { hkd: '北海道開発局', ogb: '沖縄総合事務局', thr: '東北地方整備局', ktr: '関東地方整備局', hrr: '北陸地方整備局', cbr: '中部地方整備局', kkr: '近畿地方整備局', cgr: '中国地方整備局', skr: '四国地方整備局', qsr: '九州地方整備局' }
 const gctx = {
   get onto() { return onto },
   rel,
   loadNews, loadStaff, detailIndex,
   loadEdges: () => (edgesP ??= readParquet('edges.parquet')),
+  loadSanctions: () => (sanctionsP ??= readParquet('sanction_construction.parquet')),
   // 名前が分からない会社（建設関連の外の会社）は図に出さない
   corpName: (c) => { const o = onto?.companyByCorp.get(c)?.short; if (o) return o; const i = byCorp.get(c); return i == null ? null : rows[i].name.replace(CORP_WORDS, '').trim() },
   shortName: (c) => onto?.companyByCorp.get(c)?.short || (byCorp.has(c) ? rows[byCorp.get(c)].name.replace(CORP_WORDS, '').trim() : c),
@@ -2019,7 +2051,8 @@ function showGraphFor(raw, q) {
   const want = (id) => LENSES[id].kinds.forEach((k) => lens.add(k))
   if (P.intents.some((i) => ['officers', 'officer_changes'].includes(i)) || P.people.length || /人脈|人間関係|経歴|出身|同期|同年代/.test(raw)) want('people')
   if (P.intents.includes('deals') || /取引/.test(raw)) want('deals')
-  if (P.intents.some((i) => ['affiliates', 'merger'].includes(i)) || /資本/.test(raw)) want('capital')
+  if (P.intents.some((i) => ['affiliates', 'merger', 'holders', 'crossholdings'].includes(i)) || /資本/.test(raw)) want('capital')
+  if (P.intents.includes('sanctions')) want('risk')
   if (P.intents.some((i) => ['news', 'press'].includes(i))) want('topics')
   if (P.intents.includes('segments')) want('business')
   graphLens = lens.size ? lens : null
@@ -2087,7 +2120,7 @@ async function renderGraph(focus, token = graphToken) {
     <div class="graph-body"><div class="graph-canvas"></div><aside class="graph-side" aria-live="polite"></aside></div>
     ${insights.length ? `<div class="graph-insights"><h3>つながりから読めること</h3><ul>${insights.map((x) => `<li>${x.go ? `<span class="ilink" role="button" tabindex="0" data-go="${esc(x.go)}">${esc(x.text)}</span>` : esc(x.text)}</li>`).join('')}</ul></div>` : ''}
     <div class="next-slot"></div>
-    <p class="meta">つながりの出典: 有報（EDINET）の関係会社・役員の状況（氏名＋生年月で同一人物）・略歴、各社の人事異動のお知らせ、ニュースの見出し（同じ見出しに名前が出た会社・テーマ）、業界区分（このサイトの辞書）、国の工事の入札結果（各地方整備局）、合併（国税庁 法人番号の承継先）。「JV（推定）」は略称からの推定です。ニュースで一緒に出ることは取引や提携を意味しません（JV・同じ発注・業界記事など）。</p>
+    <p class="meta">つながりの出典: 有報（EDINET）の関係会社・役員の状況（氏名＋生年月で同一人物）・略歴、各社の人事異動のお知らせ、ニュースの見出し（同じ見出しに名前が出た会社・テーマ）、業界区分（このサイトの辞書）、国の工事の入札結果（各地方整備局・北海道開発局）、合併（国税庁 法人番号の承継先）、大株主・政策保有株式（有報。信託銀行の信託口などは除く）、監督処分・指名停止（国交省 ネガティブ情報等検索サイト。処分時点の公表内容）。「JV（推定）」は略称からの推定です。ニュースで一緒に出ることは取引や提携を意味しません（JV・同じ発注・業界記事など）。</p>
   </article>`
   const canvas = graphEl.querySelector('.graph-canvas')
   canvas._hidden = hidden
@@ -2151,6 +2184,8 @@ async function showSide(G, n) {
     // 国の工事（地方整備局の入札結果）で落札したもの。直近3件
     const won = (await (tendersP ??= readParquet('tender_construction.parquet')).catch(() => [])).filter((x) => x.winner_corp_no === k)
       .sort((a, b) => String(fmtDate(b.contract_date)).localeCompare(String(fmtDate(a.contract_date))))
+    const sx = (G.I.sanctionsOf.get(k) || []).map((i) => G.I.sanctions[i])
+    if (sx.length) facts += `<p class="meta">監督処分・指名停止 ${sx.length}件（国交省ネガティブ情報）</p><ul class="groles">${sx.slice(0, 3).map((x) => `<li>${esc(x.action)} <span class="meta">${esc(x.d)}・${esc(x.agency)} <a href="${esc(x.source_url)}" target="_blank" rel="noopener">出典</a></span></li>`).join('')}</ul>`
     if (won.length) facts += `<p class="meta">国の工事の落札 ${won.length}件（直近）</p><ul class="groles">${won.slice(0, 3).map((x) => `<li>${esc(x.title)} <span class="meta">${esc(x.bureau_name || '')}・${esc(fmtDate(x.contract_date))}${x.contract_amount ? `・${fmtValue('revenue', x.contract_amount)}円` : ''}${x.source_url ? ` <a href="${esc(x.source_url)}" target="_blank" rel="noopener">出典</a>` : ''}</span></li>`).join('')}</ul>`
     open = { q: r?.sec_code || onto?.companyByCorp.has(k) ? gctx.shortName(k) : r?.name, label: '企業カードを開く（決算・役員・沿革など）' }
   } else if (n.type === 'person') {
@@ -2169,10 +2204,18 @@ async function showSide(G, n) {
   } else if (n.type === 'news') {
     const x = G.I.items[+k]
     facts = x ? `<p>${esc(x.title)}</p><p class="meta">${esc(fmtDate(x.date))}・${esc(x.media || '')} <a href="${esc(x.url)}" target="_blank" rel="noopener">記事を開く</a></p>` : ''
+  } else if (n.type === 'event') {
+    const x = G.I.sanctions[+k]
+    facts = x ? `<ul class="gfacts"><li><span>日付</span><b>${esc(x.d)}</b></li><li><span>処分した機関</span><b>${esc(x.agency)}</b></li><li><span>種類</span><b>${esc(x.action)}</b></li>${x.period_from ? `<li><span>期間</span><b>${esc(fmtDate(x.period_from))}〜${esc(fmtDate(x.period_to) || '')}</b></li>` : ''}</ul>
+      <p>${esc(x.name)}</p>${x.law ? `<p class="meta">根拠: ${esc(x.law)}</p>` : ''}${x.cause ? `<p class="meta">原因となった事実: ${esc(x.cause.slice(0, 400))}${x.cause.length > 400 ? '…' : ''}</p>` : ''}
+      <p class="meta"><a href="${esc(x.source_url)}" target="_blank" rel="noopener">国交省ネガティブ情報の詳細</a>${x.press_url ? ` ・ <a href="${esc(x.press_url)}" target="_blank" rel="noopener">発表資料</a>` : ''}</p>` : ''
   } else if (n.type === 'agency') {
     const ts = (await (tendersP ??= readParquet('tender_construction.parquet')).catch(() => [])).filter((x) => x.bureau === k)
     const recent = ts.sort((a, b) => String(fmtDate(b.contract_date)).localeCompare(String(fmtDate(a.contract_date)))).slice(0, 5)
-    facts = `<p class="meta">入札結果 ${ts.length.toLocaleString()}件（国土交通省の入札結果データ）</p>${recent.length ? `<ul class="groles">${recent.map((x) => `<li>${esc(x.title)} <span class="meta">${esc(fmtDate(x.contract_date))}・${esc(x.winner || '')}${x.source_url ? ` <a href="${esc(x.source_url)}" target="_blank" rel="noopener">出典</a>` : ''}</span></li>`).join('')}</ul>` : ''}`
+    const sb = G.I.sanctionsBy.get(k) || []
+    facts = ts.length || !sb.length ? `<p class="meta">入札結果 ${ts.length.toLocaleString()}件（国土交通省の入札結果データ）</p>` : ''
+    if (sb.length) facts += `<p class="meta">監督処分・指名停止 ${sb.length.toLocaleString()}件（国交省ネガティブ情報）</p>`
+    facts += `${recent.length ? `<ul class="groles">${recent.map((x) => `<li>${esc(x.title)} <span class="meta">${esc(fmtDate(x.contract_date))}・${esc(x.winner || '')}${x.source_url ? ` <a href="${esc(x.source_url)}" target="_blank" rel="noopener">出典</a>` : ''}</span></li>`).join('')}</ul>` : ''}`
   } else if (n.type === 'segment') {
     const [c, seg] = [k.split('|')[0], k.split('|').slice(1).join('|')]
     const s = (await detailIndex('segment_construction.parquet'))?.get(c)?.filter((x) => x.segment === seg).sort((a, b) => String(b.period).localeCompare(String(a.period))) || []
