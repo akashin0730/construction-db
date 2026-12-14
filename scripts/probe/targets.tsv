@@ -1,2 +1,0 @@
-crawl	https://www.ogb.go.jp/kaiken/koji	.	0	1	all
-crawl	https://www.kkr.mlit.go.jp/n_info/kekka/nyusatukekka/index.html	xls|令和|R\d	1	6
