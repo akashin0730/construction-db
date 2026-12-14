@@ -1,6 +1,3 @@
-raw	https://www.mlit.go.jp/nega-inf/cgi-bin/search.cgi?jigyoubunya=kensetugyousya&EID=search&no=2131	30000
-options	https://www.mlit.go.jp/nega-inf/cgi-bin/search.cgi?jigyoubunya=shimeiteishi
-crawl	https://www.hkd.mlit.go.jp/ky/jg/koujikanri/jtfkjs0000008vwt.html	att|xls|csv|pdf|部	0	1	all
-crawl	https://www.hkd.mlit.go.jp/ky/jg/koujikanri/slo5pa000001g8o9.html	att|xls|csv|pdf	0	1	all
-crawl	https://www.ogb.go.jp/kaiken	.	0	1	all
-crawl	https://www.kkr.mlit.go.jp/n_info/nyusatu.html	.	0	1	all
+raw	https://www.mlit.go.jp/nega-inf/cgi-bin/search.cgi?jigyoubunya=shimeiteishi&EID=search&page=1	40000
+crawl	https://www.kkr.mlit.go.jp/n_info/index.html	結果	1	8
+crawl	https://www.ogb.go.jp/kaiken/koji	結果|入札|契約	1	12
