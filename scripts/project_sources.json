@@ -1,0 +1,50 @@
+{
+  "_about": "民間の建設物件（誰が・どこで・何を建てるか）の取得元。scripts/projects.py が読む。kind ごとに取り方が違う。license は画面の出典に出す。",
+  "notices": [
+    {
+      "id": "tokyo_chosei",
+      "kind": "ckan_package",
+      "name": "東京都 都市整備局「標識設置届の届出状況【調整課受付】」",
+      "note": "中高層建築物の紛争予防条例で都が受け付ける大規模な建物（延べ1万㎡超など）。建築主・施工者の列はない",
+      "package": "t000008d0000000035",
+      "api": "https://catalog.data.metro.tokyo.lg.jp/api/3/action/",
+      "page": "https://catalog.data.metro.tokyo.lg.jp/dataset/t000008d0000000035",
+      "pref": "東京都",
+      "license": "CC BY 4.0（東京都オープンデータカタログ）"
+    },
+    {
+      "id": "tokyo_city",
+      "kind": "ckan_search",
+      "name": "東京都内の区市「標識設置届」オープンデータ（自治体標準の列）",
+      "q": "標識設置届",
+      "exclude_packages": ["t000008d0000000035"],
+      "api": "https://catalog.data.metro.tokyo.lg.jp/api/3/action/",
+      "page": "https://catalog.data.metro.tokyo.lg.jp/dataset?q=%E6%A8%99%E8%AD%98%E8%A8%AD%E7%BD%AE%E5%B1%8A",
+      "pref": "東京都",
+      "license": "CC BY 4.0（東京都オープンデータカタログ）"
+    },
+    {
+      "id": "yokohama",
+      "kind": "pdf_index",
+      "name": "横浜市「中高層建築物条例 標識設置届状況表」",
+      "note": "年度の初めからの累計を毎月PDFで出す（前のPDFは消える）ので、毎日見て取ったPDFを Releases に残す。建築主が個人のときは名前を載せない",
+      "page": "https://www.city.yokohama.lg.jp/business/bunyabetsu/kenchiku/tetsuduki/jorei/chukosojorei/todokedejokyo.html",
+      "link_re": "todokedejokyo\\.files/[^\"']+\\.pdf",
+      "pref": "神奈川県",
+      "city": "横浜市",
+      "license": "横浜市ウェブサイトの表（数値データ・簡単な表は自由に利用可とサイトポリシーに明記）"
+    },
+    {
+      "id": "chiba",
+      "kind": "pdf_pattern",
+      "name": "千葉市「中高層建築物 標識設置届一覧表」",
+      "note": "月ごとのPDF（r{令和}-{月}_tyuukousou.pdf）。建築主・設計者・工事施工者が載る。個人の建築主は名前を載せない",
+      "page": "https://www.city.chiba.jp/toshi/kenchiku/shido/chuukousou.html",
+      "pattern": "https://www.city.chiba.jp/toshi/kenchiku/shido/documents/r{r}-{m}_tyuukousou.pdf",
+      "from_reiwa": 7,
+      "pref": "千葉県",
+      "city": "千葉市",
+      "license": "千葉市ホームページの一覧表（届出の事実＝建物名・場所・会社名・規模だけを取り出す）"
+    }
+  ]
+}
