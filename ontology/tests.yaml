@@ -141,3 +141,9 @@ cases:
     expect: {occupations: [construction_all], wmeasures: [count]}
   - q: 建設業の事業所数 都道府県別
     expect: {wmeasures: [establishments]}
+  - q: 積水ハウスのつながり
+    expect: {companies: [積水ハウス], intents: [network], rest: []}
+  - q: スーパーゼネコンの相関図
+    expect: {categories: [super_general], intents: [network], rest: []}
+  - q: 鹿島の関係会社
+    expect: {companies: [鹿島建設], intents: [affiliates], rest: []}
