@@ -7,7 +7,7 @@ on:
     branches: [main]
     paths: ["public/**", ".github/workflows/pages.yml"]
   workflow_run:
-    workflows: ["企業マスタの更新", "AI回答サーバーの公開", "ニュースの更新", "プレスリリースの更新"]
+    workflows: ["企業マスタの更新", "AI回答サーバーの公開", "ニュースの更新", "プレスリリースの更新", "国の公共工事の入札結果とつながりの更新"]
     types: [completed]
   workflow_dispatch:
 
@@ -36,7 +36,12 @@ jobs:
           du -sh public
           test "$(du -sm public | cut -f1)" -lt 900
       - name: 版を埋め込む（ブラウザに古い画面が残らないように）
-        run: sed -i "s/__V__/${GITHUB_SHA::7}-$(date -u +%m%d%H%M)/g" public/index.html
+        run: |
+          V="${GITHUB_SHA::7}-$(date -u +%m%d%H%M)"
+          sed -i "s/__V__/$V/g" public/index.html
+          # app.js が読む graph.js・charts.js なども版つきの URL にする（版なしだと前の画面の JS が残り、新しい機能が出ない）
+          sed -i -E "s#(from '\./[A-Za-z0-9_./-]+\.js)'#\1?v=$V'#g" public/*.js
+          grep -n "^import" public/*.js
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
