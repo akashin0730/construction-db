@@ -1,0 +1,112 @@
+{
+ "updated": "2026-12-15T05:30:36+09:00",
+ "tenders": 62009,
+ "bid_rows": 66012,
+ "matched_rows": 48288,
+ "jv_rows": 377,
+ "companies": 2590,
+ "by_source": {
+  "aomori-city": {
+   "name": "青森市",
+   "tenders": 1415,
+   "with_winner": 1415,
+   "winner_matched": 1144,
+   "from": "2025-04-03",
+   "to": "2026-03-25",
+   "license": "CC BY 4.0",
+   "terms_url": "https://www.city.aomori.aomori.jp/shisei/jouhokoukai/opendata/1006195/1006215.html"
+  },
+  "okinawa-city": {
+   "name": "沖縄市",
+   "tenders": 94,
+   "with_winner": 94,
+   "winner_matched": 83,
+   "from": "None",
+   "to": "None",
+   "license": "CC BY 4.0（BODIK）",
+   "terms_url": "https://data.bodik.jp/dataset/472115_bid_result_construction_20241209"
+  },
+  "tochigi": {
+   "name": "栃木県",
+   "tenders": 12951,
+   "with_winner": 12951,
+   "winner_matched": 11492,
+   "from": "2013-04-04",
+   "to": "2021-03-29",
+   "license": "CC BY 2.1 JP（BODIK）",
+   "terms_url": "https://data.bodik.jp/dataset/090000_nyuusatsu"
+  },
+  "toyota": {
+   "name": "豊田市",
+   "tenders": 337,
+   "with_winner": 337,
+   "winner_matched": 290,
+   "from": "2023-04-04",
+   "to": "2025-03-25",
+   "license": "CC BY 4.0（豊田市オープンデータ・BODIK）",
+   "terms_url": "https://data.bodik.jp/dataset/232114_constraction_bidding"
+  },
+  "wakayama": {
+   "name": "和歌山県",
+   "tenders": 20969,
+   "with_winner": 20969,
+   "winner_matched": 16380,
+   "from": "2015-04-01",
+   "to": "2026-12-02",
+   "license": "和歌山県ホームページ公開情報利用規約（CC BY 4.0 互換）",
+   "terms_url": "https://www.pref.wakayama.lg.jp/prefg/000200/opendata/hpopendatakiyaku.html"
+  },
+  "wakayama-old": {
+   "name": "和歌山県",
+   "tenders": 25897,
+   "with_winner": 25897,
+   "winner_matched": 15836,
+   "from": "2004-04-02",
+   "to": "2015-03-31",
+   "license": "CC BY 4.0（BODIK）",
+   "terms_url": "https://data.bodik.jp/dataset/300004_081100_koji_nyusatsu_kekka"
+  },
+  "yamagata-city": {
+   "name": "山形市",
+   "tenders": 346,
+   "with_winner": 346,
+   "winner_matched": 258,
+   "from": "2024-04-19",
+   "to": "2026-03-30",
+   "license": "CC BY 4.0",
+   "terms_url": "https://www.city.yamagata-yamagata.lg.jp/opendata/category/1007066/1002550.html"
+  }
+ },
+ "skipped": [
+  {
+   "name": "福岡県",
+   "why": "Excel（入札した全社つき）で出ているが、サイトの著作権表示に二次利用の定めがない（オープンデータの CC BY はカタログ掲載分だけ）。規約不明のため見送り",
+   "url": "https://www.pref.fukuoka.lg.jp/contents/nyusatsukouhyou.html"
+  },
+  {
+   "name": "千葉県",
+   "why": "Excel あり。ただしサイト規約で「無断で複製・転用することはできません」",
+   "url": "https://www.pref.chiba.lg.jp/homepage/about-site/link.html"
+  },
+  {
+   "name": "千葉市",
+   "why": "サイト規約で無断の複製・転用不可",
+   "url": "https://www.city.chiba.jp/front/link_copyright.html"
+  },
+  {
+   "name": "名古屋市",
+   "why": "常時監視データは PDF（zip）で、CC 表示なし",
+   "url": "https://www.city.nagoya.jp/jigyou/nyusatsu/1014157/1044931.html"
+  },
+  {
+   "name": "東京都・さいたま市",
+   "why": "入札・契約結果は PDF のみ",
+   "url": ""
+  },
+  {
+   "name": "北海道・神奈川県・大阪府・福島県・愛知県など",
+   "why": "電子入札の公開システム（画面の検索）だけで、一括の CSV・Excel が見つからない（愛知県はこの環境から 403）",
+   "url": ""
+  }
+ ]
+}
