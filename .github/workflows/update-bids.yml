@@ -21,7 +21,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: update-bids
+  group: links-update
   cancel-in-progress: false
 
 jobs:
