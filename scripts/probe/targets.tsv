@@ -1,0 +1,5 @@
+edinet	S100YGGI
+crawl	https://www.mlit.go.jp/nega-inf/	建設|検索|処分|cgi	1	10	all
+crawl	https://www.hkd.mlit.go.jp/	入札|契約|結果|kekka|nyusatsu	2	30
+crawl	https://www.ogb.go.jp/	入札|契約|結果|開発建設部	2	30
+crawl	https://www.kkr.mlit.go.jp/n_info/nyusatukekka/index.html	工事|令和|R0|\.pdf|\.xls	1	15

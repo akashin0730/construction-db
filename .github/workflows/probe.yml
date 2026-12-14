@@ -1,0 +1,14 @@
+name: 調査（一時）
+on:
+  push:
+    branches: [claude/project-thread-d3kr5p]
+    paths: [scripts/probe/**]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      EDINET_API_KEY: ${{ secrets.EDINET_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python scripts/probe/probe.py scripts/probe/targets.tsv
