@@ -61,13 +61,5 @@ jobs:
         run: |
           cd build
           gh release upload "$LATEST_TAG" --clobber bids_raw.tar.gz bids.parquet bids_source_log.jsonl || true
-      - name: 画面用ファイルをコミット
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/data/tender_construction.parquet public/data/bidder_construction.parquet public/data/jv_member_construction.parquet \
-            public/data/bids_stats.json public/data/edges.parquet public/data/edges_stats.json
-          if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
-          git commit -q -m "入札結果・つながり 更新 $(TZ=Asia/Tokyo date +%Y-%m-%d)"
-          for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 10; done
-          exit 1
+      - name: 画面用ファイルをコミット（線はいちばん新しいデータで作り直す）
+        run: scripts/commit_data.sh "入札結果・つながり 更新" public/data/tender_construction.parquet public/data/bidder_construction.parquet public/data/jv_member_construction.parquet public/data/bids_stats.json

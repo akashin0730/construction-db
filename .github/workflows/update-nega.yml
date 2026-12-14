@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
   push:
     branches: [claude/project-thread-d3kr5p]
-    paths: [scripts/nega.py, .github/workflows/update-nega.yml]
+    paths: [scripts/nega.py, .github/workflows/update-nega.yml, scripts/commit_data.sh]
 
 permissions:
   contents: write
@@ -35,6 +35,7 @@ jobs:
         run: |
           mkdir -p build
           gh release download "$LATEST_TAG" --dir build --pattern nega_state.json --pattern nega_source_log.jsonl || echo "初回"
+          gh release download "$LATEST_TAG" --dir build --pattern 'company.parquet' --clobber || echo "企業マスタなし（合併の線は前回のもの）"
       - name: 集める
         run: python scripts/nega.py fetch --minutes 110
       - name: 表にする
@@ -45,17 +46,5 @@ jobs:
           cd build
           F=""; for f in nega_state.json nega_source_log.jsonl; do [ -f "$f" ] && F="$F $f"; done
           [ -n "$F" ] && gh release upload "$LATEST_TAG" --clobber $F || true
-      - name: 線を作り直す
-        run: |
-          git pull -q --rebase || true
-          gh release download "$LATEST_TAG" --dir build --pattern 'company.parquet' --clobber || echo "企業マスタなし"
-          python scripts/edges.py --master build/company.parquet
-      - name: 画面用ファイルをコミット
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/data/sanction_construction.parquet public/data/nega_stats.json public/data/edges.parquet public/data/edges_stats.json
-          if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
-          git commit -q -m "監督処分・指名停止 更新 $(TZ=Asia/Tokyo date +%Y-%m-%d)"
-          for i in 1 2 3; do git pull -q --rebase -X theirs && git push -q && exit 0; sleep 10; done
-          exit 1
+      - name: 画面用ファイルをコミット（線はいちばん新しいデータで作り直す）
+        run: scripts/commit_data.sh "監督処分・指名停止 更新" public/data/sanction_construction.parquet public/data/nega_stats.json

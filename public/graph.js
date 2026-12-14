@@ -174,7 +174,7 @@ export function graphIndex(ctx) {
   return IDX
 }
 
-const CORP_WORDS = /株式会社|有限会社|合同会社|合資会社|合名会社/g
+const CORP_WORDS = /株式会社|有限会社|合同会社|合資会社|合名会社|\(株\)|（株）|㈱/g
 // 処分した機関の名前 → 入札結果の発注者と同じ点にする id
 const AGENCY_ID = { 北海道開発局: 'hkd', 東北地方整備局: 'thr', 関東地方整備局: 'ktr', 北陸地方整備局: 'hrr', 中部地方整備局: 'cbr', 近畿地方整備局: 'kkr', 中国地方整備局: 'cgr', 四国地方整備局: 'skr', 九州地方整備局: 'qsr', 沖縄総合事務局: 'ogb' }
 // 処分の点の名前（「指名停止 2026-11」）
@@ -652,7 +652,7 @@ export function insights(ctx, G) {
     if (common.length) out.unshift({ text: `${G.focus.map(nm).join('と')}の共通のつながり: ${common.slice(0, 6).map(nm).join('・')}${common.length > 6 ? ` ほか${common.length - 6}` : ''}。`, go: common[0] })
     else out.unshift({ text: `${G.focus.map(nm).join('と')}は、図の範囲では直接の共通点（同じ人・同じ親会社・同じ記事）が見当たりません。` })
   }
-  return { insights: out.slice(0, 7), next }
+  return { insights: out, next }  // 何件見せるかは呼ぶ側（見せている線の種類で絞ってから7件）
 }
 
 // ---------- 配置（力学） ----------

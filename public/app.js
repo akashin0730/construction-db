@@ -2106,7 +2106,7 @@ async function renderGraph(focus, token = graphToken) {
   for (const n of G.nodes) graphLabels.set(n.id, n.label)
   const all = graphInsights(gctx, G)
   // 示唆も、見せている線の種類に合うものだけ（印のない示唆はいつも出す）
-  const insights = all.insights.filter((x) => !x.k || !G.kinds || G.kinds.has(x.k)), next = all.next
+  const insights = all.insights.filter((x) => !x.k || !G.kinds || G.kinds.has(x.k)).slice(0, 7), next = all.next
   const names = G.focus.map((f) => G.nodes.find((n) => n.id === f).label)
   const hidden = graphEl._hidden || new Set()
   graphEl.hidden = false
