@@ -179,8 +179,11 @@ export function pointMap(points, { title = '', note = '', height = 380, maxZoom 
   const W = 760, H = height
   const X = (lon, z) => ((lon + 180) / 360) * 256 * 2 ** z
   const Y = (lat, z) => { const s = Math.sin(lat * Math.PI / 180); return (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * 256 * 2 ** z }
+  // 離れた点（東京都の島・海外など）で全体が小さくならないように、点が多いときは端の数%を除いた範囲に合わせる
+  const q = (xs, f) => { const v = xs.slice().sort((a, b) => a - b); return v[Math.min(v.length - 1, Math.max(0, Math.round(f * (v.length - 1))))] }
   const lons = ps.map((p) => p.lon), lats = ps.map((p) => p.lat)
-  const [w0, e0, s0, n0] = [Math.min(...lons), Math.max(...lons), Math.min(...lats), Math.max(...lats)]
+  const cut = ps.length >= 20 ? 0.03 : 0
+  const [w0, e0, s0, n0] = [q(lons, cut), q(lons, 1 - cut), q(lats, cut), q(lats, 1 - cut)]
   let z = maxZoom
   while (z > 4 && (X(e0, z) - X(w0, z) > W - 60 || Y(s0, z) - Y(n0, z) > H - 60)) z--
   const cx = (X(w0, z) + X(e0, z)) / 2, cy = (Y(s0, z) + Y(n0, z)) / 2
@@ -190,9 +193,11 @@ export function pointMap(points, { title = '', note = '', height = 380, maxZoom 
     for (let ty = Math.floor(oy / 256); ty <= Math.floor((oy + H) / 256); ty++)
       if (ty >= 0 && ty < 2 ** z) tiles.push(`<image href="https://cyberjapandata.gsi.go.jp/xyz/pale/${z}/${((tx % 2 ** z) + 2 ** z) % 2 ** z}/${ty}.png" x="${tx * 256 - ox}" y="${ty * 256 - oy}" width="256" height="256"/>`)
   // 同じ場所の点はずらさず重ねる（数を tip に出す）
+  const inView = (p) => { const x = X(p.lon, z) - ox, y = Y(p.lat, z) - oy; return x >= 0 && x <= W && y >= 0 && y <= H }
+  const outside = ps.filter((p) => !inView(p)).length
   const dots = ps.map((p) => `<circle cx="${(X(p.lon, z) - ox).toFixed(1)}" cy="${(Y(p.lat, z) - oy).toFixed(1)}" r="${p.r || 6}" fill="${p.color || SERIES[0]}" fill-opacity=".85" stroke="#fff" stroke-width="1.5"
       ${p.key != null ? `data-key="${esc(p.key)}" tabindex="0" role="button"` : ''} data-tip="${esc(p.tip || '')}"/>`).join('')
   return `<figure class="viz pmap">${title ? `<figcaption>${esc(title)}${note ? ` <span class="meta">${esc(note)}</span>` : ''}</figcaption>` : ''}
     <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title || '地図')}" style="width:100%;height:auto;background:#eef2f5;border-radius:8px">${tiles.join('')}${dots}</svg>
-    <p class="meta"><a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>（淡色地図）。位置は住所（丁目まで）か市区町村の代表点で、建物の正確な場所ではありません。</p></figure>`
+    <p class="meta"><a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>（淡色地図）。位置は住所（丁目まで）か市区町村の代表点で、建物の正確な場所ではありません。${outside ? `離れた場所の${outside}件は図の外です。` : ''}</p></figure>`
 }

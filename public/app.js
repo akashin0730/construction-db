@@ -1163,9 +1163,10 @@ async function showProjects(P, raw) {
   for (const k of Object.keys(ALIAS)) if (N(raw).includes(k) && !words.some((w) => w.includes(k))) words.push(k)
   const unused = []
   for (const w of words) {
-    const alts = ALIAS[w] || [w]
+    const key = Object.keys(ALIAS).find((k) => w.includes(k))
+    const alts = ALIAS[w] || (key ? ALIAS[key] : [w])
     const ys = xs.filter((x) => alts.some((a) => [x.name, x.use, x.city, x.address, x.owner, x.contractor, x.designer].some((v) => N(v).includes(a))))
-    if (ys.length) xs = ys; else unused.push(w)
+    if (ys.length) { xs = ys; if (key && !ALIAS[w]) words[words.indexOf(w)] = key } else unused.push(w)
   }
   xs = xs.slice().sort((a, b) => String(fmtDate(b.date)).localeCompare(String(fmtDate(a.date))))
   const title = `${place.join('・')}${words.filter((w) => !unused.includes(w)).join('・')}${st ? `（${st[0].replace('（届出）', '')}）` : ''}の建設物件`.replace(/^の/, '')
@@ -1198,7 +1199,7 @@ async function showProjects(P, raw) {
   const items = []
   const qName = (c) => (byCorp.has(c) || onto?.companyByCorp.has(c) ? gctx.shortName(c) : name(c)).replace(CORP_WORDS, '').split('・')[0].trim()
   if (topC[0]) items.push({ q: `${qName(topC[0][0])}の物件`, why: `ここで施工がいちばん多い会社（${topC[0][1]}件）` })
-  if (topO[0]) items.push({ q: `${qName(topO[0][0])}の物件`, why: `ここでいちばん多い施主（${topO[0][1]}件）` })
+  if (topO[0] && !/[都道府県市区町村]$/.test(qName(topO[0][0]))) items.push({ q: `${qName(topO[0][0])}の物件`, why: `ここでいちばん多い施主（${topO[0][1]}件）` })
   if (topCity[0] && !words.some((w) => topCity[0][0].includes(w))) items.push({ q: `${topCity[0][0].split('|')[1]}の物件`, why: `物件がいちばん多い市区町村（${topCity[0][1]}件）` })
   if (!/マンション/.test(raw) && place[0]) items.push({ q: `${place[0]}のマンション計画`, why: '共同住宅の届出（建築主＝デベロッパーが分かる）' })
   if (!st) items.push({ q: `${place[0] || ''}${words[0] || ''}の竣工した物件`, why: '完成した建物だけに絞る' })
