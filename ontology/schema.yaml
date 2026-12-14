@@ -19,6 +19,7 @@ entities:
   affiliate:  {name: 関係会社, key: "corp_no + period + name", table: affiliate}
   agency:     {name: 発注者, key: "局の id（thr, qsr など）", defined_in: scripts/bid_sources.json, note: 国の地方整備局。自治体は未対応}
   tender:     {name: 工事（入札）, key: tender_id, table: public/data/tender_construction.parquet, note: "局＋部局名＋工事名＋入札日から作る id。落札者・契約額・入札した社数を持つ"}
+  project:    {name: 民間などの建設物件, key: project_id, table: public/data/project_construction.parquet, note: "条例の標識設置届（東京都・都内の区市・横浜市・千葉市）と、業界紙・各社リリースの見出し（着工・竣工・受注）から。施主・設計・施工は project_party_construction.parquet。見出しからの読み取りは推定（C）"}
   jv:         {name: 共同企業体（JV）, key: "tender_id + JV名", table: public/data/jv_member_construction.parquet, note: 構成員は略称から推定（確からしさ C）}
 
 # 線の共通の形（public/data/edges.parquet。scripts/edges.py が作る）
@@ -59,4 +60,8 @@ relations:
   - {name: 役員（共通の形）, id: officer_of, from: person, to: company, via: relations.json の people → edges.parquet}
   - {name: 大株主,     id: shareholder_of, from: company, to: company, via: "有報「大株主の状況」→ shareholder_construction.parquet → edges.parquet（信託口・カストディ・個人は線にしない）", confidence: "A/B"}
   - {name: 政策保有株を持つ, id: holds_shares_of, from: company, to: company, via: "有報「株式の保有状況」の特定投資株式 → crossholding_construction.parquet → edges.parquet（相手も当社株を持つ＝持ち合い）", confidence: "A/B"}
+  - {name: 建てた（施工）, id: builds, from: company, to: project, via: "届出の工事施工者（千葉市）・見出しの「施工は〇〇」「〇〇で着工」・自社リリースの受注/竣工 → project_party_construction.parquet → edges.parquet", confidence: "B（届出の社名を本店住所で名寄せ・自社リリース）/ C（見出しの略称）"}
+  - {name: 設計した,   id: designs, from: company, to: project, via: "届出の設計者（千葉市）・見出しの「設計は〇〇」→ edges.parquet", confidence: "B/C"}
+  - {name: 建てる（施主）, id: orders, from: company, to: project, via: "届出の建築主（横浜市・千葉市）・業界紙の見出しの発注者 → edges.parquet。個人の建築主は載せない", confidence: "B/C"}
+  - {name: 施主から受注した, id: built_for, from: company, to: company, via: "同じ物件の施工会社 → 施主（件数・最初と最後の日付）→ edges.parquet", confidence: "B/C"}
   - {name: 処分を受けた, id: sanctioned_by, from: company, to: agency, via: "国交省ネガティブ情報等検索サイト（監督処分・指名停止）→ sanction_construction.parquet → edges.parquet。画面では1件の処分を点（出来事）にする", confidence: A}

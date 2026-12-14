@@ -1,0 +1,55 @@
+name: 民間などの建設物件の更新
+
+# 誰が・どこで・何を建てるか（scripts/projects.py）。
+#   - 条例の標識設置届の一覧: 東京都（都の受付分）と都内の区市のオープンデータ CSV、横浜市・千葉市の PDF
+#   - 業界紙のニュースと各社リリースの見出し（DB にあるもの）から 施主・設計・施工・段階 を読む
+# 横浜市は年度の累計 PDF を毎月差し替えるので、毎日見て取った PDF を Releases（projects_raw.tar.gz）に残していく。
+# 場所は国土地理院の住所検索で緯度経度にし、結果は Releases の geocode_cache.json に残す（次から聞かない）。
+# 最後に線（edges.parquet）を作り直す（会社 → 物件、施工会社 → 施主）。
+on:
+  schedule:
+    - cron: "50 23 * * *"     # 8:50 JST（ニュース・リリースの朝の更新のあと）
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-ae95hx]
+    paths: [scripts/projects.py, scripts/project_sources.json, .github/workflows/update-projects.yml]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: links-update-${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      GH_TOKEN: ${{ github.token }}
+      LATEST_TAG: data-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet "duckdb>=1.1" pdfplumber
+      - name: 前回取った届出の一覧と位置（Releases）
+        run: |
+          mkdir -p build
+          gh release download "$LATEST_TAG" --dir build --pattern projects_raw.tar.gz --pattern geocode_cache.json || echo "初回"
+          python scripts/projects.py unpack
+          gh release download "$LATEST_TAG" --dir build --pattern 'company.parquet' --clobber || echo "企業マスタなし（建設業以外の建築主は名寄せしない）"
+      - name: 届出の一覧を集める
+        run: |
+          python scripts/projects.py fetch
+          python scripts/projects.py pack
+      - name: 物件にして名寄せ・位置を付ける
+        run: python scripts/projects.py publish --master build/company.parquet
+      - name: Releases に置く
+        if: github.ref == 'refs/heads/main'
+        run: |
+          cd build
+          gh release upload "$LATEST_TAG" --clobber projects_raw.tar.gz geocode_cache.json || true
+      - name: 画面用ファイルをコミット（線はいちばん新しいデータで作り直す）
+        run: scripts/commit_data.sh "民間などの建設物件 更新" public/data/project_construction.parquet public/data/project_party_construction.parquet public/data/projects_stats.json

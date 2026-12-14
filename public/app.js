@@ -1,7 +1,7 @@
 // 建設業DB 検索画面。データは public/data/ の Parquet をブラウザで読み、すべて手元で検索する（サーバー不要）。
 import { parquetReadObjects, compressors } from './vendor/hyparquet.min.js'
 import { loadOntology, parse, describe, otherThemes, periodLabel as ontoPeriodLabel, metricName, addPeople } from './ontology.js'
-import { barChart, columnChart, lineChart, legend, tileMap, SERIES } from './charts.js'
+import { barChart, columnChart, lineChart, legend, tileMap, pointMap, SERIES } from './charts.js'
 import { buildGraph, drawGraph, insights as graphInsights, legendHtml, edgeLegendHtml, connectionsOf, TYPES as GTYPES, EDGES as GEDGES, LENSES, defaultKinds } from './graph.js'
 
 const V = new URL(import.meta.url).searchParams.get('v') || 'dev'  // 画面の版（公開のたびに変わる。古いファイルを使わない）
@@ -26,6 +26,8 @@ const DETAIL_SOURCES = [
   { id: 'press', tab: 'プレスリリース', file: 'event_construction.parquet', title: 'プレスリリース（各社サイト・PR TIMES）', render: renderDated },
   { id: 'news', tab: 'ニュース', file: 'news_construction.parquet', title: 'ニュース（業界紙・官公庁ほか。見出しとリンク）', render: renderDated },
   // 国交省ネガティブ情報（監督処分・指名停止）: scripts/nega.py。有報の大株主・政策保有株式: scripts/holders.py
+  // 建設物件（条例の標識設置届・業界紙/リリースの見出し）: scripts/projects.py
+  { id: 'projects', tab: '物件', file: 'project_party_construction.parquet', title: '建設物件（施工・設計・施主。条例の標識設置届と、業界紙・各社リリースの見出しから）', render: renderProjects },
   { id: 'sanctions', tab: '処分', file: 'sanction_construction.parquet', title: '監督処分・指名停止（国土交通省 ネガティブ情報等検索サイト）', render: renderSanctions },
   { id: 'holders', tab: '大株主', file: 'shareholder_construction.parquet', title: '大株主（最新の有報「大株主の状況」）', render: renderHolders },
   { id: 'crossholdings', tab: '政策保有株', file: 'crossholding_construction.parquet', title: '政策保有株式（最新の有報「特定投資株式」。取引先などの株）', render: renderCrossholdings },
@@ -412,6 +414,11 @@ function answer(q, raw) {
     // 0) 職人・担い手の統計（例: 大工の人数 都道府県別、とび職の年収、大阪の左官の高齢化、一人親方）
     const wf = workforceRoute(P)
     if (wf) return showWorkforce(P, wf), true
+    // 0) 建設物件（例: 横浜市のマンション計画、東京の再開発の物件、着工した物流施設）。会社名つきは企業カードの「物件」タブ
+    if (P.intents.includes('projects') && !P.companies.length && !P.people.length) {
+      if (!rows.length) return false
+      return showProjects(P, raw), true
+    }
     // 1) 業界区分（例: スーゼネ比較、26年9月末のゼネコン決算が良かった件を深掘りしたい、準大手の営業利益率ランキング）
     //    ほかの話題（「スーパーゼネコンのDX」など）や残りの語があり、決算の話でもなければ、比較表ではなくニュースと検索に回す
     //    区分が2つ以上なら合わせて比べる（例: スーパーゼネコンと準大手の比較）。地域があれば本社がその地域の会社だけ（例: 関西のサブコン）
@@ -786,7 +793,7 @@ function showCompanyTopic(idx, topic, others) {
     return
   }
   const P = onto ? parse(onto, topic) : null
-  const focus = P ? ['officer_changes', 'officers', 'affiliates', 'segments', 'history', 'license', 'press', 'news', 'financials'].find((i) => P.intents.includes(i)) : null
+  const focus = P ? ['officer_changes', 'officers', 'affiliates', 'segments', 'history', 'license', 'projects', 'press', 'news', 'financials'].find((i) => P.intents.includes(i)) : null
   const asked = P?.metrics.find((m) => m.available !== false)?.id || null
   if (focus || (PRESS_WORDS.test(topic) && topic.replace(PRESS_WORDS, '').replace(/[のをが\s一覧最新]/g, '') === '')) {
     const item = resultItem(r, { focus: focus || 'press', open: true, metric: asked })
@@ -1110,6 +1117,99 @@ function renderLicense(list) {
 }
 
 // 監督処分・指名停止（国交省ネガティブ情報）: 新しい順。原因となった事実と出典
+// ---------- 建設物件 ----------
+let projectsP = null
+const loadProjects = () => (projectsP ??= readParquet('project_construction.parquet').catch(() => []))
+const ROLE_COLOR = { 施工: '#0891b2', 設計: '#06b6d4', 施主: '#155e75' }
+const STAGE_COLOR = { '計画（届出）': '#6a4ce2', 計画: '#a78bfa', 着工: '#f47230', 上棟: '#f2a600', 竣工: '#00a383', 受注: '#257de0', 落札: '#b45309' }
+const projectScale = (x) => [x.floors ? `${x.floors}階` : '', x.area ? `延べ${Math.round(x.area).toLocaleString()}㎡` : '', x.units ? `${x.units}戸` : ''].filter(Boolean).join('・')
+const partyCell = (name, corp) => corp && byCorp.has(corp) ? corpButton(corp, name || corpName(corp)) : esc(name || '')
+function projectParties(x) {
+  const r = [['施主', x.owner, x.owner_corp_no], ['設計', x.designer, x.designer_corp_no], ['施工', x.contractor, x.contractor_corp_no]].filter((y) => y[1] || y[2])
+  return r.length ? `<p class="meta">${r.map(([l, n, c]) => `${l}: ${partyCell(n, c)}`).join(' / ')}</p>` : ''
+}
+const projectTip = (x) => `<b>${esc(x.name || x.project_name)}</b><br>${esc(x.stage || '')}・${esc(fmtDate(x.date))}${x.use ? '<br>' + esc(x.use) : ''}${projectScale(x) ? '<br>' + esc(projectScale(x)) : ''}${x.owner ? '<br>施主 ' + esc(x.owner) : ''}${x.contractor ? '<br>施工 ' + esc(x.contractor) : ''}`
+const PROJECT_NOTE = '出典: 東京都・都内の区市（東京都オープンデータ、CC BY）・横浜市・千葉市が公開する中高層建築物の標識設置届（建てる前に現地に出す「建築計画のお知らせ」の届出。個人の建築主は載せていません）と、業界紙（日刊建設工業新聞・建設通信新聞）・各社のプレスリリースの見出し。見出しから読んだ施主・施工は推定（確からしさC）で、出典で確かめてください。'
+
+// 会社カードの「物件」タブ: この会社が施工・設計・施主として関わる物件
+function renderProjects(list) {
+  const xs = list.slice().sort((a, b) => String(fmtDate(b.date)).localeCompare(String(fmtDate(a.date))))
+  const n = (r) => xs.filter((x) => x.role === r).length
+  const pts = xs.filter((x) => x.lat != null).map((x) => ({ lat: x.lat, lon: x.lon, color: ROLE_COLOR[x.role], tip: `${projectTip(x)}<br>この会社: ${esc(x.role)}` }))
+  return `<p class="note">施工${n('施工')}件・設計${n('設計')}件・施主${n('施主')}件。${xs.some((x) => x.confidence === 'C') ? '見出しから読み取ったもの（推定）を含みます。' : ''}</p>
+    ${pointMap(pts, { title: '物件の場所（分かったもの）', note: '色: 施工・設計・施主', height: 320 })}
+    <div class="table-wrap"><table class="text"><thead><tr><th>日付</th><th>物件</th><th>役割</th><th>場所</th><th>用途・規模</th><th>施主・施工</th></tr></thead><tbody>
+    ${xs.slice(0, 150).map((x) => `<tr><td>${esc(fmtDate(x.date))}<br><span class="chip">${esc(x.stage || '')}</span></td><td>${esc(x.project_name)} <a href="${esc(x.source_url)}" target="_blank" rel="noopener">出典</a>${x.confidence === 'C' ? ' <span class="chip">推定</span>' : ''}</td>
+      <td><b style="color:${ROLE_COLOR[x.role]}">${esc(x.role)}</b></td><td>${esc((x.pref || '') + (x.city || ''))}</td><td>${esc(x.use || '')}${projectScale(x) ? `<br><span class="meta">${esc(projectScale(x))}</span>` : ''}</td>
+      <td class="meta">${x.owner ? '施主 ' + esc(x.owner) : ''}${x.owner && x.contractor ? '<br>' : ''}${x.contractor ? '施工 ' + esc(x.contractor) : ''}</td></tr>`).join('')}
+    </tbody></table></div>${xs.length > 150 ? `<p class="meta">新しい150件を表示（全${xs.length}件）</p>` : ''}<p class="meta">${PROJECT_NOTE}</p>`
+}
+
+// 物件を聞く質問（会社名なし）: 地域・用途・段階で絞って、地図・多い会社・一覧
+async function showProjects(P, raw) {
+  hits = []
+  const all = await loadProjects()
+  const N = (v) => String(v ?? '').normalize('NFKC')
+  let xs = all
+  const place = [...P.regions.map((r) => r.name), ...P.prefs.map((p) => p.name)]
+  if (P.prefSet) xs = xs.filter((x) => P.prefSet.has(x.pref))
+  // 段階（着工・竣工・計画）
+  const st = /竣工|完成/.test(raw) ? ['竣工'] : /着工|建設中|工事中/.test(raw) ? ['着工', '上棟'] : /計画|届出|予定|これから/.test(raw) ? ['計画（届出）', '計画'] : /受注|落札/.test(raw) ? ['受注', '落札'] : null
+  if (st) xs = xs.filter((x) => st.includes(x.stage))
+  // 残りの語（市区町村・用途・施設の種類・会社名の一部）は物件の名前・用途・場所・会社のどれかに含むもの
+  const ALIAS = { マンション: ['共同住宅', 'マンション', '共住', 'レジデンス'], 物流: ['物流', '倉庫', '配送', 'ロジ'], オフィス: ['事務所', 'オフィス', 'ビル'], 病院: ['病院', '診療所', 'クリニック'], 工場: ['工場', '生産'], ホテル: ['ホテル', '宿泊'], 学校: ['学校', '校舎', 'キャンパス', '大学'], 再開発: ['再開発', '地区', '街区'] }
+  const words = P.rest.map((t) => N(t).replace(/^(の|で|に)|(の|で|に)$/g, '')).filter((t) => t.length >= 2 && !/^(一覧|地図|場所|どこ|教えて|最近|最新|全部)$/.test(t))
+  // 「マンション計画」「再開発計画」は物件の質問の言葉として読まれるので、施設の種類は質問の文字から拾い直す
+  for (const k of Object.keys(ALIAS)) if (N(raw).includes(k) && !words.some((w) => w.includes(k))) words.push(k)
+  const unused = []
+  for (const w of words) {
+    const key = Object.keys(ALIAS).find((k) => w.includes(k))
+    const alts = ALIAS[w] || (key ? ALIAS[key] : [w])
+    const ys = xs.filter((x) => alts.some((a) => [x.name, x.use, x.city, x.address, x.owner, x.contractor, x.designer].some((v) => N(v).includes(a))))
+    if (ys.length) { xs = ys; if (key && !ALIAS[w]) words[words.indexOf(w)] = key } else unused.push(w)
+  }
+  xs = xs.slice().sort((a, b) => String(fmtDate(b.date)).localeCompare(String(fmtDate(a.date))))
+  const title = `${place.join('・')}${words.filter((w) => !unused.includes(w)).join('・')}${st ? `（${st[0].replace('（届出）', '')}）` : ''}の建設物件`.replace(/^の/, '')
+  const located = xs.filter((x) => x.lat != null)
+  const count = (f) => { const m = new Map(); for (const x of xs) { const k = f(x); if (k) m.set(k, (m.get(k) || 0) + 1) } return [...m].sort((a, b) => b[1] - a[1]) }
+  const topC = count((x) => x.contractor_corp_no ? x.contractor_corp_no : null)
+  const topO = count((x) => x.owner_corp_no ? x.owner_corp_no : null)
+  const topCity = count((x) => x.city ? (x.pref || '') + '|' + x.city : null)
+  const bySrc = count((x) => x.source_name)
+  const name = (c) => (byCorp.has(c) ? corpName(c) : null) || (xs.find((x) => x.contractor_corp_no === c)?.contractor) || (xs.find((x) => x.owner_corp_no === c)?.owner) || c
+  resultsEl.innerHTML = `<article class="answer">
+    <p class="eyebrow">建設物件</p>
+    <h2>${esc(title)} <span class="meta">${xs.length.toLocaleString()}件（地図に出せたもの ${located.length.toLocaleString()}件）</span></h2>
+    <p class="meta understood">こう読みました: ${esc(describe(onto, P))}${unused.length ? `。「${esc(unused.join('・'))}」に当たる物件はなかったので、その語は使っていません` : ''}</p>
+    ${xs.length ? '' : '<p class="callout">条件に合う物件がまだありません。届出の一覧は東京都・横浜市・千葉市、見出しは全国の業界紙とリリースから集めています。</p>'}
+    ${pointMap(located.slice(0, 1500).map((x) => ({ lat: x.lat, lon: x.lon, color: STAGE_COLOR[x.stage] || SERIES[0], key: x.project_id, tip: projectTip(x) })), { title: '場所', note: '色: 段階（計画・着工・竣工・受注）', height: 420 })}
+    <div class="legend">${Object.entries(STAGE_COLOR).filter(([k]) => xs.some((x) => x.stage === k)).map(([k, c]) => `<span><i style="background:${c}"></i>${esc(k)} ${xs.filter((x) => x.stage === k).length}</span>`).join('')}</div>
+    <div class="viz-grid">
+      ${barChart(topC.slice(0, 10).map(([c, n]) => ({ label: name(c), value: n })), { title: '施工した会社（多い順）', fmt: (v) => v + '件' })}
+      ${barChart(topO.slice(0, 10).map(([c, n]) => ({ label: name(c), value: n })), { title: '施主（多い順）', fmt: (v) => v + '件', color: '#155e75' })}
+    </div>
+    <div class="table-wrap"><table class="text"><thead><tr><th>日付</th><th>物件</th><th>場所</th><th>用途・規模</th><th>施主・設計・施工</th></tr></thead><tbody>
+    ${xs.slice(0, 100).map((x) => `<tr><td>${esc(fmtDate(x.date))}<br><span class="chip">${esc(x.stage || '')}</span></td><td>${esc(x.name)} <a href="${esc(x.source_url)}" target="_blank" rel="noopener">出典</a>${x.confidence === 'C' ? ' <span class="chip">推定</span>' : ''}</td>
+      <td>${esc((x.pref || '') + (x.city || ''))}</td><td>${esc(x.use || '')}${projectScale(x) ? `<br><span class="meta">${esc(projectScale(x))}</span>` : ''}${x.start_plan ? `<br><span class="meta">着工予定 ${esc(fmtDate(x.start_plan))}</span>` : ''}</td>
+      <td class="meta">${[['施主', x.owner, x.owner_corp_no], ['設計', x.designer, x.designer_corp_no], ['施工', x.contractor, x.contractor_corp_no]].filter((y) => y[1]).map(([l, n, c]) => `${l} ${partyCell(n, c)}`).join('<br>')}</td></tr>`).join('')}
+    </tbody></table></div>${xs.length > 100 ? `<p class="meta">新しい100件を表示（全${xs.length.toLocaleString()}件）</p>` : ''}
+    <p class="meta">収録元: ${bySrc.map(([k, n]) => `${esc(k)} ${n}件`).join('・')}</p>
+    <p class="meta">${PROJECT_NOTE}</p>
+  </article>`
+  const items = []
+  const qName = (c) => (byCorp.has(c) || onto?.companyByCorp.has(c) ? gctx.shortName(c) : name(c)).replace(CORP_WORDS, '').split('・')[0].trim()
+  if (topC[0]) items.push({ q: `${qName(topC[0][0])}の物件`, why: `ここで施工がいちばん多い会社（${topC[0][1]}件）` })
+  if (topO[0] && !/[都道府県市区町村]$/.test(qName(topO[0][0]))) items.push({ q: `${qName(topO[0][0])}の物件`, why: `ここでいちばん多い施主（${topO[0][1]}件）` })
+  if (topCity[0] && !words.some((w) => topCity[0][0].includes(w))) items.push({ q: `${topCity[0][0].split('|')[1]}の物件`, why: `物件がいちばん多い市区町村（${topCity[0][1]}件）` })
+  if (!/マンション/.test(raw) && place[0]) items.push({ q: `${place[0]}のマンション計画`, why: '共同住宅の届出（建築主＝デベロッパーが分かる）' })
+  if (!st) items.push({ q: `${place[0] || ''}${words[0] || ''}の竣工した物件`, why: '完成した建物だけに絞る' })
+  if (topC[0]) items.push({ q: `${qName(topC[0][0])}のつながり`, why: '施主・入札・資本のつながりを図で' })
+  const nb = nextBox(items)
+  if (nb) resultsEl.append(nb)
+  resultsEl.append(aiBox(raw.trim(), [`検索窓の解釈: ${describe(onto, P)}`, `建設物件 ${xs.length}件（新しい順の上位30件）:`, ...xs.slice(0, 30).map((x) => `${fmtDate(x.date)} ${x.stage} ${x.name}（${(x.pref || '') + (x.city || '')}・${x.use || ''}・施主 ${x.owner || '不明'}・施工 ${x.contractor || '不明'}・出典 ${x.source_url}）`)].join('\n'), false))
+  statusEl.textContent = `建設物件 ${xs.length.toLocaleString()}件`
+}
+
 function renderSanctions(list) {
   const xs = list.slice().sort((a, b) => fmtDate(b.date).localeCompare(fmtDate(a.date)))
   return `<div class="table-wrap"><table class="text"><thead><tr><th>日付</th><th>処分した機関</th><th>種類</th><th>根拠・原因となった事実</th></tr></thead><tbody>
@@ -2031,6 +2131,7 @@ const gctx = {
   loadNews, loadStaff, detailIndex,
   loadEdges: () => (edgesP ??= readParquet('edges.parquet')),
   loadSanctions: () => (sanctionsP ??= readParquet('sanction_construction.parquet')),
+  loadProjects: () => loadProjects(),
   // 名前が分からない会社（建設関連の外の会社）は図に出さない
   corpName: (c) => { const o = onto?.companyByCorp.get(c)?.short; if (o) return o; const i = byCorp.get(c); return i == null ? null : rows[i].name.replace(CORP_WORDS, '').trim() },
   shortName: (c) => onto?.companyByCorp.get(c)?.short || (byCorp.has(c) ? rows[byCorp.get(c)].name.replace(CORP_WORDS, '').trim() : c),
@@ -2053,11 +2154,12 @@ function showGraphFor(raw, q) {
   if (P.intents.includes('deals') || /取引/.test(raw)) want('deals')
   if (P.intents.some((i) => ['affiliates', 'merger', 'holders', 'crossholdings'].includes(i)) || /資本/.test(raw)) want('capital')
   if (P.intents.includes('sanctions')) want('risk')
+  if (P.intents.includes('projects')) want('projects')
   if (P.intents.some((i) => ['news', 'press'].includes(i))) want('topics')
   if (P.intents.includes('segments')) want('business')
   graphLens = lens.size ? lens : null
   graphExtra = new Set()
-  const topicIntents = ['financials', 'compare', 'officers', 'officer_changes', 'affiliates', 'segments', 'history', 'license', 'press', 'news', 'list']
+  const topicIntents = ['projects', 'financials', 'compare', 'officers', 'officer_changes', 'affiliates', 'segments', 'history', 'license', 'press', 'news', 'list']
   const topical = P.intents.some((i) => topicIntents.includes(i)) || !!P.sortMetric || P.metrics.length > 0 || !!P.period
   // 一覧・統計の質問（業種×地域、職人の統計、指標だけのランキング）は図にしない
   if (!net && (P.trades.length || P.occupations?.length || P.wmeasures?.length || P.prefSet)) return false
@@ -2125,7 +2227,7 @@ async function renderGraph(focus, token = graphToken) {
     <div class="graph-body"><div class="graph-canvas"></div><aside class="graph-side" aria-live="polite"></aside></div>
     ${insights.length ? `<div class="graph-insights"><h3>つながりから読めること</h3><ul>${insights.map((x) => `<li>${x.go ? `<span class="ilink" role="button" tabindex="0" data-go="${esc(x.go)}">${esc(x.text)}</span>` : esc(x.text)}</li>`).join('')}</ul></div>` : ''}
     <div class="next-slot"></div>
-    <p class="meta">つながりの出典: 有報（EDINET）の関係会社・役員の状況（氏名＋生年月で同一人物）・略歴、各社の人事異動のお知らせ、ニュースの見出し（同じ見出しに名前が出た会社・テーマ）、業界区分（このサイトの辞書）、国の工事の入札結果（各地方整備局・北海道開発局）、合併（国税庁 法人番号の承継先）、大株主・政策保有株式（有報。信託銀行の信託口などは除く）、監督処分・指名停止（国交省 ネガティブ情報等検索サイト。処分時点の公表内容）。「JV（推定）」は略称からの推定です。ニュースで一緒に出ることは取引や提携を意味しません（JV・同じ発注・業界記事など）。</p>
+    <p class="meta">つながりの出典: 有報（EDINET）の関係会社・役員の状況（氏名＋生年月で同一人物）・略歴、各社の人事異動のお知らせ、ニュースの見出し（同じ見出しに名前が出た会社・テーマ）、業界区分（このサイトの辞書）、国の工事の入札結果（各地方整備局・北海道開発局）、合併（国税庁 法人番号の承継先）、大株主・政策保有株式（有報。信託銀行の信託口などは除く）、監督処分・指名停止（国交省 ネガティブ情報等検索サイト。処分時点の公表内容）、建設物件（東京都・都内の区市・横浜市・千葉市の標識設置届、業界紙・各社リリースの見出し。見出しからの施主・施工の読み取りは推定）。「JV（推定）」は略称からの推定です。ニュースで一緒に出ることは取引や提携を意味しません（JV・同じ発注・業界記事など）。</p>
   </article>`
   const canvas = graphEl.querySelector('.graph-canvas')
   canvas._hidden = hidden
@@ -2221,6 +2323,14 @@ async function showSide(G, n) {
     facts = ts.length || !sb.length ? `<p class="meta">入札結果 ${ts.length.toLocaleString()}件（国土交通省の入札結果データ）</p>` : ''
     if (sb.length) facts += `<p class="meta">監督処分・指名停止 ${sb.length.toLocaleString()}件（国交省ネガティブ情報）</p>`
     facts += `${recent.length ? `<ul class="groles">${recent.map((x) => `<li>${esc(x.title)} <span class="meta">${esc(fmtDate(x.contract_date))}・${esc(x.winner || '')}${x.source_url ? ` <a href="${esc(x.source_url)}" target="_blank" rel="noopener">出典</a>` : ''}</span></li>`).join('')}</ul>` : ''}`
+  } else if (n.type === 'project') {
+    const x = (await loadProjects()).find((r) => r.project_id === k)
+    if (x) {
+      facts = `<ul class="gfacts"><li><span>段階</span><b>${esc(x.stage || '')}</b></li><li><span>日付</span><b>${esc(fmtDate(x.date))}</b></li>${x.pref || x.city ? `<li><span>場所</span><b>${esc((x.pref || '') + (x.city || ''))}</b></li>` : ''}${x.area ? `<li><span>延べ面積</span><b>${Math.round(x.area).toLocaleString()}㎡</b></li>` : ''}</ul>
+        ${x.use ? `<p class="meta">用途: ${esc(x.use)}</p>` : ''}${projectParties(x)}
+        <p class="meta">${esc(x.source_name || '')} <a href="${esc(x.source_url)}" target="_blank" rel="noopener">出典</a>${x.confidence === 'C' ? '・見出しからの読み取り（推定）' : ''}</p>`
+      if (x.city) open = { q: `${x.city}の物件`, label: `${x.city}の物件を地図で見る` }
+    }
   } else if (n.type === 'segment') {
     const [c, seg] = [k.split('|')[0], k.split('|').slice(1).join('|')]
     const s = (await detailIndex('segment_construction.parquet'))?.get(c)?.filter((x) => x.segment === seg).sort((a, b) => String(b.period).localeCompare(String(a.period))) || []
