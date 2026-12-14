@@ -1,0 +1,62 @@
+name: 自治体の入札結果の更新
+
+# 都道府県・市区町村が CSV・Excel で出している公共工事の入札結果（落札者）を集める（scripts/bids_local.py、取得元は scripts/bid_sources_local.json）。
+# そのあと、全部の線をいちばん新しいデータで作り直してコミットする（scripts/commit_data.sh → edges.py）。
+# - 毎日 5:40 JST: 新しいファイルだけ取る（出てから1年のあいだは書き足しに備えて週1回取り直す）
+# - 読み方を直したとき: 手動実行（parse から作り直す）
+on:
+  schedule:
+    - cron: "40 20 * * *"     # 5:40 JST
+  workflow_dispatch:
+    inputs:
+      refetch:
+        description: "取ったファイルも全部取り直す（true/false）"
+        required: false
+        default: "false"
+  push:
+    branches: [claude/project-thread-q42b7e]
+    paths: [scripts/bids_local.py, scripts/bid_sources_local.json, .github/workflows/update-bids-local.yml]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: links-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      LATEST_TAG: ${{ github.ref == 'refs/heads/main' && 'data-latest' || 'dev-bids-local' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet "duckdb>=1.1" openpyxl xlrd
+      - name: 前回取ったファイル（Releases）
+        run: |
+          mkdir -p build
+          gh release download "$LATEST_TAG" --dir build --pattern bids_local_raw.tar.gz || echo "初回"
+          python scripts/bids_local.py unpack
+      - name: ファイルを集める
+        run: |
+          ARGS=""
+          [ "${{ github.event.inputs.refetch }}" = "true" ] && ARGS="--refetch"
+          python scripts/bids_local.py fetch --minutes 30 $ARGS
+          python scripts/bids_local.py pack
+      - name: 表にして名寄せする
+        run: |
+          python scripts/bids_local.py parse
+          python scripts/bids_local.py publish
+      - name: Releases に置く
+        run: |
+          gh release view "$LATEST_TAG" >/dev/null 2>&1 || gh release create "$LATEST_TAG" --prerelease --title "作業用（自治体の入札結果の試運転）" --notes "ブランチでの試運転用。main のデータは data-latest"
+          gh release upload "$LATEST_TAG" --clobber build/bids_local_raw.tar.gz build/bids_local.parquet
+      - name: 企業マスタ（合併の線のため）
+        run: gh release download data-latest --dir build --pattern 'company.parquet' --clobber || echo "企業マスタなし"
+      - name: 画面用ファイルをコミット（線はいちばん新しいデータで作り直す）
+        run: scripts/commit_data.sh "自治体の入札結果・つながり 更新" public/data/tender_local.parquet public/data/bidder_local.parquet public/data/jv_member_local.parquet public/data/bids_local_stats.json
