@@ -58,6 +58,27 @@ def edinet(doc):
             t = re.sub(r"<[^>]+>", " ", H.unescape(H.unescape(m.group(1)))) if m else ""
             print("\n####", n, "\n", re.sub(r"\s+", " ", t)[:3000])
 
+def raw(u, n=6000):
+    f, b, ct = get(u)
+    s = dec(b)
+    print("=" * 30, "RAW", f, ct, len(b))
+    print(s[:n])
+
+def post(u, data, n=12000):
+    body = urllib.parse.urlencode(data).encode()
+    req = urllib.request.Request(u, data=body, headers={"User-Agent": UA, "Content-Type": "application/x-www-form-urlencoded"})
+    with urllib.request.urlopen(req, timeout=90) as r:
+        s = dec(r.read())
+    print("=" * 30, "POST", u, data, len(s))
+    s = re.sub(r"<script.*?</script>|<style.*?</style>", "", s, flags=re.S)
+    print(s[:n])
+
+def options(u, n=4000):
+    f, b, ct = get(u)
+    s = dec(b)
+    for m in re.finditer(r"<select\b[^>]*name=[\"']?(\w+)[^>]*>(.*?)</select>", s, re.S | re.I):
+        print("SELECT", m.group(1), re.findall(r"<option[^>]*value=[\"']?([^\"'>]*)[^>]*>([^<]*)", m.group(2))[:80])
+
 if __name__ == "__main__":
     for line in open(sys.argv[1], encoding="utf-8"):
         line = line.strip()
@@ -65,6 +86,9 @@ if __name__ == "__main__":
         p = line.split("\t")
         try:
             if p[0] == "edinet": edinet(p[1])
+            elif p[0] == "raw": raw(p[1], int(p[2]) if len(p) > 2 else 6000)
+            elif p[0] == "options": options(p[1])
+            elif p[0] == "post": post(p[1], json.loads(p[2]), int(p[3]) if len(p) > 3 else 12000)
             else: crawl(p[1], p[2], int(p[3]) if len(p) > 3 else 2, int(p[4]) if len(p) > 4 else 40, len(p) > 5)
         except Exception as e:
             print("ERROR", line, e)
