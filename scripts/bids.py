@@ -60,8 +60,12 @@ def decode(b: bytes) -> str:
 
 
 def links(html: str, base: str):
-    for m in re.finditer(r"<a\b[^>]*?href\s*=\s*[\"']([^\"'#]+)[\"'][^>]*>(.*?)</a>", html, re.S | re.I):
-        yield urllib.parse.urljoin(base, m.group(1).strip()), re.sub(r"<[^>]+>|\s+", " ", m.group(2)).strip()
+    """<a href> と、その後ろの文字（</a> を閉じない古いページもあるので、次の <a> か </a> まで）。"""
+    for m in re.finditer(r"<a\b[^>]*?href\s*=\s*(?:\"([^\"#]*)[^\"]*\"|'([^'#]*)[^']*'|([^\s>#]+))[^>]*>", html, re.I):
+        rest = html[m.end():m.end() + 400]
+        text = re.split(r"</a\s*>|<a\b", rest, maxsplit=1, flags=re.I)[0]
+        url = urllib.parse.urljoin(base, (m.group(1) or m.group(2) or m.group(3) or "").strip())
+        yield urllib.parse.quote(url, safe=":/?&=%#~+,;@!$'()*"), re.sub(r"<[^>]+>|\s+", " ", text).strip()
 
 
 def get(url: str) -> tuple[str, bytes]:
@@ -178,8 +182,10 @@ def norm(s) -> str:
     return re.sub(r"[\s　]+", "", unicodedata.normalize("NFKC", str(s or ""))).strip("=\"")
 
 
+HEADERS_SEEN: list | None = None  # parse で各局の見出しを1つずつログに出す（様式が変わったときに気づくため）
 COLS = {  # 見出し → 列名（NFKC・空白なしで前方一致）
-    "部局名": "office", "工事名": "title", "入札日": "bid_date", "開札日": "bid_date", "契約日": "contract_date",
+    "部局名": "office", "発注機関": "office", "発注事務所": "office", "工事名": "title", "入札日": "bid_date", "開札": "bid_date", "入札執行日": "bid_date",
+    "契約日": "contract_date", "契約締結日": "contract_date", "契約年月日": "contract_date",
     "工種区分": "work_type", "工種": "work_type", "入札方式": "method", "契約方式": "method", "総合評価": "sogo",
     "入札業者名": "bidder", "業者名": "bidder", "本店住所": "address", "法人番号": "corp_no_raw",
     "予定価格": "yotei", "調査基準価格": "kijun", "基礎点": "tech_score", "技術点": "tech_score",
@@ -243,6 +249,8 @@ def parse_sheet(rows: list[list]) -> list[dict]:
                 break
     if "bidder" not in col or "title" not in col:
         return []
+    if HEADERS_SEEN is not None:
+        HEADERS_SEEN.append(([norm(c) for c in rows[head] if norm(c)], sorted(col)))
     out, last = [], {}
     for r in rows[head + 1:]:
         cell = lambda name: r[col[name]] if name in col and col[name] < len(r) else None  # noqa: E731
@@ -283,13 +291,15 @@ def cmd_parse() -> None:
 
     state = json.loads(STATE.read_text(encoding="utf-8"))
     names = {b["id"]: b["name"] for b in load_sources()}
-    recs, nfiles, nzero = [], 0, []
+    recs, nfiles, nzero, logged = [], 0, [], set()
     for url, f in sorted(state["files"].items()):
         p = RAW / f"{f['sha']}.{f['ext']}"
         if not p.exists():
             continue
         nfiles += 1
         got = 0
+        global HEADERS_SEEN
+        HEADERS_SEEN = [] if f["bureau"] not in logged else None
         try:
             for sheet, rows in rows_of(p):
                 for r in parse_sheet(rows):
@@ -300,6 +310,12 @@ def cmd_parse() -> None:
             log(f"読めない {url}: {e}")
         if not got:
             nzero.append(url)
+        if HEADERS_SEEN:
+            logged.add(f["bureau"])
+            log(f"[{f['bureau']}] 見出し {HEADERS_SEEN[0][0]} → 読めた列 {HEADERS_SEEN[0][1]}")
+        nodate = sum(1 for r in recs[-got:] if not (r["bid_date"] or r["contract_date"])) if got else 0
+        if nodate:
+            log(f"  日付が読めない行 {nodate}/{got}: {url}")
     # 工事ごとに落札者の印がない様式（古い近畿など）は、総合評価なら評価値…は列が不定なので、最も低い有効な入札額の社を落札とみなす
     by = {}
     for r in recs:
