@@ -16,7 +16,8 @@
 "name": "大成建設",
 "url": "https://www.taisei.co.jp/about_us/wn/",
 "enabled": true,
-"note": null
+"note": null,
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/179755"
 },
 "1010401013565": {
 "name": "清水建設",
@@ -330,7 +331,7 @@
 "prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/182451"
 },
 "7010401022916": {
-"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/156183"
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/78149"
 },
 "2021001021865": {
 "prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/109169"
@@ -601,5 +602,83 @@
 },
 "9240001010379": {
 "prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/176672"
+},
+"6180001146034": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/175265"
+},
+"2390001017960": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/51499"
+},
+"9010001096367": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/160655"
+},
+"3170001001614": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/76099"
+},
+"6120101046164": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/2633"
+},
+"5011101008364": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/5815"
+},
+"7010401137846": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/194121"
+},
+"8120001086639": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/172146"
+},
+"7320002015305": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/195222"
+},
+"1010001033237": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/166147"
+},
+"4250001005432": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/114008"
+},
+"6010001178556": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/136146"
+},
+"6240001025859": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/144803"
+},
+"8010001058665": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/139230"
+},
+"5010001099183": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/139661"
+},
+"3090001009995": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/137984"
+},
+"2120001104488": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/137272"
+},
+"3120001000100": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/159579"
+},
+"8120001025720": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/153043"
+},
+"9180301014276": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/173179"
+},
+"6010001011147": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/165540"
+},
+"4013301028184": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/170001"
+},
+"8120001127681": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/26458"
+},
+"7011001017109": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/17014"
+},
+"1120001110280": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/177871"
+},
+"1010001025515": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/156331"
 }
 }
