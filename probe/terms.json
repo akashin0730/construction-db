@@ -1,0 +1,24 @@
+{"terms":{
+ "福岡県":"https://www.pref.fukuoka.lg.jp/contents/nyusatsukouhyou.html",
+ "千葉県":"https://www.pref.chiba.lg.jp/kenfudou/kensetsukouji/rakusatsuitiran/r5rakusatsukekka.html",
+ "和歌山県":"https://www.pref.wakayama.lg.jp/prefg/081100/bid/31kekka/d00219938.html",
+ "豊田市":"https://www.city.toyota.aichi.jp/shisei/keiyaku/nyusatsu/nyusatsujoho/1073864/1058640.html",
+ "山形市":"https://www.city.yamagata-yamagata.lg.jp/opendata/category/1007066/1002550.html",
+ "青森市":"https://www.city.aomori.aomori.jp/shisei/jouhokoukai/opendata/1006195/1006215.html",
+ "沖縄市":"https://www.city.okinawa.okinawa.jp/k010-004/shiseijouhou/dashboard/nyusatu_kozi.html",
+ "名古屋市":"https://www.city.nagoya.jp/jigyou/nyusatsu/1014157/1044931.html",
+ "千葉市":"https://www.city.chiba.jp/portal/business/index19/nyusatsujoho/kekka/koji/0811.html",
+ "さいたま市":"https://www.city.saitama.lg.jp/005/001/017/007/001/p127997.html"},
+ "dump":{
+ "福岡県県土整備":"https://www.pref.fukuoka.lg.jp/uploaded/life/779848_62568517_misc.xlsx",
+ "青森市工事":"https://www.city.aomori.aomori.jp/_res/projects/default_project/_page_/001/006/215/7-3-2-keiyakujisseki-kouji.csv",
+ "千葉県R7":"https://www.pref.chiba.lg.jp/kenfudou/kensetsukouji/rakusatsuitiran/documents/r7kouji.xlsx"},
+ "list":{
+ "和歌山県年度一覧":"https://www.pref.wakayama.lg.jp/prefg/081100/bid/index.html",
+ "豊田市入札情報":"https://www.city.toyota.aichi.jp/shisei/keiyaku/nyusatsu/nyusatsujoho/index.html",
+ "名古屋市":"https://www.city.nagoya.jp/jigyou/nyusatsu/1014157/1044931.html",
+ "千葉市":"https://www.city.chiba.jp/portal/business/index19/nyusatsujoho/kekka/koji/0811.html",
+ "さいたま市":"https://www.city.saitama.lg.jp/005/001/017/007/001/p127997.html",
+ "福岡県一覧":"https://www.pref.fukuoka.lg.jp/contents/nyusatsukouhyou.html",
+ "栃木bodik":"https://data.bodik.jp/api/3/action/package_show?id=090000_nyuusatsu"}
+}

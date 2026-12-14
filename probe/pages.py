@@ -37,8 +37,9 @@ def dump(u):
                 if i>=6: break
                 print("     ",r[:16])
     except Exception as e: print("    parse NG",e)
-START=json.load(open("probe/starts.json"))
-for name,starts in START.items():
+def main():
+  START=json.load(open("probe/starts.json"))
+  for name,starts in START.items():
     print(f"\n######## {name}")
     files={}; pages=[]; seen=set(); q=[(s,0) for s in starts]
     while q and len(seen)<12:
