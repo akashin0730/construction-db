@@ -203,7 +203,7 @@ def holdings_from_html(s: str) -> list[dict]:
         prev = None
         for r in body:
             name = re.sub(r"\s+", " ", r[0]).strip() if r else ""
-            if not name or "銘柄" in name:
+            if not name or "銘柄" in name or re.match(r"^(非上場株式|合計|計$|小計|その他|[-―－‐]+$)", name):
                 continue
             if prev and prev["name"] == name:   # 同じ銘柄の2行目 = 貸借対照表計上額
                 if prev.get("amount") is None:
