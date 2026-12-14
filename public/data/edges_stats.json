@@ -1,17 +1,17 @@
 {
- "updated": "2026-12-14T11:10:35+09:00",
- "edges": 50045,
+ "updated": "2026-12-14T11:21:08+09:00",
+ "edges": 54136,
  "by_rel": {
-  "bid_against": 35012,
-  "jv_with": 18,
+  "bid_against": 38375,
+  "jv_with": 20,
   "merged_into": 9627,
   "officer_of": 2170,
   "parent_of": 1110,
-  "won_from": 2108
+  "won_from": 2834
  },
  "by_confidence": {
-  "A": 10686,
-  "B": 39341,
-  "C": 18
+  "A": 10681,
+  "B": 43435,
+  "C": 20
  }
 }
