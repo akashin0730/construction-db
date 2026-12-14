@@ -2098,7 +2098,11 @@ async function renderGraph(focus, token = graphToken) {
   const small = (graphEl.clientWidth || innerWidth) < 600  // スマホは点を減らして文字を読める大きさに
   const base = graphTrail.length <= 1 && graphLens ? graphLens : defaultKinds(focus[0][0])
   const kinds = graphExtra.has('*') ? null : new Set([...base, ...graphExtra])
-  const G = await buildGraph(gctx, focus, { small, max: small ? 34 : 64, kinds }).catch((e) => { console.warn(e); return null })
+  let G = await buildGraph(gctx, focus, { small, max: small ? 34 : 64, kinds }).catch((e) => { console.warn(e); return null })
+  // 質問に合う線だけだと点が少なすぎるとき（処分が1件だけなど）は、その点の種類のふだんの線も足す
+  if (G && kinds && graphLens && graphTrail.length <= 1 && !graphExtra.size && G.nodes.length < 5) {
+    G = await buildGraph(gctx, focus, { small, max: small ? 34 : 64, kinds: new Set([...kinds, ...defaultKinds(focus[0][0])]) }).catch(() => G)
+  }
   if (token !== graphToken) return
   if (!G || (G.nodes.length < 3 && !G.more?.size)) { graphEl.hidden = true; graphEl.innerHTML = ''; return }
   // 見せていない線の種類（数の多い順）。押すとその線を足して描き直す
@@ -2106,7 +2110,8 @@ async function renderGraph(focus, token = graphToken) {
   for (const n of G.nodes) graphLabels.set(n.id, n.label)
   const all = graphInsights(gctx, G)
   // 示唆も、見せている線の種類に合うものだけ（印のない示唆はいつも出す）
-  const insights = all.insights.filter((x) => !x.k || !G.kinds || G.kinds.has(x.k)).slice(0, 7), next = all.next
+  const lensFirst = graphTrail.length <= 1 && graphLens ? (x) => (x.k && graphLens.has(x.k) ? 0 : 1) : () => 0
+  const insights = all.insights.filter((x) => !x.k || !G.kinds || G.kinds.has(x.k)).map((x, i) => [x, i]).sort((a, b) => lensFirst(a[0]) - lensFirst(b[0]) || a[1] - b[1]).map(([x]) => x).slice(0, 7), next = all.next
   const names = G.focus.map((f) => G.nodes.find((n) => n.id === f).label)
   const hidden = graphEl._hidden || new Set()
   graphEl.hidden = false
