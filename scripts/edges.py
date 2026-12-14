@@ -154,9 +154,11 @@ def projects(con) -> list[dict]:
     if not (pj.exists() and pp.exists()):
         return []
     out = []
-    for corp, pid, role, name, stage, d, conf, src, url, kind in con.execute(
-            f"SELECT corp_no, project_id, role, project_name, stage, date, confidence, source_name, source_url, kind FROM '{pp}'").fetchall():
-        out.append({"a": corp, "a_type": "company", "rel": ROLE_REL.get(role, role), "b": pid, "b_type": "project", "b_name": name,
+    cols = {r[0] for r in con.execute(f"DESCRIBE SELECT * FROM '{pp}'").fetchall()}
+    pn = "party_name" if "party_name" in cols else "NULL"  # 古い形のファイル（会社の名前の列がない）でも動くように
+    for corp, pname, pid, role, name, stage, d, conf, src, url, kind in con.execute(
+            f"SELECT corp_no, {pn}, project_id, role, project_name, stage, date, confidence, source_name, source_url, kind FROM '{pp}'").fetchall():
+        out.append({"a": corp, "a_type": "company", "rel": ROLE_REL.get(role, role), "b": pid, "b_type": "project", "a_name": pname, "b_name": name,
                     "valid_from": d, "valid_to": d, "n": 1, "confidence": conf, "source": src, "source_url": url, "evidence": f"{kind}・{stage}"})
     for a, b, n, d0, d1, confs, ev in con.execute(f"""
             WITH c AS (SELECT DISTINCT project_id, corp_no, confidence, date, project_name FROM '{pp}' WHERE role = '施工'),

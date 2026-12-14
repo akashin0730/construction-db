@@ -168,3 +168,31 @@ export function tileMap(counts, { title = '', note = '', selected = null, fmt = 
     <div class="tilemap">${Object.keys(TILES).map(cell).join('')}</div>
     <div class="seq-legend"><span>${relative ? '低 ' + esc(fmt(min)) : '少'}</span>${SEQ.slice(1).map((c) => `<i style="background:${c}"></i>`).join('')}<span>${relative ? '高 ' + esc(fmt(max)) : `多（最大 ${esc(fmt(max))}）`}</span></div></figure>`
 }
+
+// ---------- 点の地図（物件など） ----------
+// 国土地理院の淡色地図タイルの上に点を打つ（ライブラリなし。すべての点が入る縮尺で1枚に描く）。
+// points: [{ lat, lon, tip, color?, key? }]。点を押すと onPick(key) を呼べるように data-key を付ける
+export function pointMap(points, { title = '', note = '', height = 380, maxZoom = 15 } = {}) {
+  ensureTip()
+  const ps = points.filter((p) => p.lat != null && p.lon != null && isFinite(p.lat) && isFinite(p.lon))
+  if (!ps.length) return ''
+  const W = 760, H = height
+  const X = (lon, z) => ((lon + 180) / 360) * 256 * 2 ** z
+  const Y = (lat, z) => { const s = Math.sin(lat * Math.PI / 180); return (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * 256 * 2 ** z }
+  const lons = ps.map((p) => p.lon), lats = ps.map((p) => p.lat)
+  const [w0, e0, s0, n0] = [Math.min(...lons), Math.max(...lons), Math.min(...lats), Math.max(...lats)]
+  let z = maxZoom
+  while (z > 4 && (X(e0, z) - X(w0, z) > W - 60 || Y(s0, z) - Y(n0, z) > H - 60)) z--
+  const cx = (X(w0, z) + X(e0, z)) / 2, cy = (Y(s0, z) + Y(n0, z)) / 2
+  const ox = cx - W / 2, oy = cy - H / 2
+  const tiles = []
+  for (let tx = Math.floor(ox / 256); tx <= Math.floor((ox + W) / 256); tx++)
+    for (let ty = Math.floor(oy / 256); ty <= Math.floor((oy + H) / 256); ty++)
+      if (ty >= 0 && ty < 2 ** z) tiles.push(`<image href="https://cyberjapandata.gsi.go.jp/xyz/pale/${z}/${((tx % 2 ** z) + 2 ** z) % 2 ** z}/${ty}.png" x="${tx * 256 - ox}" y="${ty * 256 - oy}" width="256" height="256"/>`)
+  // 同じ場所の点はずらさず重ねる（数を tip に出す）
+  const dots = ps.map((p) => `<circle cx="${(X(p.lon, z) - ox).toFixed(1)}" cy="${(Y(p.lat, z) - oy).toFixed(1)}" r="${p.r || 6}" fill="${p.color || SERIES[0]}" fill-opacity=".85" stroke="#fff" stroke-width="1.5"
+      ${p.key != null ? `data-key="${esc(p.key)}" tabindex="0" role="button"` : ''} data-tip="${esc(p.tip || '')}"/>`).join('')
+  return `<figure class="viz pmap">${title ? `<figcaption>${esc(title)}${note ? ` <span class="meta">${esc(note)}</span>` : ''}</figcaption>` : ''}
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title || '地図')}" style="width:100%;height:auto;background:#eef2f5;border-radius:8px">${tiles.join('')}${dots}</svg>
+    <p class="meta"><a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>（淡色地図）。位置は住所（丁目まで）か市区町村の代表点で、建物の正確な場所ではありません。</p></figure>`
+}

@@ -273,7 +273,9 @@ TITLE_WORDS = re.compile(r"代表|取締|理事|社長|会長|院長|病院長|�
 def org_names(cell: str) -> list[str]:
     """建築主の欄から会社・法人・役所の名前だけ取り出す（代表者の氏名や個人の建築主は捨てる）。
     折り返しで語の途中が切れても、会社名の部分は1語に残るように行を空白でつなぐ。支店名は Matcher.clean で落とす。"""
-    toks = nfkc(cell.replace("\n", " ")).split()
+    # 折り返しで法人格の語が切れている（「株式会⏎社」）ときはつなぐ
+    cell = re.sub("|".join("[\\s]*".join(w) for w in ENTITY.split("|")), lambda m: re.sub(r"\s+", "", m[0]), nfkc(cell))
+    toks = cell.replace("\n", " ").split()
     out, i = [], 0
     while i < len(toks):
         t = toks[i]
@@ -620,6 +622,7 @@ def parse_headline(title: str, media: str, M: Matcher, P: Places) -> dict | None
         for n in re.split(r"[、・]|と(?=[^\s]{2,})", re.sub(r"ら$", "", owner_seg)):
             if n:
                 parties.append(("施主", n))
+    parties = list(dict.fromkeys((r, TAIL_CUT.sub("", n).strip(" ・") or n) for r, n in parties))
     if not parties and stage not in ("竣工", "着工", "受注", "落札"):
         return None
     # 物件名: 段階・役割の言葉を除いて、施設の言葉を含む区切り
@@ -702,7 +705,18 @@ def cmd_publish(a) -> None:
     M = Matcher(Path(a.master) if a.master else None)
     P = Places()
     notices = read_notices()
-    heads = read_headlines(M, P)
+    heads = []
+    # 同じ物件の同じ日の見出し（2紙とリリースに同じ話が出る）は1件にまとめ、施主・設計・施工は足し合わせる
+    seen = {}
+    for h in read_headlines(M, P):
+        k = (re.sub(r"[\s・、()（）「」『』]", "", nfkc(h["name"])), h["stage"], h.get("date"))
+        if k in seen:
+            o = seen[k]
+            o["parties"] += [x for x in h["parties"] if x not in o["parties"]]
+            o["pref"], o["city"] = o.get("pref") or h.get("pref"), o.get("city") or h.get("city")
+            continue
+        seen[k] = h
+        heads.append(h)
     log(f"届出 {len(notices):,} 件、見出し {len(heads):,} 件")
     projects, parties = [], []
     for r in notices + heads:
@@ -774,12 +788,13 @@ def cmd_publish(a) -> None:
     write("project_construction.parquet", projects, P_COLS, "date DESC NULLS LAST, project_id")
     # 会社カードの「物件」タブ用: 法人番号のある行だけ、物件の主な列を一緒に持つ
     pj = {r["project_id"]: r for r in projects}
-    party_rows = [x | {k: pj[x["project_id"]].get(k) for k in ("name", "stage", "date", "pref", "city", "use", "area", "floors", "owner", "contractor", "source_name", "source_url", "kind")}
-                  | {"project_name": pj[x["project_id"]]["name"]} for x in parties if x["corp_no"]]
+    party_rows = [{k: pj[x["project_id"]].get(k) for k in ("stage", "date", "pref", "city", "use", "area", "floors", "owner", "designer", "contractor", "lat", "lon", "source_name", "source_url", "kind")}
+                  | {"project_name": pj[x["project_id"]]["name"], "party_name": x["name"]} | {k: x[k] for k in ("project_id", "role", "corp_no", "confidence")}
+                  for x in parties if x["corp_no"]]
     write("project_party_construction.parquet", party_rows,
-          {"corp_no": "VARCHAR", "project_id": "VARCHAR", "role": "VARCHAR", "project_name": "VARCHAR", "kind": "VARCHAR", "stage": "VARCHAR", "date": "DATE",
-           "pref": "VARCHAR", "city": "VARCHAR", "use": "VARCHAR", "area": "DOUBLE", "floors": "DOUBLE", "owner": "VARCHAR", "contractor": "VARCHAR",
-           "confidence": "VARCHAR", "source_name": "VARCHAR", "source_url": "VARCHAR"}, "corp_no, date DESC NULLS LAST")
+          {"corp_no": "VARCHAR", "project_id": "VARCHAR", "role": "VARCHAR", "party_name": "VARCHAR", "project_name": "VARCHAR", "kind": "VARCHAR", "stage": "VARCHAR", "date": "DATE",
+           "pref": "VARCHAR", "city": "VARCHAR", "use": "VARCHAR", "area": "DOUBLE", "floors": "DOUBLE", "owner": "VARCHAR", "designer": "VARCHAR", "contractor": "VARCHAR",
+           "lat": "DOUBLE", "lon": "DOUBLE", "confidence": "VARCHAR", "source_name": "VARCHAR", "source_url": "VARCHAR"}, "corp_no, date DESC NULLS LAST")
     cnt = lambda f: dict(sorted(((k, sum(1 for r in projects if f(r) == k)) for k in {f(r) for r in projects}), key=lambda kv: -kv[1]))  # noqa: E731
     stats = {"updated": now_jst().isoformat(), "projects": len(projects), "by_source": cnt(lambda r: r["source"]), "by_stage": cnt(lambda r: r["stage"]),
              "with_location": sum(1 for r in projects if r.get("lat")), "parties": len(parties),
