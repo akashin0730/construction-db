@@ -184,11 +184,12 @@ def norm(s) -> str:
 
 HEADERS_SEEN: list | None = None  # parse で各局の見出しを1つずつログに出す（様式が変わったときに気づくため）
 COLS = {  # 見出し → 列名（NFKC・空白なしで前方一致）
-    "部局名": "office", "発注機関": "office", "発注事務所": "office", "工事名": "title", "入札日": "bid_date", "開札": "bid_date", "入札執行日": "bid_date",
+    "部局名": "office", "発注機関": "office", "発注事務所": "office", "工事名": "title", "入札日": "bid_date", "入札年月日": "bid_date", "開札": "bid_date", "入札執行日": "bid_date",
+    "施工場所": "place", "工事場所": "place",
     "契約日": "contract_date", "契約締結日": "contract_date", "契約年月日": "contract_date",
-    "工種区分": "work_type", "工種": "work_type", "入札方式": "method", "契約方式": "method", "総合評価": "sogo",
-    "入札業者名": "bidder", "業者名": "bidder", "本店住所": "address", "法人番号": "corp_no_raw",
-    "予定価格": "yotei", "調査基準価格": "kijun", "基礎点": "tech_score", "技術点": "tech_score",
+    "工種区分": "work_type", "工種": "work_type", "入札方式": "method", "入札形式": "method", "契約方式": "method", "総合評価": "sogo",
+    "入札業者名": "bidder", "業者名": "bidder", "本店住所": "address", "住所": "address", "法人番号": "corp_no_raw",
+    "予定価格": "yotei", "調査基準価格": "kijun", "基礎点": "tech_score", "基準点": "tech_score", "技術点": "tech_score",
     "入札結果": "amount", "見積金額": "estimate", "備考": "note",
 }
 ERA = {"R": 2018, "令和": 2018, "H": 1988, "平成": 1988}
@@ -257,7 +258,7 @@ def parse_sheet(rows: list[list]) -> list[dict]:
         bidder = norm(cell("bidder"))
         if not bidder or bidder in ("金額", "評価値") or re.fullmatch(r"[\d.]+|第?\d回目?", bidder):
             continue
-        rec = {k: cell(k) for k in ("office", "title", "bid_date", "contract_date", "work_type", "method", "sogo", "yotei", "kijun")}
+        rec = {k: cell(k) for k in ("office", "title", "place", "bid_date", "contract_date", "work_type", "method", "sogo", "yotei", "kijun")}
         if not norm(rec["title"]):  # 2社目以降で工事の欄が空の様式（結合セル）
             rec = {k: rec[k] if norm(rec[k]) else last.get(k) for k in rec}
         last = rec
@@ -272,7 +273,7 @@ def parse_sheet(rows: list[list]) -> list[dict]:
             amounts = [a for a in amounts if a and a > 1000]
         result_words = " ".join(norm(x) for x in r[col["amount"]:col.get("note", len(r))] if isinstance(x, str) and not to_num(x)) if "amount" in col else ""
         out.append({
-            "office": norm(rec["office"]), "title": norm(rec["title"]),
+            "office": norm(rec["office"]), "title": norm(rec["title"]), "place": norm(rec["place"]) or None,
             "bid_date": to_date(rec["bid_date"]), "contract_date": to_date(rec["contract_date"]),
             "work_type": norm(rec["work_type"]), "method": norm(rec["method"]), "sogo": norm(rec["sogo"]),
             "yotei": to_num(rec["yotei"]), "kijun": to_num(rec["kijun"]),
@@ -336,7 +337,7 @@ def cmd_parse() -> None:
         newest[k] = max(newest.get(k, ""), r["fetched_on"] + r["source_url"])
     recs = [r for r in recs if r["fetched_on"] + r["source_url"] == newest[r["tender_id"]]]
     con = duckdb.connect()
-    cols = ["tender_id", "bureau", "bureau_name", "office", "title", "bid_date", "contract_date", "work_type", "method", "sogo",
+    cols = ["tender_id", "bureau", "bureau_name", "office", "title", "place", "bid_date", "contract_date", "work_type", "method", "sogo",
             "yotei", "kijun", "bidder", "address", "corp_no_raw", "tech_score", "amount", "result", "note", "won", "won_inferred",
             "source_url", "sheet", "fetched_on"]
     con.execute("CREATE TABLE t (" + ", ".join(f"{c} {'DOUBLE' if c in ('yotei', 'kijun', 'tech_score', 'amount') else 'BOOLEAN' if c in ('won', 'won_inferred') else 'VARCHAR'}" for c in cols) + ")")
@@ -432,10 +433,11 @@ def cmd_publish() -> None:
     tenders = {}
     for row in rows:
         r = dict(zip(cols, row))
-        t = tenders.setdefault(r["tender_id"], {k: r[k] for k in ("tender_id", "bureau", "bureau_name", "office", "title", "bid_date", "contract_date",
+        t = tenders.setdefault(r["tender_id"], {k: r[k] for k in ("tender_id", "bureau", "bureau_name", "office", "title", "place", "bid_date", "contract_date",
                                                                     "work_type", "method", "sogo", "yotei", "kijun", "source_url")} | {"n_bidders": 0})
         t["n_bidders"] += 1
-        t["pref"] = office_pref(r["office"], all_prefs)
+        # 都道府県: 施工場所（ある局だけ）→ 事務所名の県名 の順
+        t["pref"] = next((x for x in all_prefs if (r.get("place") or "").startswith(x)), None) or office_pref(r["office"], all_prefs)
     # 事務所名に県名がない（淀川河川事務所など）ときは、その事務所の工事に入札した会社の所在地の多数（6割以上）で推定する
     pref_of = dict(con.sql(f"SELECT corp_no, pref_name FROM '{comp}'").fetchall())
     office_of = {r[cols.index("tender_id")]: (r[cols.index("bureau")], r[cols.index("office")]) for r in rows}
@@ -469,7 +471,7 @@ def cmd_publish() -> None:
 
     V, D, B = "VARCHAR", "DOUBLE", "BOOLEAN"
     write("tender_construction.parquet", sorted(tenders.values(), key=lambda t: t["tender_id"]),
-          {"tender_id": V, "bureau": V, "bureau_name": V, "office": V, "pref": V, "title": V, "bid_date": "DATE", "contract_date": "DATE",
+          {"tender_id": V, "bureau": V, "bureau_name": V, "office": V, "pref": V, "title": V, "place": V, "bid_date": "DATE", "contract_date": "DATE",
            "work_type": V, "method": V, "sogo": V, "yotei": D, "kijun": D, "pref_guess": B, "n_bidders": "INTEGER", "winner": V, "winner_corp_no": V,
            "contract_amount": D, "source_url": V})
     write("bidder_construction.parquet", bidders,
