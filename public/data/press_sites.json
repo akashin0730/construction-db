@@ -9,7 +9,8 @@
 "name": "大林組",
 "url": "https://www.obayashi.co.jp/news/",
 "enabled": true,
-"note": null
+"note": null,
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/118168"
 },
 "4011101011880": {
 "name": "大成建設",
@@ -213,7 +214,8 @@
 "name": "三機工業",
 "url": "https://www.sanki.co.jp/news/",
 "enabled": true,
-"note": null
+"note": null,
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/162383"
 },
 "6120001045084": {
 "name": "ダイダン",
@@ -557,5 +559,47 @@
 },
 "7370001006176": {
 "prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/191906"
+},
+"4080402007854": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/160136"
+},
+"5070001036420": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/181336"
+},
+"3360001035147": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/193508"
+},
+"3120001224137": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/134674"
+},
+"2070001035516": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/40459"
+},
+"7290001006977": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/30334"
+},
+"7080101019933": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/91114"
+},
+"1010401006180": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/75876"
+},
+"5010401048987": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/8127"
+},
+"9010001112132": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/62520"
+},
+"8100001003967": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/158857"
+},
+"7150001023887": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/193474"
+},
+"1010001067912": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/118641"
+},
+"9240001010379": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/176672"
 }
 }
