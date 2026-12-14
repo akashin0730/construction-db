@@ -1,3 +1,2 @@
-raw	https://www.mlit.go.jp/nega-inf/cgi-bin/search.cgi?jigyoubunya=shimeiteishi&EID=search&page=1	40000
-crawl	https://www.kkr.mlit.go.jp/n_info/index.html	結果	1	8
-crawl	https://www.ogb.go.jp/kaiken/koji	結果|入札|契約	1	12
+crawl	https://www.ogb.go.jp/kaiken/koji	.	0	1	all
+crawl	https://www.kkr.mlit.go.jp/n_info/kekka/nyusatukekka/index.html	xls|令和|R\d	1	6
