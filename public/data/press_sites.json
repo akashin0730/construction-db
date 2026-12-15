@@ -289,7 +289,8 @@
 "name": "千代田化工建設",
 "url": "https://www.chiyodacorp.com/jp/media/",
 "enabled": true,
-"note": null
+"note": null,
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/175920"
 },
 "9010001024113": {
 "name": "東洋エンジニアリング",
@@ -725,5 +726,62 @@
 },
 "9010701005073": {
 "prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/121956"
+},
+"5230001019581": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/21008"
+},
+"6011001046166": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/19546"
+},
+"3040001125236": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/196096"
+},
+"5013201004656": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/27890"
+},
+"2010001017016": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/80925"
+},
+"2120003017151": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/64712"
+},
+"9010001133681": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/17559"
+},
+"3040001029379": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/119340"
+},
+"3010801008436": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/115843"
+},
+"5190001015791": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/195724"
+},
+"8012401042042": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/185735"
+},
+"3240001062673": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/166479"
+},
+"9220001011932": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/168535"
+},
+"2090001013354": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/178147"
+},
+"5040001135720": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/163969"
+},
+"9120001280711": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/181107"
+},
+"6180001018506": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/166057"
+},
+"5430001012608": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/195754"
+},
+"5030001125697": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/185168"
 }
 }
