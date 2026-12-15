@@ -40,25 +40,50 @@ function panel(title, sub, body, more = '') {
   return `<section class="bpanel"><header><h3>${title}</h3>${sub ? `<span>${sub}</span>` : ''}</header>${body}${more}</section>`
 }
 
-export function renderBrief(el, b, ask) {
-  if (!el || !b) return
+// 業界タブから「もっと見る」で開く質問（業界の決算比較）
+const COMPARE_Q = { super: 'スーパーゼネコンの比較', general: '準大手ゼネコンの比較', house: 'ハウスメーカーの比較', plant: 'プラント・エンジニアリングの比較', subcon: 'サブコンの比較', other: '道路舗装会社の比較' }
+
+// root: brief.json 全体。上に業界タブ（全体・スーパーゼネコン…）を出し、押すとその業界の版に描き直す
+export function renderBrief(el, root, ask) {
+  if (!el || !root) return
+  const tabs = [{ id: 'all', short: '全体' }, ...(root.segments || [])]
+  el.innerHTML = `<nav class="btabs" role="tablist" aria-label="業界で絞る">${tabs.map((t, i) => `<button type="button" role="tab" data-seg="${esc(t.id)}" aria-selected="${i === 0}">${esc(t.short)}</button>`).join('')}</nav><div class="bbody"></div>`
+  el.hidden = false
+  const body = el.querySelector('.bbody')
+  const show = (id) => {
+    const seg = (root.segments || []).find((s) => s.id === id) || null
+    el.querySelectorAll('[data-seg]').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.seg === id)))
+    body.innerHTML = renderBody(seg ? { ...seg, asof: root.asof } : root, seg)
+    body.querySelectorAll('[data-q]').forEach((x) => x.addEventListener('click', () => ask(x.dataset.q)))
+  }
+  el.querySelectorAll('[data-seg]').forEach((t) => t.addEventListener('click', () => show(t.dataset.seg)))
+  show('all')
+}
+
+function renderBody(b, seg) {
   const p = b.pulse || {}
   const asof = p.news_latest_day || b.asof
-  const pulse = [
+  const pulse = (seg ? [
+    `<b>${p.members}</b>社`,
+    p.news_week ? `ニュース <b>${p.news_week.toLocaleString()}</b>本（7日）` : '',
+    p.press_week ? `各社の発表 <b>${p.press_week.toLocaleString()}</b>件（7日）` : '',
+  ] : [
     p.news_day ? `ニュース <b>${p.news_day.toLocaleString()}</b>本（${md(p.news_latest_day)}）` : '',
     p.press_week ? `各社の発表 <b>${p.press_week.toLocaleString()}</b>件（7日）` : '',
     p.projects_week ? `物件の動き <b>${p.projects_week.toLocaleString()}</b>件（7日）` : '',
-  ].filter(Boolean).join('<i></i>')
+  ]).filter(Boolean).join('<i></i>')
 
   const parts = []
-  parts.push(`<div class="bhead"><h2><span class="live" aria-hidden="true"></span>${esc(dayLabel(b.asof))}の建設業</h2><p class="bpulse">${pulse}</p></div>`)
+  parts.push(`<div class="bhead"><h2><span class="live" aria-hidden="true"></span>${esc(dayLabel(b.asof))}の${esc(seg ? seg.name.replace(/（.*$/, '') : '建設業')}</h2><p class="bpulse">${pulse}</p></div>`)
+  if (seg?.name.includes('（')) parts.push(`<p class="bsegnote">${esc(seg.name.replace(/^.*?（/, '').replace(/）$/, ''))}</p>`)
   if (b.cards?.length) parts.push(`<div class="bcards">${b.cards.map(card).join('')}</div>`)
+  if (seg && b.members?.length) parts.push(`<div class="bmembers"><span>顔ぶれ（この7日の記事・発表が多い順）</span>${b.members.map((m) => q(m.name, `${esc(m.name)}${m.week ? `<em>${m.week}</em>` : ''}`, 'mem')).join('')}</div>`)
 
   // 最新の見出しと各社の発表
   const cols = []
-  if (b.headlines?.length) cols.push(panel('最新ニュース', '業界紙・専門メディアの見出し', `<ul class="blist">${b.headlines.slice(0, 8).map((h) => headline(h, asof)).join('')}</ul>`,
-    `<p class="bmore">${q('建設業の最新ニュース', 'ニュースをもっと見る →')}</p>`))
-  if (b.press?.length) cols.push(panel('各社の発表', '各社サイト・PR TIMES', `<ul class="blist">${b.press.slice(0, 8).map((x) => pressItem(x, asof)).join('')}</ul>`))
+  if (b.headlines?.length) cols.push(panel('最新ニュース', seg ? '業界紙・専門メディアの見出し（直近14日）' : '業界紙・専門メディアの見出し', `<ul class="blist">${b.headlines.slice(0, 8).map((h) => headline(h, asof)).join('')}</ul>`,
+    seg ? '' : `<p class="bmore">${q('建設業の最新ニュース', 'ニュースをもっと見る →')}</p>`))
+  if (b.press?.length) cols.push(panel('各社の発表', seg ? '各社サイト・PR TIMES（直近45日）' : '各社サイト・PR TIMES', `<ul class="blist">${b.press.slice(0, 8).map((x) => pressItem(x, asof)).join('')}</ul>`))
   if (cols.length) parts.push(`<div class="bcols">${cols.join('')}</div>`)
 
   // 動き（話題の会社・伸びている言葉・決算）
@@ -79,27 +104,25 @@ export function renderBrief(el, b, ask) {
     const row = (x) => `<li>${q(x.name + 'の決算', esc(x.name), 'co')}<span class="amt">${esc(x.now_label)}</span><span class="${x.yoy >= 0 ? 'up' : 'down'}">${x.yoy == null ? '' : (x.yoy >= 0 ? '+' : '') + Math.round(x.yoy * 100) + '%'}</span></li>`
     trio.push(panel(`決算 ${esc(e.label)}`, `営業利益（前年同期比）・${e.companies}社中 増益${e.up_count}社`, `<p class="bnote">増益の額が大きい順</p><ol class="bearn">${e.up.slice(0, 4).map(row).join('')}</ol>
       ${e.down?.length ? `<p class="bnote">減益の率が大きい順</p><ol class="bearn">${e.down.slice(0, 3).map(row).join('')}</ol>` : ''}`,
-    `<p class="bmore">${q('準大手ゼネコンの決算', '業界ごとに比べる →')}</p>`))
+    `<p class="bmore">${seg ? q(COMPARE_Q[seg.id] || seg.short + 'の比較', 'この業界の決算を比べる →') : q('準大手ゼネコンの決算', '業界ごとに比べる →')}</p>`))
   }
   if (trio.length) parts.push(`<div class="btrio">${trio.join('')}</div>`)
 
   // 現場の動き（物件・落札・処分・人事・海外）
   const more = []
   if (b.projects?.length) more.push(panel('動き出した物件', '受注・落札・着工・届出', `<ul class="blist small">${b.projects.slice(0, 5).map((x) => `<li><span class="bh-meta"><span class="stage">${esc(x.stage)}</span>${esc(x.place || '')}${x.place ? '・' : ''}${esc(md(x.date))}</span>${out(x.url, esc(x.headline || x.name))}${x.contractor_corp_no ? `<span class="bh-tags">${q(x.contractor_name + 'の物件', '施工 ' + esc(x.contractor_name), 'co')}</span>` : ''}</li>`).join('')}</ul>`,
-    `<p class="bmore">${q('東京都の物件', '地図で見る →')}</p>`))
+    seg ? '' : `<p class="bmore">${q('東京都の物件', '地図で見る →')}</p>`))
   if (b.bids?.length) more.push(panel('国の工事 大型落札', `直近60日の契約（${md(b.bids_through)}まで）`, `<ul class="blist small">${b.bids.slice(0, 4).map((x) => `<li><span class="bh-meta"><b class="amt">${esc(x.amount_label)}</b>${esc(x.bureau)}・${esc(md(x.date))}</span><span class="btitle">${esc(x.title)}</span><span class="bh-tags">${x.company ? q(x.company.name + 'の入札', esc(x.company.name), 'co') : `<span class="btag">${esc(x.winner)}</span>`}</span></li>`).join('')}</ul>`))
   if (b.sanctions?.items?.length) {
     const s = b.sanctions
     more.push(panel('行政処分', `${md(s.through)}までの30日で${s.count}件`, `<p class="bact">${Object.entries(s.by_action).map(([k, n]) => `<span><b>${n}</b>${esc(k)}</span>`).join('')}</p>
       <ul class="blist small">${s.items.slice(0, 3).map((x) => `<li><span class="bh-meta"><span class="stage warn">${esc(x.action)}</span>${esc(x.agency)}・${esc(md(x.date))}</span>${out(x.url, esc(x.name))}<span class="bcause">${esc(x.cause)}</span></li>`).join('')}</ul>`,
-    `<p class="bmore">${q('行政処分', '処分をもっと見る →')}</p>`))
+    seg ? '' : `<p class="bmore">${q('行政処分', '処分をもっと見る →')}</p>`))
   }
   if (b.jinji?.length) more.push(panel('人事', '各社の人事異動のお知らせ', `<ul class="blist small">${b.jinji.slice(0, 4).map((x) => `<li><span class="bh-meta">${coBtn(x.company)}<span>${esc(md(x.date))}・${x.people}人${x.effective ? `・${esc(md(x.effective))}付` : ''}</span></span>${out(x.url, esc(x.title))}</li>`).join('')}</ul>`))
   if (b.overseas?.length) more.push(panel('海外', 'ENR・Construction Dive ほか', `<ul class="blist small" lang="en">${b.overseas.slice(0, 4).map((x) => `<li><span class="bh-meta">${esc(x.media)}・${esc(md(x.date))}</span>${out(x.url, esc(x.title))}</li>`).join('')}</ul>`,
     `<p class="bmore">${q('海外の建設ロボット', '海外の動きを見る →')}</p>`))
   if (more.length) parts.push(`<div class="bgrid">${more.join('')}</div>`)
 
-  el.innerHTML = parts.join('')
-  el.hidden = false
-  el.querySelectorAll('[data-q]').forEach((x) => x.addEventListener('click', () => ask(x.dataset.q)))
+  return parts.join('')
 }
