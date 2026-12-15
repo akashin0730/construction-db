@@ -3,7 +3,7 @@ import { parquetReadObjects, compressors } from './vendor/hyparquet.min.js'
 import { loadOntology, parse, describe, otherThemes, periodLabel as ontoPeriodLabel, metricName, addPeople } from './ontology.js'
 import { barChart, columnChart, lineChart, legend, tileMap, pointMap, SERIES } from './charts.js'
 import { renderBrief } from './brief.js'
-import { buildGraph, drawGraph, insights as graphInsights, legendHtml, edgeLegendHtml, connectionsOf, TYPES as GTYPES, EDGES as GEDGES, LENSES, defaultKinds } from './graph.js'
+import { graphIndex, buildGraph, drawGraph, insights as graphInsights, legendHtml, edgeLegendHtml, connectionsOf, TYPES as GTYPES, EDGES as GEDGES, LENSES, defaultKinds } from './graph.js'
 
 const V = new URL(import.meta.url).searchParams.get('v') || 'dev'  // 画面の版（公開のたびに変わる。古いファイルを使わない）
 const DATA = 'data/'
@@ -163,6 +163,48 @@ async function showKpis(s) {
   el.innerHTML = items.map(([n, l, sub]) => `<li><b>${man(n)}</b><span>${esc(l)}</span><small>${esc(sub)}</small></li>`).join('')
 }
 
+// ---------- 組織（略歴の出身・兼職先）から人をたどる ----------
+const ORG_Q = /出身|ＯＢ|OB|ＯＧ|OG|経験者|出向元|兼職|天下り/
+let orgTried = null
+async function orgAnswer(raw, q) {
+  await ready
+  const I = await graphIndex(gctx)
+  const t = raw.normalize('NFKC').replace(/[\s　]+/g, '').replace(/(の|から)?(出身|OB|OG|経験者|出向元|兼職|天下り).*$/, '').replace(/株式会社|\(株\)/g, '')
+  if (t.length < 2 || normQuery(qInput.value).trim() !== q) return false
+  const nameOf = (id) => id[0] === 'o' ? I.orgInfo.get(id.slice(2))?.name : gctx.corpName(id.slice(2))
+  let best = null
+  for (const [id, ms] of I.orgPeople) {
+    const n = String(nameOf(id) || '').normalize('NFKC').replace(/株式会社|有限会社|一般社団法人|公益社団法人|一般財団法人|公益財団法人|独立行政法人|\s/g, '')
+    if (!n) continue
+    const score = n === t ? 3 : n.includes(t) ? 2 : t.includes(n) && n.length >= 3 ? 1 : 0
+    if (score && (!best || score > best.score || (score === best.score && ms.length > best.ms.length))) best = { id, ms, score, name: nameOf(id) }
+  }
+  if (!best || normQuery(qInput.value).trim() !== q) return false
+  const people = [...new Map(best.ms.map((m) => [m.p, m])).values()].map(({ p, x }) => ({ p: I.persons.get(p), x })).filter((y) => y.p)
+    .sort((a, b) => b.x.now - a.x.now || String(b.x.e.valid_from).localeCompare(String(a.x.e.valid_from)))
+  const corps = new Set(people.flatMap((y) => y.p.roles.map((r) => r.corp_no)))
+  const el = document.createElement('article')
+  el.className = 'answer'
+  const ymx = (d) => d ? String(d instanceof Date ? d.toISOString() : d).slice(0, 7).replace('-', '年') + '月' : ''
+  el.innerHTML = `<h2>${esc(best.name)}を経た役員 <span class="meta">${people.length}人・${corps.size}社</span></h2>
+    <p class="meta">有報の「役員の状況」の略歴に${esc(best.name)}が出てくる、建設関連の上場会社などの取締役・監査役です（${esc(t)}で探しました）。「今も兼職」は略歴に「現在に至る」とあるもの。</p>
+    <div class="table-wrap"><table class="text"><thead><tr><th>氏名</th><th>今の会社・役職</th><th>${esc(shortOrgName(best.name))}での経歴</th></tr></thead><tbody>
+    ${people.map(({ p, x }) => `<tr><td><button type="button" class="link" data-q="${esc(p.name)}">${esc(p.name)}</button>${p.birth_ym ? `<br><span class="meta">${esc(p.birth_ym.slice(0, 4))}年生</span>` : ''}</td>
+      <td>${p.roles.map((r) => `${esc(gctx.corpName(r.corp_no) || '')} <span class="meta">${esc(r.title || '')}</span>`).join('<br>')}</td>
+      <td>${esc(ymx(x.e.valid_from))}${x.e.valid_to && ymx(x.e.valid_to) !== ymx(x.e.valid_from) ? '〜' + esc(ymx(x.e.valid_to)) : ''} ${esc(x.roles || '')}${x.now ? ' <b>今も兼職</b>' : ''}</td></tr>`).join('')}
+    </tbody></table></div>
+    <p class="meta">出典: 各社の有価証券報告書（EDINET）「役員の状況」の略歴。組織名は略歴の書き方から読み取ったもので、「(現 ○○)」や合併前の名前（例: 富士銀行→みずほ銀行）は今の名前にまとめています。</p>`
+  el.querySelectorAll('[data-q]').forEach((b) => b.addEventListener('click', () => { qInput.value = b.dataset.q; search(b.dataset.q); scrollTo({ top: 0 }) }))
+  resultsEl.innerHTML = ''
+  resultsEl.append(el)
+  statusEl.textContent = `${best.name}を略歴に持つ役員 ${people.length}人`
+  graphLens = new Set(LENSES.people.kinds)
+  graphExtra = new Set()
+  showGraph([best.id], true)
+  return true
+}
+const shortOrgName = (n) => String(n || '').replace(/株式会社|有限会社|一般社団法人|公益社団法人|一般財団法人|公益財団法人/g, '').trim()
+
 // ---------- 検索 ----------
 function search(raw, push = true, plain = false) {
   const q = normQuery(raw).trim()
@@ -176,6 +218,13 @@ function search(raw, push = true, plain = false) {
   const graphShown = showGraphFor(raw, q)
   if (!q) { statusEl.textContent = ''; return }
   const t0 = performance.now()
+  // 「国土交通省出身の役員」「みずほ銀行OB」: 略歴に出てくる組織から人と会社をたどる（見つからなければふつうの検索）
+  if (!plain && ORG_Q.test(raw) && orgTried !== q) {
+    orgTried = q
+    orgAnswer(raw, q).then((ok) => { if (!ok && normQuery(qInput.value).trim() === q) search(raw, false, plain) })
+    return
+  }
+  orgTried = null
   if (!plain && answer(q, raw)) return
   if (!rows.length) {
     statusEl.textContent = '会社データを読み込み中です。終わりしだい結果を出します…'
@@ -2373,7 +2422,7 @@ async function renderGraph(focus, token = graphToken) {
     <div class="graph-body"><div class="graph-canvas"></div><aside class="graph-side" aria-live="polite"></aside></div>
     ${insights.length ? `<div class="graph-insights"><h3>つながりから読めること</h3><ul>${insights.map((x) => `<li>${x.go ? `<span class="ilink" role="button" tabindex="0" data-go="${esc(x.go)}">${esc(x.text)}</span>` : esc(x.text)}</li>`).join('')}</ul></div>` : ''}
     <div class="next-slot"></div>
-    <p class="meta">つながりの出典: 有報（EDINET）の関係会社・役員の状況（氏名＋生年月で同一人物）・略歴、各社の人事異動のお知らせ、ニュースの見出し（同じ見出しに名前が出た会社・テーマ）、業界区分（このサイトの辞書）、国の工事の入札結果（各地方整備局・北海道開発局）、合併（国税庁 法人番号の承継先）、大株主・政策保有株式（有報。信託銀行の信託口などは除く）、監督処分・指名停止（国交省 ネガティブ情報等検索サイト。処分時点の公表内容）、建設物件（東京都・都内の区市・横浜市・千葉市の標識設置届、業界紙・各社リリースの見出し。見出しからの施主・施工の読み取りは推定）。「JV（推定）」は略称からの推定です。ニュースで一緒に出ることは取引や提携を意味しません（JV・同じ発注・業界記事など）。</p>
+    <p class="meta">つながりの出典: 有報（EDINET）の関係会社・役員の状況（氏名＋生年月で同一人物）・略歴（銀行・省庁・他社・団体などの勤め先・兼職を年月で読み取ったもの。前の名前は今の名前にまとめる）、人事異動の前任・後任（有報の役員の入れ替わりからのものは推定）、各社の人事異動のお知らせ、ニュースの見出し（同じ見出しに名前が出た会社・テーマ）、業界区分（このサイトの辞書）、国の工事の入札結果（各地方整備局・北海道開発局）、合併（国税庁 法人番号の承継先）、大株主・政策保有株式（有報。信託銀行の信託口などは除く）、監督処分・指名停止（国交省 ネガティブ情報等検索サイト。処分時点の公表内容）、建設物件（東京都・都内の区市・横浜市・千葉市の標識設置届、業界紙・各社リリースの見出し。見出しからの施主・施工の読み取りは推定）。「JV（推定）」は略称からの推定です。ニュースで一緒に出ることは取引や提携を意味しません（JV・同じ発注・業界記事など）。</p>
   </article>`
   const canvas = graphEl.querySelector('.graph-canvas')
   canvas._hidden = hidden
@@ -2444,7 +2493,20 @@ async function showSide(G, n) {
   } else if (n.type === 'person') {
     const p = rel.byPerson.get(k) || (await loadStaff()).people.find((x) => x.id === k)
     facts = p ? `<ul class="groles">${p.roles.map((r) => `<li>${esc(gctx.corpName(r.corp_no) || '')} <span class="meta">${esc(r.title || '')}${r.outside ? '（社外）' : ''}</span></li>`).join('')}</ul>${p.birth_ym ? `<p class="meta">${esc(p.birth_ym.replace('-', '年'))}月生まれ</p>` : ''}` : ''
+    // 社外のつながり（略歴の勤め先・兼職・団体、前任・後任）。出典と確からしさも
+    const pl = (G.I.personLines.get(k) || []).filter((x) => x.e.rel !== 'mentioned_in')
+    if (pl.length) {
+      const ymx = (d) => d ? String(d instanceof Date ? d.toISOString() : d).slice(0, 7).replace('-', '年') + '月' : ''
+      facts += `<p class="meta">社外のつながり ${pl.length}件</p><ul class="groles">${pl.slice(0, 10).map((x) => x.e.rel === 'succeeded'
+        ? `<li>${x.back ? '後任' : '前任'}: ${esc(x.back ? x.e.a_name : x.e.b_name)} <span class="meta">${esc(String(x.e.evidence || '').split('｜')[1] || '')}・${esc(ymx(x.e.valid_from))}${x.e.confidence === 'C' ? '（推定）' : ''}${x.e.source_url ? ` <a href="${esc(x.e.source_url)}" target="_blank" rel="noopener">出典</a>` : ''}</span></li>`
+        : `<li>${esc(shortOrgName(x.e.b_name))} <span class="meta">${esc(ymx(x.e.valid_from))}${x.now ? '〜今も兼職' : ''}・${esc(x.roles.slice(0, 30))}</span></li>`).join('')}</ul><p class="meta">略歴は有報の「役員の状況」から。後任は人事異動のお知らせ（推定は有報の役員の入れ替わり）</p>`
+    }
     open = { q: n.label, label: '人のページを開く（経歴・略歴）' }
+  } else if (n.type === 'org') {
+    const info = G.I.orgInfo.get(k) || {}
+    const ms = G.I.orgPeople.get(n.id) || []
+    facts = `<p class="meta">${esc(info.name || '')}（${esc(info.kind || '組織')}）・略歴に持つ役員 ${new Set(ms.map((m) => m.p)).size}人</p>`
+    open = { q: `${shortOrgName(info.name)}出身の役員`, label: 'ここを経た役員の一覧' }
   } else if (n.type === 'category') {
     const g = onto?.data.categories.find((x) => x.id === k)
     facts = g ? `<p class="meta">${g.members.length}社</p>` : ''
