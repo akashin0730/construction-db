@@ -5,9 +5,9 @@ name: 検索画面の公開
 on:
   push:
     branches: [main]
-    paths: ["public/**", ".github/workflows/pages.yml"]
+    paths: ["public/**", ".github/workflows/pages.yml", "scripts/brief.py"]
   workflow_run:
-    workflows: ["企業マスタの更新", "AI回答サーバーの公開", "ニュースの更新", "プレスリリースの更新", "国の公共工事の入札結果とつながりの更新"]
+    workflows: ["企業マスタの更新", "AI回答サーバーの公開", "ニュースの更新", "プレスリリースの更新", "国の公共工事の入札結果とつながりの更新", "民間などの建設物件の更新", "人事異動（部長・支店長まで）の更新", "監督処分・指名停止の更新"]
     types: [completed]
   workflow_dispatch:
 
@@ -31,6 +31,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: トップの「今日の建設業」を作る（public/data/brief.json。失敗してもトップに出ないだけ）
+        continue-on-error: true
+        run: |
+          pip install --quiet "duckdb>=1.1"
+          python scripts/brief.py
       - name: 容量の確認（Pages は1GBまで）
         run: |
           du -sh public

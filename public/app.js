@@ -2,6 +2,7 @@
 import { parquetReadObjects, compressors } from './vendor/hyparquet.min.js'
 import { loadOntology, parse, describe, otherThemes, periodLabel as ontoPeriodLabel, metricName, addPeople } from './ontology.js'
 import { barChart, columnChart, lineChart, legend, tileMap, pointMap, SERIES } from './charts.js'
+import { renderBrief } from './brief.js'
 import { buildGraph, drawGraph, insights as graphInsights, legendHtml, edgeLegendHtml, connectionsOf, TYPES as GTYPES, EDGES as GEDGES, LENSES, defaultKinds } from './graph.js'
 
 const V = new URL(import.meta.url).searchParams.get('v') || 'dev'  // 画面の版（公開のたびに変わる。古いファイルを使わない）
@@ -86,6 +87,9 @@ let ready = null  // 会社データの読み込みが終わると解決する
 async function load() {
   const t0 = performance.now()
   fetch(`${DATA}stats.json?v=${V}`).then((r) => r.ok ? r.json() : null).then(showStats).catch(() => {})
+  // トップの「今日の建設業」（scripts/brief.py が公開時に作る。無ければ出さない）
+  fetch(`${DATA}brief.json?v=${V}`).then((r) => r.ok ? r.json() : null)
+    .then((b) => renderBrief($('brief'), b, (text) => { qInput.value = text; search(text); scrollTo({ top: 0 }) })).catch((e) => console.warn(e))
   // 1) 小さい辞書を先に読む（業界比較はこれだけで答えられる）
   //    オントロジー（業界区分・会社の別名と旧社名・テーマ・指標・期間・地域・業種）。読めなければ従来の groups.json だけで動く
   onto = await loadOntology(`${DATA}ontology.json?v=${V}`).catch((e) => { console.warn(e); return null })
@@ -406,6 +410,10 @@ function answer(q, raw) {
     // オントロジーで質問を部品に分ける（業界・会社・テーマ・指標・期間・良し悪し・地域・業種）
     const P = parse(onto, raw)
     // 0) 人を聞く質問（例: 積水ハウスの松村常務、鹿島の社長、大村さんの経歴、仲井社長）→ 役員から探して人のページ
+    // 0) 行政処分（例: 営業停止、神奈川県の許可取消、最近の行政処分）。会社名つきは企業カードの「処分」タブ
+    if (P.intents.includes('sanctions') && !P.companies.length && !P.categories.length) {
+      return showSanctionList(P, raw), true
+    }
     const pq = personQuery(P)
     if (pq) {
       if (!rows.length) return false
@@ -1210,6 +1218,46 @@ async function showProjects(P, raw) {
   statusEl.textContent = `建設物件 ${xs.length.toLocaleString()}件`
 }
 
+// 会社を問わない処分の一覧（トップの「行政処分」から）。都道府県・処分の種類で絞り、月別の件数と新しい順の表
+async function showSanctionList(P, raw) {
+  hits = []
+  const all = await gctx.loadSanctions().catch(() => [])
+  const kinds = ['営業停止', '許可取消', '指名停止', '指示'].filter((k) => raw.includes(k) || (k === '許可取消' && /取消|取り消/.test(raw)))
+  let xs = all
+  if (kinds.length) xs = xs.filter((x) => kinds.includes(x.action))
+  const place = P.prefs.map((p) => p.name)
+  if (P.prefSet) xs = xs.filter((x) => P.prefSet.has(x.agency) || [...P.prefSet].some((p) => String(x.address || '').startsWith(p)))
+  xs = xs.slice().sort((a, b) => fmtDate(b.date).localeCompare(fmtDate(a.date)))
+  const months = []
+  const last = xs[0] ? new Date(fmtDate(xs[0].date)) : new Date()
+  for (let i = 23; i >= 0; i--) { const d = new Date(Date.UTC(last.getUTCFullYear(), last.getUTCMonth() - i, 1)); months.push(d.toISOString().slice(0, 7)) }
+  const byM = new Map(months.map((m) => [m, 0]))
+  for (const x of xs) { const m = fmtDate(x.date).slice(0, 7); if (byM.has(m)) byM.set(m, byM.get(m) + 1) }
+  const count = (f) => { const m = new Map(); for (const x of xs) { const k = f(x); if (k) m.set(k, (m.get(k) || 0) + 1) } return [...m].sort((a, b) => b[1] - a[1]) }
+  const byAgency = count((x) => x.agency), byAction = count((x) => x.action)
+  const title = `${place.join('・')}${kinds.length ? kinds.join('・') : '行政処分（監督処分・指名停止）'}`
+  resultsEl.innerHTML = `<article class="answer">
+    <p class="eyebrow">行政処分</p>
+    <h2>${esc(title)} <span class="meta">${xs.length.toLocaleString()}件・${esc(fmtDate(xs.at(-1)?.date))}〜${esc(fmtDate(xs[0]?.date))}</span></h2>
+    <p class="meta">${byAction.map(([k, n]) => `${esc(k)} ${n}件`).join('・')}</p>
+    <div class="viz-grid">
+      ${columnChart([...byM].map(([m, n]) => ({ label: m.slice(2, 4) + '/' + m.slice(5, 7), value: n })), { title: '月別の件数（直近24か月）', fmt: (v) => v + '件', labelEvery: 3, color: '#b91c1c' })}
+      ${barChart(byAgency.slice(0, 10).map(([k, n]) => ({ label: k, value: n })), { title: '処分した機関（多い順）', fmt: (v) => v + '件', color: '#7f1d1d' })}
+    </div>
+    <div class="table-wrap"><table class="text"><thead><tr><th>日付</th><th>会社</th><th>処分した機関</th><th>種類</th><th>原因となった事実</th></tr></thead><tbody>
+    ${xs.slice(0, 100).map((x) => `<tr><td>${esc(fmtDate(x.date))}</td><td>${x.corp_no && byCorp.has(x.corp_no) ? `<button type="button" class="link" data-goto="${esc(x.name)}">${esc(x.name)}</button>` : esc(x.name)}</td><td>${esc(x.agency || '')}</td><td><b>${esc(x.action || '')}</b></td>
+      <td>${esc((x.cause || '').slice(0, 160))}${(x.cause || '').length > 160 ? '…' : ''} <a href="${esc(x.source_url)}" target="_blank" rel="noopener">詳細</a></td></tr>`).join('')}
+    </tbody></table></div>${xs.length > 100 ? `<p class="meta">新しい100件を表示（全${xs.length.toLocaleString()}件）</p>` : ''}
+    <p class="meta">出典: 国土交通省 ネガティブ情報等検索サイト。処分した時点の公表内容で、その後の取消・訴訟の結果は入っていません。</p>
+  </article>`
+  const items = []
+  if (byAgency[0] && !place.length) items.push({ q: `${byAgency[0][0]}の${kinds[0] || '行政処分'}`, why: `処分がいちばん多い機関（${byAgency[0][1]}件）` })
+  if (!kinds.includes('許可取消')) items.push({ q: `${place[0] || ''}許可取消`, why: '許可の取り消しだけに絞る' })
+  if (!kinds.includes('指名停止')) items.push({ q: `${place[0] || ''}指名停止`, why: '国の工事の入札から外された会社' })
+  const nb = nextBox(items)
+  if (nb) resultsEl.append(nb)
+  statusEl.textContent = `行政処分 ${xs.length.toLocaleString()}件`
+}
 function renderSanctions(list) {
   const xs = list.slice().sort((a, b) => fmtDate(b.date).localeCompare(fmtDate(a.date)))
   return `<div class="table-wrap"><table class="text"><thead><tr><th>日付</th><th>処分した機関</th><th>種類</th><th>根拠・原因となった事実</th></tr></thead><tbody>
