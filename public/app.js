@@ -89,7 +89,8 @@ async function load() {
   fetch(`${DATA}stats.json?v=${V}`).then((r) => r.ok ? r.json() : null).then(showStats).catch(() => {})
   // トップの「今日の建設業」（scripts/brief.py が公開時に作る。無ければ出さない）
   fetch(`${DATA}brief.json?v=${V}`).then((r) => r.ok ? r.json() : null)
-    .then((b) => renderBrief($('brief'), b, (text) => { qInput.value = text; search(text); scrollTo({ top: 0 }) })).catch((e) => console.warn(e))
+    .then((b) => renderBrief($('brief'), b, (text) => { qInput.value = text; search(text); scrollTo({ top: 0 }) },
+      { strip: $('datastrip'), explore: $('explore'), graph: showHomeGraph })).catch((e) => console.warn(e))
   // 1) 小さい辞書を先に読む（業界比較はこれだけで答えられる）
   //    オントロジー（業界区分・会社の別名と旧社名・テーマ・指標・期間・地域・業種）。読めなければ従来の groups.json だけで動く
   onto = await loadOntology(`${DATA}ontology.json?v=${V}`).catch((e) => { console.warn(e); return null })
@@ -174,7 +175,7 @@ function search(raw, push = true, plain = false) {
   newsIsMain = false
   const newsP = showNews(raw)
   const graphShown = showGraphFor(raw, q)
-  if (!q) { statusEl.textContent = ''; return }
+  if (!q) { statusEl.textContent = ''; if (homeGraph) showHomeGraph(...homeGraph); return }
   const t0 = performance.now()
   if (!plain && answer(q, raw)) return
   if (!rows.length) {
@@ -2332,6 +2333,20 @@ function showGraphFor(raw, q) {
   return true
 }
 
+// トップの「つながりから探る」に関係図を出す（brief.js から。中心を切り替えると描き直す）
+let homeGraph = null
+async function showHomeGraph(focus, slot) {
+  if (!slot) return
+  homeGraph = [focus, slot]
+  const token = ++graphToken
+  graphLens = null; graphExtra = new Set(); graphTrail = [focus]
+  await ready
+  if (token !== graphToken || !app.classList.contains('home')) return
+  slot.querySelector('.xwait')?.remove()
+  slot.append(graphEl)
+  graphEl.className = 'main home-graph'
+  await renderGraph(focus, token)
+}
 async function showGraph(focus, main) {
   const token = ++graphToken
   await ready  // 社名（34万社）を読み終えてから（つながりの索引で使う）
