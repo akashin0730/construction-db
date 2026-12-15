@@ -172,6 +172,32 @@ def holders(con) -> list[dict]:
     return out
 
 
+ROLE_REL = {"施工": "builds", "設計": "designs", "施主": "orders"}
+
+
+def projects(con) -> list[dict]:
+    """民間などの建設物件（scripts/projects.py）: 会社 → 物件（施工・設計・施主）と、施工会社 → 施主（同じ物件で何件）。"""
+    pj, pp = DATA / "project_construction.parquet", DATA / "project_party_construction.parquet"
+    if not (pj.exists() and pp.exists()):
+        return []
+    out = []
+    cols = {r[0] for r in con.execute(f"DESCRIBE SELECT * FROM '{pp}'").fetchall()}
+    pn = "party_name" if "party_name" in cols else "NULL"  # 古い形のファイル（会社の名前の列がない）でも動くように
+    for corp, pname, pid, role, name, stage, d, conf, src, url, kind in con.execute(
+            f"SELECT corp_no, {pn}, project_id, role, project_name, stage, date, confidence, source_name, source_url, kind FROM '{pp}'").fetchall():
+        out.append({"a": corp, "a_type": "company", "rel": ROLE_REL.get(role, role), "b": pid, "b_type": "project", "a_name": pname, "b_name": name,
+                    "valid_from": d, "valid_to": d, "n": 1, "confidence": conf, "source": src, "source_url": url, "evidence": f"{kind}・{stage}"})
+    for a, b, n, d0, d1, confs, ev in con.execute(f"""
+            WITH c AS (SELECT DISTINCT project_id, corp_no, confidence, date, project_name FROM '{pp}' WHERE role = '施工'),
+                 o AS (SELECT DISTINCT project_id, corp_no, confidence FROM '{pp}' WHERE role = '施主')
+            SELECT c.corp_no, o.corp_no, count(DISTINCT c.project_id), min(c.date), max(c.date), list(DISTINCT c.confidence) || list(DISTINCT o.confidence),
+                   string_agg(DISTINCT c.project_name, '・')
+            FROM c JOIN o USING (project_id) WHERE c.corp_no <> o.corp_no GROUP BY ALL""").fetchall():
+        out.append({"a": a, "a_type": "company", "rel": "built_for", "b": b, "b_type": "company", "valid_from": d0, "valid_to": d1, "n": n,
+                    "confidence": WORST(confs), "source": "標識設置届・業界紙/各社リリースの見出し（scripts/projects.py）", "evidence": (ev or "")[:200]})
+    return out
+
+
 def main() -> int:
     import duckdb
 
@@ -179,7 +205,7 @@ def main() -> int:
     ap.add_argument("--master", type=Path)
     a = ap.parse_args()
     con = duckdb.connect()
-    parts = {"合併": mergers(con, a.master), "入札": bids(con), "有報": yuho(con), "処分": sanctions(con), "株主": holders(con)}
+    parts = {"合併": mergers(con, a.master), "入札": bids(con), "有報": yuho(con), "処分": sanctions(con), "株主": holders(con), "物件": projects(con)}
     rows = [x for v in parts.values() for x in v]
     con.execute(f"CREATE TABLE e ({', '.join(f'{k} {v}' for k, v in COLS.items())})")
     con.executemany(f"INSERT INTO e VALUES ({', '.join('?' * len(COLS))})", [[x.get(k) for k in COLS] for x in rows])
