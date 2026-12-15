@@ -211,7 +211,7 @@ function search(raw, push = true, plain = false) {
     if (!graphShown && openFirst) showGraph(['c:' + rows[scored[0][1]].corp_no], true)
   }
   const ms = Math.round(performance.now() - t0)
-  statusEl.textContent = hits.length ? `${hits.length.toLocaleString()}件（${ms}ミリ秒）${understood ? '　こう読みました: ' + understood : ''}` : '会社名ではなくテーマとして読みました。業界の動き（ニュース）と「Claudeで深掘りする」を下に出しています。'
+  statusEl.textContent = hits.length ? `${hits.length.toLocaleString()}件（${ms}ミリ秒）${understood ? '　こう読みました: ' + understood : ''}` : '会社名ではなくテーマとして読みました。業界の動き（ニュース）を下に出しています。'
   shown = 0
   renderMore()
   if (filtered) resultsEl.prepend(distribution(parse(onto, raw), hits))
@@ -1669,6 +1669,8 @@ function finText(name, list) {
   return `【${name} 通期決算（EDINET・連結）】\n` + lines.join('\n')
 }
 
+// 「Claudeで深掘りする」（claude.ai に質問とDBのデータを渡すリンク）を出すか。12/15 ユーザーの依頼でいったん外す。戻すときは true に
+const SHOW_CLAUDE_LINK = false
 function aiBox(q, context, auto) {
   const el = document.createElement('section')
   el.className = 'ai'
@@ -1679,6 +1681,7 @@ function aiBox(q, context, auto) {
   }
   // 課金なし: 自分の Claude（claude.ai）に DB のデータ付きで質問を渡す
   const prompt = claudePrompt(q, context)
+  if (SHOW_CLAUDE_LINK) {
   el.innerHTML += `<div class="ai-actions"><a class="ai-go" href="https://claude.ai/new?q=${encodeURIComponent(prompt)}" target="_blank" rel="noopener">Claudeで深掘りする</a>
     <button type="button" class="ai-copy">質問文をコピー</button>
     <p class="meta ai-note">DBのデータを添えて Claude を開きます（追加料金なし）</p></div>`
@@ -1689,6 +1692,7 @@ function aiBox(q, context, auto) {
   el.querySelector('a.ai-go').addEventListener('click', () => {
     copy().then((ok) => { if (ok) el.querySelector('.ai-note').textContent = '質問をコピーしました。Claudeの入力欄が空なら貼り付けてください' })
   })
+  }
   if (ASK) {
     const box = document.createElement('div')
     box.innerHTML = `<div class="ai-head"><strong>AIの回答</strong> <span class="meta">API で回答（1回 約15〜25円）</span></div>
@@ -1697,6 +1701,7 @@ function aiBox(q, context, auto) {
     if (auto && localStorage.getItem('askPassword')) queueMicrotask(() => runAsk(box, q, context))
     el.appendChild(box)
   }
+  if (!el.children.length) el.hidden = true  // 出すものが無ければ枠ごと隠す
   return el
 }
 
@@ -1916,7 +1921,7 @@ const NEWS_FILLER = /ニュース|最新|動向|トレンド|取リ組ミ|取組
 const NEWS_FIN = /決算|業績|増益|減益|増収|減収|好調|良カッタ|最高益|中間|通期|四半期/
 const FIN_HEAD = /決算|業績|増益|減益|増収|減収|最高|上方修正|下方修正|受注高|利益/
 const newsEl = (() => { const el = document.createElement('section'); el.id = 'news'; el.hidden = true; moreBtn.after(el); return el })()
-// ニュースの下に置くもの（社名に当たらない質問の「Claudeで深掘り」と聞き方の例）
+// ニュースの下に置くもの（社名に当たらない質問の「Claudeで深掘り」（SHOW_CLAUDE_LINK が true のとき）と聞き方の例）
 const tailEl = (() => { const el = document.createElement('section'); el.id = 'tail'; newsEl.after(el); return el })()
 let newsRows = null
 let newsToken = 0
