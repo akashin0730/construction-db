@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-15T12:42:50+09:00",
- "edges": 73248,
+ "updated": "2026-12-16T00:08:47+09:00",
+ "edges": 73252,
  "by_rel": {
   "assoc_role": 131,
-  "bid_against": 45792,
+  "bid_against": 45796,
   "builds": 645,
   "built_for": 57,
   "career_at": 3670,
@@ -22,7 +22,7 @@
  },
  "by_confidence": {
   "A": 15605,
-  "B": 56660,
+  "B": 56664,
   "C": 983
  }
 }
