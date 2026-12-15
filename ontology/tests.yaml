@@ -155,3 +155,9 @@ cases:
     expect: {companies: [五洋建設], intents: [sanctions], rest: []}
   - q: 大成建設の処分
     expect: {companies: [大成建設], intents: [sanctions], rest: []}
+  - q: 建設業の廃業
+    expect: {intents: [closures]}
+  - q: 北海道の工務店の倒産
+    expect: {intents: [closures]}
+  - q: 最近なくなった会社
+    expect: {intents: [closures]}

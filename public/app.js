@@ -414,6 +414,10 @@ function answer(q, raw) {
     if (P.intents.includes('sanctions') && !P.companies.length && !P.categories.length) {
       return showSanctionList(P, raw), true
     }
+    // 0) 廃業・倒産（例: 建設業の廃業、北海道の工務店の倒産、合併で消えた会社、休眠会社）
+    if (P.intents.includes('closures') && !P.companies.length && !P.people.length) {
+      return showClosureList(P, raw), true
+    }
     const pq = personQuery(P)
     if (pq) {
       if (!rows.length) return false
@@ -1257,6 +1261,95 @@ async function showSanctionList(P, raw) {
   const nb = nextBox(items)
   if (nb) resultsEl.append(nb)
   statusEl.textContent = `行政処分 ${xs.length.toLocaleString()}件`
+}
+// ---------- 廃業・倒産（public/data/closure_construction.parquet。scripts/closures.py が企業マスタの更新のたびに作る） ----------
+// 法人番号の登記の閉鎖（清算結了・合併・休眠会社の整理）と、建設業許可の一覧から消えた会社。
+let closuresP = null
+const loadClosures = () => (closuresP ??= readParquet('closure_construction.parquet').catch(() => []))
+const CLOSURE_KINDS = [
+  { id: 'liq', label: '清算結了', codes: ['01', '31'], re: /清算|解散|廃業|倒産|破産|民事再生|会社更生|経営破綻|事業停止|店じまい/ },
+  { id: 'dormant', label: '休眠会社の整理', codes: ['21'], re: /休眠|みなし解散|登記官/ },
+  { id: 'license', label: '許可がなくなった', codes: ['L'], re: /許可(が)?(なく|無く|消え|失効)|廃業届|失効/ },
+  { id: 'merger', label: '合併で消滅', codes: ['11'], re: /合併|吸収|統合/ },
+]
+// 業種・テーマの語で社名を絞る（「工務店の倒産」→ 社名に工務店。業種は許可の業種でも当てる）
+const THEME_NAME_WORDS = { koumuten: ['工務店', '工務', '住宅', 'ホーム', 'リフォーム', 'ビルダー'], house_maker: ['ハウス', 'ホーム', '住宅'], subcon: ['設備', '電設', '電工', '電気', '空調', '管工'], plant: ['プラント', 'エンジニアリング'] }
+
+async function showClosureList(P, raw) {
+  hits = []
+  const all = await loadClosures()
+  if (!all.length) { resultsEl.innerHTML = '<article class="answer"><p>廃業・倒産のデータを読み込めませんでした。</p></article>'; return }
+  // 種類: 質問の語で選ぶ。指定が無ければ合併以外（清算結了・休眠会社の整理・許可の消滅）
+  const flat = raw.replace(/\s/g, '')
+  let kinds = CLOSURE_KINDS.filter((k) => k.id !== 'liq' && k.re.test(flat))
+  if (!kinds.length) kinds = CLOSURE_KINDS.filter((k) => k.id !== 'merger')
+  const codes = new Set(kinds.flatMap((k) => k.codes))
+  let xs = all.filter((x) => codes.has(x.cause_code))
+  if (P.prefSet) xs = xs.filter((x) => P.prefSet.has(x.pref_name))
+  const words = [], abbrs = new Set()
+  for (const t of P.trades) { abbrs.add(t.abbr); words.push(...(t.words || []), t.name.replace(/工事業$|業$/, '')) }
+  for (const t of P.themes) if (THEME_NAME_WORDS[t.id]) words.push(...THEME_NAME_WORDS[t.id])
+  const wordSet = [...new Set(words.filter((w) => w.length >= 2))]
+  if (wordSet.length || abbrs.size) xs = xs.filter((x) => wordSet.some((w) => x.name.includes(w)) || (x.license_trades || '').split(',').some((a) => abbrs.has(a.replace(/特$/, ''))))
+  const licOnly = /許可(あり|のある|を持)|確実/.test(flat)
+  if (licOnly) xs = xs.filter((x) => x.basis === '建設業許可あり')
+  xs = xs.slice().sort((a, b) => fmtDate(b.date).localeCompare(fmtDate(a.date)))
+  const place = P.prefs.map((p) => p.name).join('・')
+  const what = [...P.trades.map((t) => t.name), ...P.themes.filter((t) => THEME_NAME_WORDS[t.id]).map((t) => t.name)].join('・')
+  const pl = place ? place + 'の' : ''
+  const title = `${pl}${what ? what + 'の' : '建設関連の会社の'}${kinds.map((k) => k.label).join('・')}`
+  // 年別（2016年〜。法人番号は2015年10月から）・月別（直近24か月）・都道府県別（直近12か月）
+  const years = new Map()
+  for (const x of xs) { const y = fmtDate(x.date).slice(0, 4); if (y >= '2016') years.set(y, (years.get(y) || 0) + 1) }
+  const last = xs[0] ? new Date(fmtDate(xs[0].date)) : new Date()
+  const months = []
+  for (let i = 23; i >= 0; i--) { const d = new Date(Date.UTC(last.getUTCFullYear(), last.getUTCMonth() - i, 1)); months.push(d.toISOString().slice(0, 7)) }
+  const byM = new Map(months.map((m) => [m, 0]))
+  for (const x of xs) { const m = fmtDate(x.date).slice(0, 7); if (byM.has(m)) byM.set(m, byM.get(m) + 1) }
+  const since12 = months[12]
+  const count = (list, f) => { const m = new Map(); for (const x of list) { const k = f(x); if (k) m.set(k, (m.get(k) || 0) + 1) } return [...m].sort((a, b) => b[1] - a[1]) }
+  const recent = xs.filter((x) => fmtDate(x.date).slice(0, 7) >= since12)
+  const byArea = count(recent, (x) => P.prefSet ? x.city_name : x.pref_name)
+  const byKind = count(xs, (x) => CLOSURE_KINDS.find((k) => k.codes.includes(x.cause_code))?.label)
+  const lic = xs.filter((x) => x.basis === '建設業許可あり').length
+  const yr = [...years].sort((a, b) => a[0].localeCompare(b[0]))
+  const thisY = yr.at(-1), prevY = yr.at(-2)
+  const lastMonth = fmtDate(xs[0]?.date).slice(0, 10)
+  const ytdPrev = thisY && prevY ? xs.filter((x) => { const d = fmtDate(x.date); return d.slice(0, 4) === prevY[0] && d.slice(5) <= lastMonth.slice(5) }).length : 0
+  const asksBankruptcy = /倒産|破産|民事再生|会社更生|経営破綻/.test(flat)
+  resultsEl.innerHTML = `<article class="answer">
+    <p class="eyebrow">廃業・倒産</p>
+    <h2>${esc(title)} <span class="meta">${xs.length.toLocaleString()}社・${esc(fmtDate(xs.at(-1)?.date))}〜${esc(fmtDate(xs[0]?.date))}</span></h2>
+    <div class="kpi-row">
+      ${thisY ? `<div class="kpi"><span>${esc(thisY[0])}年（${esc(lastMonth.slice(5).replace('-', '/'))}まで）</span><b>${thisY[1].toLocaleString()}<small>社</small></b>${ytdPrev ? `<em>前年同じ時期 ${ytdPrev.toLocaleString()}社（${pct(thisY[1] / ytdPrev - 1)}）</em>` : ''}</div>` : ''}
+      ${prevY ? `<div class="kpi"><span>${esc(prevY[0])}年</span><b>${prevY[1].toLocaleString()}<small>社</small></b></div>` : ''}
+      <div class="kpi"><span>うち建設業許可と名寄せできた会社</span><b>${lic.toLocaleString()}<small>社</small></b></div>
+    </div>
+    <p class="meta">${byKind.map(([k, n]) => `${esc(k)} ${n.toLocaleString()}社`).join('・')}</p>
+    <div class="viz-grid">
+      ${columnChart(yr.map(([y, n]) => ({ label: y.slice(2), value: n })), { title: '年別（2016年〜）', fmt: (v) => v.toLocaleString() + '社', color: '#7f1d1d' })}
+      ${columnChart([...byM].map(([m, n]) => ({ label: m.slice(2, 4) + '/' + m.slice(5, 7), value: n })), { title: '月別（直近24か月）', fmt: (v) => v + '社', labelEvery: 3, color: '#b91c1c' })}
+      ${barChart(byArea.slice(0, 12).map(([k, n]) => ({ label: k, value: n })), { title: `${P.prefSet ? '市区町村' : '都道府県'}別（直近12か月・多い順）`, fmt: (v) => v + '社', color: '#7f1d1d' })}
+    </div>
+    <div class="table-wrap"><table class="text"><thead><tr><th>日付</th><th>会社</th><th>所在地</th><th>何が起きたか</th><th>建設関連の根拠</th></tr></thead><tbody>
+    ${xs.slice(0, 100).map((x) => `<tr><td>${esc(fmtDate(x.date))}</td><td>${x.corp_no && byCorp.has(x.corp_no) ? corpButton(x.corp_no, x.name) : esc(x.name)}</td><td>${esc((x.pref_name || '') + (x.city_name || ''))}</td>
+      <td><b>${esc(x.cause || '')}</b>${x.successor_name ? `<br><span class="meta">合併先: ${x.successor_corp_no && byCorp.has(x.successor_corp_no) ? corpButton(x.successor_corp_no, x.successor_name) : esc(x.successor_name)}</span>` : ''}</td>
+      <td>${x.basis === '建設業許可あり' ? `<span class="chip strong">許可あり</span>${x.license_trades ? ` <span class="meta">${esc(x.license_authority || '')} ${esc(String(x.license_trades).slice(0, 40))}</span>` : ''}` : '<span class="chip">社名から推定</span>'} <a href="${esc(x.source_url)}" target="_blank" rel="noopener">出典</a></td></tr>`).join('')}
+    </tbody></table></div>${xs.length > 100 ? `<p class="meta">新しい100件を表示（全${xs.length.toLocaleString()}社）</p>` : ''}
+    ${asksBankruptcy ? '<p class="note">倒産（破産・民事再生の申立て）を1社ずつ載せる公開の無料の出典が今は無いため、ここに出るのは「会社の登記が閉じた」記録です。破産した会社も、手続きが終わると清算結了としてここに出ます（申立てから数か月〜数年あと）。倒産件数の集計は下のニュース（民間調査会社の集計を報じた業界紙の見出し）を見てください。</p>' : ''}
+    <p class="meta">出典: 国税庁 法人番号公表サイト（登記記録の閉鎖と閉鎖事由。2015年10月以降）、国土交通省 建設業者・宅建業者等企業情報検索システム（許可の一覧から消えた会社。2026年12月から記録）。建設関連かどうかは、建設業許可と名寄せできた会社と、社名の語（建設・工務店・塗装など）からの推定で、推定の約1割は他業種です。「休眠会社の整理」は12年以上登記の無い会社を法務局がまとめて閉じたもので、2025年に多いのはそのためです。個人事業主（一人親方）の廃業は載せていません。</p>
+  </article>`
+  const items = []
+  if (byArea[0] && !P.prefSet) items.push({ q: `${byArea[0][0]}の廃業`, why: `直近12か月でいちばん多い（${byArea[0][1]}社）` })
+  if (!kinds.some((k) => k.id === 'merger')) items.push({ q: `${pl}合併で消えた建設会社`, why: '合併で法人がなくなった会社と合併先' })
+  if (!kinds.some((k) => k.id === 'dormant')) items.push({ q: `${pl}休眠会社の整理`, why: '登記が12年以上無く法務局が閉じた会社' })
+  if (!P.themes.some((t) => t.id === 'koumuten')) items.push({ q: `${pl}工務店の廃業`, why: '社名に工務店・住宅などを含む会社に絞る' })
+  if (!P.trades.length) items.push({ q: `${pl}塗装の廃業`, why: '業種で絞る（社名か建設業許可の業種）' })
+  if (!licOnly) items.push({ q: `${pl}許可のある会社の廃業`, why: `建設業許可と名寄せできた会社だけ（${lic.toLocaleString()}社）` })
+  items.push({ q: '建設業の倒産件数', why: '民間調査会社の倒産集計（業界紙の見出し）' })
+  const nb = nextBox(items)
+  if (nb) resultsEl.append(nb)
+  statusEl.textContent = `廃業・倒産 ${xs.length.toLocaleString()}社`
 }
 function renderSanctions(list) {
   const xs = list.slice().sort((a, b) => fmtDate(b.date).localeCompare(fmtDate(a.date)))
