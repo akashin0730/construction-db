@@ -495,7 +495,8 @@ export function insights(ctx, G) {
       const par = (ctx.rel.parents.get(k) || []).filter((l) => l.parent)
       for (const l of par) {
         out.push({ k: 'parent', text: `${name}は${co(l.parent)}の${l.category}${l.ratio != null ? `（議決権${l.ratio}%）` : ''}。`, go: 'c:' + l.parent })
-        next.push({ q: `${qn(l.parent)}の関係会社`, why: `親会社 ${co(l.parent)} のグループ全体` })
+        // 親会社が建設関連の会社データに無い（社名が引けず法人番号になる）ときは、検索しても出ないので次の質問にしない
+        if (!/^\d+$/.test(qn(l.parent))) next.push({ q: `${qn(l.parent)}の関係会社`, why: `親会社 ${co(l.parent)} のグループ全体` })
       }
       const kids = ctx.rel.children.get(k) || []
       if (kids.length) {

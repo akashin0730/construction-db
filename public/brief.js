@@ -43,9 +43,69 @@ function panel(title, sub, body, more = '') {
 // 業界タブから「もっと見る」で開く質問（業界の決算比較）
 const COMPARE_Q = { super: 'スーパーゼネコンの比較', general: '準大手ゼネコンの比較', house: 'ハウスメーカーの比較', plant: 'プラント・エンジニアリングの比較', subcon: 'サブコンの比較', other: '道路舗装会社の比較' }
 
+// 聞き方の例（収録データの帯の下に小さく出す）
+const EXAMPLES = ['大成建設のつながり', 'スーパーゼネコンの営業利益率ランキング', '清水建設の役員の変遷', '首都圏の電気工事会社', 'フィジカルAI', '東京都の物件', '鹿島の社長', '大阪府の解体工事業者']
+
+const man = (n) => n >= 10000 ? `${(n / 10000).toFixed(n >= 1e6 ? 0 : 1).replace(/\.0$/, '')}<small>万</small>` : n.toLocaleString()
+const hm = (iso) => { const m = String(iso || '').match(/T(\d{2}):(\d{2})/); return m ? `${Number(m[1])}:${m[2]}` : '' }
+
+// 収録件数と更新のタイミング（検索窓のすぐ下）
+function renderStrip(el, root, ask) {
+  if (!el) return
+  const k = root.kpis || []
+  const sch = root.schedule || []
+  el.innerHTML = `${k.length ? `<ul class="kpis" aria-label="収録データ">${k.map((x) => `<li><b>${man(x.n)}</b><span>${esc(x.label)}</span><small>${esc(x.sub)}</small></li>`).join('')}</ul>` : ''}
+    <details class="sched"><summary><span class="live" aria-hidden="true"></span>毎日自動で更新・最終 ${esc(md(root.asof))} ${esc(hm(root.built_at))}<span class="sched-short">${sch.filter((x) => /ニュース|プレス|物件|処分|入札/.test(x.name)).map((x) => `${esc(x.name.replace(/（.*$/, '').replace('国の公共工事の入札結果とつながり', '入札').replace('監督処分・指名停止', '処分').replace('民間などの建設物件', '物件').replace('プレスリリース', 'リリース'))} ${esc(x.when.map((w) => w.replace(/\s*JST.*$/, '')).join('・'))}`).join(' ／ ')}</span></summary>
+      <table><tbody>${sch.map((x) => `<tr><th>${esc(x.name)}</th><td>${x.when.map(esc).join('<br>')}</td></tr>`).join('')}</tbody></table></details>
+    <p class="exq"><span>聞き方の例</span>${EXAMPLES.map((e) => q(e, esc(e), 'exchip')).join('')}</p>`
+  el.hidden = false
+  el.querySelectorAll('[data-q]').forEach((x) => x.addEventListener('click', () => ask(x.dataset.q)))
+}
+
+// 小さな折れ線（テーマの12週）
+function spark(vals, hot) {
+  const w = 96, h = 26, max = Math.max(...vals, 1)
+  const pts = vals.map((v, i) => `${(i / (vals.length - 1) * w).toFixed(1)},${(h - 2 - v / max * (h - 4)).toFixed(1)}`).join(' ')
+  const last = pts.split(' ').at(-1).split(',')
+  return `<svg class="spark${hot ? ' hot' : ''}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polyline points="${pts}" fill="none" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${last[0]}" cy="${last[1]}" r="2.6"/></svg>`
+}
+
+// つながりから探る: 関係図（中心を切り替えられる）＋テーマの12週・入札で競り合う会社・トップの交代
+function renderExplore(el, b, seg, root, ask, graph) {
+  if (!el) return
+  const parts = []
+  const opts = b.graph || []
+  parts.push(`<div class="xhead"><h2>つながりから探る</h2><p>点を押すと、その会社・人・工事・テーマを中心にたどれます</p></div>`)
+  if (opts.length && graph) parts.push(`<div class="xfocus" role="tablist" aria-label="図の中心">${opts.map((o, i) => `<button type="button" role="tab" data-focus="${esc(o.focus.join(','))}" aria-selected="${i === 0}">${esc(o.label)}</button>`).join('')}</div><div id="homegraph" class="homegraph"><p class="meta xwait">関係図を準備しています（会社データの読み込み後に出ます）</p></div>`)
+  const cols = []
+  const tt = root.theme_trend || []
+  if (tt.length) cols.push(panel('テーマで俯瞰', '業界紙の見出しに占める割合・直近12週', `<div class="ttiles">${tt.slice(0, 12).map((t) => `<button type="button" class="ttile" data-q="${esc(t.q)}のつながり">
+      <span class="tt-name">${esc(t.name)}</span>${spark(t.weeks, (t.ratio || 0) >= 1.3)}<span class="tt-num"><b>${t.week}</b>本/週${t.ratio ? `<em class="${t.ratio >= 1.3 ? 'hot' : t.ratio < 0.8 ? 'cool' : ''}">×${t.ratio.toFixed(1)}</em>` : ''}</span></button>`).join('')}</div>`))
+  if (b.rivals?.length) cols.push(panel('入札で競り合う会社', '国の工事で同じ入札に参加した回数（直近1年）', `<ol class="rivals">${b.rivals.map((r) => `<li>
+      ${q(r.a_name + 'の入札', esc(r.a_name), 'co')}<span class="vs"><b>${r.n}</b>回</span>${q(r.b_name + 'の入札', esc(r.b_name), 'co')}
+      <span class="wins">落札 ${r.a_won}対${r.b_won}</span></li>`).join('')}</ol>`))
+  if (b.top_changes?.length) cols.push(panel('トップが替わった会社', '有報で新たに社長・会長に就いた人（直近1年）', `<ul class="tops">${b.top_changes.map((x) => `<li>
+      ${q(x.company + 'の' + x.name, `<b>${esc(x.name)}</b>`, 'person')}<span class="meta">${esc(x.company)}・${esc(String(x.period).replace('-', '/'))}期</span>
+      <span class="ttl">${esc(String(x.title || '').slice(0, 26))}${x.before ? `<small>前: ${esc(String(x.before).slice(0, 22))}</small>` : ''}</span></li>`).join('')}</ul>`))
+  if (cols.length) parts.push(`<div class="xcols">${cols.join('')}</div>`)
+  el.innerHTML = parts.join('')
+  el.hidden = false
+  el.querySelectorAll('[data-q]').forEach((x) => x.addEventListener('click', () => ask(x.dataset.q)))
+  const slot = el.querySelector('#homegraph')
+  const pick = (btn) => {
+    el.querySelectorAll('[data-focus]').forEach((t) => t.setAttribute('aria-selected', String(t === btn)))
+    graph(btn.dataset.focus.split(','), slot)
+  }
+  el.querySelectorAll('[data-focus]').forEach((t) => t.addEventListener('click', () => pick(t)))
+  const first = el.querySelector('[data-focus]')
+  if (first && graph) pick(first)
+}
+
 // root: brief.json 全体。上に業界タブ（全体・スーパーゼネコン…）を出し、押すとその業界の版に描き直す
-export function renderBrief(el, root, ask) {
+// opts.strip: 収録データの帯を出す場所、opts.explore: 「つながりから探る」の場所、opts.graph(focus, slot): 関係図を描く（app.js）
+export function renderBrief(el, root, ask, opts = {}) {
   if (!el || !root) return
+  renderStrip(opts.strip, root, ask)
   const tabs = [{ id: 'all', short: '全体' }, ...(root.segments || [])]
   el.innerHTML = `<nav class="btabs" role="tablist" aria-label="業界で絞る">${tabs.map((t, i) => `<button type="button" role="tab" data-seg="${esc(t.id)}" aria-selected="${i === 0}">${esc(t.short)}</button>`).join('')}</nav><div class="bbody"></div>`
   el.hidden = false
@@ -53,8 +113,10 @@ export function renderBrief(el, root, ask) {
   const show = (id) => {
     const seg = (root.segments || []).find((s) => s.id === id) || null
     el.querySelectorAll('[data-seg]').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.seg === id)))
-    body.innerHTML = renderBody(seg ? { ...seg, asof: root.asof } : root, seg)
+    const b = seg ? { ...seg, asof: root.asof } : root
+    body.innerHTML = renderBody(b, seg)
     body.querySelectorAll('[data-q]').forEach((x) => x.addEventListener('click', () => ask(x.dataset.q)))
+    renderExplore(opts.explore, b, seg, root, ask, opts.graph)
   }
   el.querySelectorAll('[data-seg]').forEach((t) => t.addEventListener('click', () => show(t.dataset.seg)))
   show('all')

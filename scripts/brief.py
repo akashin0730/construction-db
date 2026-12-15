@@ -42,7 +42,7 @@ SEGMENTS = [
     {"id": "house", "name": "ハウスメーカー", "categories": ["house_maker", "power_builder"], "themes": ["house_maker"]},
     {"id": "plant", "name": "プラント・エンジニアリング", "short": "プラント", "categories": ["plant"], "themes": ["plant"]},
     {"id": "subcon", "name": "サブコン（設備工事）", "short": "サブコン", "categories": ["subcon", "telecom_construction"], "themes": ["subcon"]},
-    {"id": "other", "name": "その他（道路・橋梁・基礎・マリコン・中小ゼネコン・工務店など）", "short": "その他", "categories": None, "themes": ["koumuten"]},
+    {"id": "other", "graph": ["road"], "name": "その他（道路・橋梁・基礎・マリコン・中小ゼネコン・工務店など）", "short": "その他", "categories": None, "themes": ["koumuten"]},
 ]
 
 
@@ -105,6 +105,18 @@ class Data:
         self.jinji = q("jinji_construction.parquet", """select corp_no, announced_on, doc_title, url, count(*) n, min(effective_on)
             from {f} where announced_on <= ? and announced_on > ? group by all order by announced_on desc""", [asof, d(120)])
         self.interim = q("financials_interim_construction.parquet", "select corp_no, period_end, period_type, metric, value from {f} where metric in ('operating_income','revenue') and filed_on <= ?", [asof])
+        # 入札で競り合った組（直近1年。辞書の会社どうし）: (a, b, 回数, aの落札, bの落札)
+        known = ",".join(f"'{c}'" for c in self.short) or "''"
+        self.rivals = q("bidder_construction.parquet", f"""with b as (select b.tender_id, b.corp_no, b.won from {{f}} b
+                join '{DATA / 'tender_construction.parquet'}' t using (tender_id)
+                where t.contract_date > ? and t.contract_date <= ? and b.corp_no in ({known}))
+            select x.corp_no, y.corp_no, count(*) n, sum(x.won::int), sum(y.won::int) from b x join b y
+            on x.tender_id = y.tender_id and x.corp_no < y.corp_no group by 1, 2 order by n desc limit 400""", [d(365), asof])
+        # 社長・会長の交代（有報を前の期と比べた変化。直近1年）
+        self.top_changes = q("officer_change_construction.parquet", """select corp_no, period, change, name, title_before, title_after from {f}
+            where period >= ? and change <> '退任' and regexp_matches(coalesce(title_after, ''), '社長|会長')
+              and not regexp_matches(coalesce(title_before, ''), '社長|会長')
+            order by period desc""", [d(365).strftime("%Y-%m")])
         self._members: dict[str, set[str]] = {}
 
     def d(self, n: int) -> dt.date:
@@ -225,6 +237,21 @@ def section(D: Data, seg: dict | None) -> dict:
                     rising_words.append({"word": w, "week": n, "base_week": round(cb[w] / 12, 1), "ratio": round(ratio, 2)})
             rising_words.sort(key=lambda x: -x["ratio"])
         out["rising_themes"] = rising_themes[:6]
+        # テーマごとの週の見出し数（直近12週。業界紙の見出しに占める千分率）。トップの「テーマで俯瞰」に使う
+        trend = []
+        for tid, t in themes.items():
+            if tid in ("general",):
+                continue
+            weeks = []
+            for w in range(11, -1, -1):
+                lo, hi = d(7 * (w + 1)), d(7 * w)
+                rs = [r for r in trade if lo < r[0] <= hi]
+                weeks.append(round(1000 * sum(1 for r in rs if tid in r[4]) / len(rs), 1) if rs else 0)
+            wk_n = sum(1 for r in D.news if r[0] > d(7) and tid in r[4])
+            rt = next((x["ratio"] for x in rising_themes if x["id"] == tid), None)
+            trend.append({"id": tid, "name": t["name"], "q": (t.get("query_words") or [t["name"]])[0], "week": wk_n, "ratio": rt, "weeks": weeks})
+        trend.sort(key=lambda x: -(x["ratio"] or 0))
+        out["theme_trend"] = trend
         out["rising_words"] = rising_words[:8]
 
     # ---------- 各社の発表 ----------
@@ -352,8 +379,16 @@ def section(D: Data, seg: dict | None) -> dict:
         if len(jinji) >= 5:
             break
 
+    # ---------- 入札で競り合う会社・トップの交代 ----------
+    rivals = [{"a": a, "b": b, "n": n, "a_won": aw, "b_won": bw} for a, b, n, aw, bw in D.rivals if mem is None or a in mem or b in mem][:6]
+    is_top = re.compile(r"(?<![支副所店部])社長|会長")
+    tops = [{"corp_no": r[0], "period": r[1], "name": r[3], "title": r[5], "before": r[4]} for r in D.top_changes
+            if inseg(r[0]) and r[0] in D.short and is_top.search(r[5] or "") and not is_top.search(r[4] or "")][:6]
+
     # ---------- 名前を付けて整形 ----------
     D.load_names(corps)
+    out["rivals"] = [{**x, "a_name": D.name(x["a"]), "b_name": D.name(x["b"])} for x in rivals]
+    out["top_changes"] = [{**x, "company": D.name(x["corp_no"])} for x in tops]
     out["headlines"] = [{"date": r[0].isoformat(), "title": r[1], "media": r[2], "url": r[3],
                          "themes": [themes[t]["name"] for t in r[4] if t in themes and t != "general"][:2],
                          "companies": [c for c in (D.co(x) for x in r[5]) if c and c["known"]][:2]} for r in picked]
@@ -416,6 +451,36 @@ def section(D: Data, seg: dict | None) -> dict:
         cards.append({"kind": "press", "tone": "neutral", "eyebrow": f"最新の発表・{r[0].month}/{r[0].day}", "big": D.name(r[4]) or "", "unit": "",
                       "title": r[1][:60], "sub": "各社サイト・PR TIMES", "q": f"{D.name(r[4])}のプレスリリース"})
     out["cards"] = cards
+    # トップの関係図で最初に見せる中心（押すと切り替わる）。id は graph.js の点の id（c:会社 g:業界区分 t:テーマ）
+    opts = []
+    if seg:
+        cid = (seg.get("graph") or seg["categories"] or [None])[0]
+        cname = next((c["name"] for c in D.onto.get("categories", []) if c["id"] == cid), seg.get("short", seg["name"]))
+        opts.append({"label": f"業界 {cname}", "focus": [f"g:{cid}"]})
+    if out["rising_companies"]:
+        x = out["rising_companies"][0]
+        opts.append({"label": f"話題 {x['name']}", "focus": [f"c:{x['corp_no']}"]})
+    if earn and earn["up"]:
+        x = earn["up"][0]
+        if not any(o["focus"] == [f"c:{x['corp_no']}"] for o in opts):
+            opts.append({"label": f"増益 {x['name']}", "focus": [f"c:{x['corp_no']}"]})
+    if rising_themes:
+        opts.append({"label": f"テーマ {rising_themes[0]['name']}", "focus": [f"t:{rising_themes[0]['id']}"]})
+    elif seg and seg["themes"]:
+        opts.append({"label": f"テーマ {themes[seg['themes'][0]]['name']}", "focus": [f"t:{seg['themes'][0]}"]})
+    out["graph"] = [o for o in opts if o["focus"]]
+    return out
+
+
+def schedule() -> list[dict]:
+    """収集の更新時刻（.github/workflows/update-*.yml の cron の行に書いた「# 7:00JST」などの注記から）"""
+    out = []
+    for f in sorted((ROOT / ".github" / "workflows").glob("update-*.yml")):
+        text = f.read_text(encoding="utf-8")
+        m = re.search(r"^name:\s*(.+)$", text, re.M)
+        times = re.findall(r"cron:.*#\s*(.+)$", text, re.M)
+        if m and times:
+            out.append({"name": m.group(1).strip().replace("の更新", ""), "when": [t.strip() for t in times]})
     return out
 
 
@@ -423,6 +488,20 @@ def build(asof: dt.date) -> dict:
     D = Data(asof)
     out = {"built_at": dt.datetime.now(JST).replace(microsecond=0).isoformat(), "asof": asof.isoformat()}
     out.update(section(D, None))
+    out["schedule"] = schedule()
+    stats = {}
+    for f in ("stats.json", "news_stats.json", "yuho_stats.json", "bids_stats.json", "projects_stats.json", "nega_stats.json", "edges_stats.json", "jinji_stats.json"):
+        try:
+            stats[f.removesuffix(".json")] = json.loads((DATA / f).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            pass
+    g = lambda f, k: (stats.get(f) or {}).get(k)  # noqa: E731
+    kpis = [(g("stats", "companies_total"), "法人番号", "国税庁の全法人"), (g("stats", "licenses_current"), "建設業許可", "国交省 許可業者"),
+            (g("stats", "financial_rows"), "決算データ", "EDINET 行数"), (g("yuho_stats", "docs"), "有報", "役員・関係会社・沿革"),
+            (g("news_stats", "articles"), "ニュース", "業界紙・官公庁・海外"), (g("bids_stats", "tenders"), "国の工事", "入札結果"),
+            (g("projects_stats", "projects"), "建設物件", "届出・見出し"), (g("nega_stats", "rows"), "行政処分", "監督処分・指名停止"),
+            (g("edges_stats", "edges"), "つながり", "会社・人・工事の線")]
+    out["kpis"] = [{"n": n, "label": l, "sub": sub} for n, l, sub in kpis if n]
     out["segments"] = [{"id": s["id"], "name": s["name"], "short": s.get("short", s["name"]), **section(D, s)} for s in SEGMENTS]
     return out
 
