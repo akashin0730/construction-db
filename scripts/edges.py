@@ -182,15 +182,18 @@ def people(con) -> list[dict]:
 def gbiz(con) -> list[dict]:
     """Gビズインフォ（scripts/gbiz.py）: 会社 → 国の機関。補助金を受けた・表彰された・国の調達を受注した（機関ごとに件数・金額の合計）。"""
     out = []
-    spec = [("subsidy", "subsidized_by", "補助金", "amount"), ("commendation", "commended_by", "表彰", "NULL"), ("procurement", "procured_by", "調達", "amount")]
-    for k, rel, label, amt in spec:
+    # 図が重くならないように、補助金は合計1千万円以上か3件以上、調達は合計1億円以上か3件以上の機関だけ線にする（表彰は全部）
+    spec = [("subsidy", "subsidized_by", "補助金", "amount", "sum(amount) >= 1e7 OR count(*) >= 3"),
+            ("commendation", "commended_by", "表彰", "NULL", "true"),
+            ("procurement", "procured_by", "調達", "amount", "sum(amount) >= 1e8 OR count(*) >= 3")]
+    for k, rel, label, amt, keep in spec:
         p = DATA / f"gbiz_{k}_construction.parquet"
         if not p.exists():
             continue
         for corp, agency, n, total, d0, d1, ev in con.execute(f"""
                 SELECT corp_no, agency, count(*), sum({amt}), min(date), max(date),
                        string_agg(title, '・' ORDER BY date DESC NULLS LAST)
-                FROM '{p}' WHERE agency IS NOT NULL AND NOT gone GROUP BY 1, 2""").fetchall():
+                FROM '{p}' WHERE agency IS NOT NULL AND NOT gone GROUP BY 1, 2 HAVING {keep}""").fetchall():
             out.append({"a": corp, "a_type": "company", "rel": rel, "b": "gov:" + agency, "b_type": "agency", "b_name": agency,
                         "valid_from": d0, "valid_to": d1, "n": n, "amount": total, "confidence": "A",
                         "source": f"Gビズインフォ（経済産業省）{label}情報", "source_url": "https://info.gbiz.go.jp/", "evidence": (ev or "")[:200]})

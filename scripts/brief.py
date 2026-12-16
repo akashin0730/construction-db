@@ -117,6 +117,12 @@ class Data:
             where period >= ? and change <> '退任' and regexp_matches(coalesce(title_after, ''), '社長|会長')
               and not regexp_matches(coalesce(title_before, ''), '社長|会長')
             order by period desc""", [d(365).strftime("%Y-%m")])
+        # 国（Gビズインフォ。scripts/gbiz.py）: 表彰（日付のあるもの）・国との大きな契約（直近90日）・DX認定
+        self.gov_awards = q("gbiz_commendation_construction.parquet", """select date, corp_no, title, agency, target from {f}
+            where date is not null and date <= ? and date > ? and not gone order by date desc""", [asof, d(365 * 3)])
+        self.gov_contracts = q("gbiz_procurement_construction.parquet", """select date, corp_no, title, agency, amount from {f}
+            where date > ? and date <= ? and amount is not null and not gone order by amount desc limit 500""", [d(90), asof])
+        self.gov_dx = q("gbiz_certification_construction.parquet", "select date, corp_no from {f} where title like '%ＤＸ%' and date <= ? order by date desc", [asof])
         self._members: dict[str, set[str]] = {}
 
     def d(self, n: int) -> dt.date:
@@ -385,6 +391,22 @@ def section(D: Data, seg: dict | None) -> dict:
     tops = [{"corp_no": r[0], "period": r[1], "name": r[3], "title": r[5], "before": r[4]} for r in D.top_changes
             if inseg(r[0]) and r[0] in D.short and is_top.search(r[5] or "") and not is_top.search(r[4] or "")][:6]
 
+    # ---------- 国（Gビズインフォ）: 表彰・国との大きな契約・DX認定 ----------
+    # 建設関連の会社には IT・電機の大手も入る（電気通信工事の許可など）ので、工事らしい名前のものを出す
+    works = re.compile(r"工事|建設|建築|解体|施工|補修|舗装|浚渫|除染|新築|顕彰")
+    not_works = re.compile(r"システム|ハードウェア|ソフトウェア|賃貸借|保守")
+    aw = [r for r in D.gov_awards if inseg(r[1]) and works.search(r[2] or "")][:4]
+    ct = [r for r in D.gov_contracts if inseg(r[1]) and works.search(r[2] or "") and not not_works.search(r[2] or "")][:4]
+    dx = [r for r in D.gov_dx if inseg(r[1])]
+    dx_last = dx[0][0] if dx else None
+    gov = None
+    if aw or ct or dx:
+        gov = {"awards": [{"date": r[0].isoformat(), "corp_no": r[1], "title": r[2], "agency": r[3], "target": r[4]} for r in aw],
+               "contracts": [{"date": r[0].isoformat(), "corp_no": r[1], "title": r[2], "agency": r[3], "amount_label": oku(r[4])} for r in ct],
+               "dx_total": len({r[1] for r in dx}), "dx_last": dx_last.isoformat() if dx_last else None,
+               "dx_new": [r[1] for r in dx if r[0] == dx_last][:6]}
+        corps.update([r[1] for r in aw] + [r[1] for r in ct] + gov["dx_new"])
+
     # ---------- 名前を付けて整形 ----------
     D.load_names(corps)
     out["rivals"] = [{**x, "a_name": D.name(x["a"]), "b_name": D.name(x["b"])} for x in rivals]
@@ -407,6 +429,11 @@ def section(D: Data, seg: dict | None) -> dict:
         j["company"] = D.co(j["corp_no"])
     out["jinji"] = jinji
     out["earnings"] = earn
+    if gov:
+        for x in gov["awards"] + gov["contracts"]:
+            x["company"] = D.co(x["corp_no"])
+        gov["dx_new"] = [c for c in (D.co(x) for x in gov["dx_new"]) if c]
+    out["gov"] = gov
     if mem is not None:
         # タブの顔ぶれ（この7日のニュース・発表が多い順。押すとその会社）
         out["members"] = sorted([{"corp_no": c, "name": D.name(c), "week": cnt_w[c]} for c in mem if D.name(c)], key=lambda x: (-x["week"], x["name"]))
@@ -490,7 +517,7 @@ def build(asof: dt.date) -> dict:
     out.update(section(D, None))
     out["schedule"] = schedule()
     stats = {}
-    for f in ("stats.json", "news_stats.json", "yuho_stats.json", "bids_stats.json", "projects_stats.json", "nega_stats.json", "edges_stats.json", "jinji_stats.json"):
+    for f in ("stats.json", "news_stats.json", "yuho_stats.json", "bids_stats.json", "projects_stats.json", "nega_stats.json", "edges_stats.json", "jinji_stats.json", "gbiz_stats.json"):
         try:
             stats[f.removesuffix(".json")] = json.loads((DATA / f).read_text(encoding="utf-8"))
         except (OSError, ValueError):
@@ -500,6 +527,8 @@ def build(asof: dt.date) -> dict:
             (g("stats", "financial_rows"), "決算データ", "EDINET 行数"), (g("yuho_stats", "docs"), "有報", "役員・関係会社・沿革"),
             (g("news_stats", "articles"), "ニュース", "業界紙・官公庁・海外"), (g("bids_stats", "tenders"), "国の工事", "入札結果"),
             (g("projects_stats", "projects"), "建設物件", "届出・見出し"), (g("nega_stats", "rows"), "行政処分", "監督処分・指名停止"),
+            (sum((((stats.get("gbiz_stats") or {}).get("kinds") or {}).get(k) or {}).get("rows") or 0 for k in ("subsidy", "commendation", "certification", "procurement")) or None,
+             "国とのかかわり", "補助金・表彰・認定・契約"),
             (g("edges_stats", "edges"), "つながり", "会社・人・工事の線")]
     out["kpis"] = [{"n": n, "label": l, "sub": sub} for n, l, sub in kpis if n]
     out["segments"] = [{"id": s["id"], "name": s["name"], "short": s.get("short", s["name"]), **section(D, s)} for s in SEGMENTS]

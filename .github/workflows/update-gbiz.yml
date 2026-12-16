@@ -42,6 +42,7 @@ jobs:
         run: |
           mkdir -p build
           gh release download "$LATEST_TAG" --dir build --pattern gbiz_source_log.jsonl || echo "取得記録: 初回"
+          gh release view "$LATEST_TAG" --json assets --jq '.assets[].name' > build/release_assets.txt || true
           python scripts/gbiz.py fetch --kinds "$KINDS"
       - name: 前回の履歴（Releases）
         run: |

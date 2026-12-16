@@ -64,6 +64,9 @@ export const EDGES = {
   alumni: { name: '同じ出身の役員がいる', color: '#a16207', dash: '1 3' },
   succession: { name: '前任・後任', color: '#f47230', dash: '6 2' },
   mention: { name: '見出しに名前', color: '#64748b', dash: '2 2' },
+  award: { name: '国の表彰', color: '#ca8a04', dash: '' },
+  subsidy: { name: '国の補助金', color: '#65a30d', dash: '4 3' },
+  procure: { name: '国との契約', color: '#b45309', dash: '2 3' },
 }
 
 // 質問に合わせて最初に見せる線（レンズ）。ほかの線は図の上のボタンで足せる
@@ -75,18 +78,19 @@ export const LENSES = {
   projects: { name: '建設物件', kinds: ['build', 'design', 'order', 'client'] },
   topics: { name: 'ニュース・テーマ', kinds: ['news', 'theme', 'headline', 'similar'] },
   business: { name: '業界・事業', kinds: ['member', 'segment', 'sameseg'] },
+  gov: { name: '国（表彰・補助金・契約）', kinds: ['award', 'subsidy', 'procure'] },
 }
 // 点の種類ごとの、最初に見せる線
 export function defaultKinds(type) {
   const L = (...ids) => new Set(ids.flatMap((i) => LENSES[i].kinds))
   if (type === 'p' || type === 'o') return L('people')
-  if (type === 'a') return L('deals', 'risk')
+  if (type === 'a') return L('deals', 'risk', 'gov')
   if (type === 'e') return L('risk')
   if (type === 'g') return L('business', 'topics')
   if (type === 't' || type === 'n') return L('topics')
   if (type === 's') return L('business')
   if (type === 'b') return L('projects')
-  return new Set(['parent', 'merged', 'holder', 'won', 'rival', 'officer', 'sanction', 'client'])  // 会社: 資本・大株主・取引・今の役員・処分・施主
+  return new Set(['parent', 'merged', 'holder', 'won', 'rival', 'officer', 'sanction', 'client', 'award'])  // 会社: 資本・大株主・取引・今の役員・処分・施主・国の表彰
 }
 
 // ---------- 索引（初回だけ作る） ----------
@@ -150,7 +154,7 @@ export function graphIndex(ctx) {
     const lineOf = new Map(), nameOf = new Map(), agencyName = new Map(), projName = new Map()
     const push = (k, x) => { if (!lineOf.has(k)) lineOf.set(k, []); lineOf.get(k).push(x) }
     for (const e of lines) {
-      if (!['merged_into', 'won_from', 'jv_with', 'bid_against', 'shareholder_of', 'holds_shares_of', 'builds', 'designs', 'orders', 'built_for'].includes(e.rel)) continue
+      if (!['merged_into', 'won_from', 'jv_with', 'bid_against', 'shareholder_of', 'holds_shares_of', 'builds', 'designs', 'orders', 'built_for', ...GOV_RELS].includes(e.rel)) continue
       if (e.b_type === 'project') projName.set(e.b, e.b_name)
       if (e.a_name) nameOf.set(e.a, e.a_name.replace(CORP_WORDS, '').trim())
       if (e.b_name && e.b_type === 'company') nameOf.set(e.b, e.b_name.replace(CORP_WORDS, '').trim())
@@ -283,6 +287,10 @@ function neighbors(ctx, I, id, full = true) {
     }
     for (const { e, other } of lines(c, 'won_from').sort((a, b) => b.e.n - a.e.n))
       add('a:' + other, 'agency', e.b_name, 'won', Math.min(4, 1 + e.n / 3), `落札${e.n}件・${oku(e.amount || 0)}${span(e) ? `（${span(e)}）` : ''}${guess(e)}`)
+    // 国（Gビズインフォ）: 表彰した機関・補助金を出した機関・契約した機関
+    for (const [rel, kind, verb] of GOV_LINES)
+      for (const { e, other } of lines(c, rel).sort((a, b) => b.e.n - a.e.n || (b.e.amount || 0) - (a.e.amount || 0)).slice(0, full ? 6 : 2))
+        add('a:' + other, 'agency', e.b_name, kind, Math.min(3, 1 + e.n / 4), govNote(e, verb))
     for (const { e, other } of lines(c, 'jv_with').sort((a, b) => b.e.n - a.e.n).slice(0, full ? 6 : 2))
       add('c:' + other, 'company', co(other), 'jv', 1.5, `JV ${e.n}件${span(e) ? `（${span(e)}）` : ''}${guess(e)}`)
     for (const { e, other } of lines(c, 'bid_against').sort((a, b) => b.e.n - a.e.n).slice(0, full ? 6 : 2))
@@ -352,6 +360,9 @@ function neighbors(ctx, I, id, full = true) {
       const x = I.sanctions[i]
       add('e:' + i, 'event', evLabel(x), 'sanction', 1.5, `${x.name}・${x.d}`)
     }
+    for (const [rel, kind, verb] of GOV_LINES)
+      for (const { e, other } of lines(key, rel).sort((a, b) => b.e.n - a.e.n || (b.e.amount || 0) - (a.e.amount || 0)).slice(0, full ? 10 : 4))
+        if (co(other)) add('c:' + other, 'company', co(other), kind, Math.min(3, 1 + e.n / 4), govNote(e, verb))
   } else if (type === 'e') {
     // 処分: 処分された会社・処分した機関・同じ日に同じ機関から同じ処分を受けた会社（同じ事件のことが多い）・その会社のほかの処分
     const x = I.sanctions[+key]
@@ -382,6 +393,10 @@ function neighbors(ctx, I, id, full = true) {
   return out.filter((x) => !seen.has(x.id) && seen.add(x.id))
 }
 
+// Gビズインフォの線（scripts/edges.py の gbiz）: [線の種類, 図の線, 言い方]
+const GOV_RELS = ['commended_by', 'subsidized_by', 'procured_by']
+const GOV_LINES = [['commended_by', 'award', '表彰'], ['subsidized_by', 'subsidy', '補助金'], ['procured_by', 'procure', '契約']]
+const govNote = (e, verb) => `${verb}${e.n}件${e.amount ? '・' + (e.amount >= 1e8 ? (e.amount / 1e8).toFixed(1) + '億円' : Math.round(e.amount / 1e4).toLocaleString() + '万円') : ''}${e.valid_to ? '（最近 ' + String(e.valid_to instanceof Date ? e.valid_to.toISOString() : e.valid_to).slice(0, 7) + '）' : ''}${e.evidence ? '・' + String(e.evidence).slice(0, 40) : ''}`
 const short = (t) => { t = String(t || ''); return t.length > 26 ? t.slice(0, 25) + '…' : t }
 const ymd = (d) => d == null ? '' : (d instanceof Date ? d.toISOString() : String(d)).slice(0, 10)
 // 見出しを2文字ずつに分けた集合（似ている度合いを測る）。助詞・記号は除く

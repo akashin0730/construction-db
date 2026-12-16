@@ -74,6 +74,7 @@ KINDS: dict[str, tuple[str, list[str]]] = {
 DAILY = ["subsidy", "commendation", "certification", "procurement", "workplace"]
 # 履歴の鍵に使わない列（会社の名前・住所が変わっただけで別の行にしない）
 NOT_KEY = {"name", "address", "kana", "name_en"}
+PATENTS_SHOWN = 40
 
 
 def kinds_for_today(today: dt.date) -> list[str]:
@@ -82,6 +83,11 @@ def kinds_for_today(today: dt.date) -> list[str]:
         ks.append("basic")
     if today.day == 2:            # 毎月2日
         ks += ["office", "patent"]
+    # Releases にまだ履歴が無い種類（初回）は曜日・日付に関係なく取る。build/release_assets.txt はワークフローが作る
+    assets = BUILD / "release_assets.txt"
+    if assets.exists():
+        have = set(assets.read_text(encoding="utf-8").split())
+        ks += [k for k in KINDS if k not in ks and f"gbiz_{k}.parquet" not in have]
     return ks
 
 
@@ -207,19 +213,21 @@ def publish() -> int:
         n, c = con.execute(f"SELECT count(*), count(DISTINCT corp_no) FROM '{out}'").fetchone()
         stats["kinds"][k] = {"rows": n, "companies": c, "all_rows": con.execute(f"SELECT count(*) FROM '{src(k)}'").fetchone()[0], "updated": now_jst().isoformat()}
         log(f"{out.name}: {n:,} 行・{c:,} 社（{out.stat().st_size:,} bytes）")
-    # 特許・意匠・商標: 1件の権利 = 1行（分類の行をまとめる）
+    # 特許・意匠・商標: 1件の権利 = 1行（分類の行をまとめる）。画面には種類ごとに新しい40件まで、件数は横顔（profile）に全部
     if have("patent"):
         out = DATA / "gbiz_patent_construction.parquet"
-        con.execute(f"""COPY (
+        con.execute(f"""CREATE TABLE pat AS
             SELECT corp_no, ip_type, reg_no, {d('any_value(filed)')} filed, any_value(title) title,
-                   string_agg(DISTINCT coalesce(fi_name, design_name, tm_class_name), '・') field,
-                   string_agg(DISTINCT coalesce(fi_code, design_code, tm_class), ' ') codes, any_value(url) url
-            FROM '{src('patent')}' p SEMI JOIN cc USING (corp_no)
-            GROUP BY corp_no, ip_type, reg_no ORDER BY corp_no, filed DESC NULLS LAST) TO '{out}' (FORMAT parquet, COMPRESSION zstd)""")
-        n, c = con.execute(f"SELECT count(*), count(DISTINCT corp_no) FROM '{out}'").fetchone()
-        by = dict(con.execute(f"SELECT ip_type, count(*) FROM '{out}' GROUP BY 1").fetchall())
-        stats["kinds"]["patent"] = {"rows": n, "companies": c, "by_type": by, "updated": now_jst().isoformat()}
-        log(f"{out.name}: {n:,} 件・{c:,} 社（{out.stat().st_size:,} bytes）{by}")
+                   string_agg(DISTINCT coalesce(fi_name, design_name, tm_class_name), '・') field, any_value(url) url
+            FROM '{src('patent')}' p SEMI JOIN cc USING (corp_no) GROUP BY corp_no, ip_type, reg_no""")
+        con.execute(f"""COPY (SELECT * EXCLUDE (rn) FROM (SELECT *, row_number() OVER (PARTITION BY corp_no, ip_type ORDER BY filed DESC NULLS LAST, reg_no DESC) rn FROM pat)
+                        WHERE rn <= {PATENTS_SHOWN} ORDER BY corp_no, filed DESC NULLS LAST) TO '{out}' (FORMAT parquet, COMPRESSION zstd)""")
+        con.execute("""CREATE TABLE pc AS SELECT corp_no, count(*) FILTER (WHERE ip_type = '特許') patents, count(*) FILTER (WHERE ip_type = '意匠') designs,
+                       count(*) FILTER (WHERE ip_type = '商標') trademarks, max(filed) FILTER (WHERE ip_type = '特許') last_patent_filed FROM pat GROUP BY corp_no""")
+        n, c = con.execute("SELECT count(*), count(DISTINCT corp_no) FROM pat").fetchone()
+        by = dict(con.execute("SELECT ip_type, count(*) FROM pat GROUP BY 1").fetchall())
+        stats["kinds"]["patent"] = {"rows": n, "companies": c, "by_type": by, "shown_per_type": PATENTS_SHOWN, "updated": now_jst().isoformat()}
+        log(f"{out.name}: {n:,} 件・{c:,} 社（画面には種類ごとに{PATENTS_SHOWN}件まで。{out.stat().st_size:,} bytes）{by}")
     # 会社の横顔: 基本情報（いちばん新しい行）＋職場情報＋事業所（被保険者数の合計・事業所の数）
     if have("basic") or have("workplace") or have("office"):
         out = DATA / "gbiz_profile_construction.parquet"
@@ -251,12 +259,15 @@ def publish() -> int:
                 FROM '{src('office')}' SEMI JOIN cc USING (corp_no)
                 WHERE last_seen = (SELECT max(last_seen) FROM '{src('office')}') AND lost_date IS NULL GROUP BY corp_no""")
             cols.append("o")
+        if have("patent"):
+            cols.append("pc")
         # 今回取らなかった種類の列は前回のファイルから引き継ぐ
         groups = {"b": ["employees", "employees_male", "employees_female", "business_summary", "url", "founded_year", "established",
                         "qualification_grade", "qualification_items", "industry", "representative"],
                   "w": ["tenure_regular", "tenure_male", "tenure_female", "wp_avg_age", "overtime_hours", "female_ratio", "female_managers",
                         "managers", "female_officers", "officers", "leave_eligible_male", "leave_taken_male", "leave_eligible_female", "leave_taken_female"],
-                  "o": ["offices", "insured"]}
+                  "o": ["offices", "insured"],
+                  "pc": ["patents", "designs", "trademarks", "last_patent_filed"]}
         prev_cols = {r[0] for r in con.execute(f"DESCRIBE SELECT * FROM '{prev}'").fetchall()} if prev else set()
         for g in groups:
             if g not in cols and prev and set(groups[g]) <= prev_cols:
@@ -265,7 +276,9 @@ def publish() -> int:
         ids = " UNION ".join(f"SELECT corp_no FROM {g}" for g in cols)
         sel = ", ".join(f"{g}.{c}" for g in cols for c in groups[g])
         joins = " ".join(f"LEFT JOIN {g} USING (corp_no)" for g in cols)
-        con.execute(f"COPY (SELECT ids.corp_no, {sel} FROM ({ids}) ids {joins} ORDER BY corp_no) TO '{out}.tmp' (FORMAT parquet, COMPRESSION zstd)")
+        # 何か1つでも値がある会社だけ（基本情報には全法人の行があり、ほとんどが空）
+        some = " OR ".join(f"{g}.{c} IS NOT NULL" for g in cols for c in groups[g])
+        con.execute(f"COPY (SELECT ids.corp_no, {sel} FROM ({ids}) ids {joins} WHERE {some} ORDER BY corp_no) TO '{out}.tmp' (FORMAT parquet, COMPRESSION zstd)")
         os.replace(f"{out}.tmp", out)
         n = con.execute(f"SELECT count(*) FROM '{out}'").fetchone()[0]
         stats["kinds"]["profile"] = {"rows": n, "parts": cols, "updated": now_jst().isoformat()}

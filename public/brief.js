@@ -181,6 +181,14 @@ function renderBody(b, seg) {
       <ul class="blist small">${s.items.slice(0, 3).map((x) => `<li><span class="bh-meta"><span class="stage warn">${esc(x.action)}</span>${esc(x.agency)}・${esc(md(x.date))}</span>${out(x.url, esc(x.name))}<span class="bcause">${esc(x.cause)}</span></li>`).join('')}</ul>`,
     seg ? '' : `<p class="bmore">${q('行政処分', '処分をもっと見る →')}</p>`))
   }
+  const g = b.gov
+  if (g && (g.awards?.length || g.contracts?.length)) {
+    more.push(panel('国から', '表彰・国との大きな契約・DX認定（Gビズインフォ）', `
+      ${g.contracts?.length ? `<p class="bnote">国との大きな契約（直近90日）</p><ul class="blist small">${g.contracts.slice(0, 3).map((x) => `<li><span class="bh-meta"><b class="amt">${esc(x.amount_label)}</b>${esc(x.agency)}・${esc(md(x.date))}</span><span class="btitle">${esc(x.title)}</span><span class="bh-tags">${coBtn(x.company, 'の国の調達')}</span></li>`).join('')}</ul>` : ''}
+      ${g.awards?.length ? `<p class="bnote">表彰</p><ul class="blist small">${g.awards.slice(0, 3).map((x) => `<li><span class="bh-meta">${esc(x.agency)}・${esc(x.date.slice(0, 7).replace('-', '/'))}</span><span class="btitle">${esc(x.title)}${x.target ? `「${esc(x.target.slice(0, 40))}」` : ''}</span><span class="bh-tags">${coBtn(x.company, 'の表彰')}</span></li>`).join('')}</ul>` : ''}
+      ${g.dx_new?.length ? `<p class="bnote">DX認定 ${g.dx_total}社（${esc(md(g.dx_last))}に認定: ${g.dx_new.slice(0, 4).map((c) => coBtn(c, 'のDX認定')).join('')}）</p>` : ''}`,
+    `<p class="bmore">${q('優良工事表彰', '表彰をもっと見る →')} ${q('DX認定を受けた建設会社', 'DX認定 →')}</p>`))
+  }
   if (b.jinji?.length) more.push(panel('人事', '各社の人事異動のお知らせ', `<ul class="blist small">${b.jinji.slice(0, 4).map((x) => `<li><span class="bh-meta">${coBtn(x.company)}<span>${esc(md(x.date))}・${x.people}人${x.effective ? `・${esc(md(x.effective))}付` : ''}</span></span>${out(x.url, esc(x.title))}</li>`).join('')}</ul>`))
   if (b.overseas?.length) more.push(panel('海外', 'ENR・Construction Dive ほか', `<ul class="blist small" lang="en">${b.overseas.slice(0, 4).map((x) => `<li><span class="bh-meta">${esc(x.media)}・${esc(md(x.date))}</span>${out(x.url, esc(x.title))}</li>`).join('')}</ul>`,
     `<p class="bmore">${q('海外の建設ロボット', '海外の動きを見る →')}</p>`))
