@@ -131,7 +131,8 @@
 "name": "大和ハウス工業",
 "url": "https://www.daiwahouse.co.jp/about/release/",
 "enabled": true,
-"note": null
+"note": null,
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/2296"
 },
 "4010001090011": {
 "name": "住友林業",
@@ -719,7 +720,7 @@
 "prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/123083"
 },
 "2010001137037": {
-"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/105392"
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/2198"
 },
 "9160001006922": {
 "prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/112266"
@@ -858,5 +859,56 @@
 },
 "7040001124077": {
 "prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/149386"
+},
+"9010401018458": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/81622"
+},
+"9120001059651": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/74625"
+},
+"1020001001886": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/133264"
+},
+"6010401093900": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/50516"
+},
+"6120001147054": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/196196"
+},
+"7011101012356": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/50833"
+},
+"7020001163259": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/15400"
+},
+"3120001059681": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/33147"
+},
+"4010601033105": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/188974"
+},
+"3110001033423": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/135943"
+},
+"6013201013986": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/26725"
+},
+"1180001069826": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/196656"
+},
+"2010401057883": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/31901"
+},
+"6180001043470": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/196780"
+},
+"3040001077171": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/192306"
+},
+"1120001140385": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/196450"
+},
+"5330001008310": {
+"prtimes": "https://prtimes.jp/main/html/searchrlp/company_id/30347"
 }
 }
