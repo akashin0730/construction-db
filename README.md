@@ -31,6 +31,7 @@ SELECT * FROM 'https://github.com/akashin0730/construction-db/releases/download/
 - 取得のたびに `source_log` に件数とハッシュを残し、`public/data/stats.json` でソースごとの最終取得日を見る
 - 月次スナップショットを Releases に残すので、過去のある時点の状態に戻れる
 - 法人番号の差分は「全件の時点より後で、まだ取り込んでいない日」を全部取りにいく。実行が止まった日や祝日をはさんでも次の実行で取り戻す
+- 収集の見張り（`scripts/health.py`、`.github/workflows/health.yml`）: 毎朝7:30・夕方19:30と、収集のワークフローが終わるたびに、収集元ごとに「実行の失敗・ふだんの間隔を過ぎても成功していない」「件数の急減（前の7日の最大の8割未満）」「いちばん新しいデータの古さ（媒体・整備局ごとも）」「新着の勢い」「取得先ごとのエラー（Releases の `*_source_log.jsonl`）」を見る。異常は GitHub Issue（ラベル「収集の異常」）を1件開いて知らせ、直ったら自動で閉じる。結果は `public/data/health.json`（毎朝の通知も読む）と `health_history.json`（日ごとの件数）に残し、検索画面で「収集の状況」と聞くと一覧が出る。収集元を足したら `scripts/health_sources.json` に1件足す（cron のあるワークフローは自動で見る）。答え合わせは `python tests/test_health.py`
 - DB を作るたびに `scripts/verify.py` が健全性を確かめる（法人番号の検査用数字、1社に最新行が1つ、会社数の急減、証券コードの重複、差分の抜けた日、決算の鮮度）。崩れていれば公開を止め、結果は Releases の `verify.json` に残す
 
 ## データと出典
@@ -118,6 +119,13 @@ SELECT * FROM 'https://github.com/akashin0730/construction-db/releases/download/
 - 検索窓は `public/ontology.js` で質問を部品（業界・会社・テーマ・指標・期間・良し悪し・地域・業種）に分け、比較表・業種×地域の絞り込み・関連ニュースを出す。読み方は画面に「こう読みました」と出る
 - 収集スクリプトは `scripts/ontology.py` の `Ontology.tag()` で同じ辞書の印（テーマ・会社・業種・地域）を付けられる
 
+## 毎朝の変化（通知。scripts/digest.py）
+
+- 毎朝 7:50 JST に `.github/workflows/daily-digest.yml` が、前回から**このDBに新しく入ったもの**（決算・国の工事の落札・行政処分・人事・トップ交代・各社の発表・ニュース・物件・海外・許可を持っていた会社の廃業）と、伸びている話題（`brief.py` と同じ計算）をまとめた Issue を1件作る（ラベル「毎朝の変化」、前日分は閉じる）。本文に `@akashin0730` を入れるので、GitHub アプリの通知とメールで届く。収集の見張り（`public/data/health.json`）に異常があれば冒頭に1行、ウォッチリスト（`scripts/watch.py`）があれば「ウォッチ中」を先頭に載せる
+- 「新しい」は記事の日付ではなく、DBに初めて入った時刻で決める（入札結果・処分は数週間遅れて公表されるため）。各行に鍵（URL・工事ID など）を付け、初めて見た時刻を `digest_state.json.gz` に持つ。データ更新のたびに記録だけ更新し（Issue は作らない）、直近14日の分を `changes.json` に書く。どちらも Releases の data-latest に置き、検索画面の公開時に `changes.json` を `public/data/` へ取ってくる
+- 画面: トップに「前回見てから増えたもの」（種類ごとの件数と一覧）を出し、一覧の見出しに NEW 印を付ける。前回見た時刻はブラウザの localStorage（`cdb_last_seen`）
+- 手動: Actions の「毎朝の変化」を Run workflow（`since` に時刻を入れるとそこからの分）。手元では `python scripts/digest.py issue` で `build/digest.md` を見られる
+
 ## 検索画面
 https://akashin0730.github.io/construction-db/
 
@@ -126,6 +134,12 @@ https://akashin0730.github.io/construction-db/
 - データは `public/data/` の Parquet をブラウザが読み、検索はすべて手元で行う（サーバーなし。Parquet の読み込みは同梱の [hyparquet](https://github.com/hyparam/hyparquet)、MIT）
 - 会社を開くと関連データを出す。**データを足すとき**は、`corp_no` 列を持つ Parquet を `public/data/` に置き、`public/app.js` の `DETAIL_SOURCES` に1行足す。`license_construction.parquet`（建設業許可）と `event_construction.parquet`（ニュース等）は置けば自動で出る
 - `?q=鹿島建設` のように URL で検索結果を共有できる
+
+### ウォッチリスト（`?watch`、`public/watch.js`・`scripts/watch.py`）
+- 気になる**会社・キーワード・地域**を登録すると、その新着（決算・落札・人事・処分・発表・ニュース・物件・廃業）だけを日付順に並べる。前回この画面を開いてから増えたものに「新」の印、画面上の「ウォッチ」に件数
+- 登録は会社カード・関係図の「ウォッチする」か、ウォッチ画面の入力欄から。中身はブラウザ（localStorage の `cdb_watch`・既読は `cdb_watch_seen`）に保存。書き出し/読み込み、別の端末で開くリンク（`?watch&watchlist=...`）がある
+- **毎朝の通知に載せる**: 画面の「毎朝の通知にも載せる」で内容をコピーし、`public/watchlist.json` に貼って保存する。通知は `scripts/watch.py` の `watch_events(since)` で同じ規則の新着を作る（`python scripts/watch.py --since 2026-12-15` で Markdown）。新しいブラウザで初めて開いたときもこのファイルが初期値になる
+- 新着の規則を変えるときは `public/watch.js` と `scripts/watch.py` の両方を直す
 
 ### 質問の解釈（検索窓に何を入れるか）
 | 入れたもの | 出るもの |
