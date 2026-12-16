@@ -1,8 +1,22 @@
 {
- "checked_at": "2026-12-17T04:43:30+09:00",
- "status": "warn",
- "summary": "収集は動いています（注意 1件: ニュース（見出し）（Construction News (UK)））",
+ "checked_at": "2026-12-17T04:44:02+09:00",
+ "status": "alert",
+ "summary": "止まっている収集元: 毎朝の変化（収集の実行: 最後の実行が失敗（1回続けて））、毎朝の変化（収集の実行: 成功した実行が見つからない）",
  "alerts": [
+  {
+   "id": "wf:daily-digest.yml",
+   "name": "毎朝の変化",
+   "group": "その他",
+   "level": "alert",
+   "reason": "収集の実行: 最後の実行が失敗（1回続けて）"
+  },
+  {
+   "id": "wf:daily-digest.yml",
+   "name": "毎朝の変化",
+   "group": "その他",
+   "level": "alert",
+   "reason": "収集の実行: 成功した実行が見つからない"
+  },
   {
    "id": "news:news_constructionnews",
    "name": "ニュース（見出し）（Construction News (UK)）",
@@ -214,6 +228,15 @@
    "problems": [],
    "subs": [
     {
+     "key": "Construction Dive",
+     "name": "Construction Dive",
+     "latest": "2026-12-17",
+     "max_age_days": 7,
+     "problems": [],
+     "week": 23,
+     "week_avg": 2.8
+    },
+    {
      "key": "ENR",
      "name": "ENR",
      "latest": "2026-12-17",
@@ -232,13 +255,13 @@
      "week_avg": 5.2
     },
     {
-     "key": "Construction Dive",
-     "name": "Construction Dive",
-     "latest": "2026-12-17",
+     "key": "Construction News (UK)",
+     "name": "Construction News (UK)",
+     "latest": "2026-12-16",
      "max_age_days": 7,
      "problems": [],
-     "week": 23,
-     "week_avg": 2.8
+     "week": 42,
+     "week_avg": 4.5
     },
     {
      "key": "厚生労働省",
@@ -248,15 +271,6 @@
      "problems": [],
      "week": 4,
      "week_avg": 1.0
-    },
-    {
-     "key": "日経クロステック",
-     "name": "日経クロステック",
-     "latest": "2026-12-16",
-     "max_age_days": 7,
-     "problems": [],
-     "week": 22,
-     "week_avg": 3.8
     },
     {
      "key": "日刊建設工業新聞",
@@ -277,13 +291,13 @@
      "week_avg": 665.8
     },
     {
-     "key": "Construction News (UK)",
-     "name": "Construction News (UK)",
+     "key": "日経クロステック",
+     "name": "日経クロステック",
      "latest": "2026-12-16",
      "max_age_days": 7,
      "problems": [],
-     "week": 42,
-     "week_avg": 4.5
+     "week": 22,
+     "week_avg": 3.8
     },
     {
      "key": "国土交通省",
@@ -463,15 +477,6 @@
    "problems": [],
    "subs": [
     {
-     "key": "PR TIMES",
-     "name": "PR TIMES",
-     "latest": "2026-12-16",
-     "max_age_days": 7,
-     "problems": [],
-     "week": 356,
-     "week_avg": 1.2
-    },
-    {
      "key": "自社サイト",
      "name": "自社サイト",
      "latest": "2026-12-16",
@@ -479,6 +484,15 @@
      "problems": [],
      "week": 41,
      "week_avg": 74.5
+    },
+    {
+     "key": "PR TIMES",
+     "name": "PR TIMES",
+     "latest": "2026-12-16",
+     "max_age_days": 7,
+     "problems": [],
+     "week": 356,
+     "week_avg": 1.2
     }
    ],
    "workflow": {
@@ -1397,14 +1411,27 @@
    "workflow": {
     "file": "daily-digest.yml",
     "name": "毎朝の変化",
-    "last_run": null,
+    "last_run": {
+     "at": "2026-12-16T19:43:19Z",
+     "conclusion": "failure",
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/49887876877"
+    },
     "last_success": null,
-    "fail_streak": null,
+    "fail_streak": 1,
     "state": "active",
     "period_days": 1.0
    },
-   "problems": [],
-   "status": "ok"
+   "problems": [
+    {
+     "level": "alert",
+     "reason": "収集の実行: 最後の実行が失敗（1回続けて）"
+    },
+    {
+     "level": "alert",
+     "reason": "収集の実行: 成功した実行が見つからない"
+    }
+   ],
+   "status": "alert"
   }
  ]
 }
