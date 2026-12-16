@@ -31,6 +31,7 @@ SELECT * FROM 'https://github.com/akashin0730/construction-db/releases/download/
 - 取得のたびに `source_log` に件数とハッシュを残し、`public/data/stats.json` でソースごとの最終取得日を見る
 - 月次スナップショットを Releases に残すので、過去のある時点の状態に戻れる
 - 法人番号の差分は「全件の時点より後で、まだ取り込んでいない日」を全部取りにいく。実行が止まった日や祝日をはさんでも次の実行で取り戻す
+- 収集の見張り（`scripts/health.py`、`.github/workflows/health.yml`）: 毎朝7:30・夕方19:30と、収集のワークフローが終わるたびに、収集元ごとに「実行の失敗・ふだんの間隔を過ぎても成功していない」「件数の急減（前の7日の最大の8割未満）」「いちばん新しいデータの古さ（媒体・整備局ごとも）」「新着の勢い」「取得先ごとのエラー（Releases の `*_source_log.jsonl`）」を見る。異常は GitHub Issue（ラベル「収集の異常」）を1件開いて知らせ、直ったら自動で閉じる。結果は `public/data/health.json`（毎朝の通知も読む）と `health_history.json`（日ごとの件数）に残し、検索画面で「収集の状況」と聞くと一覧が出る。収集元を足したら `scripts/health_sources.json` に1件足す（cron のあるワークフローは自動で見る）。答え合わせは `python tests/test_health.py`
 - DB を作るたびに `scripts/verify.py` が健全性を確かめる（法人番号の検査用数字、1社に最新行が1つ、会社数の急減、証券コードの重複、差分の抜けた日、決算の鮮度）。崩れていれば公開を止め、結果は Releases の `verify.json` に残す
 
 ## データと出典

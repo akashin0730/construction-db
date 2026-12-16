@@ -3,6 +3,7 @@ import { parquetReadObjects, compressors } from './vendor/hyparquet.min.js'
 import { loadOntology, parse, describe, otherThemes, periodLabel as ontoPeriodLabel, metricName, addPeople } from './ontology.js'
 import { barChart, columnChart, lineChart, legend, tileMap, pointMap, SERIES } from './charts.js'
 import { renderBrief } from './brief.js'
+import { HEALTH_Q, showHealth, healthBadge } from './health.js'
 import { graphIndex, buildGraph, drawGraph, insights as graphInsights, legendHtml, edgeLegendHtml, connectionsOf, TYPES as GTYPES, EDGES as GEDGES, LENSES, defaultKinds } from './graph.js'
 
 const V = new URL(import.meta.url).searchParams.get('v') || 'dev'  // 画面の版（公開のたびに変わる。古いファイルを使わない）
@@ -92,7 +93,10 @@ async function load() {
   const getJson = (f) => fetch(`${DATA}${f}?v=${V}`).then((r) => r.ok ? r.json() : null).catch(() => null)
   Promise.all([getJson('brief.json'), getJson('changes.json')])
     .then(([b, changes]) => renderBrief($('brief'), b, (text) => { qInput.value = text; search(text); scrollTo({ top: 0 }) },
-      { strip: $('datastrip'), explore: $('explore'), graph: showHomeGraph, changes })).catch((e) => console.warn(e))
+      { strip: $('datastrip'), explore: $('explore'), graph: showHomeGraph, changes }))
+    // 収集の見張りの札（「収集は正常」「2件の収集が止まっています」）。押すと収集元ごとの状況
+    .then(() => healthBadge($('datastrip'), (text) => { qInput.value = text; search(text); scrollTo({ top: 0 }) }))
+    .catch((e) => console.warn(e))
   // 1) 小さい辞書を先に読む（業界比較はこれだけで答えられる）
   //    オントロジー（業界区分・会社の別名と旧社名・テーマ・指標・期間・地域・業種）。読めなければ従来の groups.json だけで動く
   onto = await loadOntology(`${DATA}ontology.json?v=${V}`).catch((e) => { console.warn(e); return null })
@@ -217,6 +221,8 @@ function search(raw, push = true, plain = false) {
   tailEl.innerHTML = ''
   moreBtn.hidden = true
   newsIsMain = false
+  // 「収集の状況」「データの鮮度」: 収集元ごとの最新の取得日・件数の推移・異常（scripts/health.py）
+  if (q && HEALTH_Q.test(raw)) { statusEl.textContent = ''; showHealth(resultsEl); return }
   const newsP = showNews(raw)
   const graphShown = showGraphFor(raw, q)
   if (!q) { statusEl.textContent = ''; if (homeGraph) showHomeGraph(...homeGraph); return }
