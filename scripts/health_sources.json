@@ -60,6 +60,10 @@
     {"id": "edges", "name": "つながりの線", "group": "つながり", "workflow": "update-bids.yml",
      "count": {"json": "edges_stats.json", "key": "edges"},
      "fresh": {"json": "edges_stats.json", "key": "updated", "max_age_days": 3}},
+    {"id": "gbiz", "name": "Gビズインフォ（補助金・表彰・国との契約）", "group": "会社", "workflow": "update-gbiz.yml",
+     "count": {"json": "gbiz_stats.json", "key": "kinds.subsidy.all_rows"},
+     "fresh": {"parquet": "gbiz_procurement_construction.parquet", "col": "date", "max_age_days": 21},
+     "log": {"file": "gbiz_source_log.jsonl", "prefix": "gbiz:"}},
     {"id": "estat", "name": "政府統計（e-Stat）", "group": "統計", "workflow": "update-estat.yml",
      "log": {"file": "estat_source_log.jsonl", "prefix": ""}}
   ]
