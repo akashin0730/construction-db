@@ -671,3 +671,38 @@ main.home { max-width: 1160px; }
   .exq::-webkit-scrollbar { display: none; }
   .bq.exchip { white-space: nowrap; }
 }
+
+/* ---------- 収集の状況（public/health.js） ---------- */
+.hdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #10b981; margin-right: 7px; flex: none; vertical-align: 1px; }
+.hdot.warn { background: #f59e0b; } .hdot.alert { background: #ef4444; }
+.sched .live.warn { background: #f59e0b; animation: none; } .sched .live.alert { background: #ef4444; animation-name: livepulse; }
+.hbadge { display: inline-flex; align-items: center; margin: 4px 0 0 8px; padding: 2px 10px; font: inherit; font-size: 12px; color: var(--muted);
+  background: var(--card); border: 1px solid var(--line); border-radius: 999px; cursor: pointer; }
+.hbadge:hover { border-color: var(--accent); color: var(--accent-ink); }
+.hbadge.alert { color: var(--down); border-color: #fecaca; background: #fef2f2; font-weight: 600; }
+.hhead { display: flex; gap: 10px; align-items: flex-start; }
+.hhead .hdot { width: 12px; height: 12px; margin-top: 7px; }
+.hhead h2 { margin: 0 0 4px; font-size: 18px; color: var(--ink); }
+.halerts { margin: 10px 0 4px; padding: 10px 14px 10px 30px; background: #fef2f2; border: 1px solid #fecaca; border-radius: 10px; font-size: 13.5px; color: var(--down); }
+.htable { font-size: 13px; }
+.htable th, .htable td { vertical-align: top; }
+.htable tbody th { font-weight: 600; color: var(--ink); text-align: left; min-width: 150px; }
+.htable td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.htable small { color: var(--faint); font-weight: 400; }
+.htable tr.alert > th { color: var(--down); }
+.htable .hgroup td { background: var(--tint); font-size: 11.5px; font-weight: 700; color: var(--muted); padding-top: 4px; padding-bottom: 4px; }
+.hspark { display: block; margin: 3px 0 0 auto; color: var(--faint); } .hspark.drop { color: var(--down); }
+.hreason { display: inline-block; margin: 0 4px 3px 0; padding: 1px 7px; border-radius: 6px; font-size: 11.5px; font-weight: 600; background: #fffbeb; color: #b45309; }
+.hreason.alert { background: #fef2f2; color: var(--down); }
+.hsubs { margin-top: 4px; font-weight: 400; font-size: 12px; }
+.hsubs summary { cursor: pointer; color: var(--link); }
+.hsubs ul { list-style: none; margin: 4px 0 0; padding: 0; }
+.hsubs li { margin: 3px 0; }
+.hsubs .hlogh { margin: 8px 0 2px; font-weight: 600; }
+.hlogs { columns: 2 260px; column-gap: 20px; }
+.hlogs li { break-inside: avoid; }
+.htable tbody th > div { margin-top: 4px; }
+.htable { width: 100%; table-layout: auto; }
+.htable tbody th { white-space: normal; width: 48%; }
+.htable td:not(.num) { white-space: nowrap; }
+@media (max-width: 640px) { .htable tbody th { min-width: 200px; } .hlogs { columns: 1; } }
