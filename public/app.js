@@ -89,9 +89,11 @@ async function load() {
   const t0 = performance.now()
   fetch(`${DATA}stats.json?v=${V}`).then((r) => r.ok ? r.json() : null).then(showStats).catch(() => {})
   // トップの「今日の建設業」（scripts/brief.py が公開時に作る。無ければ出さない）
-  fetch(`${DATA}brief.json?v=${V}`).then((r) => r.ok ? r.json() : null)
-    .then((b) => renderBrief($('brief'), b, (text) => { qInput.value = text; search(text); scrollTo({ top: 0 }) },
-      { strip: $('datastrip'), explore: $('explore'), graph: showHomeGraph }))
+  // 前回見てから増えたもの（changes.json は毎朝の変化 daily-digest.yml が作る。無ければ NEW 印が出ないだけ）
+  const getJson = (f) => fetch(`${DATA}${f}?v=${V}`).then((r) => r.ok ? r.json() : null).catch(() => null)
+  Promise.all([getJson('brief.json'), getJson('changes.json')])
+    .then(([b, changes]) => renderBrief($('brief'), b, (text) => { qInput.value = text; search(text); scrollTo({ top: 0 }) },
+      { strip: $('datastrip'), explore: $('explore'), graph: showHomeGraph, changes }))
     // 収集の見張りの札（「収集は正常」「2件の収集が止まっています」）。押すと収集元ごとの状況
     .then(() => healthBadge($('datastrip'), (text) => { qInput.value = text; search(text); scrollTo({ top: 0 }) }))
     .catch((e) => console.warn(e))

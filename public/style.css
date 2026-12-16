@@ -672,6 +672,20 @@ main.home { max-width: 1160px; }
   .bq.exchip { white-space: nowrap; }
 }
 
+/* ---------- 前回見てから増えたもの（brief.js renderSince・NEW 印） ---------- */
+.bnew { display: inline-block; font-style: normal; font-size: 10px; font-weight: 800; letter-spacing: .04em; color: #fff; background: var(--accent); border-radius: 4px; padding: 0 5px; margin-right: 6px; line-height: 16px; vertical-align: 1px; }
+.bsince { margin: 0 0 16px; background: var(--accent-soft); border: 1px solid #fed7aa; border-radius: var(--radius); }
+.bsince.none { padding: 8px 14px; font-size: 12.5px; color: var(--muted); background: var(--tint); border-color: var(--line); }
+.bsince summary { list-style: none; cursor: pointer; padding: 10px 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 13.5px; color: var(--ink); font-weight: 700; }
+.bsince summary::-webkit-details-marker { display: none; }
+.bsince summary::after { content: '▾'; margin-left: auto; color: var(--accent-ink); }
+.bsince[open] summary::after { content: '▴'; }
+.bs-counts { display: flex; flex-wrap: wrap; gap: 2px 12px; font-weight: 400; font-size: 12.5px; color: var(--muted); }
+.bs-counts b { color: var(--accent-ink); font-size: 14px; font-variant-numeric: tabular-nums; }
+.bs-body { padding: 0 14px 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 4px 20px; }
+.bs-body h4 { margin: 8px 0 2px; font-size: 12px; color: var(--accent-ink); }
+.bs-body .blist li { display: flex; flex-wrap: wrap; gap: 2px 6px; align-items: baseline; }
+
 /* ---------- 収集の状況（public/health.js） ---------- */
 .hdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #10b981; margin-right: 7px; flex: none; vertical-align: 1px; }
 .hdot.warn { background: #f59e0b; } .hdot.alert { background: #ef4444; }
