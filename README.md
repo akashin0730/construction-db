@@ -118,6 +118,12 @@ https://akashin0730.github.io/construction-db/
 - 会社を開くと関連データを出す。**データを足すとき**は、`corp_no` 列を持つ Parquet を `public/data/` に置き、`public/app.js` の `DETAIL_SOURCES` に1行足す。`license_construction.parquet`（建設業許可）と `event_construction.parquet`（ニュース等）は置けば自動で出る
 - `?q=鹿島建設` のように URL で検索結果を共有できる
 
+### ウォッチリスト（`?watch`、`public/watch.js`・`scripts/watch.py`）
+- 気になる**会社・キーワード・地域**を登録すると、その新着（決算・落札・人事・処分・発表・ニュース・物件・廃業）だけを日付順に並べる。前回この画面を開いてから増えたものに「新」の印、画面上の「ウォッチ」に件数
+- 登録は会社カード・関係図の「ウォッチする」か、ウォッチ画面の入力欄から。中身はブラウザ（localStorage の `cdb_watch`・既読は `cdb_watch_seen`）に保存。書き出し/読み込み、別の端末で開くリンク（`?watch&watchlist=...`）がある
+- **毎朝の通知に載せる**: 画面の「毎朝の通知にも載せる」で内容をコピーし、`public/watchlist.json` に貼って保存する。通知は `scripts/watch.py` の `watch_events(since)` で同じ規則の新着を作る（`python scripts/watch.py --since 2026-12-15` で Markdown）。新しいブラウザで初めて開いたときもこのファイルが初期値になる
+- 新着の規則を変えるときは `public/watch.js` と `scripts/watch.py` の両方を直す
+
 ### 質問の解釈（検索窓に何を入れるか）
 | 入れたもの | 出るもの |
 | --- | --- |

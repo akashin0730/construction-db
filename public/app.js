@@ -3,6 +3,7 @@ import { parquetReadObjects, compressors } from './vendor/hyparquet.min.js'
 import { loadOntology, parse, describe, otherThemes, periodLabel as ontoPeriodLabel, metricName, addPeople } from './ontology.js'
 import { barChart, columnChart, lineChart, legend, tileMap, pointMap, SERIES } from './charts.js'
 import { renderBrief } from './brief.js'
+import * as WL from './watch.js'
 import { graphIndex, buildGraph, drawGraph, insights as graphInsights, legendHtml, edgeLegendHtml, connectionsOf, TYPES as GTYPES, EDGES as GEDGES, LENSES, defaultKinds } from './graph.js'
 
 const V = new URL(import.meta.url).searchParams.get('v') || 'dev'  // 画面の版（公開のたびに変わる。古いファイルを使わない）
@@ -129,7 +130,8 @@ async function load() {
   })
   const q = new URLSearchParams(location.search).get('q')
   const rep = location.hash.match(/^#report=(.+)$/)
-  if (rep) { await fetch(`reports/index.json?v=${V}`).then((r) => r.ok ? r.json() : null).then((j) => { REPORTS = j?.reports || REPORTS }).catch(() => {}); showReport(decodeURIComponent(rep[1])) }
+  if (new URLSearchParams(location.search).has('watch')) showWatch(false)
+  else if (rep) { await fetch(`reports/index.json?v=${V}`).then((r) => r.ok ? r.json() : null).then((j) => { REPORTS = j?.reports || REPORTS }).catch(() => {}); showReport(decodeURIComponent(rep[1])) }
   else if (q) { qInput.value = q; search(q, false) }
   await ready
 }
@@ -942,7 +944,7 @@ async function toggleDetail(el, r) {
   if (r.sec_code) links.push([`https://kabutan.jp/stock/?code=${r.sec_code}`, '株価'])
   box.innerHTML = `
     <div class="co-top"></div>
-    <p class="pills">${links.map(([u, t]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`).join('')}</p>
+    <p class="pills">${WL.watchButton({ type: 'company', corp_no: r.corp_no, name: qName(r) })}${links.map(([u, t]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`).join('')}</p>
     <div class="sections"><p class="meta">読み込み中…</p></div>`
   // その会社のデータがあるものだけタブにする
   const found = []
@@ -959,6 +961,7 @@ async function toggleDetail(el, r) {
       ${r.capital_thousand_yen ? `<dt>資本金</dt><dd>${esc(fmtCapital(r.capital_thousand_yen))}</dd>` : ''}
       ${r.kyoka_trades ? `<dt>許可業種</dt><dd class="kyoka">${r.kyoka_trades.split(',').filter(Boolean).map((t) => `<span class="chip${/特$/.test(t) ? ' strong' : ''}">${esc(tradeShort(t.replace(/特$/, '')))}</span>`).join('')}</dd>` : ''}
     </dl>`
+  WL.bindWatchButtons(box)
   const sections = box.querySelector('.sections')
   // 会社カードを開いた時点でプレスリリースが無ければ、理由と公式ページを出すタブを足す（「〇〇のプレスリリース」で聞かれたとき）
   if (el._focus === 'press' && !found.some((x) => x.src.id === 'press')) found.push({ src: DETAIL_SOURCES.find((s) => s.id === 'press'), list: [] })
@@ -1940,10 +1943,78 @@ addEventListener('keydown', (e) => {
   if (e.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '') && !e.metaKey && !e.ctrlKey) { e.preventDefault(); qInput.focus(); qInput.select() }
 })
 window.addEventListener('popstate', () => {
+  if (new URLSearchParams(location.search).has('watch')) { showWatch(false); return }
   const q = new URLSearchParams(location.search).get('q') || ''
   qInput.value = q
   search(q, false)
 })
+
+// ---------- ウォッチリスト（public/watch.js。?watch で開く） ----------
+let watchNames = null  // 社名（法人格を除いて正規化）。追加の候補を出すときに初回だけ作る
+const watchCtx = {
+  readParquet,
+  getRows: () => ({ rows, byCorp }),
+  get ready() { return ready },
+  ask: (text) => { qInput.value = text; search(text); scrollTo({ top: 0 }) },
+  qName: (corp) => { const i = byCorp.get(corp); return onto?.companyByCorp.get(corp)?.short || (i == null ? corp : rows[i].name.replace(CORP_WORDS, '').trim()) },
+  loadNews: () => loadNews(),
+  loadProjects: () => loadProjects(),
+  loadClosures: () => loadClosures(),
+  get prefectures() { return onto?.data.places.prefectures.map((p) => p.name) || [] },
+  categoryMembers: (id) => (onto?.data.categories.find((c) => c.id === id)?.members || []).map((c) => ({ type: 'company', corp_no: c, name: onto.companyByCorp.get(c)?.short || c })),
+  // 社名から会社の候補（辞書の別名 → 上場 → 許可業者 → 短い社名の順）
+  findCompanies(v, n) {
+    const q = norm(normQuery(v)).replace(CORP_WORDS, '').replace(/ /g, '')
+    if (!q) return []
+    const out = new Map()
+    for (const [a, corp] of aliasIndex) if (a.startsWith(q) && out.size < n) out.set(corp, 1000)
+    if (rows.length) {
+      watchNames ??= rows.map((r) => norm(normQuery(r.name)).replace(CORP_WORDS, '').replace(/ /g, ''))
+      const sc = []
+      for (let i = 0; i < watchNames.length; i++) {
+        const h = watchNames[i], at = h.indexOf(q)
+        if (at < 0) continue
+        const r = rows[i]
+        sc.push([(h === q ? 300 : at === 0 ? 100 : 0) + (r.sec_code ? 200 : 0) + (r.kyoka_trades ? 50 : 0) - h.length, r.corp_no])
+      }
+      sc.sort((a, b) => b[0] - a[0])
+      for (const [s, c] of sc) { if (out.size >= n) break; if (!out.has(c)) out.set(c, s) }
+    }
+    return [...out.keys()].map((c) => {
+      const i = byCorp.get(c), r = i == null ? null : rows[i]
+      return { corp_no: c, name: watchCtx.qName(c), sub: r ? [r.sec_code ? '上場' : '', (r.pref_name || '') + (r.city_name || '')].filter(Boolean).join('・') : '' }
+    })
+  },
+}
+function showWatch(push = true) {
+  if (push) history.pushState(null, '', '?watch')
+  app.classList.remove('home')
+  qInput.value = ''
+  statusEl.textContent = ''
+  tailEl.innerHTML = ''
+  newsEl.hidden = true
+  graphEl.hidden = true
+  moreBtn.hidden = true
+  resultsEl.innerHTML = ''
+  scrollTo({ top: 0 })
+  return WL.renderWatch(resultsEl, watchCtx)
+}
+// 上の「ウォッチ」: 前回ウォッチを見てから増えた件数を出す（データの読み込みが終わってから、手が空いたときに数える）
+const watchLink = $('watchlink')
+watchLink?.addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); showWatch() })
+async function updateWatchBadge() {
+  const b = watchLink?.querySelector('b')
+  if (!b) return
+  const n = WL.items().length ? await WL.unseenCount(watchCtx).catch(() => 0) : 0
+  b.textContent = n > 99 ? '99+' : n ? String(n) : ''
+  b.hidden = !n
+  watchLink.title = WL.items().length ? `ウォッチ中 ${WL.items().length}件${n ? `・前回から新着${n}件` : ''}` : '気になる会社・キーワード・地域を登録して新着を追う'
+}
+WL.onChange(() => { const b = watchLink?.querySelector('b'); if (b && new URLSearchParams(location.search).has('watch')) b.hidden = true })
+WL.init(V).then(async () => { while (!ready) await new Promise((r) => setTimeout(r, 300)); await ready }).then(() => (window.requestIdleCallback || setTimeout)(() => {
+  if (!new URLSearchParams(location.search).has('watch')) updateWatchBadge()
+}))
+
 load().catch((e) => { statusEl.textContent = '読み込みに失敗しました: ' + e.message; console.error(e) })
 
 // ---------- ニュース（public/data/news.parquet。scripts/news.py が1日3回更新） ----------
@@ -2561,9 +2632,10 @@ async function showSide(G, n) {
     open = { q: `${gctx.shortName(c)}のセグメント推移`, label: 'セグメントの推移を見る' }
   }
   const conns = connectionsOf(G, n.id)
-  side.innerHTML = `<p class="gtype"><i style="--c:${GTYPES[n.type].color}"></i>${esc(GTYPES[n.type].name)}</p><h3>${esc(n.label)}</h3>${facts}
+  side.innerHTML = `<p class="gtype"><i style="--c:${GTYPES[n.type].color}"></i>${esc(GTYPES[n.type].name)}</p><h3>${esc(n.label)}</h3>${n.type === 'company' && /^c:\d{13}$/.test(n.id) ? WL.watchButton({ type: 'company', corp_no: n.id.slice(2), name: n.label }, true) : ''}${facts}
     ${open ? `<button type="button" class="gopen" data-q="${esc(open.q)}">${esc(open.label)}</button>` : ''}
     ${conns.map((g) => `<details${conns.length <= 3 ? ' open' : ''}><summary>${esc(g.name)} <small>${g.items.length}</small></summary><ul>${g.items.map((x) => `<li><button type="button" class="link" data-id="${esc(x.n.id)}">${esc(x.n.label)}</button>${x.note ? ` <span class="meta">${esc(x.note)}</span>` : ''}</li>`).join('')}</ul></details>`).join('')}`
+  WL.bindWatchButtons(side)
   side.querySelector('.gopen')?.addEventListener('click', (e) => { const q = e.currentTarget.dataset.q; qInput.value = q; search(q); scrollTo({ top: 0 }) })
   side.querySelectorAll('[data-id]').forEach((b) => b.addEventListener('click', () => {
     const m = G.nodes.find((x) => x.id === b.dataset.id)
