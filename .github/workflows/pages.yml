@@ -7,7 +7,7 @@ on:
     branches: [main]
     paths: ["public/**", ".github/workflows/pages.yml", "scripts/brief.py"]
   workflow_run:
-    workflows: ["企業マスタの更新", "AI回答サーバーの公開", "ニュースの更新", "プレスリリースの更新", "国の公共工事の入札結果とつながりの更新", "民間などの建設物件の更新", "人事異動（部長・支店長まで）の更新", "監督処分・指名停止の更新", "有報（役員・関係会社・沿革・セグメント）の更新", "大株主・政策保有株式の更新", "政府統計（e-Stat）の更新"]
+    workflows: ["企業マスタの更新", "AI回答サーバーの公開", "ニュースの更新", "プレスリリースの更新", "国の公共工事の入札結果とつながりの更新", "民間などの建設物件の更新", "人事異動（部長・支店長まで）の更新", "監督処分・指名停止の更新", "有報（役員・関係会社・沿革・セグメント）の更新", "大株主・政策保有株式の更新", "政府統計（e-Stat）の更新", "毎朝の変化"]
     types: [completed]
   workflow_dispatch:
 
@@ -39,6 +39,10 @@ jobs:
         run: |
           pip install --quiet "duckdb>=1.1"
           python scripts/brief.py
+      - name: 画面の NEW 印のもと（changes.json。毎朝の変化 daily-digest.yml が Releases に置く。無ければ印が出ないだけ）
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download data-latest --dir public/data --pattern changes.json --clobber || echo "changes.json なし"
       - name: 容量の確認（Pages は1GBまで）
         run: |
           du -sh public

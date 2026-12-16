@@ -88,9 +88,11 @@ async function load() {
   const t0 = performance.now()
   fetch(`${DATA}stats.json?v=${V}`).then((r) => r.ok ? r.json() : null).then(showStats).catch(() => {})
   // トップの「今日の建設業」（scripts/brief.py が公開時に作る。無ければ出さない）
-  fetch(`${DATA}brief.json?v=${V}`).then((r) => r.ok ? r.json() : null)
-    .then((b) => renderBrief($('brief'), b, (text) => { qInput.value = text; search(text); scrollTo({ top: 0 }) },
-      { strip: $('datastrip'), explore: $('explore'), graph: showHomeGraph })).catch((e) => console.warn(e))
+  // 前回見てから増えたもの（changes.json は毎朝の変化 daily-digest.yml が作る。無ければ NEW 印が出ないだけ）
+  const getJson = (f) => fetch(`${DATA}${f}?v=${V}`).then((r) => r.ok ? r.json() : null).catch(() => null)
+  Promise.all([getJson('brief.json'), getJson('changes.json')])
+    .then(([b, changes]) => renderBrief($('brief'), b, (text) => { qInput.value = text; search(text); scrollTo({ top: 0 }) },
+      { strip: $('datastrip'), explore: $('explore'), graph: showHomeGraph, changes })).catch((e) => console.warn(e))
   // 1) 小さい辞書を先に読む（業界比較はこれだけで答えられる）
   //    オントロジー（業界区分・会社の別名と旧社名・テーマ・指標・期間・地域・業種）。読めなければ従来の groups.json だけで動く
   onto = await loadOntology(`${DATA}ontology.json?v=${V}`).catch((e) => { console.warn(e); return null })

@@ -109,6 +109,13 @@ SELECT * FROM 'https://github.com/akashin0730/construction-db/releases/download/
 - 検索窓は `public/ontology.js` で質問を部品（業界・会社・テーマ・指標・期間・良し悪し・地域・業種）に分け、比較表・業種×地域の絞り込み・関連ニュースを出す。読み方は画面に「こう読みました」と出る
 - 収集スクリプトは `scripts/ontology.py` の `Ontology.tag()` で同じ辞書の印（テーマ・会社・業種・地域）を付けられる
 
+## 毎朝の変化（通知。scripts/digest.py）
+
+- 毎朝 7:50 JST に `.github/workflows/daily-digest.yml` が、前回から**このDBに新しく入ったもの**（決算・国の工事の落札・行政処分・人事・トップ交代・各社の発表・ニュース・物件・海外・許可を持っていた会社の廃業）と、伸びている話題（`brief.py` と同じ計算）をまとめた Issue を1件作る（ラベル「毎朝の変化」、前日分は閉じる）。本文に `@akashin0730` を入れるので、GitHub アプリの通知とメールで届く。収集の見張り（`public/data/health.json`）に異常があれば冒頭に1行、ウォッチリスト（`scripts/watch.py`）があれば「ウォッチ中」を先頭に載せる
+- 「新しい」は記事の日付ではなく、DBに初めて入った時刻で決める（入札結果・処分は数週間遅れて公表されるため）。各行に鍵（URL・工事ID など）を付け、初めて見た時刻を `digest_state.json.gz` に持つ。データ更新のたびに記録だけ更新し（Issue は作らない）、直近14日の分を `changes.json` に書く。どちらも Releases の data-latest に置き、検索画面の公開時に `changes.json` を `public/data/` へ取ってくる
+- 画面: トップに「前回見てから増えたもの」（種類ごとの件数と一覧）を出し、一覧の見出しに NEW 印を付ける。前回見た時刻はブラウザの localStorage（`cdb_last_seen`）
+- 手動: Actions の「毎朝の変化」を Run workflow（`since` に時刻を入れるとそこからの分）。手元では `python scripts/digest.py issue` で `build/digest.md` を見られる
+
 ## 検索画面
 https://akashin0730.github.io/construction-db/
 
