@@ -1,0 +1,65 @@
+name: Gビズインフォの更新
+
+# Gビズインフォ（経済産業省）の一括ダウンロードから、会社ごとの補助金・表彰・届出認定・国の調達・職場情報（毎日）、
+# 基本情報（日曜）、事業所と特許（毎月2日）を取る。scripts/gbiz.py
+# 全法人の履歴は Releases の data-latest（gbiz_<種類>.parquet）、建設関連の会社の分は public/data/gbiz_*_construction.parquet。
+# トークンは Actions のシークレット GBIZINFO_TOKEN。
+on:
+  schedule:
+    - cron: "40 20 * * *"   # 5:40 JST
+  workflow_dispatch:
+    inputs:
+      kinds:
+        description: "取る種類（auto / all / subsidy,commendation,... ）"
+        default: auto
+  push:
+    branches: [claude/project-thread-kmuf16]
+    paths: [scripts/gbiz.py, .github/workflows/update-gbiz.yml]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: links-update-${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+      LATEST_TAG: data-latest
+      GBIZINFO_TOKEN: ${{ secrets.GBIZINFO_TOKEN }}
+      KINDS: ${{ github.event_name == 'push' && 'all' || inputs.kinds || 'auto' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet "duckdb>=1.1"
+      - name: ダウンロード
+        run: |
+          mkdir -p build
+          gh release download "$LATEST_TAG" --dir build --pattern gbiz_source_log.jsonl || echo "取得記録: 初回"
+          python scripts/gbiz.py fetch --kinds "$KINDS"
+      - name: 前回の履歴（Releases）
+        run: |
+          mkdir -p build
+          for z in build/gbiz_raw/*.zip; do
+            k=$(basename "$z" .zip)
+            gh release download "$LATEST_TAG" --dir build --pattern "gbiz_$k.parquet" --clobber || echo "$k: 初回"
+          done
+          gh release download "$LATEST_TAG" --dir build --pattern 'company.parquet' --clobber || echo "企業マスタなし（合併の線は前回のもの）"
+      - name: 履歴に重ねる
+        run: python scripts/gbiz.py merge
+      - name: 建設関連の会社の分を画面用に
+        run: python scripts/gbiz.py publish
+      - name: 履歴を Releases に置く
+        if: github.ref == 'refs/heads/main'
+        run: |
+          cd build
+          for f in gbiz_*.parquet; do gh release upload "$LATEST_TAG" --clobber "$f"; done
+          [ -f gbiz_source_log.jsonl ] && gh release upload "$LATEST_TAG" --clobber gbiz_source_log.jsonl || true
+      - name: 画面用ファイルをコミット（線も作り直す）
+        run: scripts/commit_data.sh "Gビズインフォ 更新" public/data/gbiz_*_construction.parquet public/data/gbiz_stats.json
