@@ -51,6 +51,7 @@ SELECT * FROM 'https://github.com/akashin0730/construction-db/releases/download/
 | yuho_history / yuho_segment | 沿革（年月・出来事）、セグメント（名称・売上・利益・資産・従業員数） | 同上 |
 | event（event_type=press） | プレスリリースの日付・見出し・URL（本文は持たない） | 各社サイトのニュースリリース一覧（`scripts/press_sources.json`）、[PR TIMES](https://prtimes.jp/)（見出しとリンクのみ。規約上、閲覧・引用の範囲で使う） |
 | stat_value | 政府統計（職人の人数・一人親方・年齢・女性、職種別賃金、建設業の事業所数）。long 形式（dataset・表ID・地域・次元・値） | [e-Stat](https://www.e-stat.go.jp/) API: 総務省「国勢調査」（2020年抽出詳細集計、1985〜2020年の時系列）、「経済センサス‐活動調査」（2021年）、厚生労働省「賃金構造基本統計調査」（2020年〜）。政府標準利用規約に沿い出典を明記して加工 |
+| gbiz_<種類> | 国とのかかわり: 補助金・表彰・届出認定・国との契約・職場情報・基本情報（従業員数・事業概要）・事業所（社会保険の被保険者数）・特許/意匠/商標。全法人。行ごとに first_seen / last_seen の履歴 | 「Gビズインフォ」（経済産業省）の一括ダウンロード。政府標準利用規約（第2.0版）に沿い出典を明記して加工（Releases の `gbiz_*.parquet`。DuckDB には入れず、Parquet を直接読む） |
 
 ## 建設業許可の取り方と名寄せ
 - 取得元を選んだ理由: 国交省の検索システムは国交省ウェブサイトの利用規約（PDL1.0）で、出典と加工の記載で再配布できる。都道府県の許可業者名簿は東京都・大阪府などが公開・再配布を禁止しているので使わない
@@ -103,6 +104,14 @@ SELECT * FROM 'https://github.com/akashin0730/construction-db/releases/download/
 - 新しい調査（2025年国勢調査など）が出たら `scripts/estat.py` の表IDを足す。表は `python scripts/estat.py search "<語>" --code <統計コード>` と `meta <表ID>` で探す
 - 蓄積は Releases の `estat_values.parquet`（DB の `stat_value`）、画面用は `public/data/workforce.json`
 
+## Gビズインフォの取り方（scripts/gbiz.py）
+- 経済産業省 Gビズインフォの「データダウンロード」（全法人分の CSV の ZIP。情報の種類ごとに毎日作り直される）を、1種類につき1日1回だけ取る。API を会社ごとに呼ばない。トークンは Actions のシークレット `GBIZINFO_TOKEN`
+- `.github/workflows/update-gbiz.yml`（毎日 5:40 JST）: 補助金・表彰・届出認定・国との契約・職場情報は毎日、基本情報は日曜、事業所と特許は毎月2日（元データの更新が半年・年1回のため）。Releases に履歴が無い種類は初回に全部取る
+- 履歴: 行の中身（社名・住所を除く）のハッシュを鍵に first_seen / last_seen を持ち、元から消えた行も消さない（Releases の `gbiz_<種類>.parquet`）
+- 画面用は建設関連の会社の分だけ: `public/data/gbiz_{subsidy,commendation,certification,procurement,patent,profile}_construction.parquet` と `gbiz_stats.json`。特許は種類ごとに新しい40件まで（件数は profile に全部）
+- 線（edges.parquet）: 会社 → 国の機関の `commended_by`（表彰）・`subsidized_by`（補助金。合計1千万円以上か3件以上）・`procured_by`（契約。合計1億円以上か3件以上）
+- 注意: 補助金の金額は出典ごとに単位・意味が違うことがある（jGrants の一部は千円単位らしい値）。建設関連の会社には電気通信工事の許可を持つ IT・電機の大手も入るので、国との契約には IT システムの契約も多い
+
 ## オントロジー（意味の辞書）
 - `ontology/*.yaml` に、業界区分と会社（法人番号）・略称と旧社名・テーマ・指標・期間・地域・建設業許可の業種・質問の言い回し・データのつながり方を書いている。詳しくは [ontology/README.md](ontology/README.md)
 - `python scripts/ontology.py build` で検索窓用の `public/data/ontology.json` と、従来の `public/data/groups.json`・`scripts/news_themes.json` を作る（この2つは直接直さない）
@@ -151,6 +160,6 @@ python scripts/build_db.py
 ```
 
 ## 今後
-- gBizINFO（補助金・調達・届出認定）、e-Stat、特許庁 API（キー申請後）
+- 特許庁 API（キー申請後。いまは Gビズインフォ経由の特許・意匠・商標の登録だけ）
 - 経審、入札（官公需 API）、商号変更で名寄せできなかった許可の救済（ふりがな・郵便番号・法人番号の変更履歴）、ニュース見出し（RSS）、テーマ別の毎日収集
 - 検索画面の拡張（地図・決算比較などは必要になったら）
