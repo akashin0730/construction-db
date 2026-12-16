@@ -1574,11 +1574,13 @@ async function showGovList(P, raw, intent) {
   const byAg = tally(xs, (x) => patents ? x.ip_type : x.agency)
   const byTitle = patents ? tally(xs.filter((x) => x.ip_type === '特許'), (x) => (x.field || '').split('・')[0]) : tally(xs, (x) => String(x.title || '').replace(/[［\[][^］\]]*[］\]]|令和[０-９\d]+(－[０-９\d]+)?年度|第[一二三四五六七八九十\d]+回/g, '').trim().slice(0, 30))
   const amount = !patents && GOV[kind].amount
-  const total = amount ? xs.reduce((a, x) => a + (x.amount || 0), 0) : 0
+  // 合計は国の補助金を配る側の団体（数兆円）に引っ張られるので、一覧では1件の中央値を出す
+  const amts = amount ? xs.map((x) => x.amount).filter((v) => v > 0).sort((a, b) => a - b) : []
+  const median = amts.length ? amts[Math.floor(amts.length / 2)] : 0
   const cname = (c) => corpName(c) || c
   resultsEl.innerHTML = `<article class="answer">
     <p class="eyebrow">国とのかかわり（Gビズインフォ）</p>
-    <h2>${esc(title)} <span class="meta">${xs.length.toLocaleString()}件・${byCo.length.toLocaleString()}社${amount && total ? `・合計 ${esc(yen(total))}` : ''}</span></h2>
+    <h2>${esc(title)} <span class="meta">${xs.length.toLocaleString()}件・${byCo.length.toLocaleString()}社${median ? `・1件の中央値 ${esc(yen(median))}` : ''}</span></h2>
     ${xs.length ? `<div class="viz-grid">
       ${yr.length > 1 ? columnChart(yr.map(([y, n]) => ({ label: y, value: n })), { title: `年ごとの件数（${patents ? '出願日' : '日付'}）`, fmt: (v) => v + '件', color: '#b45309' }) : ''}
       ${barChart(byCo.slice(0, 10).map(([c, n]) => ({ label: cname(c), value: n })), { title: '件数の多い会社', fmt: (v) => v + '件', color: '#92400e' })}
