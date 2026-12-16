@@ -1,0 +1,74 @@
+name: 収集の見張り
+
+# 収集が止まった・壊れたことに気づけるようにする（scripts/health.py、見るものは scripts/health_sources.json）。
+# - 収集のワークフローが終わるたび: 失敗していれば、すぐ Issue（ラベル「収集の異常」）を開く。直っていれば閉じる
+# - 毎朝 7:30 JST と夕方 19:30 JST: 全部の収集元の件数・最新日付・取得記録を見て、public/data/health.json に書く
+#   （毎朝の通知 7:50 JST と、検索画面の「収集の状況」が読む）
+# 異常の Issue は1件だけ。続く間は新しい異常が出たときだけコメントし、全部直ったら自動で閉じる。
+on:
+  schedule:
+    - cron: "30 22 * * *"     # 7:30 JST
+    - cron: "30 10 * * *"     # 19:30 JST
+  workflow_run:
+    workflows: ["企業マスタの更新", "建設業許可の更新", "ニュースの更新", "プレスリリースの更新", "国の公共工事の入札結果とつながりの更新", "自治体の入札結果の更新", "民間などの建設物件の更新", "人事異動（部長・支店長まで）の更新", "監督処分・指名停止の更新", "有報（役員・関係会社・沿革・セグメント）の更新", "大株主・政策保有株式の更新", "政府統計（e-Stat）の更新", "検索画面の公開"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  actions: read
+
+concurrency:
+  group: health
+  cancel-in-progress: false
+
+jobs:
+  check:
+    # ブランチでの試運転（push で動いたもの）は見ない
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.head_branch == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      LATEST_TAG: data-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet "duckdb>=1.1"
+      - name: 収集元ごとの取得記録（Releases）
+        run: |
+          mkdir -p build
+          gh release download "$LATEST_TAG" --dir build --pattern '*source_log.jsonl' || echo "取得記録なし"
+      - name: 見張る（異常があれば Issue）
+        run: |
+          git show HEAD:public/data/health.json > build/prev_health.json 2>/dev/null || echo '{}' > build/prev_health.json
+          python scripts/health.py --logs build --issue
+      - name: 結果をコミット（定時と手動はいつも、ほかは異常の顔ぶれが変わったときだけ）
+        run: |
+          CHANGED=$(python - <<'EOF'
+          import json
+          a = json.load(open("build/prev_health.json"))
+          b = json.load(open("public/data/health.json"))
+          key = lambda h: (h.get("status"), sorted(x["id"] for x in h.get("alerts", [])))
+          print("yes" if key(a) != key(b) else "no")
+          EOF
+          )
+          if [ "${{ github.event_name }}" = "workflow_run" ] && [ "$CHANGED" = "no" ]; then echo "変わりなし"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp public/data/health.json public/data/health_history.json build/
+          for i in 1 2 3 4 5; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            cp build/health.json build/health_history.json public/data/
+            git add public/data/health.json public/data/health_history.json
+            if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
+            git commit -q -m "収集の見張り $(TZ=Asia/Tokyo date +%Y-%m-%dT%H:%M)"
+            git push -q origin HEAD:main && exit 0
+            sleep $((10 * i))
+          done
+          exit 1

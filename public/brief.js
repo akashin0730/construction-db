@@ -7,7 +7,10 @@ const md = (iso) => { if (!iso) return ''; const [, m, d] = iso.split('-').map(N
 const dayLabel = (iso) => { const [y, m, d] = iso.split('-').map(Number); return `${m}月${d}日（${WD[new Date(Date.UTC(y, m - 1, d)).getUTCDay()]}）` }
 const ago = (iso, asof) => { const n = Math.round((new Date(asof) - new Date(iso)) / 864e5); return n <= 0 ? '今日' : n === 1 ? '昨日' : `${n}日前` }
 const q = (text, label, cls = '') => `<button type="button" class="bq ${cls}" data-q="${esc(text)}">${label}</button>`
-const out = (url, label) => `<a href="${esc(url)}" target="_blank" rel="noopener">${label}</a>`
+// 前回見てから増えたもの（data/changes.json。scripts/digest.py が「DBに初めて入った時刻」を付ける）。その URL に NEW 印
+let NEWURL = new Set()
+const badge = (url) => NEWURL.has(url) ? '<em class="bnew" title="前回見たときから増えたもの">NEW</em>' : ''
+const out = (url, label) => `${badge(url)}<a href="${esc(url)}" target="_blank" rel="noopener">${label}</a>`
 const coBtn = (c, what = '') => c?.name ? q(c.name + what, esc(c.name), 'co') : ''
 
 const ICON = {
@@ -101,10 +104,47 @@ function renderExplore(el, b, seg, root, ask, graph) {
   if (first && graph) pick(first)
 }
 
+// 「前回見た時刻」は localStorage（cdb_last_seen）。同じタブで開き直しても印が消えないよう、
+// このタブで最初に読んだ値を sessionStorage に持ち、ページを離れるときに今の版の時刻で上書きする
+const LS = 'cdb_last_seen'
+function sinceMark(changes) {
+  if (!changes?.items?.length) return null
+  let prev = null
+  try {
+    prev = sessionStorage.getItem(LS) ?? localStorage.getItem(LS) ?? ''
+    sessionStorage.setItem(LS, prev)
+    const save = () => { try { localStorage.setItem(LS, changes.built_at.slice(0, 16)) } catch { /* 保存できない環境 */ } }
+    addEventListener('pagehide', save)
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') save() })
+  } catch { /* プライベートモードなど */ }
+  // 初めての人は「この24時間に入ったもの」
+  const first = !prev
+  if (first) prev = new Date(new Date(changes.built_at).getTime() - 864e5 + 9 * 36e5).toISOString().slice(0, 16)
+  const items = changes.items.filter((x) => x.seen > prev)
+  NEWURL = new Set(items.map((x) => x.url).filter(Boolean))
+  return { prev, first, items, kinds: changes.kinds || {} }
+}
+
+const ORDER = ['earnings', 'bid', 'sanction', 'jinji', 'top', 'press', 'news', 'project', 'overseas', 'closure']
+function renderSince(m) {
+  if (!m) return ''
+  if (!m.items.length) return `<p class="bsince none">前回（${esc(md(m.prev.slice(0, 10)))} ${esc(hm(m.prev))}）から新しく入ったものはまだありません</p>`
+  const by = {}
+  for (const x of m.items) (by[x.kind] ||= []).push(x)
+  for (const k in by) by[k].sort((a, b) => (b.known || 0) - (a.known || 0))  // 主な会社（辞書の会社）を先に
+  const kinds = ORDER.filter((k) => by[k])
+  const unit = (k) => k === 'news' || k === 'overseas' ? '本' : k === 'earnings' || k === 'jinji' || k === 'closure' ? '社' : '件'
+  const row = (x) => `<li>${x.company ? (x.q ? q(x.q, esc(x.company), 'co') : `<span class="btag">${esc(x.company)}</span>`) : ''}${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a>` : `<span>${esc(x.title)}</span>`}</li>`
+  return `<details class="bsince"><summary><em class="bnew">NEW</em><span>${m.first ? 'この24時間' : `前回（${esc(md(m.prev.slice(0, 10)))} ${esc(hm(m.prev))}）見てから`}増えたもの</span>
+      <span class="bs-counts">${kinds.map((k) => `<span>${esc(m.kinds[k] || k)} <b>${by[k].length.toLocaleString()}</b>${unit(k)}</span>`).join('')}</span></summary>
+    <div class="bs-body">${kinds.map((k) => `<section><h4>${esc(m.kinds[k] || k)}</h4><ul class="blist small">${by[k].slice(0, 8).map(row).join('')}</ul>${by[k].length > 8 ? `<p class="meta">ほか ${by[k].length - 8}件</p>` : ''}</section>`).join('')}</div></details>`
+}
+
 // root: brief.json 全体。上に業界タブ（全体・スーパーゼネコン…）を出し、押すとその業界の版に描き直す
 // opts.strip: 収録データの帯を出す場所、opts.explore: 「つながりから探る」の場所、opts.graph(focus, slot): 関係図を描く（app.js）
 export function renderBrief(el, root, ask, opts = {}) {
   if (!el || !root) return
+  const since = sinceMark(opts.changes)
   renderStrip(opts.strip, root, ask)
   const tabs = [{ id: 'all', short: '全体' }, ...(root.segments || [])]
   el.innerHTML = `<nav class="btabs" role="tablist" aria-label="業界で絞る">${tabs.map((t, i) => `<button type="button" role="tab" data-seg="${esc(t.id)}" aria-selected="${i === 0}">${esc(t.short)}</button>`).join('')}</nav><div class="bbody"></div>`
@@ -114,7 +154,7 @@ export function renderBrief(el, root, ask, opts = {}) {
     const seg = (root.segments || []).find((s) => s.id === id) || null
     el.querySelectorAll('[data-seg]').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.seg === id)))
     const b = seg ? { ...seg, asof: root.asof } : root
-    body.innerHTML = renderBody(b, seg)
+    body.innerHTML = (seg ? '' : renderSince(since)) + renderBody(b, seg)
     body.querySelectorAll('[data-q]').forEach((x) => x.addEventListener('click', () => ask(x.dataset.q)))
     renderExplore(opts.explore, b, seg, root, ask, opts.graph)
   }
