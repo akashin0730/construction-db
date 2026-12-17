@@ -3,50 +3,50 @@
   "subsidy": {
    "rows": 17606,
    "companies": 12568,
-   "all_rows": 545822,
-   "updated": "2026-12-17T01:25:14+09:00"
+   "all_rows": 545821,
+   "updated": "2026-12-18T08:51:45+09:00"
   },
   "commendation": {
    "rows": 4157,
    "companies": 2440,
    "all_rows": 17096,
-   "updated": "2026-12-17T01:25:14+09:00"
+   "updated": "2026-12-18T08:51:45+09:00"
   },
   "certification": {
-   "rows": 78150,
-   "companies": 35816,
+   "rows": 78151,
+   "companies": 35817,
    "all_rows": 149696,
-   "updated": "2026-12-17T01:25:14+09:00"
+   "updated": "2026-12-18T08:51:45+09:00"
   },
   "procurement": {
-   "rows": 119596,
-   "companies": 7873,
-   "all_rows": 315813,
-   "updated": "2026-12-17T01:25:14+09:00"
+   "rows": 119666,
+   "companies": 7878,
+   "all_rows": 315976,
+   "updated": "2026-12-18T08:51:45+09:00"
   },
   "patent": {
-   "rows": 381405,
-   "companies": 15372,
+   "rows": 381417,
+   "companies": 15376,
    "by_type": {
-    "意匠": 42415,
-    "特許": 258682,
-    "商標": 80308
+    "特許": 258687,
+    "商標": 80315,
+    "意匠": 42415
    },
    "shown_per_type": 40,
-   "updated": "2026-12-17T01:25:15+09:00"
+   "updated": "2026-12-18T08:51:46+09:00"
   },
   "profile": {
-   "rows": 480332,
+   "rows": 480391,
    "parts": [
     "b",
     "w",
     "o",
     "pc"
    ],
-   "updated": "2026-12-17T01:25:15+09:00"
+   "updated": "2026-12-18T08:51:46+09:00"
   }
  },
- "updated": "2026-12-17T01:25:15+09:00",
+ "updated": "2026-12-18T08:51:46+09:00",
  "source": "Gビズインフォ（経済産業省）",
  "source_url": "https://info.gbiz.go.jp/",
  "license": "政府標準利用規約（第2.0版）。「Gビズインフォ」（経済産業省）のデータを加工して作成"
