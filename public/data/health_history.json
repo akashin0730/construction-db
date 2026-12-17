@@ -1,11 +1,8 @@
 {
 "days": {
 "2026-12-17": {
-"alerts": [
-"wf:daily-digest.yml",
-"wf:daily-digest.yml"
-],
-"checked_at": "2026-12-17T11:11:42+09:00",
+"alerts": [],
+"checked_at": "2026-12-17T11:36:34+09:00",
 "counts": {
 "bids": 19642,
 "closures": 63975,
@@ -36,7 +33,7 @@
 "projects": "2026-12-16",
 "yuho": "2026-12-15"
 },
-"status": "alert"
+"status": "warn"
 }
 }
 }
