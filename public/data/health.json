@@ -1,8 +1,15 @@
 {
- "checked_at": "2026-12-17T11:40:48+09:00",
- "status": "warn",
- "summary": "収集は動いています（注意 1件: プレスリリース（安藤ハザマ））",
+ "checked_at": "2026-12-17T12:21:11+09:00",
+ "status": "alert",
+ "summary": "止まっている収集元: 有報（役員・関係会社・沿革）（収集の実行: 最後の実行が失敗（1回続けて））",
  "alerts": [
+  {
+   "id": "yuho",
+   "name": "有報（役員・関係会社・沿革）",
+   "group": "有報",
+   "level": "alert",
+   "reason": "収集の実行: 最後の実行が失敗（1回続けて）"
+  },
   {
    "id": "press:press:site:adhzm",
    "name": "プレスリリース（安藤ハザマ）",
@@ -22,11 +29,11 @@
     "file": "pages.yml",
     "name": "検索画面の公開",
     "last_run": {
-     "at": "2026-12-17T02:35:45Z",
+     "at": "2026-12-17T03:02:07Z",
      "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/49960604977"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/49964200017"
     },
-    "last_success": "2026-12-17T02:35:45Z",
+    "last_success": "2026-12-17T03:02:07Z",
     "fail_streak": 0,
     "state": "active",
     "period_days": 1
@@ -43,17 +50,17 @@
     "file": "update-master.yml",
     "name": "企業マスタの更新",
     "last_run": {
-     "at": "2026-12-16T09:57:23Z",
+     "at": "2026-12-17T02:47:57Z",
      "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/49769480102"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/49962277888"
     },
-    "last_success": "2026-12-16T09:57:23Z",
+    "last_success": "2026-12-17T02:47:57Z",
     "fail_streak": 0,
     "state": "active",
     "period_days": 3.0
    },
    "count": 5866666,
-   "latest": "2026-12-16",
+   "latest": "2026-12-17",
    "status": "ok"
   },
   {
@@ -66,11 +73,11 @@
     "file": "update-master.yml",
     "name": "企業マスタの更新",
     "last_run": {
-     "at": "2026-12-16T09:57:23Z",
+     "at": "2026-12-17T02:47:57Z",
      "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/49769480102"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/49962277888"
     },
-    "last_success": "2026-12-16T09:57:23Z",
+    "last_success": "2026-12-17T02:47:57Z",
     "fail_streak": 0,
     "state": "active",
     "period_days": 3.0
@@ -149,11 +156,11 @@
     "file": "update-master.yml",
     "name": "企業マスタの更新",
     "last_run": {
-     "at": "2026-12-16T09:57:23Z",
+     "at": "2026-12-17T02:47:57Z",
      "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/49769480102"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/49962277888"
     },
-    "last_success": "2026-12-16T09:57:23Z",
+    "last_success": "2026-12-17T02:47:57Z",
     "fail_streak": 0,
     "state": "active",
     "period_days": 3.0
@@ -166,24 +173,29 @@
    "id": "yuho",
    "name": "有報（役員・関係会社・沿革）",
    "group": "有報",
-   "problems": [],
+   "problems": [
+    {
+     "level": "alert",
+     "reason": "収集の実行: 最後の実行が失敗（1回続けて）"
+    }
+   ],
    "subs": [],
    "workflow": {
     "file": "update-yuho.yml",
     "name": "有報（役員・関係会社・沿革・セグメント）の更新",
     "last_run": {
-     "at": "2026-12-16T10:13:33Z",
-     "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/49772464494"
+     "at": "2026-12-17T03:18:28Z",
+     "conclusion": "failure",
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/49966510388"
     },
     "last_success": "2026-12-16T10:13:33Z",
-    "fail_streak": 0,
+    "fail_streak": 1,
     "state": "active",
     "period_days": 1.0
    },
    "count": 1704,
    "latest": "2026-12-15",
-   "status": "ok"
+   "status": "alert"
   },
   {
    "id": "holders",
@@ -232,15 +244,6 @@
      "week_avg": 5.2
     },
     {
-     "key": "日経クロステック",
-     "name": "日経クロステック",
-     "latest": "2026-12-17",
-     "max_age_days": 7,
-     "problems": [],
-     "week": 26,
-     "week_avg": 3.8
-    },
-    {
      "key": "Construction Dive",
      "name": "Construction Dive",
      "latest": "2026-12-17",
@@ -266,6 +269,15 @@
      "problems": [],
      "week": 686,
      "week_avg": 665.8
+    },
+    {
+     "key": "日経クロステック",
+     "name": "日経クロステック",
+     "latest": "2026-12-17",
+     "max_age_days": 7,
+     "problems": [],
+     "week": 26,
+     "week_avg": 3.8
     },
     {
      "key": "厚生労働省",
@@ -1004,11 +1016,11 @@
     "file": "update-people.yml",
     "name": "人事異動（部長・支店長まで）の更新",
     "last_run": {
-     "at": "2026-12-16T09:57:23Z",
+     "at": "2026-12-17T02:46:19Z",
      "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/49769479805"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/49962055977"
     },
-    "last_success": "2026-12-16T09:57:23Z",
+    "last_success": "2026-12-17T02:46:19Z",
     "fail_streak": 0,
     "state": "active",
     "period_days": 1.0
@@ -1020,11 +1032,11 @@
      "source": "jinji_fetch",
      "name": "jinji_fetch",
      "rows": 0,
-     "last_at": "2026-12-16 18:57:35+09:00",
+     "last_at": "2026-12-17 11:46:33+09:00",
      "status": "ok",
      "message": "ng=0 refused=[]",
      "error_streak": 0,
-     "last_ok": "2026-12-16 18:57:35+09:00",
+     "last_ok": "2026-12-17 11:46:33+09:00",
      "stopped": false,
      "empty": false
     }
@@ -1059,6 +1071,13 @@
      "problems": []
     },
     {
+     "key": "thr",
+     "name": "東北地方整備局",
+     "latest": "2026-10-30",
+     "max_age_days": 80,
+     "problems": []
+    },
+    {
      "key": "kkr",
      "name": "近畿地方整備局",
      "latest": "2026-10-30",
@@ -1075,13 +1094,6 @@
     {
      "key": "ktr",
      "name": "関東地方整備局",
-     "latest": "2026-10-30",
-     "max_age_days": 80,
-     "problems": []
-    },
-    {
-     "key": "thr",
-     "name": "東北地方整備局",
      "latest": "2026-10-30",
      "max_age_days": 80,
      "problems": []
@@ -1418,11 +1430,11 @@
     "file": "daily-digest.yml",
     "name": "毎朝の変化",
     "last_run": {
-     "at": "2026-12-17T02:35:16Z",
+     "at": "2026-12-17T03:01:47Z",
      "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/49960537861"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/49964155877"
     },
-    "last_success": "2026-12-17T02:35:16Z",
+    "last_success": "2026-12-17T03:01:47Z",
     "fail_streak": 0,
     "state": "active",
     "period_days": 1.0
