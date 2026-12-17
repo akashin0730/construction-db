@@ -1,14 +1,14 @@
 {
- "checked_at": "2026-12-17T04:44:02+09:00",
+ "checked_at": "2026-12-17T11:03:26+09:00",
  "status": "alert",
- "summary": "止まっている収集元: 毎朝の変化（収集の実行: 最後の実行が失敗（1回続けて））、毎朝の変化（収集の実行: 成功した実行が見つからない）",
+ "summary": "止まっている収集元: 毎朝の変化（収集の実行: 最後の実行が失敗（4回続けて））、毎朝の変化（収集の実行: 成功した実行が見つからない）",
  "alerts": [
   {
    "id": "wf:daily-digest.yml",
    "name": "毎朝の変化",
    "group": "その他",
    "level": "alert",
-   "reason": "収集の実行: 最後の実行が失敗（1回続けて）"
+   "reason": "収集の実行: 最後の実行が失敗（4回続けて）"
   },
   {
    "id": "wf:daily-digest.yml",
@@ -16,13 +16,6 @@
    "group": "その他",
    "level": "alert",
    "reason": "収集の実行: 成功した実行が見つからない"
-  },
-  {
-   "id": "news:news_constructionnews",
-   "name": "ニュース（見出し）（Construction News (UK)）",
-   "group": "ニュース",
-   "level": "warn",
-   "reason": "取得エラー（1回続けて）HTTP Error 403: Forbidden"
   }
  ],
  "sources": [
@@ -36,11 +29,11 @@
     "file": "pages.yml",
     "name": "検索画面の公開",
     "last_run": {
-     "at": "2026-12-16T16:17:50Z",
+     "at": "2026-12-17T01:50:19Z",
      "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/49844087903"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/49954102291"
     },
-    "last_success": "2026-12-16T16:17:50Z",
+    "last_success": "2026-12-17T01:50:19Z",
     "fail_streak": 0,
     "state": "active",
     "period_days": 1
@@ -242,7 +235,7 @@
      "latest": "2026-12-17",
      "max_age_days": 7,
      "problems": [],
-     "week": 57,
+     "week": 61,
      "week_avg": 8.5
     },
     {
@@ -253,6 +246,33 @@
      "problems": [],
      "week": 3,
      "week_avg": 5.2
+    },
+    {
+     "key": "日経クロステック",
+     "name": "日経クロステック",
+     "latest": "2026-12-17",
+     "max_age_days": 7,
+     "problems": [],
+     "week": 26,
+     "week_avg": 3.8
+    },
+    {
+     "key": "日刊建設工業新聞",
+     "name": "日刊建設工業新聞",
+     "latest": "2026-12-17",
+     "max_age_days": 5,
+     "problems": [],
+     "week": 512,
+     "week_avg": 159.8
+    },
+    {
+     "key": "建設通信新聞",
+     "name": "建設通信新聞",
+     "latest": "2026-12-17",
+     "max_age_days": 5,
+     "problems": [],
+     "week": 686,
+     "week_avg": 665.8
     },
     {
      "key": "Construction News (UK)",
@@ -273,33 +293,6 @@
      "week_avg": 1.0
     },
     {
-     "key": "日刊建設工業新聞",
-     "name": "日刊建設工業新聞",
-     "latest": "2026-12-16",
-     "max_age_days": 5,
-     "problems": [],
-     "week": 500,
-     "week_avg": 159.8
-    },
-    {
-     "key": "建設通信新聞",
-     "name": "建設通信新聞",
-     "latest": "2026-12-16",
-     "max_age_days": 5,
-     "problems": [],
-     "week": 558,
-     "week_avg": 665.8
-    },
-    {
-     "key": "日経クロステック",
-     "name": "日経クロステック",
-     "latest": "2026-12-16",
-     "max_age_days": 7,
-     "problems": [],
-     "week": 22,
-     "week_avg": 3.8
-    },
-    {
      "key": "国土交通省",
      "name": "国土交通省",
      "latest": "2026-12-15",
@@ -316,106 +309,95 @@
      "problems": [],
      "week": 0,
      "week_avg": 0.0
-    },
-    {
-     "key": "news_constructionnews",
-     "name": "Construction News (UK)",
-     "latest": null,
-     "problems": [
-      {
-       "level": "warn",
-       "reason": "取得エラー（1回続けて）HTTP Error 403: Forbidden"
-      }
-     ]
     }
    ],
    "workflow": {
     "file": "update-news.yml",
     "name": "ニュースの更新",
     "last_run": {
-     "at": "2026-12-16T19:42:01Z",
+     "at": "2026-12-17T02:01:55Z",
      "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/49887602343"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/49955749806"
     },
-    "last_success": "2026-12-16T19:42:01Z",
+    "last_success": "2026-12-17T02:01:55Z",
     "fail_streak": 0,
     "state": "active",
     "period_days": 1.0
    },
-   "count": 31366,
+   "count": 31514,
    "latest": "2026-12-17",
-   "week": 1211,
+   "week": 1359,
    "week_avg": 853.2,
    "log": [
     {
      "source": "news_constructiondive",
      "name": "Construction Dive",
-     "rows": 4,
-     "last_at": "2026-12-17 04:42:22+09:00",
+     "rows": 0,
+     "last_at": "2026-12-17 11:02:29+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2026-12-17 04:42:22+09:00",
+     "last_ok": "2026-12-17 11:02:29+09:00",
      "stopped": false,
      "empty": false
     },
     {
      "source": "news_constructionnews",
      "name": "Construction News (UK)",
-     "rows": null,
-     "last_at": "2026-12-17 04:42:28+09:00",
-     "status": "error",
-     "message": "HTTP Error 403: Forbidden",
-     "error_streak": 1,
-     "last_ok": null,
+     "rows": 0,
+     "last_at": "2026-12-17 11:02:32+09:00",
+     "status": "ok",
+     "message": "",
+     "error_streak": 0,
+     "last_ok": "2026-12-17 11:02:32+09:00",
      "stopped": false,
      "empty": false
     },
     {
      "source": "news_decn",
      "name": "日刊建設工業新聞",
-     "rows": 0,
-     "last_at": "2026-12-17 04:42:10+09:00",
+     "rows": 12,
+     "last_at": "2026-12-17 11:02:06+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2026-12-17 04:42:10+09:00",
+     "last_ok": "2026-12-17 11:02:06+09:00",
      "stopped": false,
      "empty": false
     },
     {
      "source": "news_enr",
      "name": "ENR",
-     "rows": 3,
-     "last_at": "2026-12-17 04:42:21+09:00",
+     "rows": 4,
+     "last_at": "2026-12-17 11:02:28+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2026-12-17 04:42:21+09:00",
+     "last_ok": "2026-12-17 11:02:28+09:00",
      "stopped": false,
      "empty": false
     },
     {
      "source": "news_gcr",
      "name": "Global Construction Review",
-     "rows": 1,
-     "last_at": "2026-12-17 04:42:23+09:00",
+     "rows": 0,
+     "last_at": "2026-12-17 11:02:30+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2026-12-17 04:42:23+09:00",
+     "last_ok": "2026-12-17 11:02:30+09:00",
      "stopped": false,
      "empty": false
     },
     {
      "source": "news_kensetsunews",
      "name": "建設通信新聞",
-     "rows": 0,
-     "last_at": "2026-12-17 04:42:12+09:00",
+     "rows": 128,
+     "last_at": "2026-12-17 11:02:11+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2026-12-17 04:42:12+09:00",
+     "last_ok": "2026-12-17 11:02:11+09:00",
      "stopped": false,
      "empty": false
     },
@@ -423,11 +405,11 @@
      "source": "news_mhlw",
      "name": "厚生労働省",
      "rows": 0,
-     "last_at": "2026-12-17 04:42:18+09:00",
+     "last_at": "2026-12-17 11:02:25+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2026-12-17 04:42:18+09:00",
+     "last_ok": "2026-12-17 11:02:25+09:00",
      "stopped": false,
      "empty": false
     },
@@ -435,11 +417,11 @@
      "source": "news_mlit",
      "name": "国土交通省",
      "rows": 0,
-     "last_at": "2026-12-17 04:42:16+09:00",
+     "last_at": "2026-12-17 11:02:23+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2026-12-17 04:42:16+09:00",
+     "last_ok": "2026-12-17 11:02:23+09:00",
      "stopped": false,
      "empty": false
     },
@@ -447,28 +429,28 @@
      "source": "news_tsr",
      "name": "東京商工リサーチ",
      "rows": 0,
-     "last_at": "2026-12-17 04:42:19+09:00",
+     "last_at": "2026-12-17 11:02:26+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2026-12-17 04:42:19+09:00",
+     "last_ok": "2026-12-17 11:02:26+09:00",
      "stopped": false,
      "empty": false
     },
     {
      "source": "news_xtech",
      "name": "日経クロステック",
-     "rows": 0,
-     "last_at": "2026-12-17 04:42:14+09:00",
+     "rows": 4,
+     "last_at": "2026-12-17 11:02:20+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2026-12-17 04:42:14+09:00",
+     "last_ok": "2026-12-17 11:02:20+09:00",
      "stopped": false,
      "empty": false
     }
    ],
-   "status": "warn"
+   "status": "ok"
   },
   {
    "id": "press",
@@ -477,6 +459,15 @@
    "problems": [],
    "subs": [
     {
+     "key": "PR TIMES",
+     "name": "PR TIMES",
+     "latest": "2026-12-17",
+     "max_age_days": 7,
+     "problems": [],
+     "week": 371,
+     "week_avg": 1.2
+    },
+    {
      "key": "自社サイト",
      "name": "自社サイト",
      "latest": "2026-12-16",
@@ -484,44 +475,35 @@
      "problems": [],
      "week": 41,
      "week_avg": 74.5
-    },
-    {
-     "key": "PR TIMES",
-     "name": "PR TIMES",
-     "latest": "2026-12-16",
-     "max_age_days": 7,
-     "problems": [],
-     "week": 356,
-     "week_avg": 1.2
     }
    ],
    "workflow": {
     "file": "update-press.yml",
     "name": "プレスリリースの更新",
     "last_run": {
-     "at": "2026-12-16T09:35:08Z",
+     "at": "2026-12-16T19:36:08Z",
      "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/49765424761"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/49886374714"
     },
-    "last_success": "2026-12-16T09:35:08Z",
+    "last_success": "2026-12-16T19:36:08Z",
     "fail_streak": 0,
     "state": "active",
     "period_days": 1.0
    },
-   "count": 12669,
-   "latest": "2026-12-16",
-   "week": 397,
+   "count": 12684,
+   "latest": "2026-12-17",
+   "week": 412,
    "week_avg": 75.8,
    "log": [
     {
      "source": "press:prtimes",
      "name": "PR TIMES",
-     "rows": 2155,
-     "last_at": "2026-12-16 18:40:09+09:00",
+     "rows": 1038,
+     "last_at": "2026-12-17 04:36:27+09:00",
      "status": "ok",
-     "message": "construction=76 new=29 rss_status=200 sitemap_status=200",
+     "message": "construction=40 new=15 rss_status=200 sitemap_status=200",
      "error_streak": 0,
-     "last_ok": "2026-12-16 18:40:09+09:00",
+     "last_ok": "2026-12-17 04:36:27+09:00",
      "stopped": false,
      "empty": false
     },
@@ -1052,6 +1034,13 @@
    "problems": [],
    "subs": [
     {
+     "key": "qsr",
+     "name": "九州地方整備局",
+     "latest": "2026-11-30",
+     "max_age_days": 80,
+     "problems": []
+    },
+    {
      "key": "hkd",
      "name": "北海道開発局",
      "latest": "2026-11-30",
@@ -1059,9 +1048,9 @@
      "problems": []
     },
     {
-     "key": "qsr",
-     "name": "九州地方整備局",
-     "latest": "2026-10-30",
+     "key": "skr",
+     "name": "四国地方整備局",
+     "latest": "2026-11-26",
      "max_age_days": 80,
      "problems": []
     },
@@ -1106,29 +1095,22 @@
      "latest": "2026-10-27",
      "max_age_days": 80,
      "problems": []
-    },
-    {
-     "key": "skr",
-     "name": "四国地方整備局",
-     "latest": "2026-10-26",
-     "max_age_days": 80,
-     "problems": []
     }
    ],
    "workflow": {
     "file": "update-bids.yml",
     "name": "国の公共工事の入札結果とつながりの更新",
     "last_run": {
-     "at": "2026-12-16T09:11:29Z",
+     "at": "2026-12-17T01:23:58Z",
      "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/49761071814"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/49950243602"
     },
-    "last_success": "2026-12-16T09:11:29Z",
+    "last_success": "2026-12-17T01:23:58Z",
     "fail_streak": 0,
     "state": "active",
     "period_days": 1.0
    },
-   "count": 19588,
+   "count": 19642,
    "latest": "2026-11-30",
    "log": [
     {
@@ -1140,7 +1122,7 @@
      "message": "",
      "error_streak": 0,
      "last_ok": "2026-12-14T16:33:44+09:00",
-     "stopped": false,
+     "stopped": true,
      "empty": false
     },
     {
@@ -1152,7 +1134,7 @@
      "message": "",
      "error_streak": 0,
      "last_ok": "2026-12-14T16:35:19+09:00",
-     "stopped": false,
+     "stopped": true,
      "empty": false
     },
     {
@@ -1176,7 +1158,7 @@
      "message": "",
      "error_streak": 0,
      "last_ok": "2026-12-14T16:32:47+09:00",
-     "stopped": false,
+     "stopped": true,
      "empty": false
     },
     {
@@ -1200,18 +1182,18 @@
      "message": "",
      "error_streak": 0,
      "last_ok": "2026-12-14T16:32:33+09:00",
-     "stopped": false,
+     "stopped": true,
      "empty": false
     },
     {
      "source": "bids:qsr",
      "name": "九州地方整備局",
      "rows": null,
-     "last_at": "2026-12-14T16:36:33+09:00",
+     "last_at": "2026-12-17T10:25:52+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2026-12-14T16:36:33+09:00",
+     "last_ok": "2026-12-17T10:25:52+09:00",
      "stopped": false,
      "empty": false
     },
@@ -1219,11 +1201,11 @@
      "source": "bids:skr",
      "name": "四国地方整備局",
      "rows": null,
-     "last_at": "2026-12-14T16:35:58+09:00",
+     "last_at": "2026-12-17T10:25:44+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2026-12-14T16:35:58+09:00",
+     "last_ok": "2026-12-17T10:25:44+09:00",
      "stopped": false,
      "empty": false
     },
@@ -1236,7 +1218,7 @@
      "message": "",
      "error_streak": 0,
      "last_ok": "2026-12-14T16:32:02+09:00",
-     "stopped": false,
+     "stopped": true,
      "empty": false
     }
    ],
@@ -1252,11 +1234,11 @@
     "file": "update-nega.yml",
     "name": "監督処分・指名停止の更新",
     "last_run": {
-     "at": "2026-12-16T09:31:45Z",
+     "at": "2026-12-17T01:48:43Z",
      "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/49764803778"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/49953872363"
     },
-    "last_success": "2026-12-16T09:31:45Z",
+    "last_success": "2026-12-17T01:48:43Z",
     "fail_streak": 0,
     "state": "active",
     "period_days": 1.0
@@ -1268,11 +1250,11 @@
      "source": "mlit_nega_inf",
      "name": "mlit_nega_inf",
      "rows": 0,
-     "last_at": "2026-12-16 18:32:12+09:00",
+     "last_at": "2026-12-17 10:48:56+09:00",
      "status": "ok",
      "message": "details=0",
      "error_streak": 0,
-     "last_ok": "2026-12-16 18:32:12+09:00",
+     "last_ok": "2026-12-17 10:48:56+09:00",
      "stopped": false,
      "empty": false
     }
@@ -1355,17 +1337,37 @@
     "file": "update-bids.yml",
     "name": "国の公共工事の入札結果とつながりの更新",
     "last_run": {
-     "at": "2026-12-16T09:11:29Z",
+     "at": "2026-12-17T01:23:58Z",
      "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/49761071814"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/49950243602"
     },
-    "last_success": "2026-12-16T09:11:29Z",
+    "last_success": "2026-12-17T01:23:58Z",
     "fail_streak": 0,
     "state": "active",
     "period_days": 1.0
    },
-   "count": 73268,
-   "latest": "2026-12-16",
+   "count": 91047,
+   "latest": "2026-12-17",
+   "status": "ok"
+  },
+  {
+   "id": "gbiz",
+   "name": "Gビズインフォ（補助金・表彰・国との契約）",
+   "group": "会社",
+   "problems": [],
+   "subs": [],
+   "workflow": {
+    "file": "update-gbiz.yml",
+    "name": "Gビズインフォの更新",
+    "last_run": null,
+    "last_success": null,
+    "fail_streak": null,
+    "state": "active",
+    "period_days": 1.0
+   },
+   "count": 545822,
+   "latest": "2026-12-14",
+   "log": [],
    "status": "ok"
   },
   {
@@ -1412,19 +1414,19 @@
     "file": "daily-digest.yml",
     "name": "毎朝の変化",
     "last_run": {
-     "at": "2026-12-16T19:43:19Z",
+     "at": "2026-12-17T01:50:19Z",
      "conclusion": "failure",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/49887876877"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/49954102364"
     },
     "last_success": null,
-    "fail_streak": 1,
+    "fail_streak": 4,
     "state": "active",
     "period_days": 1.0
    },
    "problems": [
     {
      "level": "alert",
-     "reason": "収集の実行: 最後の実行が失敗（1回続けて）"
+     "reason": "収集の実行: 最後の実行が失敗（4回続けて）"
     },
     {
      "level": "alert",
