@@ -226,7 +226,7 @@ const shortOrgName = (n) => String(n || '').replace(/株式会社|有限会社|�
 // ---------- 検索 ----------
 function search(raw, push = true, plain = false) {
   const q = normQuery(raw).trim()
-  if (push) history.pushState(null, '', q ? `?q=${encodeURIComponent(raw.trim())}` : './')
+  if (push) { history.pushState(null, '', q ? `?q=${encodeURIComponent(raw.trim())}` : './'); graphRestore = null }
   app.classList.toggle('home', !q)
   resultsEl.innerHTML = ''
   tailEl.innerHTML = ''
@@ -2147,6 +2147,8 @@ addEventListener('keydown', (e) => {
 })
 window.addEventListener('popstate', () => {
   if (new URLSearchParams(location.search).has('watch')) { showWatch(false); return }
+  // 関係図の中でたどった中心は、ブラウザの戻る・進むで一つずつ行き来する（検索し直さない）
+  if (graphPopState(history.state)) return
   const q = new URLSearchParams(location.search).get('q') || ''
   qInput.value = q
   search(q, false)
@@ -2596,6 +2598,10 @@ const loadTenders = () => (tendersP ??= Promise.all([
   readParquet('tender_local.parquet').catch(() => []).then((xs) => xs.map((x) => ({ ...x, bureau: x.agency, bureau_name: x.agency_name, contract_date: x.contract_date || x.bid_date }))),
 ]).then(([a, b]) => a.concat(b)))
 let graphTrail = []   // たどった中心の履歴 [[id...], ...]
+// 図の中で中心を移すたびにブラウザの履歴を1つ積む（state.gtrail = その時点の graphTrail）。
+// 戻るで図の一つ前の中心に戻り、検索結果より前まで戻ってしまわないようにする。
+let graphPage = null      // 図を出しているページ（location.search）。履歴が同じページの図のものか見分ける
+let graphRestore = null   // 別のページから戻ってきたとき、検索し直したあとに戻す graphTrail
 let graphLens = null  // 質問から決めた、最初に見せる線の種類（Set）。点を押して移ったら点の種類ごとの既定に戻る
 let graphExtra = new Set()
 const graphLabels = new Map()  // 図に出た点の名前（ニュースなど、履歴の表示用）  // 「＋ほかのつながり」で足した線の種類
@@ -2619,6 +2625,7 @@ function showGraphFor(raw, q) {
   graphEl.hidden = true
   graphEl.innerHTML = ''
   graphTrail = []
+  graphPage = location.search
   if (!q || !onto) return false
   const P = parse(onto, raw)
   const net = P.intents.includes('network')
@@ -2671,12 +2678,15 @@ async function showHomeGraph(focus, slot) {
   homeGraph = [focus, slot]
   const token = ++graphToken
   graphLens = null; graphExtra = new Set(); graphTrail = [focus]
+  graphPage = location.search
+  const back = takeRestore(focus)
+  if (back) graphTrail = back
   await ready
   if (token !== graphToken || !app.classList.contains('home')) return
   slot.querySelector('.xwait')?.remove()
   slot.append(graphEl)
   graphEl.className = 'main home-graph'
-  await renderGraph(focus, token)
+  await renderGraph(graphTrail.at(-1), token)
 }
 async function showGraph(focus, main) {
   const token = ++graphToken
@@ -2684,8 +2694,34 @@ async function showGraph(focus, main) {
   if (token !== graphToken) return
   if (main) resultsEl.before(graphEl); else moreBtn.after(graphEl)
   graphEl.className = main ? 'main' : 'sub'
-  graphTrail = [focus]
-  await renderGraph(focus, token)
+  graphTrail = takeRestore(focus) || [focus]
+  await renderGraph(graphTrail.at(-1), token)
+}
+// 戻るで別の検索から帰ってきたとき: 最初の中心が同じなら、たどった先まで戻す
+function takeRestore(focus) {
+  const t = graphRestore
+  graphRestore = null
+  return t && t.length > 1 && t[0].join() === focus.join() ? t.map((f) => [...f]) : null
+}
+// 図の中心を移す（点・示唆・右の一覧から）。ブラウザの履歴に1つ積む
+function graphGo(id) {
+  graphExtra = new Set()
+  graphTrail.push([id])
+  history.pushState({ ...(history.state || {}), gtrail: graphTrail }, '', location.href)
+  return renderGraph([id])
+}
+// ブラウザの戻る・進む。同じページの図の履歴なら図だけ描き直して true。
+// 別のページの履歴なら、検索し直したあとで戻せるように覚えて false（検索は呼び出し元）
+function graphPopState(st) {
+  const t = st?.gtrail
+  if (location.search !== graphPage || !graphTrail.length) { graphRestore = t || null; return false }
+  const want = t || graphTrail.slice(0, 1)
+  if (want[0].join() !== graphTrail[0].join()) { graphRestore = t || null; return false }
+  graphTrail = want.map((f) => [...f])
+  graphExtra = new Set()
+  graphToken++
+  renderGraph(graphTrail.at(-1)).then(() => graphEl.querySelector('.graph-card')?.scrollIntoView({ block: 'nearest' }))
+  return true
 }
 
 async function renderGraph(focus, token = graphToken) {
@@ -2725,9 +2761,7 @@ async function renderGraph(focus, token = graphToken) {
   canvas._hidden = hidden
   const select = (n) => {
     if (G.focus.includes(n.id)) return showSide(G, n)
-    graphExtra = new Set()
-    graphTrail.push([n.id])
-    renderGraph([n.id]).then(() => graphEl.querySelector('.graph-card')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }))
+    graphGo(n.id).then(() => graphEl.querySelector('.graph-card')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }))
   }
   drawGraph(canvas, G, { select })
   showSide(G, G.nodes.find((n) => n.id === G.focus[0]))
@@ -2744,14 +2778,18 @@ async function renderGraph(focus, token = graphToken) {
   graphEl.querySelectorAll('[data-go]').forEach((b) => {
     const go = () => {
       const n = G.nodes.find((x) => x.id === b.dataset.go)
-      if (n) select(n); else { graphTrail.push([b.dataset.go]); renderGraph([b.dataset.go]) }
+      if (n) select(n); else graphGo(b.dataset.go)
     }
     b.addEventListener('click', go)
     b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go() } })
   })
   graphEl.querySelectorAll('.trail button').forEach((b) => b.addEventListener('click', () => {
-    const i = Number(b.dataset.i)
+    const i = Number(b.dataset.i), steps = graphTrail.length - 1 - i
+    if (!steps) return
+    // 履歴が図とそろっていれば、その分だけブラウザで戻る（戻る・進むと食い違わないように）
+    if ((history.state?.gtrail?.length || 1) === graphTrail.length) { history.go(-steps); return }
     graphTrail = graphTrail.slice(0, i + 1)
+    history.replaceState({ ...(history.state || {}), gtrail: graphTrail }, '', location.href)
     renderGraph(graphTrail[i])
   }))
 }
@@ -2851,6 +2889,6 @@ async function showSide(G, n) {
   side.querySelectorAll('[data-id]').forEach((b) => b.addEventListener('click', () => {
     const m = G.nodes.find((x) => x.id === b.dataset.id)
     if (!m) return
-    graphTrail.push([m.id]); renderGraph([m.id])
+    graphGo(m.id)
   }))
 }
