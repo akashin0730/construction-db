@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-17T11:36:34+09:00",
+ "checked_at": "2026-12-17T11:40:48+09:00",
  "status": "warn",
  "summary": "収集は動いています（注意 1件: プレスリリース（安藤ハザマ））",
  "alerts": [
@@ -232,6 +232,15 @@
      "week_avg": 5.2
     },
     {
+     "key": "日経クロステック",
+     "name": "日経クロステック",
+     "latest": "2026-12-17",
+     "max_age_days": 7,
+     "problems": [],
+     "week": 26,
+     "week_avg": 3.8
+    },
+    {
      "key": "Construction Dive",
      "name": "Construction Dive",
      "latest": "2026-12-17",
@@ -257,15 +266,6 @@
      "problems": [],
      "week": 686,
      "week_avg": 665.8
-    },
-    {
-     "key": "日経クロステック",
-     "name": "日経クロステック",
-     "latest": "2026-12-17",
-     "max_age_days": 7,
-     "problems": [],
-     "week": 26,
-     "week_avg": 3.8
     },
     {
      "key": "厚生労働省",
@@ -452,15 +452,6 @@
    "problems": [],
    "subs": [
     {
-     "key": "PR TIMES",
-     "name": "PR TIMES",
-     "latest": "2026-12-17",
-     "max_age_days": 7,
-     "problems": [],
-     "week": 402,
-     "week_avg": 1.2
-    },
-    {
      "key": "自社サイト",
      "name": "自社サイト",
      "latest": "2026-12-17",
@@ -468,6 +459,15 @@
      "problems": [],
      "week": 42,
      "week_avg": 74.5
+    },
+    {
+     "key": "PR TIMES",
+     "name": "PR TIMES",
+     "latest": "2026-12-17",
+     "max_age_days": 7,
+     "problems": [],
+     "week": 402,
+     "week_avg": 1.2
     },
     {
      "key": "press:site:adhzm",
@@ -1059,13 +1059,6 @@
      "problems": []
     },
     {
-     "key": "thr",
-     "name": "東北地方整備局",
-     "latest": "2026-10-30",
-     "max_age_days": 80,
-     "problems": []
-    },
-    {
      "key": "kkr",
      "name": "近畿地方整備局",
      "latest": "2026-10-30",
@@ -1082,6 +1075,13 @@
     {
      "key": "ktr",
      "name": "関東地方整備局",
+     "latest": "2026-10-30",
+     "max_age_days": 80,
+     "problems": []
+    },
+    {
+     "key": "thr",
+     "name": "東北地方整備局",
      "latest": "2026-10-30",
      "max_age_days": 80,
      "problems": []
