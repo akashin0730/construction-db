@@ -4,21 +4,21 @@
 "alerts": [
 "yuho"
 ],
-"checked_at": "2026-12-17T12:21:11+09:00",
+"checked_at": "2026-12-17T19:45:16+09:00",
 "counts": {
 "bids": 19642,
 "closures": 63975,
-"edges": 91047,
+"edges": 93988,
 "financials": 156564,
 "gbiz": 545822,
 "holders": 1984,
 "license": 483416,
 "master": 5866666,
 "nega": 1985,
-"news": 31514,
+"news": 31616,
 "people": 6110,
 "press": 12717,
-"projects": 1551,
+"projects": 1556,
 "yuho": 1704
 },
 "latest": {
@@ -32,7 +32,7 @@
 "news": "2026-12-17",
 "people": "2026-12-15",
 "press": "2026-12-17",
-"projects": "2026-12-16",
+"projects": "2026-12-17",
 "yuho": "2026-12-15"
 },
 "status": "alert"
