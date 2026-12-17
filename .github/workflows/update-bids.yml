@@ -15,7 +15,7 @@ on:
         default: "false"
   push:
     branches: [claude/project-thread-d3kr5p]
-    paths: [scripts/bids.py, scripts/bid_sources.json, scripts/edges.py, .github/workflows/update-bids.yml]
+    paths: [scripts/bids.py, scripts/bid_sources.json, scripts/edges.py, scripts/person_links.py, .github/workflows/update-bids.yml]
 
 permissions:
   contents: write

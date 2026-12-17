@@ -1,25 +1,25 @@
 {
- "updated": "2026-12-14T17:17:08+09:00",
+ "updated": "2026-12-17T10:29:07+09:00",
  "source": "国土交通省 各地方整備局「入札結果データ」",
- "tenders": 19578,
- "bid_rows": 100778,
- "matched_rows": 83129,
- "jv_rows": 1630,
- "unmatched_rows": 16019,
- "jv_members": 3467,
- "jv_members_matched": 910,
- "companies": 5471,
+ "tenders": 19642,
+ "bid_rows": 101153,
+ "matched_rows": 83459,
+ "jv_rows": 1632,
+ "unmatched_rows": 16062,
+ "jv_members": 3471,
+ "jv_members_matched": 911,
+ "companies": 5478,
  "by_bureau": {
   "cbr": 1280,
   "cgr": 935,
-  "hkd": 7695,
+  "hkd": 7705,
   "hrr": 1754,
   "kkr": 2841,
   "ktr": 1424,
-  "qsr": 1701,
-  "skr": 638,
+  "qsr": 1741,
+  "skr": 652,
   "thr": 1310
  },
  "contract_from": "2015-04-01",
- "contract_to": "2026-10-30"
+ "contract_to": "2026-11-30"
 }

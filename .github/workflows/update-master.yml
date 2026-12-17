@@ -75,6 +75,10 @@ jobs:
           git show HEAD:public/data/stats.json > build/prev_stats.json 2>/dev/null || true
           python scripts/verify.py --prev-stats build/prev_stats.json
 
+      - name: 廃業・倒産の一覧（法人番号の閉鎖と、建設業許可の一覧から消えた会社）
+        continue-on-error: true   # 失敗しても企業マスタの公開は止めない
+        run: python scripts/closures.py --master build/release/company.parquet --license-history build/kyoka_license_history.parquet --license-match build/release/license_match.parquet
+
       - name: Releases に置く
         run: |
           cd build

@@ -1,7 +1,8 @@
 """つながり（線）を全部、同じ1つの形にそろえる → public/data/edges.parquet
 
 どのデータから来た線も、次の列を持つ（ontology/schema.yaml の relations と ontology/README.md「線の共通の形」）。
-  a, a_type, rel, b, b_type   どこから・どこへ・何の線か（会社は法人番号、人は 氏名|生年月、発注者は局の id）
+  a, a_type, rel, b, b_type   どこから・どこへ・何の線か（会社は法人番号、人は 氏名|生年月（執行役員・部長は s|法人番号|氏名）、
+                              発注者は局の id、略歴の組織は org:正規化した名前、ニュースは URL）
   a_name, b_name              画面に出す名前（法人番号が閉鎖済みで会社一覧にない側のため）
   valid_from, valid_to        いつからいつまで（合併は合併日。受注・JV・競合はデータで見えた最初と最後の契約日）
   n, amount                   回数・金額の合計（受注した工事の件数と契約額など）
@@ -198,6 +199,34 @@ def projects(con) -> list[dict]:
     return out
 
 
+def people(con) -> list[dict]:
+    """人のつながりを社内の外へ（scripts/person_links.py）: 略歴の勤め先・兼職・団体の役職、後任、見出しに出る人。"""
+    from person_links import all_edges
+
+    return all_edges(con)
+
+
+def gbiz(con) -> list[dict]:
+    """Gビズインフォ（scripts/gbiz.py）: 会社 → 国の機関。補助金を受けた・表彰された・国の調達を受注した（機関ごとに件数・金額の合計）。"""
+    out = []
+    # 図が重くならないように、補助金は合計1千万円以上か3件以上、調達は合計1億円以上か3件以上の機関だけ線にする（表彰は全部）
+    spec = [("subsidy", "subsidized_by", "補助金", "amount", "sum(amount) >= 1e7 OR count(*) >= 3"),
+            ("commendation", "commended_by", "表彰", "NULL", "true"),
+            ("procurement", "procured_by", "調達", "amount", "sum(amount) >= 1e8 OR count(*) >= 3")]
+    for k, rel, label, amt, keep in spec:
+        p = DATA / f"gbiz_{k}_construction.parquet"
+        if not p.exists():
+            continue
+        for corp, agency, n, total, d0, d1, ev in con.execute(f"""
+                SELECT corp_no, agency, count(*), sum({amt}), min(date), max(date),
+                       string_agg(title, '・' ORDER BY date DESC NULLS LAST)
+                FROM '{p}' WHERE agency IS NOT NULL AND NOT gone GROUP BY 1, 2 HAVING {keep}""").fetchall():
+            out.append({"a": corp, "a_type": "company", "rel": rel, "b": "gov:" + agency, "b_type": "agency", "b_name": agency,
+                        "valid_from": d0, "valid_to": d1, "n": n, "amount": total, "confidence": "A",
+                        "source": f"Gビズインフォ（経済産業省）{label}情報", "source_url": "https://info.gbiz.go.jp/", "evidence": (ev or "")[:200]})
+    return out
+
+
 def main() -> int:
     import duckdb
 
@@ -205,7 +234,7 @@ def main() -> int:
     ap.add_argument("--master", type=Path)
     a = ap.parse_args()
     con = duckdb.connect()
-    parts = {"合併": mergers(con, a.master), "入札": bids(con), "有報": yuho(con), "処分": sanctions(con), "株主": holders(con), "物件": projects(con)}
+    parts = {"合併": mergers(con, a.master), "入札": bids(con), "有報": yuho(con), "処分": sanctions(con), "株主": holders(con), "物件": projects(con), "人": people(con), "国": gbiz(con)}
     rows = [x for v in parts.values() for x in v]
     con.execute(f"CREATE TABLE e ({', '.join(f'{k} {v}' for k, v in COLS.items())})")
     con.executemany(f"INSERT INTO e VALUES ({', '.join('?' * len(COLS))})", [[x.get(k) for k in COLS] for x in rows])

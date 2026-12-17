@@ -2,7 +2,10 @@
 import { parquetReadObjects, compressors } from './vendor/hyparquet.min.js'
 import { loadOntology, parse, describe, otherThemes, periodLabel as ontoPeriodLabel, metricName, addPeople } from './ontology.js'
 import { barChart, columnChart, lineChart, legend, tileMap, pointMap, SERIES } from './charts.js'
-import { buildGraph, drawGraph, insights as graphInsights, legendHtml, edgeLegendHtml, connectionsOf, TYPES as GTYPES, EDGES as GEDGES, LENSES, defaultKinds } from './graph.js'
+import { renderBrief } from './brief.js'
+import * as WL from './watch.js'
+import { HEALTH_Q, showHealth, healthBadge } from './health.js'
+import { graphIndex, buildGraph, drawGraph, insights as graphInsights, legendHtml, edgeLegendHtml, connectionsOf, TYPES as GTYPES, EDGES as GEDGES, LENSES, defaultKinds } from './graph.js'
 
 const V = new URL(import.meta.url).searchParams.get('v') || 'dev'  // 画面の版（公開のたびに変わる。古いファイルを使わない）
 const DATA = 'data/'
@@ -33,6 +36,13 @@ const DETAIL_SOURCES = [
   { id: 'sanctions', tab: '処分', file: 'sanction_construction.parquet', title: '監督処分・指名停止（国土交通省 ネガティブ情報等検索サイト）', render: renderSanctions },
   { id: 'holders', tab: '大株主', file: 'shareholder_construction.parquet', title: '大株主（最新の有報「大株主の状況」）', render: renderHolders },
   { id: 'crossholdings', tab: '政策保有株', file: 'crossholding_construction.parquet', title: '政策保有株式（最新の有報「特定投資株式」。取引先などの株）', render: renderCrossholdings },
+  // Gビズインフォ（経済産業省）: 国の補助金・表彰・届出認定・国との契約・特許・職場の情報。scripts/gbiz.py
+  { id: 'awards', tab: '表彰', file: 'gbiz_commendation_construction.parquet', title: '国の表彰・認定マーク（優良工事の顕彰・くるみん・えるぼし など）', render: (l) => renderGov(l, 'commendation') },
+  { id: 'subsidy', tab: '補助金', file: 'gbiz_subsidy_construction.parquet', title: '国の補助金・助成金', render: (l) => renderGov(l, 'subsidy') },
+  { id: 'procurement', tab: '国との契約', file: 'gbiz_procurement_construction.parquet', title: '国の機関との契約（調達ポータル・各省の公表）', render: (l) => renderGov(l, 'procurement') },
+  { id: 'certifications', tab: '届出・認定', file: 'gbiz_certification_construction.parquet', title: '国への届出・国の認定（DX認定・事業継続力強化計画・競争参加資格 など）', render: (l) => renderGov(l, 'certification') },
+  { id: 'patents', tab: '特許', file: 'gbiz_patent_construction.parquet', title: '特許・意匠・商標（特許庁）', render: renderPatents },
+  { id: 'workplace', tab: '職場', file: 'gbiz_profile_construction.parquet', title: '職場の情報（従業員・社会保険の加入者・勤続年数・女性管理職・育休）', render: renderWorkplace },
 ]
 
 const KIND = { '101': '国の機関', '201': '地方公共団体', '301': '株式会社', '302': '有限会社', '303': '合名会社',
@@ -88,6 +98,15 @@ let ready = null  // 会社データの読み込みが終わると解決する
 async function load() {
   const t0 = performance.now()
   fetch(`${DATA}stats.json?v=${V}`).then((r) => r.ok ? r.json() : null).then(showStats).catch(() => {})
+  // トップの「今日の建設業」（scripts/brief.py が公開時に作る。無ければ出さない）
+  // 前回見てから増えたもの（changes.json は毎朝の変化 daily-digest.yml が作る。無ければ NEW 印が出ないだけ）
+  const getJson = (f) => fetch(`${DATA}${f}?v=${V}`).then((r) => r.ok ? r.json() : null).catch(() => null)
+  Promise.all([getJson('brief.json'), getJson('changes.json')])
+    .then(([b, changes]) => renderBrief($('brief'), b, (text) => { qInput.value = text; search(text); scrollTo({ top: 0 }) },
+      { strip: $('datastrip'), explore: $('explore'), graph: showHomeGraph, changes }))
+    // 収集の見張りの札（「収集は正常」「2件の収集が止まっています」）。押すと収集元ごとの状況
+    .then(() => healthBadge($('datastrip'), (text) => { qInput.value = text; search(text); scrollTo({ top: 0 }) }))
+    .catch((e) => console.warn(e))
   // 1) 小さい辞書を先に読む（業界比較はこれだけで答えられる）
   //    オントロジー（業界区分・会社の別名と旧社名・テーマ・指標・期間・地域・業種）。読めなければ従来の groups.json だけで動く
   onto = await loadOntology(`${DATA}ontology.json?v=${V}`).catch((e) => { console.warn(e); return null })
@@ -126,7 +145,8 @@ async function load() {
   })
   const q = new URLSearchParams(location.search).get('q')
   const rep = location.hash.match(/^#report=(.+)$/)
-  if (rep) { await fetch(`reports/index.json?v=${V}`).then((r) => r.ok ? r.json() : null).then((j) => { REPORTS = j?.reports || REPORTS }).catch(() => {}); showReport(decodeURIComponent(rep[1])) }
+  if (new URLSearchParams(location.search).has('watch')) showWatch(false)
+  else if (rep) { await fetch(`reports/index.json?v=${V}`).then((r) => r.ok ? r.json() : null).then((j) => { REPORTS = j?.reports || REPORTS }).catch(() => {}); showReport(decodeURIComponent(rep[1])) }
   else if (q) { qInput.value = q; search(q, false) }
   await ready
 }
@@ -161,6 +181,48 @@ async function showKpis(s) {
   el.innerHTML = items.map(([n, l, sub]) => `<li><b>${man(n)}</b><span>${esc(l)}</span><small>${esc(sub)}</small></li>`).join('')
 }
 
+// ---------- 組織（略歴の出身・兼職先）から人をたどる ----------
+const ORG_Q = /出身|ＯＢ|OB|ＯＧ|OG|経験者|出向元|兼職|天下り/
+let orgTried = null
+async function orgAnswer(raw, q) {
+  await ready
+  const I = await graphIndex(gctx)
+  const t = raw.normalize('NFKC').replace(/[\s　]+/g, '').replace(/(の|から)?(出身|OB|OG|経験者|出向元|兼職|天下り).*$/, '').replace(/株式会社|\(株\)/g, '')
+  if (t.length < 2 || normQuery(qInput.value).trim() !== q) return false
+  const nameOf = (id) => id[0] === 'o' ? I.orgInfo.get(id.slice(2))?.name : gctx.corpName(id.slice(2))
+  let best = null
+  for (const [id, ms] of I.orgPeople) {
+    const n = String(nameOf(id) || '').normalize('NFKC').replace(/株式会社|有限会社|一般社団法人|公益社団法人|一般財団法人|公益財団法人|独立行政法人|\s/g, '')
+    if (!n) continue
+    const score = n === t ? 3 : n.includes(t) ? 2 : t.includes(n) && n.length >= 3 ? 1 : 0
+    if (score && (!best || score > best.score || (score === best.score && ms.length > best.ms.length))) best = { id, ms, score, name: nameOf(id) }
+  }
+  if (!best || normQuery(qInput.value).trim() !== q) return false
+  const people = [...new Map(best.ms.map((m) => [m.p, m])).values()].map(({ p, x }) => ({ p: I.persons.get(p), x })).filter((y) => y.p)
+    .sort((a, b) => b.x.now - a.x.now || String(b.x.e.valid_from).localeCompare(String(a.x.e.valid_from)))
+  const corps = new Set(people.flatMap((y) => y.p.roles.map((r) => r.corp_no)))
+  const el = document.createElement('article')
+  el.className = 'answer'
+  const ymx = (d) => d ? String(d instanceof Date ? d.toISOString() : d).slice(0, 7).replace('-', '年') + '月' : ''
+  el.innerHTML = `<h2>${esc(best.name)}を経た役員 <span class="meta">${people.length}人・${corps.size}社</span></h2>
+    <p class="meta">有報の「役員の状況」の略歴に${esc(best.name)}が出てくる、建設関連の上場会社などの取締役・監査役です（${esc(t)}で探しました）。「今も兼職」は略歴に「現在に至る」とあるもの。</p>
+    <div class="table-wrap"><table class="text"><thead><tr><th>氏名</th><th>今の会社・役職</th><th>${esc(shortOrgName(best.name))}での経歴</th></tr></thead><tbody>
+    ${people.map(({ p, x }) => `<tr><td><button type="button" class="link" data-q="${esc(p.name)}">${esc(p.name)}</button>${p.birth_ym ? `<br><span class="meta">${esc(p.birth_ym.slice(0, 4))}年生</span>` : ''}</td>
+      <td>${p.roles.map((r) => `${esc(gctx.corpName(r.corp_no) || '')} <span class="meta">${esc(r.title || '')}</span>`).join('<br>')}</td>
+      <td>${esc(ymx(x.e.valid_from))}${x.e.valid_to && ymx(x.e.valid_to) !== ymx(x.e.valid_from) ? '〜' + esc(ymx(x.e.valid_to)) : ''} ${esc(x.roles || '')}${x.now ? ' <b>今も兼職</b>' : ''}</td></tr>`).join('')}
+    </tbody></table></div>
+    <p class="meta">出典: 各社の有価証券報告書（EDINET）「役員の状況」の略歴。組織名は略歴の書き方から読み取ったもので、「(現 ○○)」や合併前の名前（例: 富士銀行→みずほ銀行）は今の名前にまとめています。</p>`
+  el.querySelectorAll('[data-q]').forEach((b) => b.addEventListener('click', () => { qInput.value = b.dataset.q; search(b.dataset.q); scrollTo({ top: 0 }) }))
+  resultsEl.innerHTML = ''
+  resultsEl.append(el)
+  statusEl.textContent = `${best.name}を略歴に持つ役員 ${people.length}人`
+  graphLens = new Set(LENSES.people.kinds)
+  graphExtra = new Set()
+  showGraph([best.id], true)
+  return true
+}
+const shortOrgName = (n) => String(n || '').replace(/株式会社|有限会社|一般社団法人|公益社団法人|一般財団法人|公益財団法人/g, '').trim()
+
 // ---------- 検索 ----------
 function search(raw, push = true, plain = false) {
   const q = normQuery(raw).trim()
@@ -170,10 +232,19 @@ function search(raw, push = true, plain = false) {
   tailEl.innerHTML = ''
   moreBtn.hidden = true
   newsIsMain = false
+  // 「収集の状況」「データの鮮度」: 収集元ごとの最新の取得日・件数の推移・異常（scripts/health.py）
+  if (q && HEALTH_Q.test(raw)) { statusEl.textContent = ''; showHealth(resultsEl); return }
   const newsP = showNews(raw)
   const graphShown = showGraphFor(raw, q)
-  if (!q) { statusEl.textContent = ''; return }
+  if (!q) { statusEl.textContent = ''; if (homeGraph) showHomeGraph(...homeGraph); return }
   const t0 = performance.now()
+  // 「国土交通省出身の役員」「みずほ銀行OB」: 略歴に出てくる組織から人と会社をたどる（見つからなければふつうの検索）
+  if (!plain && ORG_Q.test(raw) && orgTried !== q) {
+    orgTried = q
+    orgAnswer(raw, q).then((ok) => { if (!ok && normQuery(qInput.value).trim() === q) search(raw, false, plain) })
+    return
+  }
+  orgTried = null
   if (!plain && answer(q, raw)) return
   if (!rows.length) {
     statusEl.textContent = '会社データを読み込み中です。終わりしだい結果を出します…'
@@ -209,7 +280,7 @@ function search(raw, push = true, plain = false) {
     if (!graphShown && openFirst) showGraph(['c:' + rows[scored[0][1]].corp_no], true)
   }
   const ms = Math.round(performance.now() - t0)
-  statusEl.textContent = hits.length ? `${hits.length.toLocaleString()}件（${ms}ミリ秒）${understood ? '　こう読みました: ' + understood : ''}` : '会社名ではなくテーマとして読みました。業界の動き（ニュース）と「Claudeで深掘りする」を下に出しています。'
+  statusEl.textContent = hits.length ? `${hits.length.toLocaleString()}件（${ms}ミリ秒）${understood ? '　こう読みました: ' + understood : ''}` : '会社名ではなくテーマとして読みました。業界の動き（ニュース）を下に出しています。'
   shown = 0
   renderMore()
   if (filtered) resultsEl.prepend(distribution(parse(onto, raw), hits))
@@ -408,6 +479,23 @@ function answer(q, raw) {
     // オントロジーで質問を部品に分ける（業界・会社・テーマ・指標・期間・良し悪し・地域・業種）
     const P = parse(onto, raw)
     // 0) 人を聞く質問（例: 積水ハウスの松村常務、鹿島の社長、大村さんの経歴、仲井社長）→ 役員から探して人のページ
+    // 0) 行政処分（例: 営業停止、神奈川県の許可取消、最近の行政処分）。会社名つきは企業カードの「処分」タブ
+    if (P.intents.includes('sanctions') && !P.companies.length && !P.categories.length) {
+      return showSanctionList(P, raw), true
+    }
+    // 0) 国の補助金・表彰・届出認定・国との契約・特許（例: 優良工事表彰、DX認定の建設会社、関西の工務店の補助金、ドローンの特許）
+    const gk = GOV_INTENTS.find((i) => P.intents.includes(i))
+    if (gk && !P.companies.length && !P.people.length) {
+      if (!rows.length) return false
+      // 辞書にない会社の名前つき（例: 翔榮建設の国の調達）は、その会社の企業カード
+      const ct = P.rest.length ? splitCompanyTopic(raw) : null
+      if (ct) return showCompanyTopic(ct.idx, ct.topic, ct.others), true
+      return showGovList(P, raw, gk), true
+    }
+    // 0) 廃業・倒産（例: 建設業の廃業、北海道の工務店の倒産、合併で消えた会社、休眠会社）
+    if (P.intents.includes('closures') && !P.companies.length && !P.people.length) {
+      return showClosureList(P, raw), true
+    }
     const pq = personQuery(P)
     if (pq) {
       if (!rows.length) return false
@@ -795,7 +883,8 @@ function showCompanyTopic(idx, topic, others) {
     return
   }
   const P = onto ? parse(onto, topic) : null
-  const focus = P ? ['officer_changes', 'officers', 'affiliates', 'segments', 'history', 'license', 'projects', 'press', 'news', 'financials'].find((i) => P.intents.includes(i)) : null
+  const focus = P ? ['awards', 'subsidy', 'procurement', 'certifications', 'patents', 'workplace', 'sanctions', 'holders', 'crossholdings',
+    'officer_changes', 'officers', 'affiliates', 'segments', 'history', 'license', 'projects', 'press', 'news', 'financials'].find((i) => P.intents.includes(i)) : null
   const asked = P?.metrics.find((m) => m.available !== false)?.id || null
   if (focus || (PRESS_WORDS.test(topic) && topic.replace(PRESS_WORDS, '').replace(/[のをが\s一覧最新]/g, '') === '')) {
     const item = resultItem(r, { focus: focus || 'press', open: true, metric: asked })
@@ -882,7 +971,7 @@ async function toggleDetail(el, r) {
   if (r.sec_code) links.push([`https://kabutan.jp/stock/?code=${r.sec_code}`, '株価'])
   box.innerHTML = `
     <div class="co-top"></div>
-    <p class="pills">${links.map(([u, t]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`).join('')}</p>
+    <p class="pills">${WL.watchButton({ type: 'company', corp_no: r.corp_no, name: qName(r) })}${links.map(([u, t]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${t}</a>`).join('')}</p>
     <div class="sections"><p class="meta">読み込み中…</p></div>`
   // その会社のデータがあるものだけタブにする
   const found = []
@@ -897,8 +986,10 @@ async function toggleDetail(el, r) {
       <dt>法人番号指定日</dt><dd>${esc(fmtDate(r.assignment_date))}</dd>
       ${groupRow(r)}
       ${r.capital_thousand_yen ? `<dt>資本金</dt><dd>${esc(fmtCapital(r.capital_thousand_yen))}</dd>` : ''}
+      ${profileRows(found.find((x) => x.src.id === 'workplace')?.list[0])}
       ${r.kyoka_trades ? `<dt>許可業種</dt><dd class="kyoka">${r.kyoka_trades.split(',').filter(Boolean).map((t) => `<span class="chip${/特$/.test(t) ? ' strong' : ''}">${esc(tradeShort(t.replace(/特$/, '')))}</span>`).join('')}</dd>` : ''}
     </dl>`
+  WL.bindWatchButtons(box)
   const sections = box.querySelector('.sections')
   // 会社カードを開いた時点でプレスリリースが無ければ、理由と公式ページを出すタブを足す（「〇〇のプレスリリース」で聞かれたとき）
   if (el._focus === 'press' && !found.some((x) => x.src.id === 'press')) found.push({ src: DETAIL_SOURCES.find((s) => s.id === 'press'), list: [] })
@@ -909,7 +1000,7 @@ async function toggleDetail(el, r) {
   const panel = sections.querySelector('.tab-panel')
   const show = async (x) => {
     sections.querySelectorAll('[role=tab]').forEach((b) => b.setAttribute('aria-selected', String(found[b.dataset.i] === x)))
-    panel.innerHTML = `<h3>${esc(x.src.title)}</h3>` + (x.src.id === 'press' ? await pressPanel(r, x.list) : x.src.render(x.list))
+    panel.innerHTML = `<h3>${esc(x.src.title)}</h3>` + (x.src.id === 'press' ? await pressPanel(r, x.list) : x.src.render(x.list, r, found))
     panel.querySelector('.gshow')?.addEventListener('click', (e) => { graphLens = new Set(LENSES.deals.kinds); graphExtra = new Set(); showGraph(['c:' + e.currentTarget.dataset.corp], true); scrollTo({ top: 0 }) })
     panel.querySelectorAll('.line-chart[data-seg]').forEach((lc) => lineChart(lc, JSON.parse(lc.dataset.seg).series, JSON.parse(lc.dataset.seg).xs, { fmt: (v) => fmtValue('revenue', v), height: 200 }))
   }
@@ -1214,6 +1305,135 @@ async function showProjects(P, raw) {
   statusEl.textContent = `建設物件 ${xs.length.toLocaleString()}件`
 }
 
+// 会社を問わない処分の一覧（トップの「行政処分」から）。都道府県・処分の種類で絞り、月別の件数と新しい順の表
+async function showSanctionList(P, raw) {
+  hits = []
+  const all = await gctx.loadSanctions().catch(() => [])
+  const kinds = ['営業停止', '許可取消', '指名停止', '指示'].filter((k) => raw.includes(k) || (k === '許可取消' && /取消|取り消/.test(raw)))
+  let xs = all
+  if (kinds.length) xs = xs.filter((x) => kinds.includes(x.action))
+  const place = P.prefs.map((p) => p.name)
+  if (P.prefSet) xs = xs.filter((x) => P.prefSet.has(x.agency) || [...P.prefSet].some((p) => String(x.address || '').startsWith(p)))
+  xs = xs.slice().sort((a, b) => fmtDate(b.date).localeCompare(fmtDate(a.date)))
+  const months = []
+  const last = xs[0] ? new Date(fmtDate(xs[0].date)) : new Date()
+  for (let i = 23; i >= 0; i--) { const d = new Date(Date.UTC(last.getUTCFullYear(), last.getUTCMonth() - i, 1)); months.push(d.toISOString().slice(0, 7)) }
+  const byM = new Map(months.map((m) => [m, 0]))
+  for (const x of xs) { const m = fmtDate(x.date).slice(0, 7); if (byM.has(m)) byM.set(m, byM.get(m) + 1) }
+  const count = (f) => { const m = new Map(); for (const x of xs) { const k = f(x); if (k) m.set(k, (m.get(k) || 0) + 1) } return [...m].sort((a, b) => b[1] - a[1]) }
+  const byAgency = count((x) => x.agency), byAction = count((x) => x.action)
+  const title = `${place.join('・')}${kinds.length ? kinds.join('・') : '行政処分（監督処分・指名停止）'}`
+  resultsEl.innerHTML = `<article class="answer">
+    <p class="eyebrow">行政処分</p>
+    <h2>${esc(title)} <span class="meta">${xs.length.toLocaleString()}件・${esc(fmtDate(xs.at(-1)?.date))}〜${esc(fmtDate(xs[0]?.date))}</span></h2>
+    <p class="meta">${byAction.map(([k, n]) => `${esc(k)} ${n}件`).join('・')}</p>
+    <div class="viz-grid">
+      ${columnChart([...byM].map(([m, n]) => ({ label: m.slice(2, 4) + '/' + m.slice(5, 7), value: n })), { title: '月別の件数（直近24か月）', fmt: (v) => v + '件', labelEvery: 3, color: '#b91c1c' })}
+      ${barChart(byAgency.slice(0, 10).map(([k, n]) => ({ label: k, value: n })), { title: '処分した機関（多い順）', fmt: (v) => v + '件', color: '#7f1d1d' })}
+    </div>
+    <div class="table-wrap"><table class="text"><thead><tr><th>日付</th><th>会社</th><th>処分した機関</th><th>種類</th><th>原因となった事実</th></tr></thead><tbody>
+    ${xs.slice(0, 100).map((x) => `<tr><td>${esc(fmtDate(x.date))}</td><td>${x.corp_no && byCorp.has(x.corp_no) ? `<button type="button" class="link" data-goto="${esc(x.name)}">${esc(x.name)}</button>` : esc(x.name)}</td><td>${esc(x.agency || '')}</td><td><b>${esc(x.action || '')}</b></td>
+      <td>${esc((x.cause || '').slice(0, 160))}${(x.cause || '').length > 160 ? '…' : ''} <a href="${esc(x.source_url)}" target="_blank" rel="noopener">詳細</a></td></tr>`).join('')}
+    </tbody></table></div>${xs.length > 100 ? `<p class="meta">新しい100件を表示（全${xs.length.toLocaleString()}件）</p>` : ''}
+    <p class="meta">出典: 国土交通省 ネガティブ情報等検索サイト。処分した時点の公表内容で、その後の取消・訴訟の結果は入っていません。</p>
+  </article>`
+  const items = []
+  if (byAgency[0] && !place.length) items.push({ q: `${byAgency[0][0]}の${kinds[0] || '行政処分'}`, why: `処分がいちばん多い機関（${byAgency[0][1]}件）` })
+  if (!kinds.includes('許可取消')) items.push({ q: `${place[0] || ''}許可取消`, why: '許可の取り消しだけに絞る' })
+  if (!kinds.includes('指名停止')) items.push({ q: `${place[0] || ''}指名停止`, why: '国の工事の入札から外された会社' })
+  const nb = nextBox(items)
+  if (nb) resultsEl.append(nb)
+  statusEl.textContent = `行政処分 ${xs.length.toLocaleString()}件`
+}
+// ---------- 廃業・倒産（public/data/closure_construction.parquet。scripts/closures.py が企業マスタの更新のたびに作る） ----------
+// 法人番号の登記の閉鎖（清算結了・合併・休眠会社の整理）と、建設業許可の一覧から消えた会社。
+let closuresP = null
+const loadClosures = () => (closuresP ??= readParquet('closure_construction.parquet').catch(() => []))
+const CLOSURE_KINDS = [
+  { id: 'liq', label: '清算結了', codes: ['01', '31'], re: /清算|解散|廃業|倒産|破産|民事再生|会社更生|経営破綻|事業停止|店じまい/ },
+  { id: 'dormant', label: '休眠会社の整理', codes: ['21'], re: /休眠|みなし解散|登記官/ },
+  { id: 'license', label: '許可がなくなった', codes: ['L'], re: /許可(が)?(なく|無く|消え|失効)|廃業届|失効/ },
+  { id: 'merger', label: '合併で消滅', codes: ['11'], re: /合併|吸収|統合/ },
+]
+// 業種・テーマの語で社名を絞る（「工務店の倒産」→ 社名に工務店。業種は許可の業種でも当てる）
+const THEME_NAME_WORDS = { koumuten: ['工務店', '工務', '住宅', 'ホーム', 'リフォーム', 'ビルダー'], house_maker: ['ハウス', 'ホーム', '住宅'], subcon: ['設備', '電設', '電工', '電気', '空調', '管工'], plant: ['プラント', 'エンジニアリング'] }
+
+async function showClosureList(P, raw) {
+  hits = []
+  const all = await loadClosures()
+  if (!all.length) { resultsEl.innerHTML = '<article class="answer"><p>廃業・倒産のデータを読み込めませんでした。</p></article>'; return }
+  // 種類: 質問の語で選ぶ。指定が無ければ合併以外（清算結了・休眠会社の整理・許可の消滅）
+  const flat = raw.replace(/\s/g, '')
+  let kinds = CLOSURE_KINDS.filter((k) => k.id !== 'liq' && k.re.test(flat))
+  if (!kinds.length) kinds = CLOSURE_KINDS.filter((k) => k.id !== 'merger')
+  const codes = new Set(kinds.flatMap((k) => k.codes))
+  let xs = all.filter((x) => codes.has(x.cause_code))
+  if (P.prefSet) xs = xs.filter((x) => P.prefSet.has(x.pref_name))
+  const words = [], abbrs = new Set()
+  for (const t of P.trades) { abbrs.add(t.abbr); words.push(...(t.words || []), t.name.replace(/工事業$|業$/, '')) }
+  for (const t of P.themes) if (THEME_NAME_WORDS[t.id]) words.push(...THEME_NAME_WORDS[t.id])
+  const wordSet = [...new Set(words.filter((w) => w.length >= 2))]
+  if (wordSet.length || abbrs.size) xs = xs.filter((x) => wordSet.some((w) => x.name.includes(w)) || (x.license_trades || '').split(',').some((a) => abbrs.has(a.replace(/特$/, ''))))
+  const licOnly = /許可(あり|のある|を持)|確実/.test(flat)
+  if (licOnly) xs = xs.filter((x) => x.basis === '建設業許可あり')
+  xs = xs.slice().sort((a, b) => fmtDate(b.date).localeCompare(fmtDate(a.date)))
+  const place = P.prefs.map((p) => p.name).join('・')
+  const what = [...P.trades.map((t) => t.name), ...P.themes.filter((t) => THEME_NAME_WORDS[t.id]).map((t) => t.name)].join('・')
+  const pl = place ? place + 'の' : ''
+  const title = `${pl}${what ? what + 'の' : '建設関連の会社の'}${kinds.map((k) => k.label).join('・')}`
+  // 年別（2016年〜。法人番号は2015年10月から）・月別（直近24か月）・都道府県別（直近12か月）
+  const years = new Map()
+  for (const x of xs) { const y = fmtDate(x.date).slice(0, 4); if (y >= '2016') years.set(y, (years.get(y) || 0) + 1) }
+  const last = xs[0] ? new Date(fmtDate(xs[0].date)) : new Date()
+  const months = []
+  for (let i = 23; i >= 0; i--) { const d = new Date(Date.UTC(last.getUTCFullYear(), last.getUTCMonth() - i, 1)); months.push(d.toISOString().slice(0, 7)) }
+  const byM = new Map(months.map((m) => [m, 0]))
+  for (const x of xs) { const m = fmtDate(x.date).slice(0, 7); if (byM.has(m)) byM.set(m, byM.get(m) + 1) }
+  const since12 = months[12]
+  const count = (list, f) => { const m = new Map(); for (const x of list) { const k = f(x); if (k) m.set(k, (m.get(k) || 0) + 1) } return [...m].sort((a, b) => b[1] - a[1]) }
+  const recent = xs.filter((x) => fmtDate(x.date).slice(0, 7) >= since12)
+  const byArea = count(recent, (x) => P.prefSet ? x.city_name : x.pref_name)
+  const byKind = count(xs, (x) => CLOSURE_KINDS.find((k) => k.codes.includes(x.cause_code))?.label)
+  const lic = xs.filter((x) => x.basis === '建設業許可あり').length
+  const yr = [...years].sort((a, b) => a[0].localeCompare(b[0]))
+  const thisY = yr.at(-1), prevY = yr.at(-2)
+  const lastMonth = fmtDate(xs[0]?.date).slice(0, 10)
+  const ytdPrev = thisY && prevY ? xs.filter((x) => { const d = fmtDate(x.date); return d.slice(0, 4) === prevY[0] && d.slice(5) <= lastMonth.slice(5) }).length : 0
+  const asksBankruptcy = /倒産|破産|民事再生|会社更生|経営破綻/.test(flat)
+  resultsEl.innerHTML = `<article class="answer">
+    <p class="eyebrow">廃業・倒産</p>
+    <h2>${esc(title)} <span class="meta">${xs.length.toLocaleString()}社・${esc(fmtDate(xs.at(-1)?.date))}〜${esc(fmtDate(xs[0]?.date))}</span></h2>
+    <div class="kpi-row">
+      ${thisY ? `<div class="kpi"><span>${esc(thisY[0])}年（${esc(lastMonth.slice(5).replace('-', '/'))}まで）</span><b>${thisY[1].toLocaleString()}<small>社</small></b>${ytdPrev ? `<em>前年同じ時期 ${ytdPrev.toLocaleString()}社（${pct(thisY[1] / ytdPrev - 1)}）</em>` : ''}</div>` : ''}
+      ${prevY ? `<div class="kpi"><span>${esc(prevY[0])}年</span><b>${prevY[1].toLocaleString()}<small>社</small></b></div>` : ''}
+      <div class="kpi"><span>うち建設業許可と名寄せできた会社</span><b>${lic.toLocaleString()}<small>社</small></b></div>
+    </div>
+    <p class="meta">${byKind.map(([k, n]) => `${esc(k)} ${n.toLocaleString()}社`).join('・')}</p>
+    <div class="viz-grid">
+      ${columnChart(yr.map(([y, n]) => ({ label: y.slice(2), value: n })), { title: '年別（2016年〜）', fmt: (v) => v.toLocaleString() + '社', color: '#7f1d1d' })}
+      ${columnChart([...byM].map(([m, n]) => ({ label: m.slice(2, 4) + '/' + m.slice(5, 7), value: n })), { title: '月別（直近24か月）', fmt: (v) => v + '社', labelEvery: 3, color: '#b91c1c' })}
+      ${barChart(byArea.slice(0, 12).map(([k, n]) => ({ label: k, value: n })), { title: `${P.prefSet ? '市区町村' : '都道府県'}別（直近12か月・多い順）`, fmt: (v) => v + '社', color: '#7f1d1d' })}
+    </div>
+    <div class="table-wrap"><table class="text"><thead><tr><th>日付</th><th>会社</th><th>所在地</th><th>何が起きたか</th><th>建設関連の根拠</th></tr></thead><tbody>
+    ${xs.slice(0, 100).map((x) => `<tr><td>${esc(fmtDate(x.date))}</td><td>${x.corp_no && byCorp.has(x.corp_no) ? corpButton(x.corp_no, x.name) : esc(x.name)}</td><td>${esc((x.pref_name || '') + (x.city_name || ''))}</td>
+      <td><b>${esc(x.cause || '')}</b>${x.successor_name ? `<br><span class="meta">合併先: ${x.successor_corp_no && byCorp.has(x.successor_corp_no) ? corpButton(x.successor_corp_no, x.successor_name) : esc(x.successor_name)}</span>` : ''}</td>
+      <td>${x.basis === '建設業許可あり' ? `<span class="chip strong">許可あり</span>${x.license_trades ? ` <span class="meta">${esc(x.license_authority || '')} ${esc(String(x.license_trades).slice(0, 40))}</span>` : ''}` : '<span class="chip">社名から推定</span>'} <a href="${esc(x.source_url)}" target="_blank" rel="noopener">出典</a></td></tr>`).join('')}
+    </tbody></table></div>${xs.length > 100 ? `<p class="meta">新しい100件を表示（全${xs.length.toLocaleString()}社）</p>` : ''}
+    ${asksBankruptcy ? '<p class="note">倒産（破産・民事再生の申立て）を1社ずつ載せる公開の無料の出典が今は無いため、ここに出るのは「会社の登記が閉じた」記録です。破産した会社も、手続きが終わると清算結了としてここに出ます（申立てから数か月〜数年あと）。倒産件数の集計は下のニュース（民間調査会社の集計を報じた業界紙の見出し）を見てください。</p>' : ''}
+    <p class="meta">出典: 国税庁 法人番号公表サイト（登記記録の閉鎖と閉鎖事由。2015年10月以降）、国土交通省 建設業者・宅建業者等企業情報検索システム（許可の一覧から消えた会社。2026年12月から記録）。建設関連かどうかは、建設業許可と名寄せできた会社と、社名の語（建設・工務店・塗装など）からの推定で、推定の約1割は他業種です。「休眠会社の整理」は12年以上登記の無い会社を法務局がまとめて閉じたもので、2025年に多いのはそのためです。個人事業主（一人親方）の廃業は載せていません。</p>
+  </article>`
+  const items = []
+  if (byArea[0] && !P.prefSet) items.push({ q: `${byArea[0][0]}の廃業`, why: `直近12か月でいちばん多い（${byArea[0][1]}社）` })
+  if (!kinds.some((k) => k.id === 'merger')) items.push({ q: `${pl}合併で消えた建設会社`, why: '合併で法人がなくなった会社と合併先' })
+  if (!kinds.some((k) => k.id === 'dormant')) items.push({ q: `${pl}休眠会社の整理`, why: '登記が12年以上無く法務局が閉じた会社' })
+  if (!P.themes.some((t) => t.id === 'koumuten')) items.push({ q: `${pl}工務店の廃業`, why: '社名に工務店・住宅などを含む会社に絞る' })
+  if (!P.trades.length) items.push({ q: `${pl}塗装の廃業`, why: '業種で絞る（社名か建設業許可の業種）' })
+  if (!licOnly) items.push({ q: `${pl}許可のある会社の廃業`, why: `建設業許可と名寄せできた会社だけ（${lic.toLocaleString()}社）` })
+  items.push({ q: '建設業の倒産件数', why: '民間調査会社の倒産集計（業界紙の見出し）' })
+  const nb = nextBox(items)
+  if (nb) resultsEl.append(nb)
+  statusEl.textContent = `廃業・倒産 ${xs.length.toLocaleString()}社`
+}
 function renderSanctions(list) {
   const xs = list.slice().sort((a, b) => fmtDate(b.date).localeCompare(fmtDate(a.date)))
   return `<div class="table-wrap"><table class="text"><thead><tr><th>日付</th><th>処分した機関</th><th>種類</th><th>根拠・原因となった事実</th></tr></thead><tbody>
@@ -1245,6 +1465,163 @@ function renderHolders(list) {
   return `<p class="note">${esc(p)}期末の有報。</p><div class="table-wrap"><table class="text"><thead><tr><th>順位</th><th>株主</th><th class="num">割合</th><th class="num">株数</th></tr></thead><tbody>
     ${xs.map((x) => `<tr><td>${x.rank ?? ''}</td><td>${x.holder_corp_no && byCorp.has(x.holder_corp_no) ? corpButton(x.holder_corp_no, x.name) : esc(x.name)}${x.holder_type === 'custody' ? ' <span class="chip">信託・管理口</span>' : ''}</td><td class="num">${x.ratio != null ? x.ratio.toFixed(2) + '%' : ''}</td><td class="num">${x.shares != null ? Math.round(x.shares).toLocaleString() : ''}</td></tr>`).join('')}
   </tbody></table></div><p class="meta">出典: 有価証券報告書「大株主の状況」（EDINET）。</p>`
+}
+
+// ---------- Gビズインフォ（経済産業省）: 国の補助金・表彰・届出認定・国との契約・特許・職場（scripts/gbiz.py） ----------
+const GBIZ_SRC = '出典: 「Gビズインフォ」（経済産業省）<a href="https://info.gbiz.go.jp/" target="_blank" rel="noopener">info.gbiz.go.jp</a> のデータを加工して作成。'
+const GOV = {
+  subsidy: { file: 'gbiz_subsidy_construction.parquet', what: '補助金', amount: true, note: '金額は各省・jGrants が公表した交付決定額など（出典ごとに違います）。' },
+  commendation: { file: 'gbiz_commendation_construction.parquet', what: '表彰', amount: false, note: '各省の表彰と、厚生労働省の認定マーク（くるみん・えるぼし）など。日付が無いものは認定の時期が公表されていないもの。' },
+  certification: { file: 'gbiz_certification_construction.parquet', what: '届出・認定', amount: false, note: '' },
+  procurement: { file: 'gbiz_procurement_construction.parquet', what: '国との契約', amount: true, note: '国の機関が公表した契約（調達ポータル等）。工事のほか、物品・役務・用船なども入ります。金額は契約金額。' },
+}
+const GOV_INTENTS = ['awards', 'subsidy', 'certifications', 'procurement', 'patents']
+const GOV_KIND = { awards: 'commendation', subsidy: 'subsidy', certifications: 'certification', procurement: 'procurement' }
+const yen = (v) => v == null || isNaN(v) ? '' : Math.abs(v) >= 1e8 ? `${(v / 1e8).toLocaleString(undefined, { maximumFractionDigits: 1 })}億円` : Math.abs(v) >= 1e4 ? `${Math.round(v / 1e4).toLocaleString()}万円` : `${Math.round(v).toLocaleString()}円`
+const tally = (xs, f) => { const m = new Map(); for (const x of xs) { const k = f(x); if (k) m.set(k, (m.get(k) || 0) + 1) } return [...m].sort((a, b) => b[1] - a[1]) }
+// 競争参加資格（法務省）は数が多く毎回同じなので、表には出さず回数だけ
+const ROUTINE = /^競争参加資格$/
+
+function renderGov(list, kind) {
+  const G = GOV[kind]
+  const xs = list.slice().sort((a, b) => fmtDate(b.date).localeCompare(fmtDate(a.date)))
+  const routine = xs.filter((x) => ROUTINE.test(x.title || '')), main = xs.filter((x) => !ROUTINE.test(x.title || ''))
+  const total = G.amount ? main.reduce((a, x) => a + (x.amount || 0), 0) : 0
+  const byAg = tally(main, (x) => x.agency)
+  const head = `${main.length.toLocaleString()}件${G.amount && total ? `・合計 ${yen(total)}` : ''}${byAg.length ? `。${byAg.slice(0, 4).map(([k, n]) => `${esc(k)} ${n}件`).join('・')}` : ''}`
+  return `<p class="note">${head}${routine.length ? `${main.length ? '。' : ''}ほかに法務省の競争参加資格 ${routine.length}回（${esc(routine.map((x) => fmtDate(x.date).slice(0, 4)).filter(Boolean).join('・'))}）` : ''}</p>
+    ${main.length ? `<div class="table-wrap"><table class="text"><thead><tr><th>日付</th><th>名称</th><th>${kind === 'procurement' ? '発注した機関' : '機関'}</th>${G.amount ? '<th class="num">金額</th>' : '<th>対象・部門</th>'}</tr></thead><tbody>
+    ${main.slice(0, 200).map((x) => `<tr><td>${esc(fmtDate(x.date))}</td><td>${esc(x.title || '')}${x.gone ? ' <span class="chip">今は元データに無い</span>' : ''}${x.target && G.amount ? `<br><span class="meta">${esc(x.target)}</span>` : ''}${x.note ? `<br><span class="meta">${esc(x.note)}</span>` : ''}</td>
+      <td>${esc(x.agency || '')}</td>${G.amount ? `<td class="num">${esc(yen(x.amount))}</td>` : `<td class="meta">${esc([x.target, x.category].filter(Boolean).join('・'))}</td>`}</tr>`).join('')}
+    </tbody></table></div>${main.length > 200 ? `<p class="meta">新しい200件を表示（全${main.length.toLocaleString()}件）</p>` : ''}` : ''}
+    <p class="meta">${G.note} ${GBIZ_SRC}</p>`
+}
+
+function renderPatents(list, r, found) {
+  const pf = found?.find((x) => x.src.id === 'workplace')?.list[0] || {}
+  const n = { 特許: pf.patents, 意匠: pf.designs, 商標: pf.trademarks }
+  const byField = tally(list.filter((x) => x.ip_type === '特許'), (x) => (x.field || '').split('・')[0])
+  const xs = list.slice().sort((a, b) => fmtDate(b.filed).localeCompare(fmtDate(a.filed)))
+  return `<p class="note">${Object.entries(n).filter(([, v]) => v).map(([k, v]) => `${k} ${Number(v).toLocaleString()}件`).join('・') || `${list.length}件`}${pf.last_patent_filed ? `（いちばん新しい特許の出願 ${esc(fmtDate(pf.last_patent_filed))}）` : ''}。下は種類ごとに出願の新しい40件まで。</p>
+    ${byField.length ? `<p class="pills">${byField.slice(0, 8).map(([k, c]) => `<span class="chip">${esc(k)} ${c}</span>`).join('')}</p>` : ''}
+    <div class="table-wrap"><table class="text"><thead><tr><th>出願日</th><th>種類</th><th>名称</th><th>分野</th></tr></thead><tbody>
+    ${xs.map((x) => `<tr><td>${esc(fmtDate(x.filed))}</td><td>${esc(x.ip_type || '')}</td><td>${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title || x.reg_no)}</a>` : esc(x.title || x.reg_no)}<br><span class="meta">登録 ${esc(x.reg_no || '')}</span></td><td class="meta">${esc((x.field || '').slice(0, 60))}</td></tr>`).join('')}
+    </tbody></table></div><p class="meta">登録された権利（特許庁のデータ。年1回更新）。${GBIZ_SRC}</p>`
+}
+
+const num = (v) => v == null ? null : Number(v)
+const pctOf = (a, b) => num(a) != null && num(b) ? `${(num(a) / num(b) * 100).toFixed(1)}%（${num(a).toLocaleString()}人／${num(b).toLocaleString()}人）` : ''
+// 企業カードの基本情報に足す行（従業員・社会保険の加入者・事業の概要・Webサイト・設立）
+function profileRows(p) {
+  if (!p) return ''
+  const rows2 = []
+  if (num(p.employees)) rows2.push(['従業員数', `${num(p.employees).toLocaleString()}人${num(p.employees_male) != null && num(p.employees_female) != null ? `（男性 ${num(p.employees_male).toLocaleString()}・女性 ${num(p.employees_female).toLocaleString()}）` : ''}`])
+  if (num(p.insured) != null) rows2.push(['社会保険の加入者', `${num(p.insured).toLocaleString()}人（${num(p.offices)}事業所の被保険者の合計・日本年金機構）`])
+  if (p.established) rows2.push(['設立', fmtDate(p.established)])
+  if (p.url) rows2.push(['Webサイト', `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.url.replace(/^https?:\/\//, '').slice(0, 50))}</a>`])
+  if (p.business_summary) rows2.push(['事業の概要', esc(String(p.business_summary).replace(/\s+/g, ' ').slice(0, 160)) + (String(p.business_summary).length > 160 ? '…' : '')])
+  return rows2.map(([k, v]) => `<dt>${k}</dt><dd>${k === 'Webサイト' ? v : k === '事業の概要' ? v : esc(v)}</dd>`).join('')
+}
+
+function renderWorkplace(list) {
+  const p = list[0] || {}
+  const R = []
+  if (num(p.employees)) R.push(['従業員数', `${num(p.employees).toLocaleString()}人${num(p.employees_female) != null && num(p.employees) ? `（女性 ${(num(p.employees_female) / num(p.employees) * 100).toFixed(1)}%）` : ''}`])
+  if (num(p.insured) != null) R.push(['社会保険の加入者', `${num(p.insured).toLocaleString()}人・${num(p.offices)}事業所（日本年金機構の適用事業所の被保険者。役員・正社員などで、一人親方や短時間のパートは入らないことが多い）`])
+  if (num(p.tenure_regular) ?? num(p.tenure_male) ?? num(p.tenure_female)) R.push(['平均勤続年数', [p.tenure_regular != null && `正社員 ${num(p.tenure_regular)}年`, p.tenure_male != null && `男性 ${num(p.tenure_male)}年`, p.tenure_female != null && `女性 ${num(p.tenure_female)}年`].filter(Boolean).join('・')])
+  if (num(p.wp_avg_age)) R.push(['従業員の平均年齢', `${num(p.wp_avg_age)}歳`])
+  if (num(p.overtime_hours) != null) R.push(['月平均の残業', `${num(p.overtime_hours)}時間`])
+  if (num(p.female_ratio) != null) R.push(['女性の割合', `${num(p.female_ratio)}%`])
+  if (num(p.managers)) R.push(['女性管理職', pctOf(p.female_managers, p.managers)])
+  if (num(p.officers)) R.push(['女性役員', pctOf(p.female_officers, p.officers)])
+  if (num(p.leave_eligible_male)) R.push(['男性の育休取得', pctOf(p.leave_taken_male, p.leave_eligible_male)])
+  if (num(p.leave_eligible_female)) R.push(['女性の育休取得', pctOf(p.leave_taken_female, p.leave_eligible_female)])
+  if (p.qualification_grade && /[A-D]/.test(p.qualification_grade)) R.push(['全省庁統一資格の等級', `${p.qualification_grade.replace(/、+$/, '')}（物品製造・物品販売・役務・物品買受けの順）`])
+  if (p.business_summary) R.push(['事業の概要', String(p.business_summary).slice(0, 400)])
+  return `${R.length ? `<dl class="kv">${R.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>` : '<p class="meta">この会社の職場の情報はまだ公表されていません。</p>'}
+    <p class="meta">職場の情報は厚生労働省「しょくばらぼ」・女性活躍推進企業データベースなどへの会社の届出、社会保険の加入者は日本年金機構の適用事業所の情報（半年ごと）。${GBIZ_SRC}</p>`
+}
+
+// 会社を問わない一覧（例: 優良工事表彰、DX認定の建設会社、関西の工務店の補助金、ドローンの特許）
+const GOV_TITLE_WORDS = ['DX', 'くるみん', 'えるぼし', 'なでしこ', '健康経営', 'ユースエール', '地域未来牽引', '事業継続力', '経営力向上', '事業再構築', 'ものづくり', 'IT導入', '働き方改革', '業務改善', '省エネ', '住宅', 'リフォーム', 'BIM', '解体', '除染', '港湾', '防衛', 'キャリアアップ', '人材開発', '雇用調整']
+let govCache = new Map()
+const loadGov = (file) => { if (!govCache.has(file)) govCache.set(file, readParquet(file).catch(() => [])); return govCache.get(file) }
+
+async function showGovList(P, raw, intent) {
+  hits = []
+  const flat = raw.replace(/\s/g, '')
+  const patents = intent === 'patents'
+  const kind = GOV_KIND[intent]
+  const all = await loadGov(patents ? 'gbiz_patent_construction.parquet' : GOV[kind].file)
+  // 会社の絞り込み: 業界区分・地域・業種（建設業許可）
+  const members = P.categories.length ? new Set(P.categories.flatMap((c) => groups.find((g) => g.id === c.id)?.members || []).map((m) => m.corp_no)) : null
+  const abbrs = new Set(P.trades.map((t) => t.abbr))
+  const okCorp = (c) => {
+    if (members && !members.has(c)) return false
+    const i = byCorp.get(c); if (i == null) return false
+    const r = rows[i]
+    if (P.prefSet && !P.prefSet.has(r.pref_name)) return false
+    if (abbrs.size && !(r.kyoka_trades || '').split(',').some((a) => abbrs.has(a.replace(/特$/, '')))) return false
+    return true
+  }
+  // 名称の絞り込み: よく聞かれる語と、テーマの語（ドローン・BIM など）。「優良工事」「優秀工事」は同じものとして扱う
+  const words = GOV_TITLE_WORDS.filter((w) => flat.normalize('NFKC').toUpperCase().includes(w.toUpperCase()))
+  // 業界のテーマ（工務店・ハウスメーカーなど）は社名で絞る。それ以外のテーマ（ドローン・BIM など）は名称で絞る
+  const nameWords = []
+  for (const m of P.matches) {
+    if (!m.items.some((x) => x.type === 'theme') || m.items.some((x) => x.type === 'category')) continue
+    const t = m.items.find((x) => x.type === 'theme')
+    const tid = t.ref?.id ?? t.id
+    if (THEME_NAME_WORDS[tid]) nameWords.push(...THEME_NAME_WORDS[tid])
+    else if (!['super_general', 'general'].includes(tid)) words.push(m.word)
+  }
+  const koji = /優良工事|優秀工事|工事成績|顕彰/.test(flat)
+  let xs = all.filter((x) => okCorp(x.corp_no) && (!nameWords.length || nameWords.some((w) => (rows[byCorp.get(x.corp_no)]?.name || '').includes(w))))
+  if (!patents) xs = xs.filter((x) => !ROUTINE.test(x.title || '') || /競争参加資格/.test(flat))
+  if (koji) xs = xs.filter((x) => /工事|顕彰/.test(x.title || ''))
+  const nk = (t) => String(t || '').normalize('NFKC').toUpperCase()  // 「ＤＸ認定制度」も「DX」で当たるように
+  if (words.length) xs = xs.filter((x) => words.some((w) => nk(x.title).includes(nk(w)) || nk(x.field).includes(nk(w))))
+  const dateOf = (x) => fmtDate(patents ? x.filed : x.date)
+  xs = xs.slice().sort((a, b) => dateOf(b).localeCompare(dateOf(a)))
+  const what = patents ? '特許・意匠・商標' : GOV[kind].what
+  const place = [...P.regions.map((r) => r.name), ...P.prefs.map((p) => p.name)].join('・')
+  const who = [...P.categories.map((c) => c.name), ...P.trades.map((t) => t.name), ...P.themes.filter((t) => THEME_NAME_WORDS[t.id]).map((t) => t.name)].join('・')
+  const title = `${place ? place + 'の' : ''}${who ? who + 'の' : '建設関連の会社の'}${words.length ? '「' + [...new Set(words)].join('・') + '」の' : koji ? '優良工事・優秀工事の' : ''}${what}`
+  const years = new Map()
+  for (const x of xs) { const y = dateOf(x).slice(0, 4); if (y >= '2015') years.set(y, (years.get(y) || 0) + 1) }
+  const yr = [...years].sort((a, b) => a[0].localeCompare(b[0]))
+  const byCo = tally(xs, (x) => x.corp_no)
+  const byAg = tally(xs, (x) => patents ? x.ip_type : x.agency)
+  const byTitle = patents ? tally(xs.filter((x) => x.ip_type === '特許'), (x) => (x.field || '').split('・')[0]) : tally(xs, (x) => String(x.title || '').replace(/[［\[][^］\]]*[］\]]|令和[０-９\d]+(－[０-９\d]+)?年度|第[一二三四五六七八九十\d]+回/g, '').trim().slice(0, 30))
+  const amount = !patents && GOV[kind].amount
+  // 合計は国の補助金を配る側の団体（数兆円）に引っ張られるので、一覧では1件の中央値を出す
+  const amts = amount ? xs.map((x) => x.amount).filter((v) => v > 0).sort((a, b) => a - b) : []
+  const median = amts.length ? amts[Math.floor(amts.length / 2)] : 0
+  const cname = (c) => corpName(c) || c
+  resultsEl.innerHTML = `<article class="answer">
+    <p class="eyebrow">国とのかかわり（Gビズインフォ）</p>
+    <h2>${esc(title)} <span class="meta">${xs.length.toLocaleString()}件・${byCo.length.toLocaleString()}社${median ? `・1件の中央値 ${esc(yen(median))}` : ''}</span></h2>
+    ${xs.length ? `<div class="viz-grid">
+      ${yr.length > 1 ? columnChart(yr.map(([y, n]) => ({ label: y, value: n })), { title: `年ごとの件数（${patents ? '出願日' : '日付'}）`, fmt: (v) => v + '件', color: '#b45309' }) : ''}
+      ${barChart(byCo.slice(0, 10).map(([c, n]) => ({ label: cname(c), value: n })), { title: '件数の多い会社', fmt: (v) => v + '件', color: '#92400e' })}
+      ${barChart(byTitle.slice(0, 10).map(([k, n]) => ({ label: k, value: n })), { title: patents ? '特許の分野' : '多い名称', fmt: (v) => v + '件', color: '#a16207' })}
+      ${barChart(byAg.slice(0, 8).map(([k, n]) => ({ label: k, value: n })), { title: patents ? '種類' : '機関', fmt: (v) => v + '件', color: '#78350f' })}
+    </div>
+    <div class="table-wrap"><table class="text"><thead><tr><th>${patents ? '出願日' : '日付'}</th><th>会社</th><th>名称</th><th>${patents ? '種類・分野' : '機関'}</th>${amount ? '<th class="num">金額</th>' : ''}</tr></thead><tbody>
+    ${xs.slice(0, 100).map((x) => `<tr><td>${esc(dateOf(x))}</td><td>${corpButton(x.corp_no, cname(x.corp_no))}</td><td>${patents && x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title || x.reg_no)}</a>` : esc(x.title || '')}${x.target && !patents ? `<br><span class="meta">${esc(x.target)}</span>` : ''}</td>
+      <td class="meta">${esc(patents ? `${x.ip_type}・${(x.field || '').slice(0, 30)}` : x.agency || '')}</td>${amount ? `<td class="num">${esc(yen(x.amount))}</td>` : ''}</tr>`).join('')}
+    </tbody></table></div>${xs.length > 100 ? `<p class="meta">新しい100件を表示（全${xs.length.toLocaleString()}件）</p>` : ''}` : '<p>当てはまるものが見つかりませんでした。言葉を減らすか、会社名をつけて聞いてみてください。</p>'}
+    <p class="meta">${patents ? '特許は会社ごとに種類別の新しい40件までを載せています（件数の合計は企業カードの「特許」タブ）。' : GOV[kind].note} ${GBIZ_SRC}</p>
+  </article>`
+  const items = []
+  if (byCo[0]) items.push({ q: `${cname(byCo[0][0])}の${patents ? '特許' : intent === 'awards' ? '表彰' : intent === 'subsidy' ? '補助金' : intent === 'procurement' ? '国の調達' : 'DX認定'}`, why: `いちばん多い会社（${byCo[0][1]}件）` })
+  if (intent !== 'awards') items.push({ q: '優良工事表彰', why: '国の機関から工事をほめられた会社' })
+  if (intent !== 'certifications') items.push({ q: 'DX認定を受けた建設会社', why: '経済産業省のDX認定' })
+  if (intent !== 'subsidy') items.push({ q: `${place ? place + 'の' : ''}工務店の補助金`, why: '中小の建設会社が使っている補助金' })
+  if (intent !== 'patents') items.push({ q: 'ドローンの特許', why: '技術の言葉で特許を探す' })
+  const nb = nextBox(items)
+  if (nb) resultsEl.append(nb)
+  statusEl.textContent = `${what} ${xs.length.toLocaleString()}件`
 }
 
 // 政策保有株式（特定投資株式）: 貸借対照表計上額の大きい順。相手も当社株を持つ（持ち合い）に印
@@ -1548,6 +1925,8 @@ function finText(name, list) {
   return `【${name} 通期決算（EDINET・連結）】\n` + lines.join('\n')
 }
 
+// 「Claudeで深掘りする」（claude.ai に質問とDBのデータを渡すリンク）を出すか。12/15 ユーザーの依頼でいったん外す。戻すときは true に
+const SHOW_CLAUDE_LINK = false
 function aiBox(q, context, auto) {
   const el = document.createElement('section')
   el.className = 'ai'
@@ -1558,6 +1937,7 @@ function aiBox(q, context, auto) {
   }
   // 課金なし: 自分の Claude（claude.ai）に DB のデータ付きで質問を渡す
   const prompt = claudePrompt(q, context)
+  if (SHOW_CLAUDE_LINK) {
   el.innerHTML += `<div class="ai-actions"><a class="ai-go" href="https://claude.ai/new?q=${encodeURIComponent(prompt)}" target="_blank" rel="noopener">Claudeで深掘りする</a>
     <button type="button" class="ai-copy">質問文をコピー</button>
     <p class="meta ai-note">DBのデータを添えて Claude を開きます（追加料金なし）</p></div>`
@@ -1568,6 +1948,7 @@ function aiBox(q, context, auto) {
   el.querySelector('a.ai-go').addEventListener('click', () => {
     copy().then((ok) => { if (ok) el.querySelector('.ai-note').textContent = '質問をコピーしました。Claudeの入力欄が空なら貼り付けてください' })
   })
+  }
   if (ASK) {
     const box = document.createElement('div')
     box.innerHTML = `<div class="ai-head"><strong>AIの回答</strong> <span class="meta">API で回答（1回 約15〜25円）</span></div>
@@ -1576,6 +1957,7 @@ function aiBox(q, context, auto) {
     if (auto && localStorage.getItem('askPassword')) queueMicrotask(() => runAsk(box, q, context))
     el.appendChild(box)
   }
+  if (!el.children.length) el.hidden = true  // 出すものが無ければ枠ごと隠す
   return el
 }
 
@@ -1764,10 +2146,78 @@ addEventListener('keydown', (e) => {
   if (e.key === '/' && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '') && !e.metaKey && !e.ctrlKey) { e.preventDefault(); qInput.focus(); qInput.select() }
 })
 window.addEventListener('popstate', () => {
+  if (new URLSearchParams(location.search).has('watch')) { showWatch(false); return }
   const q = new URLSearchParams(location.search).get('q') || ''
   qInput.value = q
   search(q, false)
 })
+
+// ---------- ウォッチリスト（public/watch.js。?watch で開く） ----------
+let watchNames = null  // 社名（法人格を除いて正規化）。追加の候補を出すときに初回だけ作る
+const watchCtx = {
+  readParquet,
+  getRows: () => ({ rows, byCorp }),
+  get ready() { return ready },
+  ask: (text) => { qInput.value = text; search(text); scrollTo({ top: 0 }) },
+  qName: (corp) => { const i = byCorp.get(corp); return onto?.companyByCorp.get(corp)?.short || (i == null ? corp : rows[i].name.replace(CORP_WORDS, '').trim()) },
+  loadNews: () => loadNews(),
+  loadProjects: () => loadProjects(),
+  loadClosures: () => loadClosures(),
+  get prefectures() { return onto?.data.places.prefectures.map((p) => p.name) || [] },
+  categoryMembers: (id) => (onto?.data.categories.find((c) => c.id === id)?.members || []).map((c) => ({ type: 'company', corp_no: c, name: onto.companyByCorp.get(c)?.short || c })),
+  // 社名から会社の候補（辞書の別名 → 上場 → 許可業者 → 短い社名の順）
+  findCompanies(v, n) {
+    const q = norm(normQuery(v)).replace(CORP_WORDS, '').replace(/ /g, '')
+    if (!q) return []
+    const out = new Map()
+    for (const [a, corp] of aliasIndex) if (a.startsWith(q) && out.size < n) out.set(corp, 1000)
+    if (rows.length) {
+      watchNames ??= rows.map((r) => norm(normQuery(r.name)).replace(CORP_WORDS, '').replace(/ /g, ''))
+      const sc = []
+      for (let i = 0; i < watchNames.length; i++) {
+        const h = watchNames[i], at = h.indexOf(q)
+        if (at < 0) continue
+        const r = rows[i]
+        sc.push([(h === q ? 300 : at === 0 ? 100 : 0) + (r.sec_code ? 200 : 0) + (r.kyoka_trades ? 50 : 0) - h.length, r.corp_no])
+      }
+      sc.sort((a, b) => b[0] - a[0])
+      for (const [s, c] of sc) { if (out.size >= n) break; if (!out.has(c)) out.set(c, s) }
+    }
+    return [...out.keys()].map((c) => {
+      const i = byCorp.get(c), r = i == null ? null : rows[i]
+      return { corp_no: c, name: watchCtx.qName(c), sub: r ? [r.sec_code ? '上場' : '', (r.pref_name || '') + (r.city_name || '')].filter(Boolean).join('・') : '' }
+    })
+  },
+}
+function showWatch(push = true) {
+  if (push) history.pushState(null, '', '?watch')
+  app.classList.remove('home')
+  qInput.value = ''
+  statusEl.textContent = ''
+  tailEl.innerHTML = ''
+  newsEl.hidden = true
+  graphEl.hidden = true
+  moreBtn.hidden = true
+  resultsEl.innerHTML = ''
+  scrollTo({ top: 0 })
+  return WL.renderWatch(resultsEl, watchCtx)
+}
+// 上の「ウォッチ」: 前回ウォッチを見てから増えた件数を出す（データの読み込みが終わってから、手が空いたときに数える）
+const watchLink = $('watchlink')
+watchLink?.addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); showWatch() })
+async function updateWatchBadge() {
+  const b = watchLink?.querySelector('b')
+  if (!b) return
+  const n = WL.items().length ? await WL.unseenCount(watchCtx).catch(() => 0) : 0
+  b.textContent = n > 99 ? '99+' : n ? String(n) : ''
+  b.hidden = !n
+  watchLink.title = WL.items().length ? `ウォッチ中 ${WL.items().length}件${n ? `・前回から新着${n}件` : ''}` : '気になる会社・キーワード・地域を登録して新着を追う'
+}
+WL.onChange(() => { const b = watchLink?.querySelector('b'); if (b && new URLSearchParams(location.search).has('watch')) b.hidden = true })
+WL.init(V).then(async () => { while (!ready) await new Promise((r) => setTimeout(r, 300)); await ready }).then(() => (window.requestIdleCallback || setTimeout)(() => {
+  if (!new URLSearchParams(location.search).has('watch')) updateWatchBadge()
+}))
+
 load().catch((e) => { statusEl.textContent = '読み込みに失敗しました: ' + e.message; console.error(e) })
 
 // ---------- ニュース（public/data/news.parquet。scripts/news.py が1日3回更新） ----------
@@ -1795,7 +2245,7 @@ const NEWS_FILLER = /ニュース|最新|動向|トレンド|取リ組ミ|取組
 const NEWS_FIN = /決算|業績|増益|減益|増収|減収|好調|良カッタ|最高益|中間|通期|四半期/
 const FIN_HEAD = /決算|業績|増益|減益|増収|減収|最高|上方修正|下方修正|受注高|利益/
 const newsEl = (() => { const el = document.createElement('section'); el.id = 'news'; el.hidden = true; moreBtn.after(el); return el })()
-// ニュースの下に置くもの（社名に当たらない質問の「Claudeで深掘り」と聞き方の例）
+// ニュースの下に置くもの（社名に当たらない質問の「Claudeで深掘り」（SHOW_CLAUDE_LINK が true のとき）と聞き方の例）
 const tailEl = (() => { const el = document.createElement('section'); el.id = 'tail'; newsEl.after(el); return el })()
 let newsRows = null
 let newsToken = 0
@@ -2179,15 +2629,18 @@ function showGraphFor(raw, q) {
   if (P.intents.includes('deals') || /取引/.test(raw)) want('deals')
   if (P.intents.some((i) => ['affiliates', 'merger', 'holders', 'crossholdings'].includes(i)) || /資本/.test(raw)) want('capital')
   if (P.intents.includes('sanctions')) want('risk')
+  if (P.intents.some((i) => ['awards', 'subsidy', 'procurement'].includes(i))) want('gov')
   if (P.intents.includes('projects')) want('projects')
   if (P.intents.some((i) => ['news', 'press'].includes(i))) want('topics')
   if (P.intents.includes('segments')) want('business')
   graphLens = lens.size ? lens : null
   graphExtra = new Set()
-  const topicIntents = ['projects', 'financials', 'compare', 'officers', 'officer_changes', 'affiliates', 'segments', 'history', 'license', 'press', 'news', 'list']
+  const topicIntents = ['awards', 'subsidy', 'procurement', 'certifications', 'patents', 'workplace', 'projects', 'financials', 'compare', 'officers', 'officer_changes', 'affiliates', 'segments', 'history', 'license', 'press', 'news', 'list']
   const topical = P.intents.some((i) => topicIntents.includes(i)) || !!P.sortMetric || P.metrics.length > 0 || !!P.period
   // 一覧・統計の質問（業種×地域、職人の統計、指標だけのランキング）は図にしない
   if (!net && (P.trades.length || P.occupations?.length || P.wmeasures?.length || P.prefSet)) return false
+  // 国の補助金・表彰・特許などを会社を問わず聞かれたら、一覧（showGovList）だけ
+  if (!net && GOV_INTENTS.some((i) => P.intents.includes(i)) && !P.companies.length && !P.people.length) return false
   let focus = [], main = false
   if (P.people.length) {
     // 同じ名前の人が複数なら、質問の会社に役職がある人
@@ -2211,6 +2664,20 @@ function showGraphFor(raw, q) {
   return true
 }
 
+// トップの「つながりから探る」に関係図を出す（brief.js から。中心を切り替えると描き直す）
+let homeGraph = null
+async function showHomeGraph(focus, slot) {
+  if (!slot) return
+  homeGraph = [focus, slot]
+  const token = ++graphToken
+  graphLens = null; graphExtra = new Set(); graphTrail = [focus]
+  await ready
+  if (token !== graphToken || !app.classList.contains('home')) return
+  slot.querySelector('.xwait')?.remove()
+  slot.append(graphEl)
+  graphEl.className = 'main home-graph'
+  await renderGraph(focus, token)
+}
 async function showGraph(focus, main) {
   const token = ++graphToken
   await ready  // 社名（34万社）を読み終えてから（つながりの索引で使う）
@@ -2252,7 +2719,7 @@ async function renderGraph(focus, token = graphToken) {
     <div class="graph-body"><div class="graph-canvas"></div><aside class="graph-side" aria-live="polite"></aside></div>
     ${insights.length ? `<div class="graph-insights"><h3>つながりから読めること</h3><ul>${insights.map((x) => `<li>${x.go ? `<span class="ilink" role="button" tabindex="0" data-go="${esc(x.go)}">${esc(x.text)}</span>` : esc(x.text)}</li>`).join('')}</ul></div>` : ''}
     <div class="next-slot"></div>
-    <p class="meta">つながりの出典: 有報（EDINET）の関係会社・役員の状況（氏名＋生年月で同一人物）・略歴、各社の人事異動のお知らせ、ニュースの見出し（同じ見出しに名前が出た会社・テーマ）、業界区分（このサイトの辞書）、国と自治体の工事の入札結果（各地方整備局・北海道開発局、CSV・Excel で再利用を認めている都道府県・市。多くの自治体は落札者だけで、競合の線は入札した全社が載る発注者だけ）、合併（国税庁 法人番号の承継先）、大株主・政策保有株式（有報。信託銀行の信託口などは除く）、監督処分・指名停止（国交省 ネガティブ情報等検索サイト。処分時点の公表内容）、建設物件（東京都・都内の区市・横浜市・千葉市の標識設置届、業界紙・各社リリースの見出し。見出しからの施主・施工の読み取りは推定）。「JV（推定）」は略称からの推定です。ニュースで一緒に出ることは取引や提携を意味しません（JV・同じ発注・業界記事など）。</p>
+    <p class="meta">つながりの出典: 有報（EDINET）の関係会社・役員の状況（氏名＋生年月で同一人物）・略歴（銀行・省庁・他社・団体などの勤め先・兼職を年月で読み取ったもの。前の名前は今の名前にまとめる）、人事異動の前任・後任（有報の役員の入れ替わりからのものは推定）、各社の人事異動のお知らせ、ニュースの見出し（同じ見出しに名前が出た会社・テーマ）、業界区分（このサイトの辞書）、国と自治体の工事の入札結果（各地方整備局・北海道開発局、CSV・Excel で再利用を認めている都道府県・市。多くの自治体は落札者だけで、競合の線は入札した全社が載る発注者だけ）、合併（国税庁 法人番号の承継先）、大株主・政策保有株式（有報。信託銀行の信託口などは除く）、監督処分・指名停止（国交省 ネガティブ情報等検索サイト。処分時点の公表内容）、建設物件（東京都・都内の区市・横浜市・千葉市の標識設置届、業界紙・各社リリースの見出し。見出しからの施主・施工の読み取りは推定）。「JV（推定）」は略称からの推定です。ニュースで一緒に出ることは取引や提携を意味しません（JV・同じ発注・業界記事など）。</p>
   </article>`
   const canvas = graphEl.querySelector('.graph-canvas')
   canvas._hidden = hidden
@@ -2323,7 +2790,20 @@ async function showSide(G, n) {
   } else if (n.type === 'person') {
     const p = rel.byPerson.get(k) || (await loadStaff()).people.find((x) => x.id === k)
     facts = p ? `<ul class="groles">${p.roles.map((r) => `<li>${esc(gctx.corpName(r.corp_no) || '')} <span class="meta">${esc(r.title || '')}${r.outside ? '（社外）' : ''}</span></li>`).join('')}</ul>${p.birth_ym ? `<p class="meta">${esc(p.birth_ym.replace('-', '年'))}月生まれ</p>` : ''}` : ''
+    // 社外のつながり（略歴の勤め先・兼職・団体、前任・後任）。出典と確からしさも
+    const pl = (G.I.personLines.get(k) || []).filter((x) => x.e.rel !== 'mentioned_in')
+    if (pl.length) {
+      const ymx = (d) => d ? String(d instanceof Date ? d.toISOString() : d).slice(0, 7).replace('-', '年') + '月' : ''
+      facts += `<p class="meta">社外のつながり ${pl.length}件</p><ul class="groles">${pl.slice(0, 10).map((x) => x.e.rel === 'succeeded'
+        ? `<li>${x.back ? '後任' : '前任'}: ${esc(x.back ? x.e.a_name : x.e.b_name)} <span class="meta">${esc(String(x.e.evidence || '').split('｜')[1] || '')}・${esc(ymx(x.e.valid_from))}${x.e.confidence === 'C' ? '（推定）' : ''}${x.e.source_url ? ` <a href="${esc(x.e.source_url)}" target="_blank" rel="noopener">出典</a>` : ''}</span></li>`
+        : `<li>${esc(shortOrgName(x.e.b_name))} <span class="meta">${esc(ymx(x.e.valid_from))}${x.now ? '〜今も兼職' : ''}・${esc(x.roles.slice(0, 30))}</span></li>`).join('')}</ul><p class="meta">略歴は有報の「役員の状況」から。後任は人事異動のお知らせ（推定は有報の役員の入れ替わり）</p>`
+    }
     open = { q: n.label, label: '人のページを開く（経歴・略歴）' }
+  } else if (n.type === 'org') {
+    const info = G.I.orgInfo.get(k) || {}
+    const ms = G.I.orgPeople.get(n.id) || []
+    facts = `<p class="meta">${esc(info.name || '')}（${esc(info.kind || '組織')}）・略歴に持つ役員 ${new Set(ms.map((m) => m.p)).size}人</p>`
+    open = { q: `${shortOrgName(info.name)}出身の役員`, label: 'ここを経た役員の一覧' }
   } else if (n.type === 'category') {
     const g = onto?.data.categories.find((x) => x.id === k)
     facts = g ? `<p class="meta">${g.members.length}社</p>` : ''
@@ -2363,9 +2843,10 @@ async function showSide(G, n) {
     open = { q: `${gctx.shortName(c)}のセグメント推移`, label: 'セグメントの推移を見る' }
   }
   const conns = connectionsOf(G, n.id)
-  side.innerHTML = `<p class="gtype"><i style="--c:${GTYPES[n.type].color}"></i>${esc(GTYPES[n.type].name)}</p><h3>${esc(n.label)}</h3>${facts}
+  side.innerHTML = `<p class="gtype"><i style="--c:${GTYPES[n.type].color}"></i>${esc(GTYPES[n.type].name)}</p><h3>${esc(n.label)}</h3>${n.type === 'company' && /^c:\d{13}$/.test(n.id) ? WL.watchButton({ type: 'company', corp_no: n.id.slice(2), name: n.label }, true) : ''}${facts}
     ${open ? `<button type="button" class="gopen" data-q="${esc(open.q)}">${esc(open.label)}</button>` : ''}
     ${conns.map((g) => `<details${conns.length <= 3 ? ' open' : ''}><summary>${esc(g.name)} <small>${g.items.length}</small></summary><ul>${g.items.map((x) => `<li><button type="button" class="link" data-id="${esc(x.n.id)}">${esc(x.n.label)}</button>${x.note ? ` <span class="meta">${esc(x.note)}</span>` : ''}</li>`).join('')}</ul></details>`).join('')}`
+  WL.bindWatchButtons(side)
   side.querySelector('.gopen')?.addEventListener('click', (e) => { const q = e.currentTarget.dataset.q; qInput.value = q; search(q); scrollTo({ top: 0 }) })
   side.querySelectorAll('[data-id]').forEach((b) => b.addEventListener('click', () => {
     const m = G.nodes.find((x) => x.id === b.dataset.id)

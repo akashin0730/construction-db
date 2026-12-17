@@ -155,3 +155,22 @@ cases:
     expect: {companies: [五洋建設], intents: [sanctions], rest: []}
   - q: 大成建設の処分
     expect: {companies: [大成建設], intents: [sanctions], rest: []}
+  - q: 建設業の廃業
+    expect: {intents: [closures]}
+  - q: 北海道の工務店の倒産
+    expect: {intents: [closures]}
+  - q: 最近なくなった会社
+    expect: {intents: [closures]}
+  - q: 鹿島の補助金
+    expect: {companies: [鹿島建設], intents: [subsidy], rest: []}
+  - q: 大林組の特許
+    expect: {companies: [大林組], intents: [patents], rest: []}
+  - q: 優良工事表彰を受けた会社
+    expect: {intents: [awards]}
+  - q: DX認定を受けた建設会社
+    expect: {intents: [certifications]}
+  - q: 積水ハウスの女性管理職
+    expect: {companies: [積水ハウス], intents: [workplace], rest: []}
+  - q: 清水建設の国の調達
+    expect: {companies: [清水建設], intents: [procurement], rest: []}
+

@@ -465,7 +465,8 @@ def cmd_relations(master: Path | None) -> None:
         p["roles"].append({"corp_no": corp, "title": title, "period": period, "outside": bool(outside)})
         t = unicodedata.normalize("NFKC", career or "")
         for k, c in names:
-            if k in t and c != corp and c not in p["career_corps"]:
+            # 「日本興業銀行」の中の「日本興業」のように、銀行・証券などの名前の一部に当たったものは数えない
+            if k in t and c != corp and c not in p["career_corps"] and re.search(re.escape(k) + r"(?!銀行|証券|信託|生命|損保|保険|信用)", t):
                 p["career_corps"].append(c)
                 t = t.replace(k, "\0")
     for p in people.values():  # 略歴の会社から、本人が役員をしている会社を除く

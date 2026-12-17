@@ -5,9 +5,9 @@ name: 検索画面の公開
 on:
   push:
     branches: [main]
-    paths: ["public/**", ".github/workflows/pages.yml"]
+    paths: ["public/**", ".github/workflows/pages.yml", "scripts/brief.py"]
   workflow_run:
-    workflows: ["企業マスタの更新", "AI回答サーバーの公開", "ニュースの更新", "プレスリリースの更新", "国の公共工事の入札結果とつながりの更新"]
+    workflows: ["企業マスタの更新", "AI回答サーバーの公開", "ニュースの更新", "プレスリリースの更新", "国の公共工事の入札結果とつながりの更新", "民間などの建設物件の更新", "人事異動（部長・支店長まで）の更新", "監督処分・指名停止の更新", "有報（役員・関係会社・沿革・セグメント）の更新", "大株主・政策保有株式の更新", "政府統計（e-Stat）の更新", "毎朝の変化"]
     types: [completed]
   workflow_dispatch:
 
@@ -26,11 +26,23 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment_retry.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: トップの「今日の建設業」を作る（public/data/brief.json。失敗してもトップに出ないだけ）
+        continue-on-error: true
+        run: |
+          pip install --quiet "duckdb>=1.1"
+          python scripts/brief.py
+      - name: 画面の NEW 印のもと（changes.json。毎朝の変化 daily-digest.yml が Releases に置く。無ければ印が出ないだけ）
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download data-latest --dir public/data --pattern changes.json --clobber || echo "changes.json なし"
       - name: 容量の確認（Pages は1GBまで）
         run: |
           du -sh public
@@ -46,5 +58,15 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
+      # deploy-pages は、アップロードした直後の artifact を見つけられずに落ちることがある（GitHub 側の一時エラー。
+      # 12/10・12/11・12/16 に "No artifacts named github-pages" で失敗）。少し待って同じ run の中でもう一度だけ出す。
+      # run ごとやり直すと "Multiple artifacts named github-pages" で落ちるので、やり直しはこのジョブの中で行う。
       - id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      - name: 公開に失敗したら少し待つ（一時エラー対策）
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 60
+      - id: deployment_retry
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4

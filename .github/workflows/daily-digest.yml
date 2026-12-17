@@ -1,0 +1,91 @@
+name: 毎朝の変化
+
+# 「前回から増えたもの」を GitHub Issue（ラベル「毎朝の変化」）で届ける。scripts/digest.py
+# - 毎朝 7:50 JST: Issue を1件作り、前日分を閉じる。本文に @akashin0730 を入れるので、GitHub アプリの通知とメールで届く
+# - データの更新が終わるたび: 「いつDBに入ったか」の記録だけ更新し、画面の NEW 印のもと changes.json を作り直す
+# 記録（digest_state.json.gz）と changes.json は Releases の data-latest に置く（リポジトリを太らせない）。
+# 検索画面の公開（pages.yml）が changes.json を取ってきて public/data に置く。
+on:
+  schedule:
+    - cron: "50 22 * * *"   # 7:50 JST（収集の見張り 7:30 のあと）
+  workflow_run:
+    workflows: ["企業マスタの更新", "ニュースの更新", "プレスリリースの更新", "国の公共工事の入札結果とつながりの更新", "民間などの建設物件の更新", "人事異動（部長・支店長まで）の更新", "監督処分・指名停止の更新", "有報（役員・関係会社・沿革・セグメント）の更新"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: "Issue も作る（true/false）"
+        required: false
+        default: "true"
+      since:
+        description: "この時刻より後に入ったものを載せる（例 2026-12-16T07:50:00+09:00。空なら前回の Issue から）"
+        required: false
+        default: ""
+
+permissions:
+  contents: write   # 記録と changes.json を Releases（data-latest）に置くため
+  issues: write
+
+concurrency:
+  group: daily-digest
+  cancel-in-progress: false
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      LATEST_TAG: data-latest
+      LABEL: 毎朝の変化
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet "duckdb>=1.1"
+
+      - name: どこまでやるか
+        run: |
+          MODE=track
+          [ "${{ github.event_name }}" = "schedule" ] && MODE=issue
+          [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ github.event.inputs.issue }}" = "true" ] && MODE=issue
+          echo "MODE=$MODE" >> "$GITHUB_ENV"
+
+      - name: 前回までの記録を取ってくる
+        run: |
+          mkdir -p build
+          gh release download "$LATEST_TAG" --dir build --pattern digest_state.json.gz || echo "初回（直近2日の分だけを新しいとみなす）"
+
+      - name: 増えたものを数える
+        run: |
+          ARGS=""
+          [ -n "${{ github.event.inputs.since }}" ] && ARGS="--since ${{ github.event.inputs.since }}"
+          python scripts/digest.py "$MODE" $ARGS
+
+      - name: 記録を Releases に置く
+        run: |
+          gh release view "$LATEST_TAG" >/dev/null 2>&1 || \
+            gh release create "$LATEST_TAG" --title "最新データ" --notes "毎日更新。古い版は data-YYYYMM を見てください。" --latest=false
+          gh release upload "$LATEST_TAG" --clobber build/digest_state.json.gz public/data/changes.json
+
+      - name: Issue で届ける（前日分は閉じる）
+        if: env.MODE == 'issue'
+        run: |
+          R="repos/${{ github.repository }}"
+          gh api "$R/labels" -f name="$LABEL" -f color=1f6feb -f description="毎朝の「前回から増えたもの」（scripts/digest.py）" >/dev/null 2>&1 || true
+          OLD=$(gh api "$R/issues?state=open&labels=$(python -c 'import urllib.parse,os;print(urllib.parse.quote(os.environ["LABEL"]))')&per_page=50" --jq '.[].number')
+          python - <<'PY' > build/issue.json
+          import json, pathlib
+          print(json.dumps({"title": pathlib.Path("build/digest_title.txt").read_text(encoding="utf-8"),
+                            "body": pathlib.Path("build/digest.md").read_text(encoding="utf-8")[:65000],
+                            "labels": ["毎朝の変化"]}, ensure_ascii=False))
+          PY
+          NEW=$(gh api "$R/issues" --input build/issue.json --jq '.html_url')
+          echo "作成: $NEW"
+          for n in $OLD; do
+            gh api -X PATCH "$R/issues/$n" -f state=closed -f state_reason=completed >/dev/null && echo "閉じた: #$n"
+          done
+          echo "### $NEW" >> "$GITHUB_STEP_SUMMARY"

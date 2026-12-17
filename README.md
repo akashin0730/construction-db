@@ -31,6 +31,7 @@ SELECT * FROM 'https://github.com/akashin0730/construction-db/releases/download/
 - 取得のたびに `source_log` に件数とハッシュを残し、`public/data/stats.json` でソースごとの最終取得日を見る
 - 月次スナップショットを Releases に残すので、過去のある時点の状態に戻れる
 - 法人番号の差分は「全件の時点より後で、まだ取り込んでいない日」を全部取りにいく。実行が止まった日や祝日をはさんでも次の実行で取り戻す
+- 収集の見張り（`scripts/health.py`、`.github/workflows/health.yml`）: 毎朝7:30・夕方19:30と、収集のワークフローが終わるたびに、収集元ごとに「実行の失敗・ふだんの間隔を過ぎても成功していない」「件数の急減（前の7日の最大の8割未満）」「いちばん新しいデータの古さ（媒体・整備局ごとも）」「新着の勢い」「取得先ごとのエラー（Releases の `*_source_log.jsonl`）」を見る。異常は GitHub Issue（ラベル「収集の異常」）を1件開いて知らせ、直ったら自動で閉じる。結果は `public/data/health.json`（毎朝の通知も読む）と `health_history.json`（日ごとの件数）に残し、検索画面で「収集の状況」と聞くと一覧が出る。収集元を足したら `scripts/health_sources.json` に1件足す（cron のあるワークフローは自動で見る）。答え合わせは `python tests/test_health.py`
 - DB を作るたびに `scripts/verify.py` が健全性を確かめる（法人番号の検査用数字、1社に最新行が1つ、会社数の急減、証券コードの重複、差分の抜けた日、決算の鮮度）。崩れていれば公開を止め、結果は Releases の `verify.json` に残す
 
 ## データと出典
@@ -51,6 +52,7 @@ SELECT * FROM 'https://github.com/akashin0730/construction-db/releases/download/
 | yuho_history / yuho_segment | 沿革（年月・出来事）、セグメント（名称・売上・利益・資産・従業員数） | 同上 |
 | event（event_type=press） | プレスリリースの日付・見出し・URL（本文は持たない） | 各社サイトのニュースリリース一覧（`scripts/press_sources.json`）、[PR TIMES](https://prtimes.jp/)（見出しとリンクのみ。規約上、閲覧・引用の範囲で使う） |
 | stat_value | 政府統計（職人の人数・一人親方・年齢・女性、職種別賃金、建設業の事業所数）。long 形式（dataset・表ID・地域・次元・値） | [e-Stat](https://www.e-stat.go.jp/) API: 総務省「国勢調査」（2020年抽出詳細集計、1985〜2020年の時系列）、「経済センサス‐活動調査」（2021年）、厚生労働省「賃金構造基本統計調査」（2020年〜）。政府標準利用規約に沿い出典を明記して加工 |
+| gbiz_<種類> | 国とのかかわり: 補助金・表彰・届出認定・国との契約・職場情報・基本情報（従業員数・事業概要）・事業所（社会保険の被保険者数）・特許/意匠/商標。全法人。行ごとに first_seen / last_seen の履歴 | 「Gビズインフォ」（経済産業省）の一括ダウンロード。政府標準利用規約（第2.0版）に沿い出典を明記して加工（Releases の `gbiz_*.parquet`。DuckDB には入れず、Parquet を直接読む） |
 
 ## 建設業許可の取り方と名寄せ
 - 取得元を選んだ理由: 国交省の検索システムは国交省ウェブサイトの利用規約（PDL1.0）で、出典と加工の記載で再配布できる。都道府県の許可業者名簿は東京都・大阪府などが公開・再配布を禁止しているので使わない
@@ -103,11 +105,26 @@ SELECT * FROM 'https://github.com/akashin0730/construction-db/releases/download/
 - 新しい調査（2025年国勢調査など）が出たら `scripts/estat.py` の表IDを足す。表は `python scripts/estat.py search "<語>" --code <統計コード>` と `meta <表ID>` で探す
 - 蓄積は Releases の `estat_values.parquet`（DB の `stat_value`）、画面用は `public/data/workforce.json`
 
+## Gビズインフォの取り方（scripts/gbiz.py）
+- 経済産業省 Gビズインフォの「データダウンロード」（全法人分の CSV の ZIP。情報の種類ごとに毎日作り直される）を、1種類につき1日1回だけ取る。API を会社ごとに呼ばない。トークンは Actions のシークレット `GBIZINFO_TOKEN`
+- `.github/workflows/update-gbiz.yml`（毎日 5:40 JST）: 補助金・表彰・届出認定・国との契約・職場情報は毎日、基本情報は日曜、事業所と特許は毎月2日（元データの更新が半年・年1回のため）。Releases に履歴が無い種類は初回に全部取る
+- 履歴: 行の中身（社名・住所を除く）のハッシュを鍵に first_seen / last_seen を持ち、元から消えた行も消さない（Releases の `gbiz_<種類>.parquet`）
+- 画面用は建設関連の会社の分だけ: `public/data/gbiz_{subsidy,commendation,certification,procurement,patent,profile}_construction.parquet` と `gbiz_stats.json`。特許は種類ごとに新しい40件まで（件数は profile に全部）
+- 線（edges.parquet）: 会社 → 国の機関の `commended_by`（表彰）・`subsidized_by`（補助金。合計1千万円以上か3件以上）・`procured_by`（契約。合計1億円以上か3件以上）
+- 注意: 補助金の金額は出典ごとに単位・意味が違うことがある（jGrants の一部は千円単位らしい値）。建設関連の会社には電気通信工事の許可を持つ IT・電機の大手も入るので、国との契約には IT システムの契約も多い
+
 ## オントロジー（意味の辞書）
 - `ontology/*.yaml` に、業界区分と会社（法人番号）・略称と旧社名・テーマ・指標・期間・地域・建設業許可の業種・質問の言い回し・データのつながり方を書いている。詳しくは [ontology/README.md](ontology/README.md)
 - `python scripts/ontology.py build` で検索窓用の `public/data/ontology.json` と、従来の `public/data/groups.json`・`scripts/news_themes.json` を作る（この2つは直接直さない）
 - 検索窓は `public/ontology.js` で質問を部品（業界・会社・テーマ・指標・期間・良し悪し・地域・業種）に分け、比較表・業種×地域の絞り込み・関連ニュースを出す。読み方は画面に「こう読みました」と出る
 - 収集スクリプトは `scripts/ontology.py` の `Ontology.tag()` で同じ辞書の印（テーマ・会社・業種・地域）を付けられる
+
+## 毎朝の変化（通知。scripts/digest.py）
+
+- 毎朝 7:50 JST に `.github/workflows/daily-digest.yml` が、前回から**このDBに新しく入ったもの**（決算・国の工事の落札・行政処分・人事・トップ交代・各社の発表・ニュース・物件・海外・許可を持っていた会社の廃業）と、伸びている話題（`brief.py` と同じ計算）をまとめた Issue を1件作る（ラベル「毎朝の変化」、前日分は閉じる）。本文に `@akashin0730` を入れるので、GitHub アプリの通知とメールで届く。収集の見張り（`public/data/health.json`）に異常があれば冒頭に1行、ウォッチリスト（`scripts/watch.py`）があれば「ウォッチ中」を先頭に載せる
+- 「新しい」は記事の日付ではなく、DBに初めて入った時刻で決める（入札結果・処分は数週間遅れて公表されるため）。各行に鍵（URL・工事ID など）を付け、初めて見た時刻を `digest_state.json.gz` に持つ。データ更新のたびに記録だけ更新し（Issue は作らない）、直近14日の分を `changes.json` に書く。どちらも Releases の data-latest に置き、検索画面の公開時に `changes.json` を `public/data/` へ取ってくる
+- 画面: トップに「前回見てから増えたもの」（種類ごとの件数と一覧）を出し、一覧の見出しに NEW 印を付ける。前回見た時刻はブラウザの localStorage（`cdb_last_seen`）
+- 手動: Actions の「毎朝の変化」を Run workflow（`since` に時刻を入れるとそこからの分）。手元では `python scripts/digest.py issue` で `build/digest.md` を見られる
 
 ## 検索画面
 https://akashin0730.github.io/construction-db/
@@ -117,6 +134,12 @@ https://akashin0730.github.io/construction-db/
 - データは `public/data/` の Parquet をブラウザが読み、検索はすべて手元で行う（サーバーなし。Parquet の読み込みは同梱の [hyparquet](https://github.com/hyparam/hyparquet)、MIT）
 - 会社を開くと関連データを出す。**データを足すとき**は、`corp_no` 列を持つ Parquet を `public/data/` に置き、`public/app.js` の `DETAIL_SOURCES` に1行足す。`license_construction.parquet`（建設業許可）と `event_construction.parquet`（ニュース等）は置けば自動で出る
 - `?q=鹿島建設` のように URL で検索結果を共有できる
+
+### ウォッチリスト（`?watch`、`public/watch.js`・`scripts/watch.py`）
+- 気になる**会社・キーワード・地域**を登録すると、その新着（決算・落札・人事・処分・発表・ニュース・物件・廃業）だけを日付順に並べる。前回この画面を開いてから増えたものに「新」の印、画面上の「ウォッチ」に件数
+- 登録は会社カード・関係図の「ウォッチする」か、ウォッチ画面の入力欄から。中身はブラウザ（localStorage の `cdb_watch`・既読は `cdb_watch_seen`）に保存。書き出し/読み込み、別の端末で開くリンク（`?watch&watchlist=...`）がある
+- **毎朝の通知に載せる**: 画面の「毎朝の通知にも載せる」で内容をコピーし、`public/watchlist.json` に貼って保存する。通知は `scripts/watch.py` の `watch_events(since)` で同じ規則の新着を作る（`python scripts/watch.py --since 2026-12-15` で Markdown）。新しいブラウザで初めて開いたときもこのファイルが初期値になる
+- 新着の規則を変えるときは `public/watch.js` と `scripts/watch.py` の両方を直す
 
 ### 質問の解釈（検索窓に何を入れるか）
 | 入れたもの | 出るもの |
@@ -151,6 +174,6 @@ python scripts/build_db.py
 ```
 
 ## 今後
-- gBizINFO（補助金・調達・届出認定）、e-Stat、特許庁 API（キー申請後）
+- 特許庁 API（キー申請後。いまは Gビズインフォ経由の特許・意匠・商標の登録だけ）
 - 経審、入札（官公需 API）、商号変更で名寄せできなかった許可の救済（ふりがな・郵便番号・法人番号の変更履歴）、ニュース見出し（RSS）、テーマ別の毎日収集
 - 検索画面の拡張（地図・決算比較などは必要になったら）
