@@ -43,7 +43,7 @@ export const EDGES = {
   member: { name: '業界区分', color: '#6a4ce2', dash: '' },
   segment: { name: '事業', color: '#b6c2d1', dash: '' },
   merged: { name: '合併', color: '#7c3aed', dash: '' },
-  won: { name: '国の工事を受注', color: '#b45309', dash: '' },
+  won: { name: '公共工事を受注', color: '#b45309', dash: '' },
   jv: { name: 'JV（推定）', color: '#0e7490', dash: '4 3' },
   rival: { name: '同じ入札で競合', color: '#94a3b8', dash: '1 3' },
   colleague: { name: '同じ会社の役員', color: '#f4a274', dash: '2 3' },
@@ -637,13 +637,13 @@ export function insights(ctx, G) {
         out.push({ k: 'news', text: `${name}とニュースで一緒に名前が出るのは${pals.map(([c, n]) => `${co(c)}（${n}件）`).join('・')}。${h ? `直近は「${h.title}」。` : ''}`, go: 'c:' + pals[0][0] })
         if (ctx.isListed(pals[0][0]) && ctx.isListed(k)) next.push({ q: `${qn(k)}と${qn(pals[0][0])}の比較`, why: `ニュースで${pals[0][1]}件一緒に出る相手と決算を並べる` })
       }
-      // 国の工事（地方整備局の入札結果）: どこから何件取っているか、よく競う相手、合併の履歴
+      // 公共工事（国の地方整備局・自治体の入札結果）: どこから何件取っているか、よく競う相手、合併の履歴
       const won = lines(k, 'won_from').sort((a, b) => b.e.n - a.e.n)
       if (won.length) {
         const n = won.reduce((s, x) => s + x.e.n, 0), amt = won.reduce((s, x) => s + (x.e.amount || 0), 0)
         const ds = (f) => won.map((x) => x.e[f]).filter(Boolean).map((d) => (d instanceof Date ? d.toISOString() : String(d)))
         const all = { valid_from: ds('valid_from').sort()[0], valid_to: ds('valid_to').sort().at(-1) }
-        out.push({ k: 'won', text: `${name}は国の工事を${won.map((x) => `${x.e.b_name}から${x.e.n}件`).join('・')}落札（合計 ${oku(amt)}${span(all) ? '、' + span(all) : ''}）。`, go: 'a:' + won[0].other })
+        out.push({ k: 'won', text: `${name}は公共工事を${won.map((x) => `${x.e.b_name}から${x.e.n}件`).join('・')}落札（合計 ${oku(amt)}${span(all) ? '、' + span(all) : ''}）。`, go: 'a:' + won[0].other })
       }
       // 建設物件: 施工・設計・施主の件数と、よく組む施主・施工会社
       const pj = { builds: lines(k, 'builds'), designs: lines(k, 'designs'), orders: lines(k, 'orders') }

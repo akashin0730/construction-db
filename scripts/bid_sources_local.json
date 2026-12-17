@@ -1,0 +1,107 @@
+{
+  "_about": "都道府県・市区町村の公共工事の入札結果（落札者）の置き場所。scripts/bids_local.py が読む。入れるのは、機械で読める形（CSV・Excel）で出ていて、利用規約で再配布が認められているもの（CC BY など）だけ。license と terms_url に根拠を書く。code は全国地方公共団体コード（6桁）で、発注者の点の id（lg:コード）になる。mode: crawl = start のページから follow_text（リンクの文字）に合うページを辿り、file（URL）と file_text（リンクの文字）に合うファイルを集める / ckan = BODIK などの CKAN の package_show から resource_name に合うものを集める。",
+  "sources": [
+    {
+      "id": "wakayama",
+      "name": "和歌山県",
+      "kind": "pref",
+      "code": "300004",
+      "pref": "和歌山県",
+      "license": "和歌山県ホームページ公開情報利用規約（CC BY 4.0 互換）",
+      "terms_url": "https://www.pref.wakayama.lg.jp/prefg/000200/opendata/hpopendatakiyaku.html",
+      "mode": "crawl",
+      "start": ["https://www.pref.wakayama.lg.jp/prefg/081100/bid/index.html"],
+      "follow_text": "^(令和|平成)(\\d+|元)年度入札結果一覧$",
+      "file": "kekka[^/]*\\.xlsx?$",
+      "note": "県土整備部と農林水産部の年度ごとの Excel（平成27年度〜）。落札者・応札業者数。2026-12 確認"
+    },
+    {
+      "id": "wakayama-old",
+      "name": "和歌山県",
+      "kind": "pref",
+      "code": "300004",
+      "pref": "和歌山県",
+      "license": "CC BY 4.0（BODIK）",
+      "terms_url": "https://data.bodik.jp/dataset/300004_081100_koji_nyusatsu_kekka",
+      "mode": "ckan",
+      "api": "https://data.bodik.jp/api/3/action/package_show?id=300004_081100_koji_nyusatsu_kekka",
+      "resource_name": "平成(１[６-９]|２[０-６])年度",
+      "note": "平成16〜26年度は BODIK のオープンデータ（CSV）"
+    },
+    {
+      "id": "tochigi",
+      "name": "栃木県",
+      "kind": "pref",
+      "code": "090000",
+      "pref": "栃木県",
+      "license": "CC BY 2.1 JP（BODIK）",
+      "terms_url": "https://data.bodik.jp/dataset/090000_nyuusatsu",
+      "mode": "ckan",
+      "api": "https://data.bodik.jp/api/3/action/package_show?id=090000_nyuusatsu",
+      "resource_name": "入札結果",
+      "note": "県土整備部の入札結果 2013〜2020年度（更新は2022年で止まっている）"
+    },
+    {
+      "id": "toyota",
+      "name": "豊田市",
+      "kind": "city",
+      "code": "232114",
+      "pref": "愛知県",
+      "license": "CC BY 4.0（豊田市オープンデータ・BODIK）",
+      "terms_url": "https://data.bodik.jp/dataset/232114_constraction_bidding",
+      "mode": "crawl",
+      "start": ["https://www.city.toyota.aichi.jp/shisei/keiyaku/nyusatsu/nyusatsujoho/index.html"],
+      "follow_text": "豊田市入札・見積結果（建設工事）",
+      "file": "\\.csv$",
+      "file_text": "結果",
+      "note": "年度ページに月ごとの CSV（令和3年度〜）。落札者のみ。落札金額は税抜"
+    },
+    {
+      "id": "yamagata-city",
+      "name": "山形市",
+      "kind": "city",
+      "code": "062014",
+      "pref": "山形県",
+      "license": "CC BY 4.0",
+      "terms_url": "https://www.city.yamagata-yamagata.lg.jp/opendata/category/1007066/1002550.html",
+      "mode": "crawl",
+      "start": ["https://www.city.yamagata-yamagata.lg.jp/opendata/category/1007066/1002550.html"],
+      "file": "nyuusatu_kekka[^/]*\\.csv$",
+      "note": "年度ごとの CSV（令和6年度〜）。請負業者名に代表者名が付いているので外す"
+    },
+    {
+      "id": "aomori-city",
+      "name": "青森市",
+      "kind": "city",
+      "code": "022012",
+      "pref": "青森県",
+      "license": "CC BY 4.0",
+      "terms_url": "https://www.city.aomori.aomori.jp/shisei/jouhokoukai/opendata/1006195/1006215.html",
+      "mode": "crawl",
+      "start": ["https://www.city.aomori.aomori.jp/shisei/jouhokoukai/opendata/1006195/1006215.html"],
+      "file": "keiyakujisseki-kouji\\.csv$",
+      "note": "契約実績報告書（工事）。随意契約の小さな修繕も入る"
+    },
+    {
+      "id": "okinawa-city",
+      "name": "沖縄市",
+      "kind": "city",
+      "code": "472115",
+      "pref": "沖縄県",
+      "license": "CC BY 4.0（BODIK）",
+      "terms_url": "https://data.bodik.jp/dataset/472115_bid_result_construction_20241209",
+      "mode": "ckan",
+      "api": "https://data.bodik.jp/api/3/action/package_show?id=472115_bid_result_construction_20241209",
+      "resource_name": "入札結果",
+      "note": "入札結果・建設工事データ（公示種別・入札公告番号つきの様式）"
+    }
+  ],
+  "skipped": [
+    {"name": "福岡県", "why": "Excel（入札した全社つき）で出ているが、サイトの著作権表示に二次利用の定めがない（オープンデータの CC BY はカタログ掲載分だけ）。規約不明のため見送り", "url": "https://www.pref.fukuoka.lg.jp/contents/nyusatsukouhyou.html"},
+    {"name": "千葉県", "why": "Excel あり。ただしサイト規約で「無断で複製・転用することはできません」", "url": "https://www.pref.chiba.lg.jp/homepage/about-site/link.html"},
+    {"name": "千葉市", "why": "サイト規約で無断の複製・転用不可", "url": "https://www.city.chiba.jp/front/link_copyright.html"},
+    {"name": "名古屋市", "why": "常時監視データは PDF（zip）で、CC 表示なし", "url": "https://www.city.nagoya.jp/jigyou/nyusatsu/1014157/1044931.html"},
+    {"name": "東京都・さいたま市", "why": "入札・契約結果は PDF のみ", "url": ""},
+    {"name": "北海道・神奈川県・大阪府・福島県・愛知県など", "why": "電子入札の公開システム（画面の検索）だけで、一括の CSV・Excel が見つからない（愛知県はこの環境から 403）", "url": ""}
+  ]
+}

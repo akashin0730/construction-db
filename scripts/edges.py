@@ -51,37 +51,64 @@ def mergers(con, master: Path | None) -> list[dict]:
              "source_url": f"https://www.houjin-bangou.nta.go.jp/henkorireki-johoto.html?selHouzinNo={a}", "evidence": an} for a, an, b, bn, d in rows]
 
 
+BID_SETS = [  # (工事, 入札した会社, JV の構成員, 出典の名前)。国（整備局）と自治体で同じ形
+    ("tender_construction.parquet", "bidder_construction.parquet", "jv_member_construction.parquet", "国土交通省 各地方整備局「入札結果データ」"),
+    ("tender_local.parquet", "bidder_local.parquet", "jv_member_local.parquet", None),  # 出典は自治体ごと（tender_local.source_name）
+]
+
+
 def bids(con) -> list[dict]:
-    t, b, j = DATA / "tender_construction.parquet", DATA / "bidder_construction.parquet", DATA / "jv_member_construction.parquet"
-    if not t.exists():
-        return []
-    src = "国土交通省 各地方整備局「入札結果データ」"
     out = []
-    # 受注: 会社 → 発注者（地方整備局）。落札した工事の件数・契約額の合計
-    for corp, bureau, bname, n, amt, d0, d1, confs, url in con.execute(f"""
-            SELECT x.corp_no, t.bureau, t.bureau_name, count(*), sum(x.amount), min(t.contract_date), max(t.contract_date),
-                   list(DISTINCT x.confidence), any_value(t.source_url)
-            FROM '{b}' x JOIN '{t}' t USING (tender_id) WHERE x.won AND x.corp_no IS NOT NULL GROUP BY ALL""").fetchall():
-        out.append({"a": corp, "a_type": "company", "rel": "won_from", "b": bureau, "b_type": "agency", "b_name": bname, "valid_from": d0, "valid_to": d1,
-                    "n": n, "amount": amt, "confidence": WORST(confs), "source": src, "source_url": url})
-    # JV の構成員 → 落札した JV では一緒に受注、入札だけなら一緒に入札（どちらも「JVを組んだ」）
-    for a, b2, n, d0, d1, ev in con.execute(f"""
-            WITH m AS (SELECT DISTINCT tender_id, jv_name, corp_no FROM '{j}' WHERE corp_no IS NOT NULL)
-            SELECT m1.corp_no, m2.corp_no, count(DISTINCT m1.tender_id), min(t.contract_date), max(t.contract_date), any_value(m1.jv_name)
-            FROM m m1 JOIN m m2 ON m1.tender_id = m2.tender_id AND m1.jv_name = m2.jv_name AND m1.corp_no < m2.corp_no
-            JOIN '{t}' t ON t.tender_id = m1.tender_id GROUP BY ALL""").fetchall():
-        out.append({"a": a, "a_type": "company", "rel": "jv_with", "b": b2, "b_type": "company", "valid_from": d0, "valid_to": d1, "n": n,
-                    "confidence": "C", "source": src, "evidence": ev})
-    # 競合: 同じ工事に入札した会社どうし（2回以上）
-    for a, b2, n, wa, wb, d0, d1, ca, cb in con.execute(f"""
-            WITH x AS (SELECT DISTINCT tender_id, corp_no, won, confidence FROM '{b}' WHERE corp_no IS NOT NULL)
-            SELECT x1.corp_no, x2.corp_no, count(*), sum(x1.won::INT), sum(x2.won::INT), min(t.contract_date), max(t.contract_date),
-                   max(x1.confidence), max(x2.confidence)
-            FROM x x1 JOIN x x2 ON x1.tender_id = x2.tender_id AND x1.corp_no < x2.corp_no JOIN '{t}' t ON t.tender_id = x1.tender_id
-            GROUP BY x1.corp_no, x2.corp_no HAVING count(*) >= 2""").fetchall():
-        out.append({"a": a, "a_type": "company", "rel": "bid_against", "b": b2, "b_type": "company", "valid_from": d0, "valid_to": d1, "n": n,
-                    "confidence": WORST([ca, cb]), "source": src, "evidence": f"同じ工事に{n}回入札（落札 {wa}回 対 {wb}回）"})
-    return out
+    for tn, bn, jn, src in BID_SETS:
+        t, b, j = DATA / tn, DATA / bn, DATA / jn
+        if not (t.exists() and b.exists()):
+            continue
+        cols = {d[0] for d in con.execute(f"SELECT * FROM '{t}' LIMIT 0").description}
+        agency = "t.bureau, t.bureau_name" if "bureau" in cols else "t.agency, t.agency_name"
+        srcname = f"'{src}'" if src else "string_agg(DISTINCT t.source_name, '・')"
+        cdate = "t.contract_date" if src else "coalesce(t.contract_date, t.bid_date)"
+        # 受注: 会社 → 発注者（地方整備局・自治体）。落札した工事の件数・契約額の合計
+        for corp, ag, aname, n, amt, d0, d1, confs, url, sname in con.execute(f"""
+                SELECT x.corp_no, {agency}, count(*), sum(x.amount), min({cdate}), max({cdate}),
+                       list(DISTINCT x.confidence), any_value(t.source_url), {srcname}
+                FROM '{b}' x JOIN '{t}' t USING (tender_id) WHERE x.won AND x.corp_no IS NOT NULL GROUP BY ALL""").fetchall():
+            out.append({"a": corp, "a_type": "company", "rel": "won_from", "b": ag, "b_type": "agency", "b_name": aname, "valid_from": d0, "valid_to": d1,
+                        "n": n, "amount": amt, "confidence": WORST(confs), "source": sname, "source_url": url})
+        # JV の構成員 → 落札した JV では一緒に受注、入札だけなら一緒に入札（どちらも「JVを組んだ」）
+        if j.exists():
+            for a, b2, n, d0, d1, ev, sname in con.execute(f"""
+                    WITH m AS (SELECT DISTINCT tender_id, jv_name, corp_no FROM '{j}' WHERE corp_no IS NOT NULL)
+                    SELECT m1.corp_no, m2.corp_no, count(DISTINCT m1.tender_id), min({cdate}), max({cdate}), any_value(m1.jv_name), {srcname}
+                    FROM m m1 JOIN m m2 ON m1.tender_id = m2.tender_id AND m1.jv_name = m2.jv_name AND m1.corp_no < m2.corp_no
+                    JOIN '{t}' t ON t.tender_id = m1.tender_id GROUP BY m1.corp_no, m2.corp_no""").fetchall():
+                out.append({"a": a, "a_type": "company", "rel": "jv_with", "b": b2, "b_type": "company", "valid_from": d0, "valid_to": d1, "n": n,
+                            "confidence": "C", "source": sname, "evidence": ev})
+        # 競合: 同じ工事に入札した会社どうし（2回以上）。入札した全社が載っている発注者だけで起きる
+        for a, b2, n, wa, wb, d0, d1, ca, cb, sname in con.execute(f"""
+                WITH x AS (SELECT DISTINCT tender_id, corp_no, won, confidence FROM '{b}' WHERE corp_no IS NOT NULL)
+                SELECT x1.corp_no, x2.corp_no, count(*), sum(x1.won::INT), sum(x2.won::INT), min({cdate}), max({cdate}),
+                       max(x1.confidence), max(x2.confidence), {srcname}
+                FROM x x1 JOIN x x2 ON x1.tender_id = x2.tender_id AND x1.corp_no < x2.corp_no JOIN '{t}' t ON t.tender_id = x1.tender_id
+                GROUP BY x1.corp_no, x2.corp_no HAVING count(*) >= 2""").fetchall():
+            out.append({"a": a, "a_type": "company", "rel": "bid_against", "b": b2, "b_type": "company", "valid_from": d0, "valid_to": d1, "n": n,
+                        "confidence": WORST([ca, cb]), "source": sname, "evidence": f"同じ工事に{n}回入札（落札 {wa}回 対 {wb}回）"})
+    # 国と自治体の両方で競った会社どうしは2本になる → 1本にまとめる（回数は足す）
+    merged, rest = {}, []
+    for e in out:
+        if e["rel"] != "bid_against":
+            rest.append(e)
+            continue
+        k = (e["a"], e["b"])
+        if k in merged:
+            m = merged[k]
+            m["n"] += e["n"]
+            m["valid_from"] = min(m["valid_from"], e["valid_from"]) if m["valid_from"] and e["valid_from"] else m["valid_from"] or e["valid_from"]
+            m["valid_to"] = max(m["valid_to"], e["valid_to"]) if m["valid_to"] and e["valid_to"] else m["valid_to"] or e["valid_to"]
+            m["source"] = f"{m['source']}・{e['source']}"
+            m["evidence"] = f"{m['evidence']}／{e['evidence']}"
+        else:
+            merged[k] = e
+    return rest + list(merged.values())
 
 
 def yuho(con) -> list[dict]:

@@ -29,6 +29,8 @@ const DETAIL_SOURCES = [
   { id: 'press', tab: 'プレスリリース', file: 'event_construction.parquet', title: 'プレスリリース（各社サイト・PR TIMES）', render: renderDated },
   { id: 'news', tab: 'ニュース', file: 'news_construction.parquet', title: 'ニュース（業界紙・官公庁ほか。見出しとリンク）', render: renderDated },
   // 国交省ネガティブ情報（監督処分・指名停止）: scripts/nega.py。有報の大株主・政策保有株式: scripts/holders.py
+  // 公共工事の落札（国の地方整備局・自治体の入札結果）: scripts/bids.py・scripts/bids_local.py。'@tenders' は2つの表をまとめて読む印
+  { id: 'tenders', tab: '公共工事', file: '@tenders', title: '公共工事の落札（国の地方整備局・自治体の入札結果）', render: renderTenders },
   // 建設物件（条例の標識設置届・業界紙/リリースの見出し）: scripts/projects.py
   { id: 'projects', tab: '物件', file: 'project_party_construction.parquet', title: '建設物件（施工・設計・施主。条例の標識設置届と、業界紙・各社リリースの見出しから）', render: renderProjects },
   { id: 'sanctions', tab: '処分', file: 'sanction_construction.parquet', title: '監督処分・指名停止（国土交通省 ネガティブ情報等検索サイト）', render: renderSanctions },
@@ -999,6 +1001,7 @@ async function toggleDetail(el, r) {
   const show = async (x) => {
     sections.querySelectorAll('[role=tab]').forEach((b) => b.setAttribute('aria-selected', String(found[b.dataset.i] === x)))
     panel.innerHTML = `<h3>${esc(x.src.title)}</h3>` + (x.src.id === 'press' ? await pressPanel(r, x.list) : x.src.render(x.list, r, found))
+    panel.querySelector('.gshow')?.addEventListener('click', (e) => { graphLens = new Set(LENSES.deals.kinds); graphExtra = new Set(); showGraph(['c:' + e.currentTarget.dataset.corp], true); scrollTo({ top: 0 }) })
     panel.querySelectorAll('.line-chart[data-seg]').forEach((lc) => lineChart(lc, JSON.parse(lc.dataset.seg).series, JSON.parse(lc.dataset.seg).xs, { fmt: (v) => fmtValue('revenue', v), height: 200 }))
   }
   sections.querySelectorAll('[role=tab]').forEach((b) => b.addEventListener('click', () => show(found[b.dataset.i])))
@@ -1086,9 +1089,10 @@ function companyKpis(list, asked = null) {
 
 async function detailIndex(file) {
   if (!detailCache.has(file)) {
-    detailCache.set(file, readParquet(file).then((list) => {
+    detailCache.set(file, (file === '@tenders' ? loadTenders() : readParquet(file)).then((list) => {
       const m = new Map()
-      for (const x of list) { if (!m.has(x.corp_no)) m.set(x.corp_no, []); m.get(x.corp_no).push(x) }
+      const key = file === '@tenders' ? 'winner_corp_no' : 'corp_no'
+      for (const x of list) { if (!x[key]) continue; if (!m.has(x[key])) m.set(x[key], []); m.get(x[key]).push(x) }
       return m
     }).catch(() => null))
   }
@@ -1436,6 +1440,22 @@ function renderSanctions(list) {
     ${xs.map((x) => `<tr><td>${esc(fmtDate(x.date))}</td><td>${esc(x.agency || '')}</td><td><b>${esc(x.action || '')}</b>${x.period_from ? `<br><span class="meta">${esc(fmtDate(x.period_from))}〜${esc(fmtDate(x.period_to) || '')}</span>` : ''}</td>
       <td>${x.law ? `<span class="meta">${esc(x.law)}</span><br>` : ''}${esc((x.cause || '').slice(0, 300))}${(x.cause || '').length > 300 ? '…' : ''} <a href="${esc(x.source_url)}" target="_blank" rel="noopener">詳細</a>${x.press_url ? ` <a href="${esc(x.press_url)}" target="_blank" rel="noopener">発表資料</a>` : ''}</td></tr>`).join('')}
   </tbody></table></div><p class="meta">出典: 国土交通省 ネガティブ情報等検索サイト（国交大臣・都道府県知事の監督処分、国交省の各機関の指名停止）。処分した時点の公表内容で、その後の取消・訴訟の結果は入っていません。</p>`
+}
+
+// 公共工事の落札: 発注者ごとの件数と、直近の工事。地場の会社でも「どこから何を取っているか」とつながりの図に進めるように
+function renderTenders(list) {
+  const xs = list.slice().sort((a, b) => String(fmtDate(b.contract_date)).localeCompare(String(fmtDate(a.contract_date))))
+  const by = new Map()
+  for (const x of xs) { const k = x.bureau_name || x.bureau; const v = by.get(k) || { n: 0, amt: 0 }; v.n++; v.amt += x.contract_amount || 0; by.set(k, v) }
+  const oku = (v) => v >= 1e8 ? (v / 1e8).toLocaleString(undefined, { maximumFractionDigits: 1 }) + '億円' : Math.round(v / 1e4).toLocaleString() + '万円'
+  const corp = xs[0]?.winner_corp_no
+  return `<p class="note">${[...by].sort((a, b) => b[1].n - a[1].n).map(([k, v]) => `${esc(k)} ${v.n}件${v.amt ? `（${oku(v.amt)}）` : ''}`).join('・')}</p>
+    ${corp ? `<p><button type="button" class="gshow" data-corp="${esc(corp)}">つながりを図で見る（発注者・JV・競合）</button></p>` : ''}
+    <div class="table-wrap"><table class="text"><thead><tr><th>日付</th><th>発注者</th><th>工事名</th><th class="num">落札額</th></tr></thead><tbody>
+    ${xs.slice(0, 60).map((x) => `<tr><td>${esc(fmtDate(x.contract_date))}</td><td>${esc(x.bureau_name || '')}<br><span class="meta">${esc(x.office || '')}</span></td>
+      <td>${esc(x.title)}${x.source_url ? ` <a href="${esc(x.source_url)}" target="_blank" rel="noopener">出典</a>` : ''}</td><td class="num">${x.contract_amount ? esc(oku(x.contract_amount)) : ''}</td></tr>`).join('')}
+  </tbody></table></div>${xs.length > 60 ? `<p class="meta">ほか${(xs.length - 60).toLocaleString()}件</p>` : ''}
+  <p class="meta">出典: 国土交通省 各地方整備局「入札結果データ」、CSV・Excel で再利用を認めている自治体（和歌山県・栃木県・豊田市・山形市・青森市・沖縄市など）の入札結果。社名から法人番号に名寄せしたもので、同じ名前の別の会社が混じることがあります。自治体の落札額は税込・税抜が発注者によって違います。</p>`
 }
 
 // 大株主: 順位・割合。信託口などは「信託」と印をつける（中身は年金・投信の持ち分）
@@ -2570,6 +2590,11 @@ async function showWorkforce(P, { occ, measure }) {
 const graphEl = (() => { const el = document.createElement('section'); el.id = 'graph'; el.hidden = true; resultsEl.before(el); return el })()
 let graphToken = 0
 let edgesP = null, tendersP = null, sanctionsP = null
+// 公共工事: 国（地方整備局）と自治体（tender_local）を1つの一覧にする。自治体の発注者 id は lg:団体コード
+const loadTenders = () => (tendersP ??= Promise.all([
+  readParquet('tender_construction.parquet').catch(() => []),
+  readParquet('tender_local.parquet').catch(() => []).then((xs) => xs.map((x) => ({ ...x, bureau: x.agency, bureau_name: x.agency_name, contract_date: x.contract_date || x.bid_date }))),
+]).then(([a, b]) => a.concat(b)))
 let graphTrail = []   // たどった中心の履歴 [[id...], ...]
 let graphLens = null  // 質問から決めた、最初に見せる線の種類（Set）。点を押して移ったら点の種類ごとの既定に戻る
 let graphExtra = new Set()
@@ -2694,7 +2719,7 @@ async function renderGraph(focus, token = graphToken) {
     <div class="graph-body"><div class="graph-canvas"></div><aside class="graph-side" aria-live="polite"></aside></div>
     ${insights.length ? `<div class="graph-insights"><h3>つながりから読めること</h3><ul>${insights.map((x) => `<li>${x.go ? `<span class="ilink" role="button" tabindex="0" data-go="${esc(x.go)}">${esc(x.text)}</span>` : esc(x.text)}</li>`).join('')}</ul></div>` : ''}
     <div class="next-slot"></div>
-    <p class="meta">つながりの出典: 有報（EDINET）の関係会社・役員の状況（氏名＋生年月で同一人物）・略歴（銀行・省庁・他社・団体などの勤め先・兼職を年月で読み取ったもの。前の名前は今の名前にまとめる）、人事異動の前任・後任（有報の役員の入れ替わりからのものは推定）、各社の人事異動のお知らせ、ニュースの見出し（同じ見出しに名前が出た会社・テーマ）、業界区分（このサイトの辞書）、国の工事の入札結果（各地方整備局・北海道開発局）、合併（国税庁 法人番号の承継先）、大株主・政策保有株式（有報。信託銀行の信託口などは除く）、監督処分・指名停止（国交省 ネガティブ情報等検索サイト。処分時点の公表内容）、建設物件（東京都・都内の区市・横浜市・千葉市の標識設置届、業界紙・各社リリースの見出し。見出しからの施主・施工の読み取りは推定）。「JV（推定）」は略称からの推定です。ニュースで一緒に出ることは取引や提携を意味しません（JV・同じ発注・業界記事など）。</p>
+    <p class="meta">つながりの出典: 有報（EDINET）の関係会社・役員の状況（氏名＋生年月で同一人物）・略歴（銀行・省庁・他社・団体などの勤め先・兼職を年月で読み取ったもの。前の名前は今の名前にまとめる）、人事異動の前任・後任（有報の役員の入れ替わりからのものは推定）、各社の人事異動のお知らせ、ニュースの見出し（同じ見出しに名前が出た会社・テーマ）、業界区分（このサイトの辞書）、国と自治体の工事の入札結果（各地方整備局・北海道開発局、CSV・Excel で再利用を認めている都道府県・市。多くの自治体は落札者だけで、競合の線は入札した全社が載る発注者だけ）、合併（国税庁 法人番号の承継先）、大株主・政策保有株式（有報。信託銀行の信託口などは除く）、監督処分・指名停止（国交省 ネガティブ情報等検索サイト。処分時点の公表内容）、建設物件（東京都・都内の区市・横浜市・千葉市の標識設置届、業界紙・各社リリースの見出し。見出しからの施主・施工の読み取りは推定）。「JV（推定）」は略称からの推定です。ニュースで一緒に出ることは取引や提携を意味しません（JV・同じ発注・業界記事など）。</p>
   </article>`
   const canvas = graphEl.querySelector('.graph-canvas')
   canvas._hidden = hidden
@@ -2755,12 +2780,12 @@ async function showSide(G, n) {
     const pe = val('revenue')[0]
     facts = `${r ? `<p class="meta">${esc(r.name)}・${esc((r.pref_name || '') + (r.city_name || ''))}${r.sec_code ? `・証券コード ${esc(String(r.sec_code).slice(0, 4))}` : ''}</p>` : ''}
       ${pe ? `<ul class="gfacts">${line('revenue', '売上高')}${line('operating_income', '営業利益')}${line('net_income', '純利益')}</ul><p class="meta">${esc(fmtDate(pe.period_end).slice(0, 7))}期・前年比（有報）</p>` : ''}`
-    // 国の工事（地方整備局の入札結果）で落札したもの。直近3件
-    const won = (await (tendersP ??= readParquet('tender_construction.parquet')).catch(() => [])).filter((x) => x.winner_corp_no === k)
+    // 公共工事（国の地方整備局・自治体の入札結果）で落札したもの。直近3件
+    const won = (await loadTenders().catch(() => [])).filter((x) => x.winner_corp_no === k)
       .sort((a, b) => String(fmtDate(b.contract_date)).localeCompare(String(fmtDate(a.contract_date))))
     const sx = (G.I.sanctionsOf.get(k) || []).map((i) => G.I.sanctions[i])
     if (sx.length) facts += `<p class="meta">監督処分・指名停止 ${sx.length}件（国交省ネガティブ情報）</p><ul class="groles">${sx.slice(0, 3).map((x) => `<li>${esc(x.action)} <span class="meta">${esc(x.d)}・${esc(x.agency)} <a href="${esc(x.source_url)}" target="_blank" rel="noopener">出典</a></span></li>`).join('')}</ul>`
-    if (won.length) facts += `<p class="meta">国の工事の落札 ${won.length}件（直近）</p><ul class="groles">${won.slice(0, 3).map((x) => `<li>${esc(x.title)} <span class="meta">${esc(x.bureau_name || '')}・${esc(fmtDate(x.contract_date))}${x.contract_amount ? `・${fmtValue('revenue', x.contract_amount)}円` : ''}${x.source_url ? ` <a href="${esc(x.source_url)}" target="_blank" rel="noopener">出典</a>` : ''}</span></li>`).join('')}</ul>`
+    if (won.length) facts += `<p class="meta">公共工事の落札 ${won.length}件（直近）</p><ul class="groles">${won.slice(0, 3).map((x) => `<li>${esc(x.title)} <span class="meta">${esc(x.bureau_name || '')}・${esc(fmtDate(x.contract_date))}${x.contract_amount ? `・${fmtValue('revenue', x.contract_amount)}円` : ''}${x.source_url ? ` <a href="${esc(x.source_url)}" target="_blank" rel="noopener">出典</a>` : ''}</span></li>`).join('')}</ul>`
     open = { q: r?.sec_code || onto?.companyByCorp.has(k) ? gctx.shortName(k) : r?.name, label: '企業カードを開く（決算・役員・沿革など）' }
   } else if (n.type === 'person') {
     const p = rel.byPerson.get(k) || (await loadStaff()).people.find((x) => x.id === k)
@@ -2797,10 +2822,10 @@ async function showSide(G, n) {
       <p>${esc(x.name)}</p>${x.law ? `<p class="meta">根拠: ${esc(x.law)}</p>` : ''}${x.cause ? `<p class="meta">原因となった事実: ${esc(x.cause.slice(0, 400))}${x.cause.length > 400 ? '…' : ''}</p>` : ''}
       <p class="meta"><a href="${esc(x.source_url)}" target="_blank" rel="noopener">国交省ネガティブ情報の詳細</a>${x.press_url ? ` ・ <a href="${esc(x.press_url)}" target="_blank" rel="noopener">発表資料</a>` : ''}</p>` : ''
   } else if (n.type === 'agency') {
-    const ts = (await (tendersP ??= readParquet('tender_construction.parquet')).catch(() => [])).filter((x) => x.bureau === k)
+    const ts = (await loadTenders().catch(() => [])).filter((x) => x.bureau === k)
     const recent = ts.sort((a, b) => String(fmtDate(b.contract_date)).localeCompare(String(fmtDate(a.contract_date)))).slice(0, 5)
     const sb = G.I.sanctionsBy.get(k) || []
-    facts = ts.length || !sb.length ? `<p class="meta">入札結果 ${ts.length.toLocaleString()}件（国土交通省の入札結果データ）</p>` : ''
+    facts = ts.length || !sb.length ? `<p class="meta">入札結果 ${ts.length.toLocaleString()}件（${k.startsWith('lg:') ? esc(ts[0]?.source_name || 'この自治体の入札結果') : '国土交通省の入札結果データ'}）</p>` : ''
     if (sb.length) facts += `<p class="meta">監督処分・指名停止 ${sb.length.toLocaleString()}件（国交省ネガティブ情報）</p>`
     facts += `${recent.length ? `<ul class="groles">${recent.map((x) => `<li>${esc(x.title)} <span class="meta">${esc(fmtDate(x.contract_date))}・${esc(x.winner || '')}${x.source_url ? ` <a href="${esc(x.source_url)}" target="_blank" rel="noopener">出典</a>` : ''}</span></li>`).join('')}</ul>` : ''}`
   } else if (n.type === 'project') {
