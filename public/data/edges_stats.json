@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-17T01:26:13+09:00",
- "edges": 90841,
+ "updated": "2026-12-17T10:31:29+09:00",
+ "edges": 91047,
  "by_rel": {
   "assoc_role": 131,
-  "bid_against": 45796,
+  "bid_against": 45996,
   "builds": 652,
   "built_for": 57,
   "career_at": 3670,
@@ -21,11 +21,11 @@
   "shareholder_of": 643,
   "subsidized_by": 6726,
   "succeeded": 636,
-  "won_from": 3622
+  "won_from": 3628
  },
  "by_confidence": {
-  "A": 33183,
-  "B": 56669,
+  "A": 33189,
+  "B": 56869,
   "C": 989
  }
 }
