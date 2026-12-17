@@ -23,7 +23,7 @@ on:
         default: ""
 
 permissions:
-  contents: read
+  contents: write   # 記録と changes.json を Releases（data-latest）に置くため
   issues: write
 
 concurrency:
