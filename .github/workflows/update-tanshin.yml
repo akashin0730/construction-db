@@ -14,9 +14,6 @@ on:
         description: "取りに行く時間（分）。さかのぼりを早く終えたいときは長く"
         required: false
         default: "60"
-  push:
-    branches: [claude/project-thread-egh4q5]
-    paths: [scripts/tanshin.py, .github/workflows/update-tanshin.yml]
 
 permissions:
   contents: write
@@ -32,7 +29,6 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       LATEST_TAG: data-latest
-      TEST: ${{ github.event_name == 'push' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -40,53 +36,18 @@ jobs:
           python-version: "3.12"
       - run: pip install --quiet "duckdb>=1.1"
       - name: 前回の取得記録（Releases）
-        if: env.TEST != 'true'
         run: |
           mkdir -p build
           gh release download "$LATEST_TAG" --dir build --pattern tanshin_state.json --pattern tanshin_facts.parquet --pattern tanshin_source_log.jsonl || echo "初回"
           gh release download "$LATEST_TAG" --dir build --pattern 'company.parquet' --clobber || echo "企業マスタなし"
       - name: 集める
-        run: |
-          if [ "$TEST" = true ]; then
-            python scripts/tanshin.py fetch --minutes 8 --only 1812
-          else
-            python scripts/tanshin.py fetch --minutes "${{ github.event.inputs.minutes || '60' }}"
-          fi
+        run: python scripts/tanshin.py fetch --minutes "${{ github.event.inputs.minutes || '60' }}"
       - name: 決算の形にする・画面の決算に足す
         run: |
           python scripts/tanshin.py parse
           python scripts/tanshin.py merge-public
-      - name: 試し（push のとき）は中身を見せるだけ
-        if: env.TEST == 'true'
-        run: |
-          python - <<'PY'
-          import duckdb
-          print(duckdb.sql("select corp_no, period_end, period_type, metric, value, doc_id, filed_on from 'build/financials_tanshin.parquet' where corp_no='8010401006744' and period_end >= '2025-03-31' order by period_end, period_type, metric"))
-          print(duckdb.sql("select period_type, count(*), count(distinct corp_no), max(period_end) from 'build/financials_tanshin.parquet' group by 1"))
-          print(duckdb.sql("select * exclude(pdf_url,title) from 'public/data/forecast_construction.parquet' where metric='operating_income' order by corp_no, fy_end desc, announced_on desc limit 30"))
-          print(duckdb.sql("select period_type, count(*) filter (where doc_id like 'TSE%'), count(*), max(period_end) from 'public/data/financials_interim_construction.parquet' group by 1"))
-          print(duckdb.sql("select distinct element from 'build/tanshin_facts.parquet' order by 1").fetchall())
-          print(duckdb.sql("select distinct context from 'build/tanshin_facts.parquet' order by 1").fetchall())
-          print(duckdb.sql("select doc_id, title, element, context, period_end, value from 'build/tanshin_facts.parquet' where kind='forecast_revision' order by doc_id desc limit 60"))
-          # EDINET と短信の突き合わせ（同じ期・指標）
-          print(duckdb.sql("""select e.corp_no, e.period_end, e.period_type, e.metric, e.value edinet, t.value tanshin
-             from 'public/data/financials_interim_construction.parquet' e join 'build/financials_tanshin.parquet' t using (corp_no, period_end, period_type, metric)
-             where e.doc_id not like 'TSE%' and abs(e.value - t.value) > greatest(abs(e.value)*0.002, 1e6) order by 1,2 limit 40"""))
-          print(duckdb.sql("""select count(*) from 'public/data/financials_interim_construction.parquet' e join 'build/financials_tanshin.parquet' t using (corp_no, period_end, period_type, metric) where e.doc_id not like 'TSE%'"""))
-          PY
-          cat public/data/tanshin_stats.json
-          # 画面の確認用に、試した会社の分だけ小さくして出す
-          python - <<'PY'
-          import duckdb
-          c = "('8010401006744','4010001090011','5120001158218','1010001014060','4011101011880','7010401052137','3120001027283','6010401015821')"
-          for f in ("financials_construction", "financials_interim_construction", "forecast_construction"):
-              duckdb.sql(f"COPY (SELECT * FROM 'public/data/{f}.parquet' WHERE corp_no IN (SELECT DISTINCT corp_no FROM 'build/financials_tanshin.parquet')) TO 'build/s_{f}.parquet' (FORMAT parquet, COMPRESSION zstd)")
-          PY
-          tar czf - -C build s_financials_construction.parquet s_financials_interim_construction.parquet s_forecast_construction.parquet | base64 -w0 > build/s.b64
-          echo "B64START"; cat build/s.b64; echo; echo "B64END"
       - name: 取得記録を Releases に置く
-        if: always() && env.TEST != 'true'
+        if: always()
         run: scripts/release_upload.sh "$LATEST_TAG" build/tanshin_state.json build/tanshin_facts.parquet build/financials_tanshin.parquet build/tanshin_source_log.jsonl
       - name: 画面用ファイルをコミット
-        if: env.TEST != 'true'
         run: scripts/commit_data.sh "決算短信 更新" public/data/financials_construction.parquet public/data/financials_interim_construction.parquet public/data/forecast_construction.parquet public/data/tanshin_stats.json

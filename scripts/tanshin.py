@@ -179,7 +179,7 @@ def cmd_fetch(minutes: float, only: list[str] | None = None):
     def priority(t):
         s = state.get(t["code"])
         if not s:
-            return (0, "")                                 # まだ一度も見ていない（さかのぼり）
+            return (0, "0" if t["deep"] else "1")          # まだ一度も見ていない（さかのぼり。建設業の会社から）
         if s.get("pending"):
             return (1, s.get("checked", ""))               # 前回、読み残した zip がある
         last = dt.date.fromisoformat(s["last_doc"]) if s.get("last_doc") else dt.date(2000, 1, 1)
@@ -219,7 +219,7 @@ def cmd_fetch(minutes: float, only: list[str] | None = None):
         if tanshin:
             s["last_doc"] = max(i["date"] for i in tanshin if "短信" in i["title"]) if any("短信" in i["title"] for i in tanshin) else s.get("last_doc")
         todo = [i for i in tanshin if i["zip"] not in done and (t["deep"] or i["date"] >= DEEP_FROM_OTHERS)]
-        todo.sort(key=lambda i: i["date"])
+        todo.sort(key=lambda i: i["date"], reverse=True)  # 新しい短信から（時間切れでも直近の数字は先に入る）
         s["pending"] = False
         for i in todo:
             if time.time() > deadline:
@@ -333,11 +333,13 @@ def cmd_parse():
             fc.append((corp, pe, metric, v, filed, f"TSE{doc}", title, pdf, kind))
     con.execute("""CREATE TABLE f(corp_no VARCHAR, period_end DATE, period_type VARCHAR, metric VARCHAR, value DOUBLE,
                    unit VARCHAR, doc_id VARCHAR, filed_on DATE, source VARCHAR, fetched_at TIMESTAMP)""")
-    con.executemany("INSERT INTO f VALUES (?,?,?,?,?,?,?,?,?,?)", list(res.values()))
+    if res:
+        con.executemany("INSERT INTO f VALUES (?,?,?,?,?,?,?,?,?,?)", list(res.values()))
     con.execute(f"COPY (SELECT * FROM f ORDER BY ALL) TO '{BUILD / 'financials_tanshin.parquet'}' (FORMAT parquet, COMPRESSION zstd)")
     con.execute("""CREATE TABLE fc(corp_no VARCHAR, fy_end DATE, metric VARCHAR, value DOUBLE, announced_on DATE,
                    doc_id VARCHAR, title VARCHAR, pdf_url VARCHAR, kind VARCHAR)""")
-    con.executemany("INSERT INTO fc VALUES (?,?,?,?,?,?,?,?,?)", fc)
+    if fc:
+        con.executemany("INSERT INTO fc VALUES (?,?,?,?,?,?,?,?,?)", fc)
     # 業績予想: 発表ごとに1行。前の発表から変わったかどうか（修正）も付ける
     con.execute(f"""
         COPY (

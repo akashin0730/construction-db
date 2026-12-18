@@ -623,7 +623,8 @@ function pickPeriod(list, want) {
   const match = (k) => {
     const [d, t] = k.split('|')
     if (want?.type && t !== want.type) return false
-    if (!want?.type && !want?.year && !want?.fiscalYear && t !== 'FY') return false
+    if (!want?.type && !want?.year && !want?.fiscalYear && !want?.latest && t !== 'FY') return false
+    if (want?.latest && t === 'P7') return false
     if (want?.year && d.slice(0, 7) !== `${want.year}-${String(want.month).padStart(2, '0')}`) return false
     if (want?.fiscalYear && !(d >= `${want.fiscalYear}-04` && d <= `${want.fiscalYear + 1}-03-31`)) return false
     return true

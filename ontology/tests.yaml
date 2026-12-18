@@ -12,6 +12,10 @@ cases:
     expect: {categories: [super_general], intents: [compare], rest: []}
   - q: スーパーゼネコンの上期決算
     expect: {categories: [super_general], period: {type: P6}, rest: []}
+  - q: スーパーゼネコンの直近の決算
+    expect: {categories: [super_general], period: {latest: true}, intents: [financials]}
+  - q: 鹿島の第1四半期
+    expect: {companies: [鹿島建設], period: {type: P3}}
   - q: 令和7年度の準大手の営業利益率ランキング
     expect: {categories: [semi_major_general], period: {fiscalYear: 2025}, sortMetric: operating_margin, intents: [compare], rest: []}
   - q: 鹿島と大林の純利益
