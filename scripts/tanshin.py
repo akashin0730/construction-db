@@ -125,7 +125,9 @@ class Client:
         """zip の中のサマリー（短信1枚目）の inline XBRL。"""
         data = self._req(BASE + "/disc" + zip_path)
         zf = zipfile.ZipFile(io.BytesIO(data))
-        names = [n for n in zf.namelist() if "/Summary/" in n and n.endswith("ixbrl.htm")]
+        # 決算短信は XBRLData/Summary/ に、業績予想の修正（tse-rvfc-…）は zip の直下にある
+        names = [n for n in zf.namelist() if "/Summary/" in n and n.endswith("ixbrl.htm")] or \
+                [n for n in zf.namelist() if "/" not in n and n.endswith("ixbrl.htm")]
         return zf.read(names[0]).decode("utf-8", "replace") if names else None
 
 
@@ -271,6 +273,9 @@ def cmd_fetch(minutes: float, only: list[str] | None = None):
 def classify(context: str):
     """コンテキスト名 → (種類, 期の種類, 連結/単体)。種類は result（実績）/ forecast（予想）/ None（使わない）。"""
     parts = context.split("_")
+    if "PreviousMember" in parts:      # 業績予想の修正の「前回発表の予想」
+        return None, None, None
+    parts = [p for p in parts if p != "CurrentMember"]  # 業績予想の修正の「今回の予想」
     head = parts[0]
     cons = "cons" if "ConsolidatedMember" in parts else "single" if "NonConsolidatedMember" in parts else None
     if "ResultMember" in parts:
