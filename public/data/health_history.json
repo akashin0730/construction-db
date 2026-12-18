@@ -76,9 +76,10 @@
 },
 "2026-12-19": {
 "alerts": [
+"license",
 "press:press:site:adhzm"
 ],
-"checked_at": "2026-12-19T01:28:01+09:00",
+"checked_at": "2026-12-19T06:39:47+09:00",
 "counts": {
 "bids": 19642,
 "closures": 64003,
