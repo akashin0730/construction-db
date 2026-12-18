@@ -65,10 +65,9 @@ jobs:
           cd build
           gh release view "$LATEST_TAG" >/dev/null 2>&1 || \
             gh release create "$LATEST_TAG" --title "最新データ" --notes "毎日更新。古い版は data-YYYYMM を見てください。" --latest=false
-          F=""
-          for f in yuho_state.json yuho_raw.jsonl.gz yuho_source_log.jsonl yuho_*.parquet; do [ -f "$f" ] && F="$F $f"; done
-          [ -n "$F" ] && gh release upload "$LATEST_TAG" --clobber $F
-          cp ../public/data/yuho_stats.json . 2>/dev/null && gh release upload "$LATEST_TAG" --clobber yuho_stats.json || true
+          # GitHub の一時的なエラー（502 など）でも止まらないよう、1ファイルずつ3回まで試す
+          ../scripts/release_upload.sh "$LATEST_TAG" yuho_state.json yuho_raw.jsonl.gz yuho_source_log.jsonl yuho_*.parquet
+          cp ../public/data/yuho_stats.json . 2>/dev/null && ../scripts/release_upload.sh "$LATEST_TAG" yuho_stats.json || true
 
       - name: 画面用ファイルをコミット
         if: github.ref == 'refs/heads/main'
