@@ -1,13 +1,17 @@
 name: 毎朝の変化
 
 # 「前回から増えたもの」を GitHub Issue（ラベル「毎朝の変化」）で届ける。scripts/digest.py
-# - 毎朝 7:50 JST: Issue を1件作り、前日分を閉じる。本文に @akashin0730 を入れるので、GitHub アプリの通知とメールで届く
+# - 毎朝 7:50 JST 以降の最初の実行で: Issue を1件作り、前日分を閉じる。本文に @akashin0730 を入れるので、GitHub アプリの通知とメールで届く
+#   GitHub の定時実行は3〜4時間遅れることがあるため、定時実行だけに頼らず、7:50 を過ぎてその日の Issue がまだ無ければ
+#   データ更新のあとの実行でも Issue を作る（その日2件目は作らない）。
 # - データの更新が終わるたび: 「いつDBに入ったか」の記録だけ更新し、画面の NEW 印のもと changes.json を作り直す
 # 記録（digest_state.json.gz）と changes.json は Releases の data-latest に置く（リポジトリを太らせない）。
 # 検索画面の公開（pages.yml）が changes.json を取ってきて public/data に置く。
 on:
   schedule:
+    - cron: "50 20 * * *"   # 5:50 JST（遅れて 7:50 を過ぎたら Issue。間に合えば記録だけ）
     - cron: "50 22 * * *"   # 7:50 JST（収集の見張り 7:30 のあと）
+    - cron: "50 0 * * *"    # 9:50 JST（その日の Issue がまだ無いときの予備）
   workflow_run:
     workflows: ["企業マスタの更新", "ニュースの更新", "プレスリリースの更新", "国の公共工事の入札結果とつながりの更新", "民間などの建設物件の更新", "人事異動（部長・支店長まで）の更新", "監督処分・指名停止の更新", "有報（役員・関係会社・沿革・セグメント）の更新"]
     types: [completed]
@@ -50,8 +54,22 @@ jobs:
       - name: どこまでやるか
         run: |
           MODE=track
-          [ "${{ github.event_name }}" = "schedule" ] && MODE=issue
-          [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ github.event.inputs.issue }}" = "true" ] && MODE=issue
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            [ "${{ github.event.inputs.issue }}" = "true" ] && MODE=issue
+          else
+            # 定時実行もデータ更新のあとも同じ判断: 7:50 JST を過ぎていて、その日の Issue がまだ無ければ作る
+            NOW=$(TZ=Asia/Tokyo date +%H%M)
+            TODAY=$(TZ=Asia/Tokyo date +%F)
+            if (( 10#$NOW >= 750 )); then
+              Q=$(python -c 'import urllib.parse,os;print(urllib.parse.quote(os.environ["LABEL"]))')
+              LAST=$(gh api "repos/${{ github.repository }}/issues?labels=$Q&state=all&sort=created&direction=desc&per_page=1" --jq '.[0].created_at // ""')
+              LAST_DAY=""
+              [ -n "$LAST" ] && LAST_DAY=$(TZ=Asia/Tokyo date -d "$LAST" +%F)
+              echo "今 $TODAY $NOW JST・最後の Issue ${LAST_DAY:-なし}"
+              [ "$LAST_DAY" != "$TODAY" ] && MODE=issue
+            fi
+          fi
+          echo "MODE=$MODE"
           echo "MODE=$MODE" >> "$GITHUB_ENV"
 
       - name: 前回までの記録を取ってくる
