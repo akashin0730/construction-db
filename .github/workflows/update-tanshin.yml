@@ -43,12 +43,12 @@ jobs:
         if: env.TEST != 'true'
         run: |
           mkdir -p build
-          gh release download "$LATEST_TAG" --dir build --pattern tanshin_state.json --pattern tanshin_facts.parquet || echo "初回"
+          gh release download "$LATEST_TAG" --dir build --pattern tanshin_state.json --pattern tanshin_facts.parquet --pattern tanshin_source_log.jsonl || echo "初回"
           gh release download "$LATEST_TAG" --dir build --pattern 'company.parquet' --clobber || echo "企業マスタなし"
       - name: 集める
         run: |
           if [ "$TEST" = true ]; then
-            python scripts/tanshin.py fetch --minutes 10 --only 1812 1928 1801 1925 1878 1911 1417 6366
+            python scripts/tanshin.py fetch --minutes 8 --only 1812 1928 1803
           else
             python scripts/tanshin.py fetch --minutes "${{ github.event.inputs.minutes || '60' }}"
           fi
@@ -74,6 +74,15 @@ jobs:
           print(duckdb.sql("""select count(*) from 'public/data/financials_interim_construction.parquet' e join 'build/financials_tanshin.parquet' t using (corp_no, period_end, period_type, metric) where e.doc_id not like 'TSE%'"""))
           PY
           cat public/data/tanshin_stats.json
+          # 画面の確認用に、試した会社の分だけ小さくして出す
+          python - <<'PY'
+          import duckdb
+          c = "('8010401006744','4010001090011','5120001158218','1010001014060','4011101011880','7010401052137','3120001027283','6010401015821')"
+          for f in ("financials_construction", "financials_interim_construction", "forecast_construction"):
+              duckdb.sql(f"COPY (SELECT * FROM 'public/data/{f}.parquet' WHERE corp_no IN (SELECT DISTINCT corp_no FROM 'build/financials_tanshin.parquet')) TO 'build/s_{f}.parquet' (FORMAT parquet, COMPRESSION zstd)")
+          PY
+          tar czf - -C build s_financials_construction.parquet s_financials_interim_construction.parquet s_forecast_construction.parquet | base64 -w0 > build/s.b64
+          echo "B64START"; cat build/s.b64; echo; echo "B64END"
       - name: 取得記録を Releases に置く
         if: always() && env.TEST != 'true'
         run: scripts/release_upload.sh "$LATEST_TAG" build/tanshin_state.json build/tanshin_facts.parquet build/financials_tanshin.parquet build/tanshin_source_log.jsonl

@@ -15,7 +15,10 @@ const PAGE = 30
 // ファイルがまだ無いものは黙って飛ばす（別の作業でデータが増えても画面を壊さない）。
 // id は質問の目的（ontology/lexicon.yaml の intents）から最初に開くタブを選ぶのに使う。tab はタブの短い名前
 const DETAIL_SOURCES = [
-  { id: 'financials', tab: '決算', file: 'financials_construction.parquet', title: '決算（通期・EDINET）', render: renderFinancials },
+  { id: 'financials', tab: '決算', file: 'financials_construction.parquet', title: '決算（通期。有報・決算短信）', render: renderFinancials },
+  // 四半期・中間期（半期報告書と決算短信。2024年4月からの第1・第3四半期は短信だけ）と業績予想: scripts/tanshin.py
+  { id: 'quarterly', tab: '四半期', file: 'financials_interim_construction.parquet', title: '四半期・中間期の決算（期首からの累計。半期報告書・決算短信）', render: renderQuarterly },
+  { id: 'forecast', tab: '業績予想', file: 'forecast_construction.parquet', title: '通期の業績予想と修正の履歴（決算短信・業績予想の修正のお知らせ）', render: renderForecast },
   // 有報（EDINET）から: scripts/yuho.py
   { id: 'segments', tab: 'セグメント', file: 'segment_construction.parquet', title: 'セグメントの変遷（有報）', render: renderSegments },
   { id: 'officers', tab: '役員', file: 'officer_construction.parquet', title: '役員（最新の有報）', render: renderOfficers },
@@ -1135,6 +1138,43 @@ function renderFinancials(list) {
   return `<div class="table-wrap"><table><thead><tr><th></th>${periods.map((p) => `<th>${p.slice(0, 7)}</th>`).join('')}</tr></thead><tbody>
     ${metrics.map(([m, label]) => `<tr><td>${label}</td>${periods.map((p) => `<td>${fmtValue(m, val.get(m + '|' + p))}</td>`).join('')}</tr>`).join('')}
   </tbody></table></div>`
+}
+
+// 四半期・中間期: 新しい8期を列に。前年同期（同じ種類で1年前）との比較も
+function renderQuarterly(list) {
+  const key = (x) => fmtDate(x.period_end) + '|' + x.period_type
+  const val = new Map(list.map((x) => [x.metric + '|' + key(x), x.value]))
+  const periods = [...new Set(list.filter((x) => TYPE_JA[x.period_type] && x.period_type !== 'P7').map(key))].sort().reverse().slice(0, 8)
+  const prevOf = (k) => { const [d, t] = k.split('|'); const y = new Date(d); return [...new Set(list.map(key))].find((p) => { const [d2, t2] = p.split('|'); const days = (y - new Date(d2)) / 864e5; return t2 === t && days >= 325 && days <= 405 }) }
+  const src = new Map(list.map((x) => [key(x), String(x.doc_id || '').startsWith('TSE') ? '短信' : '有報等']))
+  const rowsM = [['revenue', '売上高'], ['operating_income', '営業利益'], ['ordinary_income', '経常利益'], ['net_income', '純利益'], ['total_assets', '総資産'], ['equity_ratio', '自己資本比率']]
+    .filter(([m]) => periods.some((p) => val.has(m + '|' + p)))
+  const yoyRow = (m) => `<tr><td class="meta">　前年同期比</td>${periods.map((p) => { const q = prevOf(p); return `<td>${q ? fmtYoy(yoy(val.get(m + '|' + p), val.get(m + '|' + q))) : ''}</td>` }).join('')}</tr>`
+  return `<div class="table-wrap"><table><thead><tr><th></th>${periods.map((p) => { const [d, t] = p.split('|'); return `<th>${d.slice(0, 7)}<br><span class="meta">${TYPE_JA[t]}・${src.get(p)}</span></th>` }).join('')}</tr></thead><tbody>
+    ${rowsM.map(([m, label]) => `<tr><td>${label}</td>${periods.map((p) => `<td>${fmtValue(m, val.get(m + '|' + p))}</td>`).join('')}</tr>${['revenue', 'operating_income', 'net_income'].includes(m) ? yoyRow(m) : ''}`).join('')}
+  </tbody></table></div><p class="meta">期首からの累計（第3四半期＝9か月分）。2024年4月から四半期報告書がなくなったため、第1・第3四半期は決算短信の数字です（東証 上場会社情報サービス）。</p>`
+}
+
+// 業績予想: 決算期ごとに、発表のたびの予想（変わったところに↑↓）
+function renderForecast(list) {
+  const fys = [...new Set(list.map((x) => fmtDate(x.fy_end)))].sort().reverse().slice(0, 3)
+  const MS = [['revenue', '売上高'], ['operating_income', '営業利益'], ['ordinary_income', '経常利益'], ['net_income', '純利益'], ['dps', '年間配当']]
+  return fys.map((fy, i) => {
+    const xs = list.filter((x) => fmtDate(x.fy_end) === fy)
+    const ann = [...new Set(xs.map((x) => fmtDate(x.announced_on)))].sort().reverse()
+    const ms = MS.filter(([m]) => xs.some((x) => x.metric === m))
+    const cell = (d, m) => {
+      const x = xs.find((y) => fmtDate(y.announced_on) === d && y.metric === m)
+      if (!x) return '<td></td>'
+      const ch = x.prev_value != null && x.prev_value !== x.value ? (x.value > x.prev_value ? ' <span class="up">↑</span>' : ' <span class="down">↓</span>') : ''
+      return `<td>${fmtValue(m, x.value)}${ch}</td>`
+    }
+    const link = (d) => { const x = xs.find((y) => fmtDate(y.announced_on) === d); return x?.pdf_url ? `<a href="${esc(x.pdf_url)}" target="_blank" rel="noopener">${esc(x.kind === 'forecast_revision' ? '予想の修正' : '決算短信')}</a>` : '' }
+    return `<details class="period"${i === 0 ? ' open' : ''}><summary><b>${esc(fy.slice(0, 7))}期の予想</b> <span class="meta">発表 ${ann.length}回</span></summary>
+      <div class="table-wrap"><table><thead><tr><th>発表日</th>${ms.map(([, l]) => `<th>${l}</th>`).join('')}<th>出典</th></tr></thead><tbody>
+      ${ann.map((d) => `<tr><td>${esc(d)}</td>${ms.map(([m]) => cell(d, m)).join('')}<td>${link(d)}</td></tr>`).join('')}
+      </tbody></table></div></details>`
+  }).join('') + '<p class="meta">決算短信と「業績予想の修正に関するお知らせ」の通期予想（東証 上場会社情報サービス）。↑↓は前の発表からの変化。</p>'
 }
 
 function renderTable(list) {

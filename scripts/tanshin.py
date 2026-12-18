@@ -66,7 +66,8 @@ METRIC = {
     "NetIncomeAttributableToOwnersOfParent": "net_income",
     "NetIncomePerShare": "eps", "BasicEarningsPerShare": "eps",
     "TotalAssets": "total_assets",
-    "OwnersEquity": "equity", "EquityAttributableToOwnersOfParent": "equity",
+    # equity は画面で「純資産」（EDINET 由来の数字も純資産）。短信の OwnersEquity（自己資本）は使わない
+    "NetAssets": "equity", "TotalEquity": "equity", "Equity": "equity",
     "CapitalAdequacyRatio": "equity_ratio", "RatioOfOwnersEquityToGrossAssets": "equity_ratio",
     "EquityAttributableToOwnersOfParentToTotalAssetsRatio": "equity_ratio",
     "CashFlowsFromOperatingActivities": "ocf", "CashFlowsFromInvestingActivities": "icf",
