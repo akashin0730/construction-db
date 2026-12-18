@@ -1,16 +1,16 @@
 {
- "built_at": "2026-12-17T15:31:23+09:00",
- "docs": 198,
+ "built_at": "2026-12-18T14:51:42+09:00",
+ "docs": 199,
  "docs_without_major": 1,
  "docs_without_holdings": 53,
- "shareholder_rows": 1984,
+ "shareholder_rows": 1994,
  "shareholder_by_type": {
-  "company": 790,
   "person": 416,
-  "custody": 778
+  "custody": 779,
+  "company": 799
  },
- "shareholder_matched": 643,
- "crossholding_rows": 2603,
- "crossholding_matched": 2528,
+ "shareholder_matched": 652,
+ "crossholding_rows": 2611,
+ "crossholding_matched": 2536,
  "crossholding_mutual": 449
 }
