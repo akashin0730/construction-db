@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-19T08:46:00+09:00",
- "edges": 94006,
+ "updated": "2026-12-19T08:54:12+09:00",
+ "edges": 94007,
  "by_rel": {
   "assoc_role": 131,
   "bid_against": 45996,
@@ -16,7 +16,7 @@
   "officer_of": 2173,
   "orders": 438,
   "parent_of": 1111,
-  "procured_by": 8206,
+  "procured_by": 8207,
   "sanctioned_by": 1985,
   "shareholder_of": 645,
   "subsidized_by": 6726,
@@ -24,7 +24,7 @@
   "won_from": 6395
  },
  "by_confidence": {
-  "A": 33196,
+  "A": 33197,
   "B": 59645,
   "C": 1165
  }
