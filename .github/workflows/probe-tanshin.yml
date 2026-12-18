@@ -1,0 +1,31 @@
+name: probe-tanshin
+on:
+  push:
+    branches: [claude/project-thread-egh4q5]
+    paths: [.github/workflows/probe-tanshin.yml]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: robots
+        run: |
+          UA="construction-db/0.1 (+https://github.com/akashin0730/construction-db)"
+          for h in www2.jpx.co.jp www.jpx.co.jp www.release.tdnet.info ssl4.eir-parts.net v4.eir-parts.net www.kajima.co.jp www.obayashi.co.jp www.taisei.co.jp www.shimz.co.jp www.daiwahouse.com www.sekisuihouse.co.jp www.haseko.co.jp www.maeda.co.jp; do
+            echo "=== $h"; curl -s -m 20 -A "$UA" -o /tmp/r -w "%{http_code}\n" "https://$h/robots.txt"; head -c 1500 /tmp/r; echo
+          done
+      - name: pages
+        run: |
+          UA="construction-db/0.1 (+https://github.com/akashin0730/construction-db)"
+          for u in \
+            "https://www2.jpx.co.jp/tseHpFront/JJK010010Action.do" \
+            "https://www.kajima.co.jp/ir/library/" \
+            "https://www.kajima.co.jp/ir/" \
+            "https://www.obayashi.co.jp/ir/library/" \
+            "https://www.obayashi.co.jp/ir/" \
+            "https://www.taisei.co.jp/ir/" \
+            "https://www.shimz.co.jp/company/ir/" \
+            "https://www.daiwahouse.com/ir/" \
+            "https://www.haseko.co.jp/hc/ir/" ; do
+            echo "=== $u"; curl -sL -m 30 -A "$UA" -o /tmp/p -w "%{http_code} %{url_effective}\n" "$u"
+            grep -oiE 'href="[^"]*"[^<]{0,200}' /tmp/p | grep -iE 'tanshin|短信|eir-parts|tdnet|\.pdf' | head -15
+          done
