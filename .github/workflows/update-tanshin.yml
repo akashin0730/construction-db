@@ -52,6 +52,18 @@ jobs:
           else
             python scripts/tanshin.py fetch --minutes "${{ github.event.inputs.minutes || '60' }}"
           fi
+      - name: 予想修正の zip の中身（試し）
+        if: env.TEST == 'true'
+        run: |
+          python - <<'PY'
+          import sys, re; sys.path.insert(0, "scripts"); import tanshin, zipfile, io
+          c = tanshin.Client(); d = c._req(tanshin.BASE + "/disc/18120/091220261109568832.zip"); z = zipfile.ZipFile(io.BytesIO(d)); print(z.namelist())
+          for n in z.namelist():
+              if n.endswith(".htm"):
+                  t = z.read(n).decode("utf-8", "replace"); print(n, len(t))
+                  for m in re.finditer(r'<ix:nonFraction[^>]*name="([^"]+)"[^>]*contextRef="([^"]+)"', t): print("  ", m.group(1), m.group(2))
+                  for m in re.finditer(r'<ix:nonFraction[^>]*contextRef="([^"]+)"[^>]*name="([^"]+)"', t): print("  ", m.group(2), m.group(1))
+          PY
       - name: 決算の形にする・画面の決算に足す
         run: |
           python scripts/tanshin.py parse
