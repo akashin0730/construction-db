@@ -1,0 +1,82 @@
+name: 決算短信（四半期）の更新
+
+# 東証の上場会社情報サービスから、決算短信と業績予想の修正のサマリーの数字を取る（scripts/tanshin.py）。
+# 2024年4月から第1・第3四半期は決算短信にしか出ないため。EDINET の数字がある期・指標は EDINET を優先し、
+# 短信にしかない期・指標だけ画面の決算ファイルに足す。業績予想は forecast_construction.parquet。
+# - 毎日 18:40 JST: 決算短信が出るころの会社と、しばらく見ていない会社の一覧を見て、新しい短信だけ読む
+# - はじめは過去（約10年）へさかのぼるので、数回の実行に分けて埋まる（途中の状態は Releases の tanshin_state.json）
+on:
+  schedule:
+    - cron: "40 9 * * *"      # 18:40 JST
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: "取りに行く時間（分）。さかのぼりを早く終えたいときは長く"
+        required: false
+        default: "60"
+  push:
+    branches: [claude/project-thread-egh4q5]
+    paths: [scripts/tanshin.py, .github/workflows/update-tanshin.yml]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-tanshin
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+      LATEST_TAG: data-latest
+      TEST: ${{ github.event_name == 'push' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet "duckdb>=1.1"
+      - name: 前回の取得記録（Releases）
+        if: env.TEST != 'true'
+        run: |
+          mkdir -p build
+          gh release download "$LATEST_TAG" --dir build --pattern tanshin_state.json --pattern tanshin_facts.parquet || echo "初回"
+          gh release download "$LATEST_TAG" --dir build --pattern 'company.parquet' --clobber || echo "企業マスタなし"
+      - name: 集める
+        run: |
+          if [ "$TEST" = true ]; then
+            python scripts/tanshin.py fetch --minutes 10 --only 1812 1928 1801 1925 1878 1911 1417 6366
+          else
+            python scripts/tanshin.py fetch --minutes "${{ github.event.inputs.minutes || '60' }}"
+          fi
+      - name: 決算の形にする・画面の決算に足す
+        run: |
+          python scripts/tanshin.py parse
+          python scripts/tanshin.py merge-public
+      - name: 試し（push のとき）は中身を見せるだけ
+        if: env.TEST == 'true'
+        run: |
+          python - <<'PY'
+          import duckdb
+          print(duckdb.sql("select corp_no, period_end, period_type, metric, value, doc_id, filed_on from 'build/financials_tanshin.parquet' where corp_no='8010401006744' and period_end >= '2025-03-31' order by period_end, period_type, metric"))
+          print(duckdb.sql("select period_type, count(*), count(distinct corp_no), max(period_end) from 'build/financials_tanshin.parquet' group by 1"))
+          print(duckdb.sql("select * exclude(pdf_url,title) from 'public/data/forecast_construction.parquet' where metric='operating_income' order by corp_no, fy_end desc, announced_on desc limit 30"))
+          print(duckdb.sql("select period_type, count(*) filter (where doc_id like 'TSE%'), count(*), max(period_end) from 'public/data/financials_interim_construction.parquet' group by 1"))
+          print(duckdb.sql("select distinct element from 'build/tanshin_facts.parquet' order by 1").fetchall())
+          print(duckdb.sql("select distinct context from 'build/tanshin_facts.parquet' order by 1").fetchall())
+          # EDINET と短信の突き合わせ（同じ期・指標）
+          print(duckdb.sql("""select e.corp_no, e.period_end, e.period_type, e.metric, e.value edinet, t.value tanshin
+             from 'public/data/financials_interim_construction.parquet' e join 'build/financials_tanshin.parquet' t using (corp_no, period_end, period_type, metric)
+             where e.doc_id not like 'TSE%' and abs(e.value - t.value) > greatest(abs(e.value)*0.002, 1e6) order by 1,2 limit 40"""))
+          print(duckdb.sql("""select count(*) from 'public/data/financials_interim_construction.parquet' e join 'build/financials_tanshin.parquet' t using (corp_no, period_end, period_type, metric) where e.doc_id not like 'TSE%'"""))
+          PY
+          cat public/data/tanshin_stats.json
+      - name: 取得記録を Releases に置く
+        if: always() && env.TEST != 'true'
+        run: scripts/release_upload.sh "$LATEST_TAG" build/tanshin_state.json build/tanshin_facts.parquet build/financials_tanshin.parquet build/tanshin_source_log.jsonl
+      - name: 画面用ファイルをコミット
+        if: env.TEST != 'true'
+        run: scripts/commit_data.sh "決算短信 更新" public/data/financials_construction.parquet public/data/financials_interim_construction.parquet public/data/forecast_construction.parquet public/data/tanshin_stats.json
