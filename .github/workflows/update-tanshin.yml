@@ -48,7 +48,7 @@ jobs:
       - name: 集める
         run: |
           if [ "$TEST" = true ]; then
-            python scripts/tanshin.py fetch --minutes 8 --only 1812 1928 1803
+            python scripts/tanshin.py fetch --minutes 8 --only 1812
           else
             python scripts/tanshin.py fetch --minutes "${{ github.event.inputs.minutes || '60' }}"
           fi
@@ -67,6 +67,7 @@ jobs:
           print(duckdb.sql("select period_type, count(*) filter (where doc_id like 'TSE%'), count(*), max(period_end) from 'public/data/financials_interim_construction.parquet' group by 1"))
           print(duckdb.sql("select distinct element from 'build/tanshin_facts.parquet' order by 1").fetchall())
           print(duckdb.sql("select distinct context from 'build/tanshin_facts.parquet' order by 1").fetchall())
+          print(duckdb.sql("select doc_id, title, element, context, period_end, value from 'build/tanshin_facts.parquet' where kind='forecast_revision' order by doc_id desc limit 60"))
           # EDINET と短信の突き合わせ（同じ期・指標）
           print(duckdb.sql("""select e.corp_no, e.period_end, e.period_type, e.metric, e.value edinet, t.value tanshin
              from 'public/data/financials_interim_construction.parquet' e join 'build/financials_tanshin.parquet' t using (corp_no, period_end, period_type, metric)

@@ -998,7 +998,7 @@ async function toggleDetail(el, r) {
   if (el._focus === 'press' && !found.some((x) => x.src.id === 'press')) found.push({ src: DETAIL_SOURCES.find((s) => s.id === 'press'), list: [] })
   if (!found.length) { sections.innerHTML = '<p class="meta">このDBにある詳しいデータはまだありません（決算・許可・有報・ニュースは上場企業や許可業者から順に入っています）。</p>'; return }
   const start = found.find((x) => x.src.id === el._focus) || found[0]
-  sections.innerHTML = `<div class="tabs" role="tablist">${found.map((x, i) => `<button type="button" role="tab" data-i="${i}" aria-selected="${x === start}">${esc(x.src.tab || x.src.title)}${x.list.length > 1 && x.src.id !== 'financials' && x.src.id !== 'segments' ? `<small>${x.list.length > 999 ? '999+' : x.list.length}</small>` : ''}</button>`).join('')}</div>
+  sections.innerHTML = `<div class="tabs" role="tablist">${found.map((x, i) => `<button type="button" role="tab" data-i="${i}" aria-selected="${x === start}">${esc(x.src.tab || x.src.title)}${x.list.length > 1 && !['financials', 'segments', 'quarterly', 'forecast'].includes(x.src.id) ? `<small>${x.list.length > 999 ? '999+' : x.list.length}</small>` : ''}</button>`).join('')}</div>
     <div class="tab-panel" role="tabpanel"></div>`
   const panel = sections.querySelector('.tab-panel')
   const show = async (x) => {

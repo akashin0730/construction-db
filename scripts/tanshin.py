@@ -286,7 +286,7 @@ def classify(context: str):
         return kind, PTYPE[m.group(1)], cons
     if head in ("CurrentYearDuration", "CurrentYearInstant") and (not extra or extra == ["AnnualMember"]):
         return kind, "FY", cons
-    if head == "NextYearDuration" and kind == "forecast" and not extra:
+    if head == "NextYearDuration" and kind == "forecast" and (not extra or extra == ["AnnualMember"]):
         return "forecast", "NFY", cons
     return None, None, None
 
