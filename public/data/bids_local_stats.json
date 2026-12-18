@@ -1,16 +1,16 @@
 {
- "updated": "2026-12-18T08:57:41+09:00",
+ "updated": "2026-12-19T08:55:29+09:00",
  "tenders": 65499,
  "bid_rows": 65499,
- "matched_rows": 51117,
+ "matched_rows": 51114,
  "jv_rows": 370,
- "companies": 2734,
+ "companies": 2733,
  "by_source": {
   "aomori-city": {
    "name": "青森市",
    "tenders": 1415,
    "with_winner": 1415,
-   "winner_matched": 1189,
+   "winner_matched": 1186,
    "from": "2025-04-03",
    "to": "2026-03-25",
    "license": "CC BY 4.0",
