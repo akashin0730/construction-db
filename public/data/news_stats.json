@@ -1,33 +1,33 @@
 {
- "built_at": "2026-12-18T19:16:03+09:00",
- "articles": 31882,
- "company_links": 11852,
+ "built_at": "2026-12-19T00:58:50+09:00",
+ "articles": 31895,
+ "company_links": 11859,
  "by_media": {
-  "Global Construction Review": 14841,
+  "Global Construction Review": 14843,
   "建設通信新聞": 9294,
   "日刊建設工業新聞": 7460,
-  "ENR": 102,
-  "Construction News (UK)": 69,
+  "ENR": 106,
+  "Construction News (UK)": 74,
   "日経クロステック": 50,
-  "Construction Dive": 38,
+  "Construction Dive": 40,
   "国土交通省": 18,
   "厚生労働省": 9,
   "東京商工リサーチ": 1
  },
  "oldest": "2013-02-06",
  "by_theme": {
-  "overseas": 15316,
-  "public_works": 1514,
+  "overseas": 15329,
+  "public_works": 1515,
   "policy": 1437,
   "general": 1051,
   "it_dx": 822,
   "super_general": 793,
-  "plant": 699,
-  "ai": 654,
+  "plant": 700,
+  "ai": 655,
   "environment": 606,
   "safety": 588,
   "shokunin": 520,
-  "orders_results": 393,
+  "orders_results": 394,
   "subcon": 386,
   "house_maker": 148,
   "koumuten": 97,
@@ -47,6 +47,6 @@
   "2023": 1188,
   "2024": 1544,
   "2025": 3526,
-  "2026": 13721
+  "2026": 13734
  }
 }
