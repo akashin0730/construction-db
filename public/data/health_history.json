@@ -79,7 +79,7 @@
 "tanshin",
 "press:press:site:adhzm"
 ],
-"checked_at": "2026-12-19T15:41:59+09:00",
+"checked_at": "2026-12-19T18:51:33+09:00",
 "counts": {
 "bids": 19642,
 "closures": 64003,
@@ -90,7 +90,7 @@
 "license": 483416,
 "master": 5867163,
 "nega": 1985,
-"news": 31904,
+"news": 36756,
 "people": 6110,
 "press": 12765,
 "projects": 1565,
@@ -108,6 +108,7 @@
 "people": "2026-12-15",
 "press": "2026-12-19",
 "projects": "2026-12-18",
+"themes": "2026-12-19",
 "yuho": "2026-12-18"
 },
 "status": "alert"
