@@ -38,8 +38,6 @@
      "feed": "https://rss.itmedia.co.jp/rss/2.0/monoist.xml", "filter": "construction"},
     {"id": "smartjapan", "media": "スマートジャパン", "kind": "専門誌", "lang": "ja",
      "feed": "https://rss.itmedia.co.jp/rss/2.0/smartjapan.xml", "filter": "construction"},
-    {"id": "meti", "media": "経済産業省", "kind": "官公庁", "lang": "ja",
-     "feed": "https://www.meti.go.jp/ml_index_release_atom.xml", "filter": "construction"},
     {"id": "jetro", "media": "JETRO ビジネス短信", "kind": "官公庁", "lang": "ja",
      "feed": "https://www.jetro.go.jp/rss/biznews.xml", "filter": "construction"},
     {"id": "constructionenquirer", "media": "Construction Enquirer (UK)", "kind": "海外", "lang": "en",

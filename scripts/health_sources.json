@@ -36,7 +36,7 @@
      "fresh": {"parquet": "news.parquet", "col": "date", "max_age_days": 3, "by": "media",
                "default_age": 7,
                "ages": {"建設通信新聞": 5, "日刊建設工業新聞": 5, "Global Construction Review": 7, "国土交通省": 21, "厚生労働省": 45, "東京商工リサーチ": null,
-                        "住宅産業新聞": 7, "建設ITワールド": 30, "日刊工業新聞": null, "MONOist": null, "スマートジャパン": null, "経済産業省": null,
+                        "住宅産業新聞": 7, "建設ITワールド": 30, "日刊工業新聞": null, "MONOist": null, "スマートジャパン": null,
                         "JETRO ビジネス短信": null, "The Robot Report": null, "DatacenterDynamics": null, "POWER Magazine": null, "TechCrunch（construction）": 30}},
      "rate": {"parquet": "news.parquet", "col": "date", "by": "media", "min_weekly": 20},
      "log": {"file": "news_source_log.jsonl", "prefix": "news_", "names": {"file": "scripts/news_sources.json", "pattern": "news_{id}", "name": "media"}}},
