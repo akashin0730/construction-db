@@ -1,7 +1,7 @@
 {
- "checked_at": "2026-12-19T06:39:47+09:00",
+ "checked_at": "2026-12-19T09:55:46+09:00",
  "status": "alert",
- "summary": "止まっている収集元: 建設業許可（収集の実行: 最後の実行が失敗（1回続けて））、プレスリリース（安藤ハザマ）（取得エラー（2回続けて）new=0 status=502）",
+ "summary": "止まっている収集元: 建設業許可（収集の実行: 最後の実行が失敗（1回続けて））、プレスリリース（安藤ハザマ）（取得エラー（3回続けて）new=0 status=502）",
  "alerts": [
   {
    "id": "license",
@@ -15,14 +15,7 @@
    "name": "プレスリリース（安藤ハザマ）",
    "group": "ニュース",
    "level": "alert",
-   "reason": "取得エラー（2回続けて）new=0 status=502"
-  },
-  {
-   "id": "press:press:site:toyotahome",
-   "name": "プレスリリース（トヨタホーム）",
-   "group": "ニュース",
-   "level": "warn",
-   "reason": "取得エラー（1回続けて）new=0 status=200"
+   "reason": "取得エラー（3回続けて）new=0 status=502"
   }
  ],
  "sources": [
@@ -36,11 +29,11 @@
     "file": "pages.yml",
     "name": "検索画面の公開",
     "last_run": {
-     "at": "2026-12-18T15:59:38Z",
+     "at": "2026-12-19T00:41:54Z",
      "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/50332760772"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/50419954337"
     },
-    "last_success": "2026-12-18T15:59:38Z",
+    "last_success": "2026-12-19T00:41:54Z",
     "fail_streak": 0,
     "state": "active",
     "period_days": 1
@@ -260,33 +253,6 @@
      "week_avg": 1.2
     },
     {
-     "key": "日経クロステック",
-     "name": "日経クロステック",
-     "latest": "2026-12-18",
-     "max_age_days": 7,
-     "problems": [],
-     "week": 30,
-     "week_avg": 5.0
-    },
-    {
-     "key": "日刊建設工業新聞",
-     "name": "日刊建設工業新聞",
-     "latest": "2026-12-18",
-     "max_age_days": 5,
-     "problems": [],
-     "week": 609,
-     "week_avg": 186.2
-    },
-    {
-     "key": "建設通信新聞",
-     "name": "建設通信新聞",
-     "latest": "2026-12-18",
-     "max_age_days": 5,
-     "problems": [],
-     "week": 678,
-     "week_avg": 663.8
-    },
-    {
      "key": "Construction Dive",
      "name": "Construction Dive",
      "latest": "2026-12-18",
@@ -312,6 +278,33 @@
      "problems": [],
      "week": 2,
      "week_avg": 2.0
+    },
+    {
+     "key": "日刊建設工業新聞",
+     "name": "日刊建設工業新聞",
+     "latest": "2026-12-18",
+     "max_age_days": 5,
+     "problems": [],
+     "week": 609,
+     "week_avg": 186.2
+    },
+    {
+     "key": "建設通信新聞",
+     "name": "建設通信新聞",
+     "latest": "2026-12-18",
+     "max_age_days": 5,
+     "problems": [],
+     "week": 678,
+     "week_avg": 663.8
+    },
+    {
+     "key": "日経クロステック",
+     "name": "日経クロステック",
+     "latest": "2026-12-18",
+     "max_age_days": 7,
+     "problems": [],
+     "week": 30,
+     "week_avg": 5.0
     },
     {
      "key": "東京商工リサーチ",
@@ -476,7 +469,7 @@
      "latest": "2026-12-19",
      "max_age_days": 7,
      "problems": [],
-     "week": 283,
+     "week": 293,
      "week_avg": 34.2
     },
     {
@@ -485,7 +478,7 @@
      "latest": "2026-12-18",
      "max_age_days": 7,
      "problems": [],
-     "week": 34,
+     "week": 51,
      "week_avg": 74.0
     },
     {
@@ -495,18 +488,7 @@
      "problems": [
       {
        "level": "alert",
-       "reason": "取得エラー（2回続けて）new=0 status=502"
-      }
-     ]
-    },
-    {
-     "key": "press:site:toyotahome",
-     "name": "トヨタホーム",
-     "latest": null,
-     "problems": [
-      {
-       "level": "warn",
-       "reason": "取得エラー（1回続けて）new=0 status=200"
+       "reason": "取得エラー（3回続けて）new=0 status=502"
       }
      ]
     }
@@ -515,29 +497,29 @@
     "file": "update-press.yml",
     "name": "プレスリリースの更新",
     "last_run": {
-     "at": "2026-12-18T15:55:02Z",
+     "at": "2026-12-19T00:50:00Z",
      "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/50331910173"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/50420947203"
     },
-    "last_success": "2026-12-18T15:55:02Z",
+    "last_success": "2026-12-19T00:50:00Z",
     "fail_streak": 0,
     "state": "active",
     "period_days": 1.0
    },
-   "count": 12738,
+   "count": 12765,
    "latest": "2026-12-19",
-   "week": 317,
+   "week": 344,
    "week_avg": 108.2,
    "log": [
     {
      "source": "press:prtimes",
      "name": "PR TIMES",
      "rows": 200,
-     "last_at": "2026-12-19 00:55:27+09:00",
+     "last_at": "2026-12-19 09:55:06+09:00",
      "status": "ok",
-     "message": "construction=5 new=3 rss_status=200 sitemap_status=200",
+     "message": "construction=13 new=10 rss_status=200 sitemap_status=200",
      "error_streak": 0,
-     "last_ok": "2026-12-19 00:55:27+09:00",
+     "last_ok": "2026-12-19 09:55:06+09:00",
      "stopped": false,
      "empty": false
     },
@@ -545,10 +527,10 @@
      "source": "press:site:adhzm",
      "name": "安藤ハザマ",
      "rows": 0,
-     "last_at": "2026-12-18 09:57:18+09:00",
+     "last_at": "2026-12-19 09:51:50+09:00",
      "status": "error",
      "message": "new=0 status=502",
-     "error_streak": 2,
+     "error_streak": 3,
      "last_ok": "2026-12-16 18:36:44+09:00",
      "stopped": false,
      "empty": false
@@ -557,11 +539,11 @@
      "source": "press:site:chiyoda",
      "name": "千代田化工建設",
      "rows": 18,
-     "last_at": "2026-12-18 10:00:07+09:00",
+     "last_at": "2026-12-19 09:54:51+09:00",
      "status": "ok",
      "message": "new=0 status=200",
      "error_streak": 0,
-     "last_ok": "2026-12-18 10:00:07+09:00",
+     "last_ok": "2026-12-19 09:54:51+09:00",
      "stopped": false,
      "empty": false
     },
@@ -569,23 +551,23 @@
      "source": "press:site:chudenko",
      "name": "中電工",
      "rows": 45,
-     "last_at": "2026-12-18 09:59:17+09:00",
+     "last_at": "2026-12-19 09:54:02+09:00",
      "status": "ok",
      "message": "new=0 status=200",
      "error_streak": 0,
-     "last_ok": "2026-12-18 09:59:17+09:00",
+     "last_ok": "2026-12-19 09:54:02+09:00",
      "stopped": false,
      "empty": false
     },
     {
      "source": "press:site:comsys",
      "name": "コムシスホールディングス",
-     "rows": 110,
-     "last_at": "2026-12-18 09:59:47+09:00",
+     "rows": 111,
+     "last_at": "2026-12-19 09:54:31+09:00",
      "status": "ok",
-     "message": "new=0 status=200",
+     "message": "new=1 status=200",
      "error_streak": 0,
-     "last_ok": "2026-12-18 09:59:47+09:00",
+     "last_ok": "2026-12-19 09:54:31+09:00",
      "stopped": false,
      "empty": false
     },
@@ -593,11 +575,11 @@
      "source": "press:site:daidan",
      "name": "ダイダン",
      "rows": 8,
-     "last_at": "2026-12-18 09:59:02+09:00",
+     "last_at": "2026-12-19 09:53:46+09:00",
      "status": "ok",
-     "message": "new=1 status=200",
+     "message": "new=0 status=200",
      "error_streak": 0,
-     "last_ok": "2026-12-18 09:59:02+09:00",
+     "last_ok": "2026-12-19 09:53:46+09:00",
      "stopped": false,
      "empty": false
     },
@@ -605,11 +587,11 @@
      "source": "press:site:daiwahouse",
      "name": "大和ハウス工業",
      "rows": 27,
-     "last_at": "2026-12-18 09:57:51+09:00",
+     "last_at": "2026-12-19 09:52:24+09:00",
      "status": "ok",
-     "message": "new=0 status=200",
+     "message": "new=2 status=200",
      "error_streak": 0,
-     "last_ok": "2026-12-18 09:57:51+09:00",
+     "last_ok": "2026-12-19 09:52:24+09:00",
      "stopped": false,
      "empty": false
     },
@@ -617,11 +599,11 @@
      "source": "press:site:exeo",
      "name": "エクシオグループ",
      "rows": 1123,
-     "last_at": "2026-12-18 09:59:42+09:00",
+     "last_at": "2026-12-19 09:54:26+09:00",
      "status": "ok",
      "message": "new=0 status=200",
      "error_streak": 0,
-     "last_ok": "2026-12-18 09:59:42+09:00",
+     "last_ok": "2026-12-19 09:54:26+09:00",
      "stopped": false,
      "empty": false
     },
@@ -629,11 +611,11 @@
      "source": "press:site:haseko",
      "name": "長谷工コーポレーション",
      "rows": 20,
-     "last_at": "2026-12-18 09:56:40+09:00",
+     "last_at": "2026-12-19 09:51:23+09:00",
      "status": "ok",
-     "message": "new=2 status=200",
+     "message": "new=1 status=200",
      "error_streak": 0,
-     "last_ok": "2026-12-18 09:56:40+09:00",
+     "last_ok": "2026-12-19 09:51:23+09:00",
      "stopped": false,
      "empty": false
     },
@@ -641,11 +623,11 @@
      "source": "press:site:hibiya",
      "name": "日比谷総合設備",
      "rows": 29,
-     "last_at": "2026-12-18 09:59:09+09:00",
+     "last_at": "2026-12-19 09:53:53+09:00",
      "status": "ok",
-     "message": "new=0 status=200",
+     "message": "new=2 status=200",
      "error_streak": 0,
-     "last_ok": "2026-12-18 09:59:09+09:00",
+     "last_ok": "2026-12-19 09:53:53+09:00",
      "stopped": false,
      "empty": false
     },
@@ -665,23 +647,23 @@
      "source": "press:site:ichijo",
      "name": "一条工務店",
      "rows": 302,
-     "last_at": "2026-12-18 09:57:58+09:00",
+     "last_at": "2026-12-19 09:52:30+09:00",
      "status": "ok",
      "message": "new=0 status=200",
      "error_streak": 0,
-     "last_ok": "2026-12-18 09:57:58+09:00",
+     "last_ok": "2026-12-19 09:52:30+09:00",
      "stopped": false,
      "empty": false
     },
     {
      "source": "press:site:infroneer",
      "name": "インフロニア・ホールディングス",
-     "rows": 584,
-     "last_at": "2026-12-18 09:57:34+09:00",
+     "rows": 585,
+     "last_at": "2026-12-19 09:52:07+09:00",
      "status": "ok",
-     "message": "new=0 status=200",
+     "message": "new=1 status=200",
      "error_streak": 0,
-     "last_ok": "2026-12-18 09:57:34+09:00",
+     "last_ok": "2026-12-19 09:52:07+09:00",
      "stopped": false,
      "empty": false
     },
@@ -689,35 +671,35 @@
      "source": "press:site:jgc",
      "name": "日揮ホールディングス",
      "rows": 744,
-     "last_at": "2026-12-18 10:00:00+09:00",
+     "last_at": "2026-12-19 09:54:44+09:00",
      "status": "ok",
-     "message": "new=1 status=200",
+     "message": "new=0 status=200",
      "error_streak": 0,
-     "last_ok": "2026-12-18 10:00:00+09:00",
+     "last_ok": "2026-12-19 09:54:44+09:00",
      "stopped": false,
      "empty": false
     },
     {
      "source": "press:site:kumagai",
      "name": "熊谷組",
-     "rows": 73,
-     "last_at": "2026-12-18 09:57:01+09:00",
+     "rows": 74,
+     "last_at": "2026-12-19 09:51:46+09:00",
      "status": "ok",
-     "message": "new=0 status=200",
+     "message": "new=1 status=200",
      "error_streak": 0,
-     "last_ok": "2026-12-18 09:57:01+09:00",
+     "last_ok": "2026-12-19 09:51:46+09:00",
      "stopped": false,
      "empty": false
     },
     {
      "source": "press:site:maeda",
      "name": "前田建設工業",
-     "rows": 112,
-     "last_at": "2026-12-18 09:57:31+09:00",
+     "rows": 113,
+     "last_at": "2026-12-19 09:52:03+09:00",
      "status": "ok",
-     "message": "new=0 status=200",
+     "message": "new=1 status=200",
      "error_streak": 0,
-     "last_ok": "2026-12-18 09:57:31+09:00",
+     "last_ok": "2026-12-19 09:52:03+09:00",
      "stopped": false,
      "empty": false
     },
@@ -725,11 +707,11 @@
      "source": "press:site:mirait",
      "name": "ミライト・ワン",
      "rows": 7,
-     "last_at": "2026-12-18 09:59:53+09:00",
+     "last_at": "2026-12-19 09:54:36+09:00",
      "status": "ok",
      "message": "new=2 status=200",
      "error_streak": 0,
-     "last_ok": "2026-12-18 09:59:53+09:00",
+     "last_ok": "2026-12-19 09:54:36+09:00",
      "stopped": false,
      "empty": false
     },
@@ -737,11 +719,11 @@
      "source": "press:site:mitsuihome",
      "name": "三井ホーム",
      "rows": 30,
-     "last_at": "2026-12-18 09:58:32+09:00",
+     "last_at": "2026-12-19 09:53:04+09:00",
      "status": "ok",
      "message": "new=0 status=200",
      "error_streak": 0,
-     "last_ok": "2026-12-18 09:58:32+09:00",
+     "last_ok": "2026-12-19 09:53:04+09:00",
      "stopped": false,
      "empty": false
     },
@@ -749,23 +731,23 @@
      "source": "press:site:nishimatsu",
      "name": "西松建設",
      "rows": 99,
-     "last_at": "2026-12-18 09:56:54+09:00",
+     "last_at": "2026-12-19 09:51:38+09:00",
      "status": "ok",
      "message": "new=0 status=200",
      "error_streak": 0,
-     "last_ok": "2026-12-18 09:56:54+09:00",
+     "last_ok": "2026-12-19 09:51:38+09:00",
      "stopped": false,
      "empty": false
     },
     {
      "source": "press:site:obayashi",
      "name": "大林組",
-     "rows": 1136,
-     "last_at": "2026-12-18 09:55:39+09:00",
+     "rows": 1138,
+     "last_at": "2026-12-19 09:50:36+09:00",
      "status": "ok",
-     "message": "new=0 status=200",
+     "message": "new=2 status=200",
      "error_streak": 0,
-     "last_ok": "2026-12-18 09:55:39+09:00",
+     "last_ok": "2026-12-19 09:50:36+09:00",
      "stopped": false,
      "empty": false
     },
@@ -785,11 +767,11 @@
      "source": "press:site:panahome",
      "name": "パナソニック ホームズ",
      "rows": 64,
-     "last_at": "2026-12-18 09:58:02+09:00",
+     "last_at": "2026-12-19 09:52:35+09:00",
      "status": "ok",
      "message": "new=0 status=200",
      "error_streak": 0,
-     "last_ok": "2026-12-18 09:58:02+09:00",
+     "last_ok": "2026-12-19 09:52:35+09:00",
      "stopped": false,
      "empty": false
     },
@@ -797,11 +779,11 @@
      "source": "press:site:penta",
      "name": "五洋建設",
      "rows": 104,
-     "last_at": "2026-12-18 09:56:49+09:00",
+     "last_at": "2026-12-19 09:51:34+09:00",
      "status": "ok",
      "message": "new=0 status=200",
      "error_streak": 0,
-     "last_ok": "2026-12-18 09:56:49+09:00",
+     "last_ok": "2026-12-19 09:51:34+09:00",
      "stopped": false,
      "empty": false
     },
@@ -809,11 +791,11 @@
      "source": "press:site:sanki",
      "name": "三機工業",
      "rows": 15,
-     "last_at": "2026-12-18 09:58:58+09:00",
+     "last_at": "2026-12-19 09:53:42+09:00",
      "status": "ok",
      "message": "new=0 status=200",
      "error_streak": 0,
-     "last_ok": "2026-12-18 09:58:58+09:00",
+     "last_ok": "2026-12-19 09:53:42+09:00",
      "stopped": false,
      "empty": false
     },
@@ -821,11 +803,11 @@
      "source": "press:site:sfc",
      "name": "住友林業",
      "rows": 82,
-     "last_at": "2026-12-18 09:57:53+09:00",
+     "last_at": "2026-12-19 09:52:25+09:00",
      "status": "ok",
      "message": "new=0 status=200",
      "error_streak": 0,
-     "last_ok": "2026-12-18 09:57:53+09:00",
+     "last_ok": "2026-12-19 09:52:25+09:00",
      "stopped": false,
      "empty": false
     },
@@ -833,23 +815,23 @@
      "source": "press:site:shimz",
      "name": "清水建設",
      "rows": 66,
-     "last_at": "2026-12-18 09:55:57+09:00",
+     "last_at": "2026-12-19 09:50:54+09:00",
      "status": "ok",
      "message": "new=0 status=200",
      "error_streak": 0,
-     "last_ok": "2026-12-18 09:55:57+09:00",
+     "last_ok": "2026-12-19 09:50:54+09:00",
      "stopped": false,
      "empty": false
     },
     {
      "source": "press:site:snk",
      "name": "新日本空調",
-     "rows": 25,
-     "last_at": "2026-12-18 09:59:03+09:00",
+     "rows": 26,
+     "last_at": "2026-12-19 09:53:48+09:00",
      "status": "ok",
-     "message": "new=0 status=200",
+     "message": "new=2 status=200",
      "error_streak": 0,
-     "last_ok": "2026-12-18 09:59:03+09:00",
+     "last_ok": "2026-12-19 09:53:48+09:00",
      "stopped": false,
      "empty": false
     },
@@ -857,11 +839,11 @@
      "source": "press:site:taikisha",
      "name": "大氣社",
      "rows": 66,
-     "last_at": "2026-12-18 09:58:56+09:00",
+     "last_at": "2026-12-19 09:53:40+09:00",
      "status": "ok",
      "message": "new=0 status=200",
      "error_streak": 0,
-     "last_ok": "2026-12-18 09:58:56+09:00",
+     "last_ok": "2026-12-19 09:53:40+09:00",
      "stopped": false,
      "empty": false
     },
@@ -869,23 +851,23 @@
      "source": "press:site:taisei",
      "name": "大成建設",
      "rows": 249,
-     "last_at": "2026-12-18 09:55:48+09:00",
+     "last_at": "2026-12-19 09:50:45+09:00",
      "status": "ok",
      "message": "new=0 status=200",
      "error_streak": 0,
-     "last_ok": "2026-12-18 09:55:48+09:00",
+     "last_ok": "2026-12-19 09:50:45+09:00",
      "stopped": false,
      "empty": false
     },
     {
      "source": "press:site:takenaka",
      "name": "竹中工務店",
-     "rows": 119,
-     "last_at": "2026-12-18 09:56:26+09:00",
+     "rows": 120,
+     "last_at": "2026-12-19 09:51:10+09:00",
      "status": "ok",
-     "message": "new=0 status=200",
+     "message": "new=1 status=200",
      "error_streak": 0,
-     "last_ok": "2026-12-18 09:56:26+09:00",
+     "last_ok": "2026-12-19 09:51:10+09:00",
      "stopped": false,
      "empty": false
     },
@@ -893,11 +875,11 @@
      "source": "press:site:tamahome",
      "name": "タマホーム",
      "rows": 5,
-     "last_at": "2026-12-18 09:58:13+09:00",
+     "last_at": "2026-12-19 09:52:44+09:00",
      "status": "ok",
      "message": "new=0 status=200",
      "error_streak": 0,
-     "last_ok": "2026-12-18 09:58:13+09:00",
+     "last_ok": "2026-12-19 09:52:44+09:00",
      "stopped": false,
      "empty": false
     },
@@ -905,11 +887,11 @@
      "source": "press:site:tekken",
      "name": "鉄建建設",
      "rows": 5,
-     "last_at": "2026-12-18 09:57:38+09:00",
+     "last_at": "2026-12-19 09:52:10+09:00",
      "status": "ok",
      "message": "new=0 status=404",
      "error_streak": 0,
-     "last_ok": "2026-12-18 09:57:38+09:00",
+     "last_ok": "2026-12-19 09:52:10+09:00",
      "stopped": false,
      "empty": false
     },
@@ -917,23 +899,23 @@
      "source": "press:site:tetsudo",
      "name": "東鉄工業",
      "rows": 11,
-     "last_at": "2026-12-18 09:57:46+09:00",
+     "last_at": "2026-12-19 09:52:17+09:00",
      "status": "ok",
      "message": "new=0 status=200",
      "error_streak": 0,
-     "last_ok": "2026-12-18 09:57:46+09:00",
+     "last_ok": "2026-12-19 09:52:17+09:00",
      "stopped": false,
      "empty": false
     },
     {
      "source": "press:site:toda",
      "name": "戸田建設",
-     "rows": 165,
-     "last_at": "2026-12-18 09:56:44+09:00",
+     "rows": 166,
+     "last_at": "2026-12-19 09:51:29+09:00",
      "status": "ok",
-     "message": "new=0 status=200",
+     "message": "new=1 status=200",
      "error_streak": 0,
-     "last_ok": "2026-12-18 09:56:44+09:00",
+     "last_ok": "2026-12-19 09:51:29+09:00",
      "stopped": false,
      "empty": false
     },
@@ -941,11 +923,11 @@
      "source": "press:site:toenec",
      "name": "トーエネック",
      "rows": 171,
-     "last_at": "2026-12-18 09:59:33+09:00",
+     "last_at": "2026-12-19 09:54:16+09:00",
      "status": "ok",
      "message": "new=0 status=200",
      "error_streak": 0,
-     "last_ok": "2026-12-18 09:59:33+09:00",
+     "last_ok": "2026-12-19 09:54:16+09:00",
      "stopped": false,
      "empty": false
     },
@@ -953,11 +935,11 @@
      "source": "press:site:tokyu_cnst",
      "name": "東急建設",
      "rows": 40,
-     "last_at": "2026-12-18 09:57:22+09:00",
+     "last_at": "2026-12-19 09:51:55+09:00",
      "status": "ok",
      "message": "new=0 status=200",
      "error_streak": 0,
-     "last_ok": "2026-12-18 09:57:22+09:00",
+     "last_ok": "2026-12-19 09:51:55+09:00",
      "stopped": false,
      "empty": false
     },
@@ -965,23 +947,23 @@
      "source": "press:site:toyoeng",
      "name": "東洋エンジニアリング",
      "rows": 206,
-     "last_at": "2026-12-18 10:00:15+09:00",
+     "last_at": "2026-12-19 09:55:00+09:00",
      "status": "ok",
      "message": "new=0 status=200",
      "error_streak": 0,
-     "last_ok": "2026-12-18 10:00:15+09:00",
+     "last_ok": "2026-12-19 09:55:00+09:00",
      "stopped": false,
      "empty": false
     },
     {
      "source": "press:site:toyotahome",
      "name": "トヨタホーム",
-     "rows": 0,
-     "last_at": "2026-12-18 09:58:49+09:00",
-     "status": "error",
+     "rows": 46,
+     "last_at": "2026-12-19 09:53:19+09:00",
+     "status": "ok",
      "message": "new=0 status=200",
-     "error_streak": 1,
-     "last_ok": "2026-12-17 10:56:39+09:00",
+     "error_streak": 0,
+     "last_ok": "2026-12-19 09:53:19+09:00",
      "stopped": false,
      "empty": false
     },
@@ -989,11 +971,11 @@
      "source": "press:site:tte",
      "name": "高砂熱学工業",
      "rows": 58,
-     "last_at": "2026-12-18 09:58:51+09:00",
+     "last_at": "2026-12-19 09:53:35+09:00",
      "status": "ok",
-     "message": "new=2 status=200",
+     "message": "new=0 status=200",
      "error_streak": 0,
-     "last_ok": "2026-12-18 09:58:51+09:00",
+     "last_ok": "2026-12-19 09:53:35+09:00",
      "stopped": false,
      "empty": false
     },
@@ -1001,11 +983,11 @@
      "source": "press:site:yurtec",
      "name": "ユアテック",
      "rows": 22,
-     "last_at": "2026-12-18 09:59:25+09:00",
+     "last_at": "2026-12-19 09:54:10+09:00",
      "status": "ok",
      "message": "new=0 status=200",
      "error_streak": 0,
-     "last_ok": "2026-12-18 09:59:25+09:00",
+     "last_ok": "2026-12-19 09:54:10+09:00",
      "stopped": false,
      "empty": false
     },
@@ -1013,11 +995,11 @@
      "source": "press:site:zenitaka",
      "name": "錢高組",
      "rows": 35,
-     "last_at": "2026-12-18 09:57:42+09:00",
+     "last_at": "2026-12-19 09:52:13+09:00",
      "status": "ok",
      "message": "new=0 status=200",
      "error_streak": 0,
-     "last_ok": "2026-12-18 09:57:42+09:00",
+     "last_ok": "2026-12-19 09:52:13+09:00",
      "stopped": false,
      "empty": false
     }
@@ -1089,6 +1071,13 @@
      "problems": []
     },
     {
+     "key": "thr",
+     "name": "東北地方整備局",
+     "latest": "2026-10-30",
+     "max_age_days": 80,
+     "problems": []
+    },
+    {
      "key": "kkr",
      "name": "近畿地方整備局",
      "latest": "2026-10-30",
@@ -1105,13 +1094,6 @@
     {
      "key": "ktr",
      "name": "関東地方整備局",
-     "latest": "2026-10-30",
-     "max_age_days": 80,
-     "problems": []
-    },
-    {
-     "key": "thr",
-     "name": "東北地方整備局",
      "latest": "2026-10-30",
      "max_age_days": 80,
      "problems": []
@@ -1135,11 +1117,11 @@
     "file": "update-bids.yml",
     "name": "国の公共工事の入札結果とつながりの更新",
     "last_run": {
-     "at": "2026-12-17T23:35:30Z",
+     "at": "2026-12-18T23:38:09Z",
      "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/50184496855"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/50411817506"
     },
-    "last_success": "2026-12-17T23:35:30Z",
+    "last_success": "2026-12-18T23:38:09Z",
     "fail_streak": 0,
     "state": "active",
     "period_days": 1.0
@@ -1268,11 +1250,11 @@
     "file": "update-nega.yml",
     "name": "監督処分・指名停止の更新",
     "last_run": {
-     "at": "2026-12-18T00:45:44Z",
+     "at": "2026-12-19T00:39:32Z",
      "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/50195256134"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/50419653402"
     },
-    "last_success": "2026-12-18T00:45:44Z",
+    "last_success": "2026-12-19T00:39:32Z",
     "fail_streak": 0,
     "state": "active",
     "period_days": 1.0
@@ -1284,11 +1266,11 @@
      "source": "mlit_nega_inf",
      "name": "mlit_nega_inf",
      "rows": 0,
-     "last_at": "2026-12-18 09:46:07+09:00",
+     "last_at": "2026-12-19 09:39:56+09:00",
      "status": "ok",
      "message": "details=0",
      "error_streak": 0,
-     "last_ok": "2026-12-18 09:46:07+09:00",
+     "last_ok": "2026-12-19 09:39:56+09:00",
      "stopped": false,
      "empty": false
     }
@@ -1371,17 +1353,17 @@
     "file": "update-bids.yml",
     "name": "国の公共工事の入札結果とつながりの更新",
     "last_run": {
-     "at": "2026-12-17T23:35:30Z",
+     "at": "2026-12-18T23:38:09Z",
      "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/50184496855"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/50411817506"
     },
-    "last_success": "2026-12-17T23:35:30Z",
+    "last_success": "2026-12-18T23:38:09Z",
     "fail_streak": 0,
     "state": "active",
     "period_days": 1.0
    },
-   "count": 94005,
-   "latest": "2026-12-18",
+   "count": 94006,
+   "latest": "2026-12-19",
    "status": "ok"
   },
   {
@@ -1394,17 +1376,17 @@
     "file": "update-gbiz.yml",
     "name": "Gビズインフォの更新",
     "last_run": {
-     "at": "2026-12-17T23:49:39Z",
+     "at": "2026-12-18T23:51:18Z",
      "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/50186699373"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/50413554040"
     },
-    "last_success": "2026-12-17T23:49:39Z",
+    "last_success": "2026-12-18T23:51:18Z",
     "fail_streak": 0,
     "state": "active",
     "period_days": 1.0
    },
    "count": 545821,
-   "latest": "2026-12-16",
+   "latest": "2026-12-17",
    "log": [
     {
      "source": "gbiz:basic",
@@ -1422,11 +1404,11 @@
      "source": "gbiz:certification",
      "name": "gbiz:certification",
      "rows": null,
-     "last_at": "2026-12-18T08:50:05+09:00",
+     "last_at": "2026-12-19T08:51:51+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2026-12-18T08:50:05+09:00",
+     "last_ok": "2026-12-19T08:51:51+09:00",
      "stopped": false,
      "empty": false
     },
@@ -1434,11 +1416,11 @@
      "source": "gbiz:commendation",
      "name": "gbiz:commendation",
      "rows": null,
-     "last_at": "2026-12-18T08:49:58+09:00",
+     "last_at": "2026-12-19T08:51:44+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2026-12-18T08:49:58+09:00",
+     "last_ok": "2026-12-19T08:51:44+09:00",
      "stopped": false,
      "empty": false
     },
@@ -1470,11 +1452,11 @@
      "source": "gbiz:procurement",
      "name": "gbiz:procurement",
      "rows": null,
-     "last_at": "2026-12-18T08:50:12+09:00",
+     "last_at": "2026-12-19T08:51:57+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2026-12-18T08:50:12+09:00",
+     "last_ok": "2026-12-19T08:51:57+09:00",
      "stopped": false,
      "empty": false
     },
@@ -1482,11 +1464,11 @@
      "source": "gbiz:subsidy",
      "name": "gbiz:subsidy",
      "rows": null,
-     "last_at": "2026-12-18T08:49:51+09:00",
+     "last_at": "2026-12-19T08:51:38+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2026-12-18T08:49:51+09:00",
+     "last_ok": "2026-12-19T08:51:38+09:00",
      "stopped": false,
      "empty": false
     },
@@ -1494,11 +1476,11 @@
      "source": "gbiz:workplace",
      "name": "gbiz:workplace",
      "rows": null,
-     "last_at": "2026-12-18T08:50:19+09:00",
+     "last_at": "2026-12-19T08:52:04+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2026-12-18T08:50:19+09:00",
+     "last_ok": "2026-12-19T08:52:04+09:00",
      "stopped": false,
      "empty": false
     }
@@ -1549,11 +1531,11 @@
     "file": "daily-digest.yml",
     "name": "毎朝の変化",
     "last_run": {
-     "at": "2026-12-18T15:59:12Z",
+     "at": "2026-12-19T00:41:26Z",
      "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/50332684010"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/50419897516"
     },
-    "last_success": "2026-12-18T15:59:12Z",
+    "last_success": "2026-12-19T00:41:26Z",
     "fail_streak": 0,
     "state": "active",
     "period_days": 1.0
@@ -1570,11 +1552,11 @@
     "file": "update-bids-local.yml",
     "name": "自治体の入札結果の更新",
     "last_run": {
-     "at": "2026-12-17T23:49:13Z",
+     "at": "2026-12-18T23:51:09Z",
      "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/50186633507"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/50413534299"
     },
-    "last_success": "2026-12-17T23:49:13Z",
+    "last_success": "2026-12-18T23:51:09Z",
     "fail_streak": 0,
     "state": "active",
     "period_days": 1.0
