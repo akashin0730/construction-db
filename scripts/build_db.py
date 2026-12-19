@@ -71,6 +71,11 @@ def build():
         if p.exists():
             con.execute(f"INSERT OR REPLACE INTO {table} SELECT * FROM '{p}'")
 
+    # 決算短信（scripts/tanshin.py が作る）: EDINET に無い期・指標だけ足す（第1・第3四半期は2024年4月から短信にしか無い）
+    p = BUILD / "financials_tanshin.parquet"
+    if p.exists():
+        con.execute(f"INSERT OR IGNORE INTO financials SELECT * FROM '{p}'")
+
     load_kyoka(con)
 
     # プレスリリース（scripts/press.py が作る。見出し・日付・URL だけ）
@@ -100,7 +105,8 @@ def build():
     """)
 
     for log_p in (BUILD / "source_log.jsonl", BUILD / "kyoka_source_log.jsonl", BUILD / "press_source_log.jsonl",
-                  BUILD / "yuho_source_log.jsonl", BUILD / "estat_source_log.jsonl"):
+                  BUILD / "yuho_source_log.jsonl", BUILD / "estat_source_log.jsonl",
+                  BUILD / "tanshin_source_log.jsonl"):
         if not log_p.exists():
             continue
         con.execute(f"""

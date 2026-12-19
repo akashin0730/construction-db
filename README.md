@@ -39,7 +39,8 @@ SELECT * FROM 'https://github.com/akashin0730/construction-db/releases/download/
 | --- | --- | --- |
 | company | 法人番号・商号・所在地・閉鎖など（履歴付き） | [国税庁法人番号公表サイト](https://www.houjin-bangou.nta.go.jp/)（公共データ利用規約、出典記載で再配布可） |
 | company_id / segment | EDINETコード・証券コード、建設業タグ | [EDINET](https://disclosure2.edinet-fsa.go.jp/) コードリスト |
-| financials | 決算（期×指標、書類ID付き） | EDINET（company-analysis 経由） |
+| financials | 決算（期×指標、書類ID付き） | EDINET（company-analysis 経由）＋決算短信（東証 上場会社情報サービス。第1・第3四半期など EDINET に無い期だけ） |
+| forecast（画面のみ） | 通期の業績予想と修正の履歴 | 決算短信・業績予想の修正のお知らせ（同上） |
 | license / license_trade | 建設業許可（1行=1許可、業種は29業種×一般/特定、履歴付き） | [建設業者・宅建業者等企業情報検索システム](https://etsuran2.mlit.go.jp/TAKKEN/)（国土交通省）を加工して作成。[公共データ利用規約1.0](https://www.mlit.go.jp/link.html) |
 | license_detail | 許可の有効期間・資本金・兼業・ふりがな（詳細ページ、毎日少しずつ） | 同上 |
 | license_match | 許可 → 法人番号の名寄せ結果と方法 | 本DBで作成（方法は下記） |
@@ -112,6 +113,15 @@ SELECT * FROM 'https://github.com/akashin0730/construction-db/releases/download/
 - 画面用は建設関連の会社の分だけ: `public/data/gbiz_{subsidy,commendation,certification,procurement,patent,profile}_construction.parquet` と `gbiz_stats.json`。特許は種類ごとに新しい40件まで（件数は profile に全部）
 - 線（edges.parquet）: 会社 → 国の機関の `commended_by`（表彰）・`subsidized_by`（補助金。合計1千万円以上か3件以上）・`procured_by`（契約。合計1億円以上か3件以上）
 - 注意: 補助金の金額は出典ごとに単位・意味が違うことがある（jGrants の一部は千円単位らしい値）。建設関連の会社には電気通信工事の許可を持つ IT・電機の大手も入るので、国との契約には IT システムの契約も多い
+
+## 決算短信の取り方（scripts/tanshin.py）
+- 2024年4月に四半期報告書がなくなり、第1・第3四半期の数字は決算短信にしか出ない。TDnet・eir-parts は robots.txt で全面禁止なので使わず、
+  東証の「上場会社情報サービス」（www2.jpx.co.jp/tseHpFront。robots.txt なし、「情報の利用を制限しておりません」と明記）から取る。
+- 会社ごとの「決算情報」の一覧（約10年分）から、決算短信と業績予想の修正の XBRL（zip）を読み、1枚目のサマリーの数字だけ持つ（文章・PDFは持たない）。
+- 対象は画面の会社一覧で証券コードのある会社。建設業と業界グループの会社は約10年分、ほかは2023年4月以降。1回ごとに1.5秒待つ。
+- 毎日 18:40 JST（update-tanshin.yml）。次の短信が出るころ（前の短信から75日）の会社は毎日、ほかは14日ごとに一覧を見直す。
+- EDINET の数字がある期・指標は EDINET を優先（重なる320件で差なしを確認）。純資産（equity）は短信の NetAssets を使う。
+- 読んだ数字は Releases の tanshin_facts.parquet に要素名・コンテキストのまま残す（読み直しは `tanshin.py parse` だけで可）。
 
 ## オントロジー（意味の辞書）
 - `ontology/*.yaml` に、業界区分と会社（法人番号）・略称と旧社名・テーマ・指標・期間・地域・建設業許可の業種・質問の言い回し・データのつながり方を書いている。詳しくは [ontology/README.md](ontology/README.md)

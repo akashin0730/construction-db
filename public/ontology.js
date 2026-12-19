@@ -208,6 +208,8 @@ export function parse(O, raw, today = new Date()) {
   if (Object.keys(per).length) P.period = per
   if (P.period || ptypes.length) push(P.intents, 'financials')
   if (P.metrics.length || P.concepts.length || P.directions.length) push(P.intents, 'financials')
+  // 決算の話で「直近」「最新」だけ（種類も年も無い）: 通期に限らず、いちばん新しい決算（四半期・中間期を含む）
+  if (rel.includes('latest') && !P.period && P.intents.includes('financials')) P.period = { latest: true }
 
   // 並べ方: 指標の指定 > 「増収」など指標つきの良し悪し > 良し悪しだけなら営業利益
   const dir = P.directions[0]
@@ -244,6 +246,7 @@ export function periodLabel(p) {
   const type = { P6: '中間期', P3: '第1四半期', P9: '第3四半期', FY: '通期' }[p.type] || ''
   if (p.year) return `${p.year}年${p.month}月期${type ? ' ' + type : ''}`
   if (p.fiscalYear) return `${p.fiscalYear}年度${type ? ' ' + type : ''}`
+  if (p.latest) return '直近の決算（四半期・中間期を含む）'
   return type ? `最新の${type}` : ''
 }
 

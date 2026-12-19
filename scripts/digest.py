@@ -135,7 +135,9 @@ def track(D: brief.Data, state: dict, at: dt.datetime) -> list[dict]:
         if k not in seen:
             d = it.get("date")
             # 初回は日付が直近のものだけ「新しい」（全部を新しいとすると何万件も出る）
-            seen[k] = stamp if not boot else (f"{d.isoformat()}T00:00:00+09:00" if isinstance(d, dt.date) and d >= edge else "")
+            # 決算は過去分をさかのぼって取り込むことがある（決算短信の約10年分など）。提出から2週間より前のものは「新しい」にしない
+            old = it["kind"] == "earnings" and isinstance(d, dt.date) and d < at.date() - dt.timedelta(days=14)
+            seen[k] = "" if old else stamp if not boot else (f"{d.isoformat()}T00:00:00+09:00" if isinstance(d, dt.date) and d >= edge else "")
         it["first_seen"] = seen[k]
     # データから消えた鍵は忘れる（状態ファイルを太らせない）
     for k in [k for k in seen if k not in live]:
