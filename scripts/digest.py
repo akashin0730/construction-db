@@ -362,6 +362,10 @@ def render(D: brief.Data, items: list[dict], since: str, at: dt.datetime, extra:
         more(len(closures_lic), 6, "廃業")
         w("")
 
+    if extra.get("deep"):  # テーマ別の深掘り（scripts/theme_deep.py。曜日ごとのテーマ）
+        w(extra["deep"])
+        w("")
+
     w(f"[検索画面で見る]({SITE}) ・ 画面の NEW 印は前回見たときから増えたもの")
     w("")
     w("<sub>このお知らせは毎朝 7:50 ごろ自動で届きます（.github/workflows/daily-digest.yml）。出典は各リンク先。前日分の Issue は自動で閉じます。</sub>")
@@ -409,6 +413,11 @@ def main():
             extra["watch"] = watch.watch_events(since_d)
         except Exception as e:  # noqa: BLE001
             print("ウォッチリストなし:", type(e).__name__, e)
+        try:
+            import theme_deep
+            extra["deep"] = theme_deep.cmd_issue(asof)
+        except Exception as e:  # noqa: BLE001  深掘りが作れなくても本文は出す
+            print("::warning::テーマの深掘りの計算に失敗", type(e).__name__, e)
         title, body, stats = render(D, items, since, at, extra)
         MD_OUT.parent.mkdir(exist_ok=True)
         MD_OUT.write_text(body, encoding="utf-8")

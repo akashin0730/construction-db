@@ -37,13 +37,13 @@ SERIES = [
      "filters": {"cdCat02": "220"},
      "lines": {"100": "事務所・庁舎", "120": "店舗", "130": "工場・発電所", "140": "倉庫・流通施設", "150": "住宅",
                "160": "教育・研究・文化", "170": "医療・福祉", "200": "建築計", "290": "土木計", "300": "合計"}},
-    {"id": "construction_output", "name": "建設工事の出来高（全国）", "unit": "百万円", "table": "0003458439",
+    {"id": "construction_output", "name": "建設工事の出来高（全国）", "unit": "億円", "table": "0003458439",
      "source": "建設総合統計（国土交通省）", "dim": "cat01", "filters": {"cdTab": "100", "cdCat02": "100"},
      "lines": {"100": "合計", "120": "建築（居住用）", "130": "建築（非居住用）", "170": "土木"}},
-    {"id": "construction_output_pp", "parent": "construction_output", "name": "建設工事の出来高（民間・公共）", "unit": "百万円",
+    {"id": "construction_output_pp", "parent": "construction_output", "name": "建設工事の出来高（民間・公共）", "unit": "億円",
      "table": "0003458439", "source": "建設総合統計（国土交通省）", "dim": "cat02", "filters": {"cdTab": "100", "cdCat01": "100"},
      "lines": {"110": "民間", "120": "公共"}},
-    {"id": "housing_starts", "name": "新設住宅着工戸数（利用関係別）", "unit": "戸", "table": "0003119771",
+    {"id": "housing_starts", "name": "新設住宅着工戸数（利用関係別・e-Stat の時系列表は年1回の更新）", "unit": "戸", "table": "0003119771",
      "source": "住宅着工統計（国土交通省）", "dim": "cat01", "filters": {"cdTab": "19"},
      "lines": {"11": "計", "12": "持家", "13": "貸家", "15": "分譲住宅", "16": "うちマンション", "17": "うち一戸建"}},
 ]
@@ -97,7 +97,7 @@ def build(only: list[str] | None = None) -> None:
             log(f"::warning::{s['id']}: {e}")
             failed.append(s["id"])
             write_source_log({"source": f"theme_stats_{s['id']}", "url": f"https://www.e-stat.go.jp/dbview?sid={s['table']}",
-                              "started_at": t0, "finished_at": now_jst(), "status": "error", "message": str(e)[:300]}, "estat_source_log.jsonl")
+                              "started_at": t0, "finished_at": now_jst(), "status": "error", "message": str(e)[:300]}, "theme_source_log.jsonl")
             continue
         all_rows += rows
         lines = []
@@ -112,7 +112,7 @@ def build(only: list[str] | None = None) -> None:
         log(f"{s['id']}: {len(rows)} 値・最新 {doc['series'][s['id']]['latest']}")
         write_source_log({"source": f"theme_stats_{s['id']}", "url": f"https://www.e-stat.go.jp/dbview?sid={s['table']}",
                           "started_at": t0, "finished_at": now_jst(), "status": "ok", "rows": len(rows),
-                          "message": f"{meta['title']}（更新 {meta['updated']}）"}, "estat_source_log.jsonl")
+                          "message": f"{meta['title']}（更新 {meta['updated']}）"}, "theme_source_log.jsonl")
     OUT_JSON.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     if all_rows:
         con = duckdb.connect()

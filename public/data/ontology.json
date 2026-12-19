@@ -1923,7 +1923,9 @@
     "house_maker",
     "power_builder"
    ],
-   "sources": [],
+   "sources": [
+    "housenews"
+   ],
    "related": [
     "koumuten",
     "environment"
@@ -1963,7 +1965,10 @@
    "categories": [
     "plant"
    ],
-   "sources": [],
+   "sources": [
+    "dcd",
+    "powermag"
+   ],
    "related": [
     "subcon",
     "overseas"
@@ -2055,7 +2060,11 @@
    ],
    "news_regex": "(?<![A-Za-z])DX(?![A-Za-z])|デジタル|BIM|CIM|ICT施工|i-Construction|クラウド|アプリ|SaaS|IoT|3次元|点群|デジタルツイン|遠隔|ウェアラブル|電子納品|電子契約|施工管理システム|(?i:software|digital|twin|cloud)",
    "categories": [],
-   "sources": [],
+   "sources": [
+    "kenit",
+    "aecmag",
+    "techcrunch_construction"
+   ],
    "related": [
     "ai"
    ]
@@ -2082,7 +2091,9 @@
    ],
    "news_regex": "(?<![A-Za-z])AI(?![A-Za-z])|人工知能|生成AI|フィジカルAI|ロボット|自律|自動運転|自動化施工|無人化|ドローン|画像認識|機械学習|LLM|ChatGPT|(?i:robot|autonom|drone|machine learning|artificial intelligence)",
    "categories": [],
-   "sources": [],
+   "sources": [
+    "therobotreport"
+   ],
    "related": [
     "it_dx",
     "shokunin"
@@ -2121,7 +2132,17 @@
     "enr",
     "constructiondive",
     "gcr",
-    "constructionnews"
+    "constructionnews",
+    "constructionenquirer",
+    "pbctoday",
+    "wcn",
+    "forconstructionpros",
+    "aecmag",
+    "techcrunch_construction",
+    "therobotreport",
+    "dcd",
+    "powermag",
+    "jetro"
    ],
    "related": [
     "plant"
@@ -4630,5 +4651,350 @@
   "も",
   "へ",
   "な"
- ]
+ ],
+ "deep": {
+  "days": [
+   "月",
+   "火",
+   "水",
+   "木",
+   "金",
+   "土",
+   "日"
+  ],
+  "weekly_summary_day": "日",
+  "plan": [
+   {
+    "theme": "super_general",
+    "day": "月",
+    "search": [
+     "スーパーゼネコン",
+     "大手ゼネコン",
+     "鹿島",
+     "大林組",
+     "大成建設",
+     "清水建設",
+     "竹中工務店",
+     "受注",
+     "中期経営計画"
+    ],
+    "gnews": [
+     "スーパーゼネコン 決算",
+     "スーパーゼネコン 受注",
+     "鹿島 大林組 大成建設 清水建設",
+     "竹中工務店",
+     "大手ゼネコン 戦略",
+     "ゼネコン 再編 M&A",
+     "大手ゼネコン 海外",
+     "大手ゼネコン 建築単価"
+    ],
+    "stats": [
+     "big50_orders",
+     "construction_output"
+    ],
+    "extras": [
+     "earnings",
+     "bids",
+     "sanctions",
+     "projects"
+    ]
+   },
+   {
+    "theme": "general",
+    "day": "月",
+    "search": [
+     "準大手",
+     "中堅ゼネコン",
+     "マリコン",
+     "道路舗装"
+    ],
+    "gnews": [
+     "準大手ゼネコン",
+     "中堅ゼネコン 決算",
+     "マリコン",
+     "道路舗装 大手"
+    ],
+    "stats": [
+     "big50_orders"
+    ],
+    "extras": [
+     "earnings",
+     "bids",
+     "sanctions"
+    ]
+   },
+   {
+    "theme": "house_maker",
+    "day": "火",
+    "search": [
+     "ハウスメーカー",
+     "住宅メーカー",
+     "注文住宅",
+     "戸建",
+     "分譲住宅",
+     "賃貸住宅",
+     "ZEH",
+     "住宅着工",
+     "積水ハウス",
+     "大和ハウス"
+    ],
+    "gnews": [
+     "ハウスメーカー",
+     "住宅メーカー 受注",
+     "注文住宅 受注",
+     "戸建 分譲 パワービルダー",
+     "住宅着工",
+     "ZEH 住宅",
+     "賃貸住宅 建設",
+     "住宅 価格 高騰"
+    ],
+    "stats": [
+     "housing_starts",
+     "big50_orders"
+    ],
+    "extras": [
+     "earnings",
+     "projects"
+    ]
+   },
+   {
+    "theme": "koumuten",
+    "day": "火",
+    "search": [
+     "工務店",
+     "地域建設業",
+     "地場ゼネコン",
+     "リフォーム",
+     "リノベーション",
+     "建設業協会"
+    ],
+    "gnews": [
+     "工務店",
+     "工務店 倒産",
+     "地場ゼネコン",
+     "地域建設業",
+     "リフォーム 市場",
+     "中小建設業 経営"
+    ],
+    "stats": [
+     "housing_starts",
+     "construction_output"
+    ],
+    "extras": [
+     "closures",
+     "sanctions",
+     "bids"
+    ]
+   },
+   {
+    "theme": "subcon",
+    "day": "水",
+    "search": [
+     "サブコン",
+     "設備工事",
+     "電気工事",
+     "空調",
+     "管工事",
+     "エレベーター",
+     "通信建設"
+    ],
+    "gnews": [
+     "サブコン 受注",
+     "設備工事 会社",
+     "電気工事 会社 決算",
+     "空調 設備 工事",
+     "設備 技術者 不足",
+     "通信建設"
+    ],
+    "stats": [
+     "big50_orders",
+     "construction_output"
+    ],
+    "extras": [
+     "earnings",
+     "bids"
+    ]
+   },
+   {
+    "theme": "plant",
+    "day": "水",
+    "search": [
+     "プラント",
+     "エンジニアリング",
+     "データセンター",
+     "半導体工場",
+     "発電所",
+     "LNG",
+     "EPC",
+     "data center",
+     "plant",
+     "refinery"
+    ],
+    "gnews": [
+     "プラント 建設 受注",
+     "エンジニアリング会社 受注",
+     "データセンター 建設",
+     "半導体工場 建設",
+     "発電所 建設",
+     "LNG プラント",
+     "工場 建設 着工"
+    ],
+    "stats": [
+     "big50_orders"
+    ],
+    "extras": [
+     "earnings",
+     "projects"
+    ]
+   },
+   {
+    "theme": "shokunin",
+    "day": "木",
+    "search": [
+     "職人",
+     "技能者",
+     "担い手",
+     "人手不足",
+     "一人親方",
+     "外国人材",
+     "特定技能",
+     "技能実習",
+     "CCUS",
+     "労務単価",
+     "週休2日",
+     "時間外労働",
+     "熱中症",
+     "labour shortage",
+     "workforce"
+    ],
+    "gnews": [
+     "建設 職人 不足",
+     "建設業 人手不足",
+     "一人親方",
+     "大工 不足",
+     "建設 外国人材",
+     "特定技能 建設",
+     "CCUS キャリアアップシステム",
+     "公共工事設計労務単価",
+     "建設業 週休2日",
+     "建設 時間外労働 上限",
+     "建設 若手 入職"
+    ],
+    "stats": [
+     "construction_output"
+    ],
+    "extras": [
+     "workforce",
+     "closures",
+     "sanctions"
+    ]
+   },
+   {
+    "theme": "it_dx",
+    "day": "金",
+    "search": [
+     "DX",
+     "BIM",
+     "CIM",
+     "ICT施工",
+     "i-Construction",
+     "デジタルツイン",
+     "点群",
+     "施工管理",
+     "クラウド",
+     "SaaS",
+     "BIM",
+     "digital twin",
+     "construction software",
+     "construction tech"
+    ],
+    "gnews": [
+     "建設 DX",
+     "BIM 建設",
+     "建設テック スタートアップ",
+     "施工管理アプリ",
+     "i-Construction 2.0",
+     "デジタルツイン 建設",
+     "建設 SaaS 資金調達",
+     "建設 点群"
+    ],
+    "stats": [],
+    "extras": [
+     "patents",
+     "subsidies"
+    ],
+    "patent_regex": "BIM|CIM|3次元|三次元|点群|デジタル|クラウド|情報処理|管理システム|管理装置|管理方法|プログラム|モデル生成|シミュレーション|計測システム|遠隔"
+   },
+   {
+    "theme": "ai",
+    "day": "金",
+    "search": [
+     "AI",
+     "生成AI",
+     "フィジカルAI",
+     "ロボット",
+     "自動化施工",
+     "自律",
+     "遠隔施工",
+     "ドローン",
+     "robot",
+     "robotics",
+     "autonomous",
+     "artificial intelligence",
+     "drone"
+    ],
+    "gnews": [
+     "建設 AI",
+     "フィジカルAI 建設",
+     "建設ロボット",
+     "建機 自動運転",
+     "遠隔施工",
+     "建設 生成AI",
+     "ドローン 測量 建設",
+     "自律施工",
+     "施工ロボット 実証"
+    ],
+    "stats": [],
+    "extras": [
+     "patents",
+     "subsidies"
+    ],
+    "patent_regex": "人工知能|機械学習|学習済|学習モデル|ニューラル|推論|ロボット|自律|自動運転|自動制御|無人|遠隔操作|ドローン|飛行体|画像認識|画像解析|AI"
+   },
+   {
+    "theme": "overseas",
+    "day": "土",
+    "search": [
+     "海外",
+     "米国",
+     "東南アジア",
+     "インド",
+     "豪州",
+     "欧州",
+     "Japanese contractor",
+     "Japan",
+     "Obayashi",
+     "Kajima",
+     "Shimizu",
+     "Taisei",
+     "Sekisui House",
+     "Daiwa House"
+    ],
+    "gnews": [
+     "ゼネコン 海外 受注",
+     "海外 建設市場",
+     "日系ゼネコン 東南アジア",
+     "ハウスメーカー 米国 住宅",
+     "海外 建設 M&A",
+     "インド 建設 日本企業",
+     "豪州 建設 日本企業"
+    ],
+    "stats": [],
+    "extras": [
+     "countries",
+     "earnings"
+    ]
+   }
+  ]
+ }
 }

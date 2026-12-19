@@ -29,6 +29,7 @@ themes:
     query_words: [ハウスメーカー, 住宅メーカー, ハウメ, 注文住宅, 戸建, 戸建て, 住宅着工, 分譲住宅, 賃貸住宅]
     news_regex: "ハウスメーカー|住宅メーカー|戸建|注文住宅|分譲住宅|賃貸住宅|住宅着工|新設住宅|ZEH|省エネ住宅|木造住宅|プレハブ|(?i:house ?builder|homebuild)"
     categories: [house_maker, power_builder]
+    sources: [housenews]
     related: [koumuten, environment]
 
   - id: subcon
@@ -43,6 +44,7 @@ themes:
     query_words: [プラント, エンジニアリング会社, データセンター, 半導体工場, EPC]
     news_regex: "プラント|エンジニアリング|LNG|発電所|製油所|化学工場|半導体工場|データセンター|(?<![A-Za-z])EPC(?![A-Za-z])|(?i:\\bplant\\b|refinery|data ?cent)"
     categories: [plant]
+    sources: [dcd, powermag]
     related: [subcon, overseas]
 
   - id: koumuten
@@ -61,19 +63,21 @@ themes:
     name: IT・DX
     query_words: [DX, IT, デジタル, デジタル化, BIM, CIM, ICT, ICT施工, i-Construction, デジタルツイン, 点群, 施工管理アプリ, 施工管理システム, SaaS, クラウド, 電子契約, 電子納品, IoT]
     news_regex: "(?<![A-Za-z])DX(?![A-Za-z])|デジタル|BIM|CIM|ICT施工|i-Construction|クラウド|アプリ|SaaS|IoT|3次元|点群|デジタルツイン|遠隔|ウェアラブル|電子納品|電子契約|施工管理システム|(?i:software|digital|twin|cloud)"
+    sources: [kenit, aecmag, techcrunch_construction]
     related: [ai]
 
   - id: ai
     name: AI・ロボット・フィジカルAI
     query_words: [フィジカルAI, 生成AI, AI, 人工知能, ロボット, ドローン, 自動化, 自動化施工, 無人化, 自律, 自動運転, 機械学習, LLM, ChatGPT, 遠隔操作]
     news_regex: "(?<![A-Za-z])AI(?![A-Za-z])|人工知能|生成AI|フィジカルAI|ロボット|自律|自動運転|自動化施工|無人化|ドローン|画像認識|機械学習|LLM|ChatGPT|(?i:robot|autonom|drone|machine learning|artificial intelligence)"
+    sources: [therobotreport]
     related: [it_dx, shokunin]
 
   - id: overseas
     name: 海外
     query_words: [海外, 世界, 外国, 米国, アメリカ, 欧州, ヨーロッパ, 英国, 中国, 台湾, 韓国, インド, 東南アジア, ASEAN, ベトナム, 豪州, オーストラリア, 中東, アフリカ, グローバル, 海外事業, 海外展開]
     news_regex: "海外|米国|アメリカ|欧州|英国|中国(?!地方|地整|整備|電力|経済|5県|ブロック|・四国|四国)|台湾|韓国|インド(?!ア)|東南アジア|ASEAN|ベトナム|(?<![ァ-ヶー])タイ(?![ァ-ヶー])|インドネシア|フィリピン|シンガポール|マレーシア|豪州|オーストラリア|中東|サウジ|UAE|アフリカ|国際協力|JICA|ODA"
-    sources: [enr, constructiondive, gcr, constructionnews]
+    sources: [enr, constructiondive, gcr, constructionnews, constructionenquirer, pbctoday, wcn, forconstructionpros, aecmag, techcrunch_construction, therobotreport, dcd, powermag, jetro]
     related: [plant]
 
   - id: bankruptcy

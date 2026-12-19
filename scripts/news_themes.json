@@ -30,7 +30,10 @@
     "house_maker",
     "power_builder"
    ],
-   "keywords": "ハウスメーカー|住宅メーカー|戸建|注文住宅|分譲住宅|賃貸住宅|住宅着工|新設住宅|ZEH|省エネ住宅|木造住宅|プレハブ|(?i:house ?builder|homebuild)"
+   "keywords": "ハウスメーカー|住宅メーカー|戸建|注文住宅|分譲住宅|賃貸住宅|住宅着工|新設住宅|ZEH|省エネ住宅|木造住宅|プレハブ|(?i:house ?builder|homebuild)",
+   "sources": [
+    "housenews"
+   ]
   },
   {
    "id": "subcon",
@@ -47,7 +50,11 @@
    "groups": [
     "plant"
    ],
-   "keywords": "プラント|エンジニアリング|LNG|発電所|製油所|化学工場|半導体工場|データセンター|(?<![A-Za-z])EPC(?![A-Za-z])|(?i:\\bplant\\b|refinery|data ?cent)"
+   "keywords": "プラント|エンジニアリング|LNG|発電所|製油所|化学工場|半導体工場|データセンター|(?<![A-Za-z])EPC(?![A-Za-z])|(?i:\\bplant\\b|refinery|data ?cent)",
+   "sources": [
+    "dcd",
+    "powermag"
+   ]
   },
   {
    "id": "koumuten",
@@ -65,13 +72,21 @@
    "id": "it_dx",
    "name": "IT・DX",
    "groups": [],
-   "keywords": "(?<![A-Za-z])DX(?![A-Za-z])|デジタル|BIM|CIM|ICT施工|i-Construction|クラウド|アプリ|SaaS|IoT|3次元|点群|デジタルツイン|遠隔|ウェアラブル|電子納品|電子契約|施工管理システム|(?i:software|digital|twin|cloud)"
+   "keywords": "(?<![A-Za-z])DX(?![A-Za-z])|デジタル|BIM|CIM|ICT施工|i-Construction|クラウド|アプリ|SaaS|IoT|3次元|点群|デジタルツイン|遠隔|ウェアラブル|電子納品|電子契約|施工管理システム|(?i:software|digital|twin|cloud)",
+   "sources": [
+    "kenit",
+    "aecmag",
+    "techcrunch_construction"
+   ]
   },
   {
    "id": "ai",
    "name": "AI・ロボット・フィジカルAI",
    "groups": [],
-   "keywords": "(?<![A-Za-z])AI(?![A-Za-z])|人工知能|生成AI|フィジカルAI|ロボット|自律|自動運転|自動化施工|無人化|ドローン|画像認識|機械学習|LLM|ChatGPT|(?i:robot|autonom|drone|machine learning|artificial intelligence)"
+   "keywords": "(?<![A-Za-z])AI(?![A-Za-z])|人工知能|生成AI|フィジカルAI|ロボット|自律|自動運転|自動化施工|無人化|ドローン|画像認識|機械学習|LLM|ChatGPT|(?i:robot|autonom|drone|machine learning|artificial intelligence)",
+   "sources": [
+    "therobotreport"
+   ]
   },
   {
    "id": "overseas",
@@ -82,7 +97,17 @@
     "enr",
     "constructiondive",
     "gcr",
-    "constructionnews"
+    "constructionnews",
+    "constructionenquirer",
+    "pbctoday",
+    "wcn",
+    "forconstructionpros",
+    "aecmag",
+    "techcrunch_construction",
+    "therobotreport",
+    "dcd",
+    "powermag",
+    "jetro"
    ]
   },
   {

@@ -4,6 +4,8 @@
 
   python scripts/news.py daily                 # 各媒体の RSS を取る
   python scripts/news.py backfill [--source decn] [--max-pages N]   # 過去分（WordPress 公開API がある媒体）
+  python scripts/news.py deep [--theme ai]     # テーマの深掘り: 公開APIの検索で、そのテーマの過去の見出しを掘り起こす
+                                               （--theme を省くと今日の曜日のテーマ。ontology/deep.yaml）
   python scripts/news.py build                 # 名寄せ・テーマ付けして Parquet を作る
 
 置き場所:
@@ -160,14 +162,15 @@ def restore_raw() -> None:
 
 # ---------------------------------------------------------------- 取得
 
-def wp_page(src: dict, url: str, page: int, filters: dict) -> tuple[list[dict], int]:
-    """WordPress 公開API の1ページ（100件）。→ (残す記事, APIが返した件数)"""
-    body = http_get(f"{url}?per_page=100&page={page}&orderby=date&order=desc&_fields=id,date_gmt,date,link,title", timeout=90)
+def wp_page(src: dict, url: str, page: int, filters: dict, search: str | None = None, via: str = "wp_rest") -> tuple[list[dict], int]:
+    """WordPress 公開API の1ページ（100件）。search を渡すとその語の検索結果。→ (残す記事, APIが返した件数)"""
+    sq = f"&search={urllib.parse.quote(search)}" if search else ""
+    body = http_get(f"{url}?per_page=100&page={page}&orderby=date&order=desc&_fields=id,date_gmt,date,link,title{sq}", timeout=90)
     posts = json.loads(body)
     rows = []
     for p in posts:
         d = parse_date(p["date_gmt"] + "Z") if p.get("date_gmt") else parse_date(p.get("date"))
-        a = article(src, p.get("link", ""), (p.get("title") or {}).get("rendered", ""), d, "wp_rest")
+        a = article(src, p.get("link", ""), (p.get("title") or {}).get("rendered", ""), d, via)
         if a and keep(src, a["title"], filters):
             rows.append(a)
     return rows, len(posts)
@@ -213,7 +216,7 @@ def cmd_backfill(only: str | None, max_pages: int, interval: float) -> None:
     cfg = load_sources()
     for src in cfg["sources"]:
         bf = src.get("backfill")
-        if not bf or (only and src["id"] != only) or bf["type"] != "wp_rest":
+        if not bf or (only and src["id"] != only) or bf["type"] != "wp_rest" or (bf.get("deep_only") and not only):
             continue
         t0, n, page = now_jst(), 0, 1
         while page <= max_pages:
@@ -234,6 +237,48 @@ def cmd_backfill(only: str | None, max_pages: int, interval: float) -> None:
                           "finished_at": now_jst(), "status": "ok", "rows": n, "pages": page}, "news_source_log.jsonl")
 
 
+def deep_plan(theme: str | None) -> list[dict]:
+    """ontology/deep.yaml から、指定テーマ（なければ今日の曜日のテーマ）の深掘り計画"""
+    import theme_deep  # scripts/ にある（python scripts/news.py で動かすので読める）
+    return [theme_deep.plan_of(theme)] if theme else theme_deep.today_plans()
+
+
+def cmd_deep(theme: str | None, max_pages: int, interval: float) -> None:
+    """テーマの深掘り: WordPress の公開APIがある媒体を、テーマの語で検索して過去の見出しを掘り起こす。
+    日本語の媒体には全部の語、英語の媒体には英字だけの語を使う。1語あたり max_pages ページ（1ページ100件）まで。"""
+    restore_raw()
+    cfg = load_sources()
+    plans = deep_plan(theme)
+    if not plans:
+        log("今日は深掘りするテーマが無い（週のまとめの日）")
+        return
+    for plan in plans:
+        words = plan.get("search") or []
+        log(f"深掘り: {plan['theme']}（{len(words)} 語）")
+        for src in cfg["sources"]:
+            bf = src.get("backfill") or {}
+            if bf.get("type") != "wp_rest":
+                continue
+            ws = words if src["lang"] == "ja" else [w for w in words if re.fullmatch(r"[A-Za-z0-9 .\-]+", w)]
+            t0, n, calls = now_jst(), 0, 0
+            for w in ws:
+                for page in range(1, max_pages + 1):
+                    try:
+                        rows, got = wp_page(src, bf["url"], page, cfg["filters"], search=w, via=f"deep:{plan['theme']}")
+                    except Exception as e:  # noqa: BLE001  検索結果の最後のページの先は 400
+                        if page == 1:
+                            log(f"::warning::{src['id']} 「{w}」: {e}")
+                        break
+                    calls += 1
+                    n += append_raw(rows)
+                    time.sleep(interval)
+                    if got < 100:
+                        break
+            log(f"  {src['id']}: {len(ws)} 語・{calls} 回 → 新規 {n} 件")
+            write_source_log({"source": f"news_{src['id']}_deep", "url": bf["url"], "started_at": t0, "finished_at": now_jst(),
+                              "status": "ok", "rows": n, "theme": plan["theme"], "words": len(ws)}, "news_source_log.jsonl")
+
+
 # ---------------------------------------------------------------- 名寄せとテーマ
 
 CORP_WORDS = re.compile(r"株式会社|有限会社|合同会社|合資会社|合名会社|一般社団法人|一般財団法人|\(株\)|\(有\)|㈱|㈲")
@@ -250,6 +295,9 @@ GENERIC = re.compile(
     r"再生|新築|改修|修繕|保全|維持|点検|施工|現場|職人|人材|未来|創造|サポート|ソリューション|テクノ|プランニング|ワークス|キャリア|マスター|新棟|新築工事)+$")
 PREFS = "北海道 青森 岩手 宮城 秋田 山形 福島 茨城 栃木 群馬 埼玉 千葉 東京 神奈川 新潟 富山 石川 福井 山梨 長野 岐阜 静岡 愛知 三重 " \
         "滋賀 京都 大阪 兵庫 奈良 和歌山 鳥取 島根 岡山 広島 山口 徳島 香川 愛媛 高知 福岡 佐賀 長崎 熊本 大分 宮崎 鹿児島 沖縄".split()
+# 登記の商号でも、ふつうの言葉と同じもの（英単語だけ・短いカタカナ語だけ）は、上場会社（LIXIL・アズビルなど）でなければ
+# 見出しの会社と見なさない（「Best」「Center」「オフィス」「センター」「ショベル」などが記事の中の一般語に当たっていた）
+COMMON_WORD = re.compile(r"[A-Za-z][A-Za-z.&'\-]*|[ァ-ヶー]{2,5}")
 SHORT_BOUND = "、。・／/「」『』（）()〔〕【】 　,:：ら が は の と や も へ に を で JV"
 
 
@@ -272,20 +320,21 @@ def build_matcher():
     by_name: dict[str, list[tuple[str, bool, bool]]] = {}
     for corp, name, official, listed in rows:
         k = CORP_WORDS.sub("", unicodedata.normalize("NFKC", name or "")).replace(" ", "").strip()
-        if len(k) >= 4 and not GENERIC.match(k) and not any(GENERIC.match(k[len(p):]) for p in PREFS if k.startswith(p)):
+        if len(k) >= 4 and not GENERIC.match(k) and not any(GENERIC.match(k[len(p):]) for p in PREFS if k.startswith(p)) \
+                and (listed or not COMMON_WORD.fullmatch(k)):
             by_name.setdefault(k, []).append((corp, official, listed))
     A = ahocorasick.Automaton()
     for k, lst in by_name.items():
         if len(lst) == 1:
-            A.add_word(k, (k, lst[0][0], False))
+            A.add_word(k, (k, lst[0][0], False, False))
         else:  # 同名が複数: 上場1社だけ、または許可・EDINET の会社が1社だけなら採る
             for pick in ([c for c, _, li in lst if li], [c for c, o, _ in lst if o]):
                 if len(pick) == 1:
-                    A.add_word(k, (k, pick[0], False))
+                    A.add_word(k, (k, pick[0], False, False))
                     break
     for a, corps in alias.items():
         if len(corps) == 1:
-            A.add_word(a, (a, next(iter(corps)), len(a) <= 3))
+            A.add_word(a, (a, next(iter(corps)), len(a) <= 3, True))
     A.make_automaton()
     return A, group_of
 
@@ -301,10 +350,13 @@ def script(c: str) -> str:
     return ""
 
 
-def match_companies(A, title: str) -> list[tuple[str, str]]:
+def match_companies(A, title: str, dict_only: bool = False) -> list[tuple[str, str]]:
+    """見出し→[(法人番号, 当たった語)]。dict_only は辞書（groups.json）の会社だけ（英語の見出し用。登記の商号は英単語と紛れる）"""
     t = unicodedata.normalize("NFKC", title)
     found = []
-    for end, (word, corp, short) in A.iter_long(t):
+    for end, (word, corp, short, from_dict) in A.iter_long(t):
+        if dict_only and not from_dict:
+            continue
         start = end - len(word) + 1
         if short:  # 「鹿島」「大林」のような短い別名は、前後が区切りのときだけ
             before = t[start - 1] if start > 0 else " "
@@ -344,7 +396,7 @@ def cmd_build() -> None:
     for a in arts.values():
         a["title"] = clean(a["title"])
         title = unicodedata.normalize("NFKC", a["title"])
-        comps = match_companies(A, a["title"])
+        comps = match_companies(A, a["title"], dict_only=a.get("lang") != "ja")
         grp = set().union(*[group_of.get(c, set()) for c, _ in comps]) if comps else set()
         tags = [t["id"] for t, p in pats
                 if p.search(title) or a["source"] in t.get("sources", []) or grp & set(t.get("groups", []))]
@@ -403,12 +455,18 @@ def main(argv=None):
     b.add_argument("--source")
     b.add_argument("--max-pages", type=int, default=500)
     b.add_argument("--interval", type=float, default=3.0)
+    d = sub.add_parser("deep")
+    d.add_argument("--theme")
+    d.add_argument("--max-pages", type=int, default=5)
+    d.add_argument("--interval", type=float, default=2.0)
     sub.add_parser("build")
     a = ap.parse_args(argv)
     if a.cmd == "daily":
         cmd_daily()
     elif a.cmd == "backfill":
         cmd_backfill(a.source, a.max_pages, a.interval)
+    elif a.cmd == "deep":
+        cmd_deep(a.theme, a.max_pages, a.interval)
     else:
         cmd_build()
 

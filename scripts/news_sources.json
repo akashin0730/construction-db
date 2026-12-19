@@ -1,5 +1,5 @@
 {
-  "_about": "ニュースの取得元。本文は取らず、見出し・日付・URL・媒体名だけを持つ（各サイトの規約は「リンクは原則自由、本文の転載は不可」）。filter があるものは見出しに建設関係の語を含む記事だけ残す。backfill は過去分の取り方（wp_rest = WordPress の公開API）。",
+  "_about": "ニュースの取得元。本文は取らず、見出し・日付・URL・媒体名だけを持つ（各サイトの規約は「リンクは原則自由、本文の転載は不可」）。filter があるものは見出しに建設関係の語を含む記事だけ残す。backfill は過去分の取り方（wp_rest = WordPress の公開API）。deep_only は過去分を一括では取らず、テーマの深掘りの日に検索で取る（scripts/news.py deep）。",
   "sources": [
     {"id": "decn", "media": "日刊建設工業新聞", "kind": "業界紙", "lang": "ja",
      "feed": "https://www.decn.co.jp/feed",
@@ -26,10 +26,47 @@
      "feed": "https://www.globalconstructionreview.com/feed/",
      "backfill": {"type": "wp_rest", "url": "https://www.globalconstructionreview.com/wp-json/wp/v2/posts"}},
     {"id": "constructionnews", "media": "Construction News (UK)", "kind": "海外", "lang": "en",
-     "feed": "https://www.constructionnews.co.uk/feed"}
+     "feed": "https://www.constructionnews.co.uk/feed"},
+    {"id": "housenews", "media": "住宅産業新聞", "kind": "業界紙", "lang": "ja",
+     "feed": "https://www.housenews.jp/feed",
+     "backfill": {"type": "wp_rest", "url": "https://www.housenews.jp/wp-json/wp/v2/posts"}},
+    {"id": "kenit", "media": "建設ITワールド", "kind": "専門誌", "lang": "ja",
+     "feed": "https://ken-it.world/feed"},
+    {"id": "nikkan", "media": "日刊工業新聞", "kind": "一般紙", "lang": "ja",
+     "feed": "https://www.nikkan.co.jp/rss/nksrdf.rdf", "filter": "construction"},
+    {"id": "monoist", "media": "MONOist", "kind": "専門誌", "lang": "ja",
+     "feed": "https://rss.itmedia.co.jp/rss/2.0/monoist.xml", "filter": "construction"},
+    {"id": "smartjapan", "media": "スマートジャパン", "kind": "専門誌", "lang": "ja",
+     "feed": "https://rss.itmedia.co.jp/rss/2.0/smartjapan.xml", "filter": "construction"},
+    {"id": "meti", "media": "経済産業省", "kind": "官公庁", "lang": "ja",
+     "feed": "https://www.meti.go.jp/ml_index_release_atom.xml", "filter": "construction"},
+    {"id": "jetro", "media": "JETRO ビジネス短信", "kind": "官公庁", "lang": "ja",
+     "feed": "https://www.jetro.go.jp/rss/biznews.xml", "filter": "construction"},
+    {"id": "constructionenquirer", "media": "Construction Enquirer (UK)", "kind": "海外", "lang": "en",
+     "feed": "https://www.constructionenquirer.com/feed/",
+     "backfill": {"type": "wp_rest", "url": "https://www.constructionenquirer.com/wp-json/wp/v2/posts", "deep_only": true}},
+    {"id": "pbctoday", "media": "PBC Today (UK)", "kind": "海外", "lang": "en",
+     "feed": "https://www.pbctoday.co.uk/news/feed/",
+     "backfill": {"type": "wp_rest", "url": "https://www.pbctoday.co.uk/news/wp-json/wp/v2/posts", "deep_only": true}},
+    {"id": "wcn", "media": "World Construction Network", "kind": "海外", "lang": "en",
+     "feed": "https://www.worldconstructionnetwork.com/feed/"},
+    {"id": "forconstructionpros", "media": "For Construction Pros", "kind": "海外", "lang": "en",
+     "feed": "https://www.forconstructionpros.com/rss"},
+    {"id": "aecmag", "media": "AEC Magazine", "kind": "海外", "lang": "en",
+     "feed": "https://aecmag.com/feed/"},
+    {"id": "techcrunch_construction", "media": "TechCrunch（construction）", "kind": "海外", "lang": "en",
+     "feed": "https://techcrunch.com/tag/construction/feed/"},
+    {"id": "therobotreport", "media": "The Robot Report", "kind": "海外", "lang": "en",
+     "feed": "https://www.therobotreport.com/feed/", "filter": "construction_en",
+     "backfill": {"type": "wp_rest", "url": "https://www.therobotreport.com/wp-json/wp/v2/posts", "deep_only": true}},
+    {"id": "dcd", "media": "DatacenterDynamics", "kind": "海外", "lang": "en",
+     "feed": "https://www.datacenterdynamics.com/en/rss/", "filter": "construction_en"},
+    {"id": "powermag", "media": "POWER Magazine", "kind": "海外", "lang": "en",
+     "feed": "https://www.powermag.com/feed/", "filter": "construction_en"}
   ],
   "filters": {
     "construction": "建設|建築|土木|ゼネコン|工務店|住宅|ハウス|工事|施工|設計|BIM|CIM|インフラ|橋|トンネル|ダム|道路|再開発|まちづくり|不動産|マンション|ビル|竣工|着工|解体|リフォーム|設備|空調|電気工事|プラント|職人|大工|足場|コンクリート|セメント|鉄骨|建材|i-Construction|国交省|国土交通",
-    "construction_labor": "建設|建築|土木|工事|職人|大工|一人親方|足場|墜落|労働災害|労災|技能|外国人|特定技能|技能実習|担い手|働き方|時間外|熱中症|石綿|アスベスト|下請"
+    "construction_labor": "建設|建築|土木|工事|職人|大工|一人親方|足場|墜落|労働災害|労災|技能|外国人|特定技能|技能実習|担い手|働き方|時間外|熱中症|石綿|アスベスト|下請",
+    "construction_en": "(?i:construct|contractor|builder|building|jobsite|job site|infrastructure|\\bBIM\\b|\\bEPC\\b|excavat|crane|concrete|demolition|civil engineering|groundbreaking|breaks ground)"
   }
 }

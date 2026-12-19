@@ -3,6 +3,7 @@ import { parquetReadObjects, compressors } from './vendor/hyparquet.min.js'
 import { loadOntology, parse, describe, otherThemes, periodLabel as ontoPeriodLabel, metricName, addPeople } from './ontology.js'
 import { barChart, columnChart, lineChart, legend, tileMap, pointMap, SERIES } from './charts.js'
 import { renderBrief } from './brief.js'
+import { loadThemes, deepPanel, todayPanel } from './theme.js'
 import * as WL from './watch.js'
 import { HEALTH_Q, showHealth, healthBadge } from './health.js'
 import { graphIndex, buildGraph, drawGraph, insights as graphInsights, legendHtml, edgeLegendHtml, connectionsOf, TYPES as GTYPES, EDGES as GEDGES, LENSES, defaultKinds } from './graph.js'
@@ -109,6 +110,9 @@ async function load() {
       { strip: $('datastrip'), explore: $('explore'), graph: showHomeGraph, changes }))
     // 収集の見張りの札（「収集は正常」「2件の収集が止まっています」）。押すと収集元ごとの状況
     .then(() => healthBadge($('datastrip'), (text) => { qInput.value = text; search(text); scrollTo({ top: 0 }) }))
+    // テーマ別の深掘り（scripts/theme_deep.py。曜日ごとのテーマ）。無ければ出さない
+    .then(() => loadThemes(`${DATA}themes.json?v=${V}`))
+    .then((doc) => { const p = todayPanel(doc, (text) => { qInput.value = text; search(text); scrollTo({ top: 0 }) }); const b = $('brief'); if (p && b && !b.hidden) b.prepend(p) })
     .catch((e) => console.warn(e))
   // 1) 小さい辞書を先に読む（業界比較はこれだけで答えられる）
   //    オントロジー（業界区分・会社の別名と旧社名・テーマ・指標・期間・地域・業種）。読めなければ従来の groups.json だけで動く
@@ -224,6 +228,19 @@ async function orgAnswer(raw, q) {
   showGraph([best.id], true)
   return true
 }
+let deepTried = null
+async function deepAnswer(raw) {
+  const name = normQuery(raw.trim().replace(/の?深掘り$/, '')).replace(/ /g, '')
+  const doc = await loadThemes(`${DATA}themes.json?v=${V}`)
+  if (!doc?.themes || !name) return false
+  const words = (id) => [doc.themes[id].name, doc.themes[id].query, ...(onto?.data.themes.find((t) => t.id === id)?.query_words || [])]
+  const id = Object.keys(doc.themes).find((k) => words(k).some((w) => normQuery(w).replace(/ /g, '') === name))
+  if (!id) return false
+  resultsEl.innerHTML = ''
+  resultsEl.append(deepPanel(doc.themes[id], (text) => { qInput.value = text; search(text); scrollTo({ top: 0 }) }))
+  statusEl.textContent = `テーマの深掘り: ${doc.themes[id].name}`
+  return true
+}
 const shortOrgName = (n) => String(n || '').replace(/株式会社|有限会社|一般社団法人|公益社団法人|一般財団法人|公益財団法人/g, '').trim()
 
 // ---------- 検索 ----------
@@ -240,6 +257,12 @@ function search(raw, push = true, plain = false) {
   const newsP = showNews(raw)
   const graphShown = showGraphFor(raw, q)
   if (!q) { statusEl.textContent = ''; if (homeGraph) showHomeGraph(...homeGraph); return }
+  // 「ハウスメーカーの深掘り」: テーマ別の深掘り（data/themes.json）の1枚を出す。当てはまるテーマが無ければふつうの検索
+  if (!plain && /深掘り$/.test(raw.trim()) && deepTried !== q) {
+    deepTried = q
+    deepAnswer(raw).then((ok) => { if (!ok && normQuery(qInput.value).trim() === q) search(raw, false, plain) })
+    return
+  }
   const t0 = performance.now()
   // 「国土交通省出身の役員」「みずほ銀行OB」: 略歴に出てくる組織から人と会社をたどる（見つからなければふつうの検索）
   if (!plain && ORG_Q.test(raw) && orgTried !== q) {
@@ -248,6 +271,7 @@ function search(raw, push = true, plain = false) {
     return
   }
   orgTried = null
+  deepTried = null
   if (!plain && answer(q, raw)) return
   if (!rows.length) {
     statusEl.textContent = '会社データを読み込み中です。終わりしだい結果を出します…'
@@ -266,6 +290,13 @@ function search(raw, push = true, plain = false) {
     // テーマだけの質問（一人親方、BIM、倒産）は業界の動きが答え。社名に含む会社は下のリンクから
     hits = []
     themeQ = true
+    // 深掘りしているテーマ（ontology/deep.yaml）なら、そのまとめを答えの上に出す
+    const ids = parse(onto, raw).themes.map((t) => t.id)
+    loadThemes(`${DATA}themes.json?v=${V}`).then((doc) => {
+      const d = ids.map((id) => doc?.themes?.[id]).find(Boolean)
+      if (!d || normQuery(qInput.value).trim() !== q || resultsEl.querySelector('.tdeep')) return
+      resultsEl.prepend(deepPanel(d, (text) => { qInput.value = text; search(text); scrollTo({ top: 0 }) }))
+    })
   } else {
     const tokens = q.split(' ').filter(Boolean)
     const nameQ = q.replace(CORP_WORDS, '').replace(/ /g, '')
