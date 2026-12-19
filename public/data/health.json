@@ -1,15 +1,8 @@
 {
- "checked_at": "2026-12-19T14:29:01+09:00",
+ "checked_at": "2026-12-19T15:41:59+09:00",
  "status": "alert",
- "summary": "止まっている収集元: 建設業許可（収集の実行: 最後の実行が失敗（1回続けて））、決算短信（四半期・業績予想）（データのファイルが無い）、プレスリリース（安藤ハザマ）（取得エラー（3回続けて）new=0 status=502）",
+ "summary": "止まっている収集元: 決算短信（四半期・業績予想）（データのファイルが無い）、プレスリリース（安藤ハザマ）（取得エラー（3回続けて）new=0 status=502）",
  "alerts": [
-  {
-   "id": "license",
-   "name": "建設業許可",
-   "group": "会社",
-   "level": "alert",
-   "reason": "収集の実行: 最後の実行が失敗（1回続けて）"
-  },
   {
    "id": "tanshin",
    "name": "決算短信（四半期・業績予想）",
@@ -43,11 +36,11 @@
     "file": "pages.yml",
     "name": "検索画面の公開",
     "last_run": {
-     "at": "2026-12-19T05:28:13Z",
+     "at": "2026-12-19T05:45:41Z",
      "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/50448989194"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/50450575784"
     },
-    "last_success": "2026-12-19T05:28:13Z",
+    "last_success": "2026-12-19T05:45:41Z",
     "fail_streak": 0,
     "state": "active",
     "period_days": 1
@@ -104,23 +97,18 @@
    "id": "license",
    "name": "建設業許可",
    "group": "会社",
-   "problems": [
-    {
-     "level": "alert",
-     "reason": "収集の実行: 最後の実行が失敗（1回続けて）"
-    }
-   ],
+   "problems": [],
    "subs": [],
    "workflow": {
     "file": "update-license.yml",
     "name": "建設業許可の更新",
     "last_run": {
-     "at": "2026-12-18T20:14:20Z",
-     "conclusion": "failure",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/50379536677"
+     "at": "2026-12-19T03:21:50Z",
+     "conclusion": "success",
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/50437128329"
     },
-    "last_success": "2026-12-17T20:11:03Z",
-    "fail_streak": 1,
+    "last_success": "2026-12-19T03:21:50Z",
+    "fail_streak": 0,
     "state": "active",
     "period_days": 1.0
    },
@@ -130,11 +118,11 @@
      "source": "mlit_etsuran_detail",
      "name": "mlit_etsuran_detail",
      "rows": 3996,
-     "last_at": "2026-12-18 05:11:31+09:00",
+     "last_at": "2026-12-19 12:22:10+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2026-12-18 05:11:31+09:00",
+     "last_ok": "2026-12-19 12:22:10+09:00",
      "stopped": false,
      "empty": false
     },
@@ -154,16 +142,16 @@
      "source": "mlit_etsuran_match",
      "name": "mlit_etsuran_match",
      "rows": 414254,
-     "last_at": "2026-12-18 08:16:01+09:00",
+     "last_at": "2026-12-19 15:40:35+09:00",
      "status": "ok",
-     "message": "{\"name+pref+city+town\": 346025, \"name+pref+city+town+post\": 22360, \"name+pref+city\": 18990, \"name+pref+city+post\": 8158,",
+     "message": "{\"name+pref+city+town\": 342733, \"name+pref+city+town+post\": 25652, \"name+pref+city\": 18497, \"name+pref+city+post\": 8653,",
      "error_streak": 0,
-     "last_ok": "2026-12-18 08:16:01+09:00",
+     "last_ok": "2026-12-19 15:40:35+09:00",
      "stopped": false,
      "empty": false
     }
    ],
-   "status": "alert"
+   "status": "ok"
   },
   {
    "id": "closures",
@@ -246,11 +234,11 @@
     "file": "update-holders.yml",
     "name": "大株主・政策保有株式の更新",
     "last_run": {
-     "at": "2026-12-18T05:50:34Z",
+     "at": "2026-12-19T05:40:26Z",
      "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/50235288093"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/50450100558"
     },
-    "last_success": "2026-12-18T05:50:34Z",
+    "last_success": "2026-12-19T05:40:26Z",
     "fail_streak": 0,
     "state": "active",
     "period_days": 1.0
@@ -281,6 +269,24 @@
      "problems": [],
      "week": 23,
      "week_avg": 4.8
+    },
+    {
+     "key": "日刊建設工業新聞",
+     "name": "日刊建設工業新聞",
+     "latest": "2026-12-18",
+     "max_age_days": 5,
+     "problems": [],
+     "week": 609,
+     "week_avg": 186.2
+    },
+    {
+     "key": "建設通信新聞",
+     "name": "建設通信新聞",
+     "latest": "2026-12-18",
+     "max_age_days": 5,
+     "problems": [],
+     "week": 678,
+     "week_avg": 663.8
     },
     {
      "key": "Global Construction Review",
@@ -326,24 +332,6 @@
      "problems": [],
      "week": 30,
      "week_avg": 5.0
-    },
-    {
-     "key": "日刊建設工業新聞",
-     "name": "日刊建設工業新聞",
-     "latest": "2026-12-18",
-     "max_age_days": 5,
-     "problems": [],
-     "week": 609,
-     "week_avg": 186.2
-    },
-    {
-     "key": "建設通信新聞",
-     "name": "建設通信新聞",
-     "latest": "2026-12-18",
-     "max_age_days": 5,
-     "problems": [],
-     "week": 678,
-     "week_avg": 663.8
     },
     {
      "key": "東京商工リサーチ",
@@ -1610,15 +1598,15 @@
    "problems": [],
    "subs": [
     {
-     "key": "press",
-     "name": "各社の発表",
+     "key": "news",
+     "name": "業界紙の見出し",
      "latest": "2026-12-18",
      "max_age_days": 7,
      "problems": []
     },
     {
-     "key": "news",
-     "name": "業界紙の見出し",
+     "key": "press",
+     "name": "各社の発表",
      "latest": "2026-12-18",
      "max_age_days": 7,
      "problems": []
@@ -1857,11 +1845,11 @@
     "file": "daily-digest.yml",
     "name": "毎朝の変化",
     "last_run": {
-     "at": "2026-12-19T05:28:13Z",
+     "at": "2026-12-19T05:45:05Z",
      "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/50448989277"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/50450516119"
     },
-    "last_success": "2026-12-19T05:28:13Z",
+    "last_success": "2026-12-19T05:45:05Z",
     "fail_streak": 0,
     "state": "active",
     "period_days": 1.0

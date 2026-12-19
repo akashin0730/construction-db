@@ -76,11 +76,10 @@
 },
 "2026-12-19": {
 "alerts": [
-"license",
 "tanshin",
 "press:press:site:adhzm"
 ],
-"checked_at": "2026-12-19T14:29:01+09:00",
+"checked_at": "2026-12-19T15:41:59+09:00",
 "counts": {
 "bids": 19642,
 "closures": 64003,
