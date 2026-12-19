@@ -4,25 +4,25 @@
    "rows": 17606,
    "companies": 12568,
    "all_rows": 545821,
-   "updated": "2026-12-19T08:52:25+09:00"
+   "updated": "2026-12-20T08:27:28+09:00"
   },
   "commendation": {
    "rows": 4157,
    "companies": 2440,
    "all_rows": 17096,
-   "updated": "2026-12-19T08:52:25+09:00"
+   "updated": "2026-12-20T08:27:28+09:00"
   },
   "certification": {
    "rows": 78151,
    "companies": 35817,
    "all_rows": 149696,
-   "updated": "2026-12-19T08:52:25+09:00"
+   "updated": "2026-12-20T08:27:29+09:00"
   },
   "procurement": {
-   "rows": 119706,
-   "companies": 7884,
-   "all_rows": 316096,
-   "updated": "2026-12-19T08:52:25+09:00"
+   "rows": 119765,
+   "companies": 7885,
+   "all_rows": 316205,
+   "updated": "2026-12-20T08:27:29+09:00"
   },
   "patent": {
    "rows": 381417,
@@ -36,17 +36,17 @@
    "updated": "2026-12-18T08:51:46+09:00"
   },
   "profile": {
-   "rows": 480391,
+   "rows": 480390,
    "parts": [
-    "w",
     "b",
+    "w",
     "o",
     "pc"
    ],
-   "updated": "2026-12-19T08:52:26+09:00"
+   "updated": "2026-12-20T08:27:30+09:00"
   }
  },
- "updated": "2026-12-19T08:52:26+09:00",
+ "updated": "2026-12-20T08:27:30+09:00",
  "source": "Gビズインフォ（経済産業省）",
  "source_url": "https://info.gbiz.go.jp/",
  "license": "政府標準利用規約（第2.0版）。「Gビズインフォ」（経済産業省）のデータを加工して作成"
