@@ -12,4 +12,4 @@ jobs:
       - if: hashFiles('probe-tmp/run.py') != ''
         env:
           ESTAT_APP_ID: ${{ secrets.ESTAT_APP_ID }}
-        run: pip install -q duckdb pyyaml && python probe-tmp/run.py
+        run: pip install -q duckdb pyyaml pyahocorasick && python probe-tmp/run.py
