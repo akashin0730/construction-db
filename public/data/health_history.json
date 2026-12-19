@@ -77,13 +77,14 @@
 "2026-12-19": {
 "alerts": [
 "license",
+"tanshin",
 "press:press:site:adhzm"
 ],
-"checked_at": "2026-12-19T10:29:50+09:00",
+"checked_at": "2026-12-19T13:54:16+09:00",
 "counts": {
 "bids": 19642,
 "closures": 64003,
-"edges": 94006,
+"edges": 94008,
 "financials": 156564,
 "gbiz": 545821,
 "holders": 1994,
@@ -93,7 +94,7 @@
 "news": 31904,
 "people": 6110,
 "press": 12765,
-"projects": 1560,
+"projects": 1565,
 "yuho": 1705
 },
 "latest": {
@@ -108,7 +109,7 @@
 "people": "2026-12-15",
 "press": "2026-12-19",
 "projects": "2026-12-18",
-"yuho": "2026-12-17"
+"yuho": "2026-12-18"
 },
 "status": "alert"
 }
