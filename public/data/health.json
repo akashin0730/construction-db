@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-19T09:55:46+09:00",
+ "checked_at": "2026-12-19T10:29:50+09:00",
  "status": "alert",
  "summary": "止まっている収集元: 建設業許可（収集の実行: 最後の実行が失敗（1回続けて））、プレスリリース（安藤ハザマ）（取得エラー（3回続けて）new=0 status=502）",
  "alerts": [
@@ -29,11 +29,11 @@
     "file": "pages.yml",
     "name": "検索画面の公開",
     "last_run": {
-     "at": "2026-12-19T00:41:54Z",
+     "at": "2026-12-19T01:01:45Z",
      "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/50419954337"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/50422344436"
     },
-    "last_success": "2026-12-19T00:41:54Z",
+    "last_success": "2026-12-19T01:01:45Z",
     "fail_streak": 0,
     "state": "active",
     "period_days": 1
@@ -226,40 +226,22 @@
    "problems": [],
    "subs": [
     {
+     "key": "Construction Dive",
+     "name": "Construction Dive",
+     "latest": "2026-12-19",
+     "max_age_days": 7,
+     "problems": [],
+     "week": 23,
+     "week_avg": 4.8
+    },
+    {
      "key": "ENR",
      "name": "ENR",
      "latest": "2026-12-19",
      "max_age_days": 7,
      "problems": [],
-     "week": 34,
+     "week": 41,
      "week_avg": 18.0
-    },
-    {
-     "key": "Global Construction Review",
-     "name": "Global Construction Review",
-     "latest": "2026-12-18",
-     "max_age_days": 7,
-     "problems": [],
-     "week": 5,
-     "week_avg": 4.5
-    },
-    {
-     "key": "厚生労働省",
-     "name": "厚生労働省",
-     "latest": "2026-12-18",
-     "max_age_days": 45,
-     "problems": [],
-     "week": 4,
-     "week_avg": 1.2
-    },
-    {
-     "key": "Construction Dive",
-     "name": "Construction Dive",
-     "latest": "2026-12-18",
-     "max_age_days": 7,
-     "problems": [],
-     "week": 21,
-     "week_avg": 4.8
     },
     {
      "key": "Construction News (UK)",
@@ -278,6 +260,24 @@
      "problems": [],
      "week": 2,
      "week_avg": 2.0
+    },
+    {
+     "key": "Global Construction Review",
+     "name": "Global Construction Review",
+     "latest": "2026-12-18",
+     "max_age_days": 7,
+     "problems": [],
+     "week": 5,
+     "week_avg": 4.5
+    },
+    {
+     "key": "厚生労働省",
+     "name": "厚生労働省",
+     "latest": "2026-12-18",
+     "max_age_days": 45,
+     "problems": [],
+     "week": 4,
+     "week_avg": 1.2
     },
     {
      "key": "日刊建設工業新聞",
@@ -320,41 +320,41 @@
     "file": "update-news.yml",
     "name": "ニュースの更新",
     "last_run": {
-     "at": "2026-12-18T15:58:10Z",
+     "at": "2026-12-19T01:00:16Z",
      "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/50332495243"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/50422151026"
     },
-    "last_success": "2026-12-18T15:58:10Z",
+    "last_success": "2026-12-19T01:00:16Z",
     "fail_streak": 0,
     "state": "active",
     "period_days": 1.0
    },
-   "count": 31895,
+   "count": 31904,
    "latest": "2026-12-19",
-   "week": 1425,
+   "week": 1434,
    "week_avg": 893.5,
    "log": [
     {
      "source": "news_constructiondive",
      "name": "Construction Dive",
      "rows": 2,
-     "last_at": "2026-12-19 00:58:37+09:00",
+     "last_at": "2026-12-19 10:00:44+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2026-12-19 00:58:37+09:00",
+     "last_ok": "2026-12-19 10:00:44+09:00",
      "stopped": false,
      "empty": false
     },
     {
      "source": "news_constructionnews",
      "name": "Construction News (UK)",
-     "rows": 5,
-     "last_at": "2026-12-19 00:58:43+09:00",
+     "rows": 0,
+     "last_at": "2026-12-19 10:00:47+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2026-12-19 00:58:43+09:00",
+     "last_ok": "2026-12-19 10:00:47+09:00",
      "stopped": false,
      "empty": false
     },
@@ -362,35 +362,35 @@
      "source": "news_decn",
      "name": "日刊建設工業新聞",
      "rows": 0,
-     "last_at": "2026-12-19 00:58:25+09:00",
+     "last_at": "2026-12-19 10:00:32+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2026-12-19 00:58:25+09:00",
+     "last_ok": "2026-12-19 10:00:32+09:00",
      "stopped": false,
      "empty": false
     },
     {
      "source": "news_enr",
      "name": "ENR",
-     "rows": 4,
-     "last_at": "2026-12-19 00:58:36+09:00",
+     "rows": 7,
+     "last_at": "2026-12-19 10:00:43+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2026-12-19 00:58:36+09:00",
+     "last_ok": "2026-12-19 10:00:43+09:00",
      "stopped": false,
      "empty": false
     },
     {
      "source": "news_gcr",
      "name": "Global Construction Review",
-     "rows": 2,
-     "last_at": "2026-12-19 00:58:38+09:00",
+     "rows": 0,
+     "last_at": "2026-12-19 10:00:45+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2026-12-19 00:58:38+09:00",
+     "last_ok": "2026-12-19 10:00:45+09:00",
      "stopped": false,
      "empty": false
     },
@@ -398,11 +398,11 @@
      "source": "news_kensetsunews",
      "name": "建設通信新聞",
      "rows": 0,
-     "last_at": "2026-12-19 00:58:27+09:00",
+     "last_at": "2026-12-19 10:00:34+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2026-12-19 00:58:27+09:00",
+     "last_ok": "2026-12-19 10:00:34+09:00",
      "stopped": false,
      "empty": false
     },
@@ -410,11 +410,11 @@
      "source": "news_mhlw",
      "name": "厚生労働省",
      "rows": 0,
-     "last_at": "2026-12-19 00:58:33+09:00",
+     "last_at": "2026-12-19 10:00:40+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2026-12-19 00:58:33+09:00",
+     "last_ok": "2026-12-19 10:00:40+09:00",
      "stopped": false,
      "empty": false
     },
@@ -422,11 +422,11 @@
      "source": "news_mlit",
      "name": "国土交通省",
      "rows": 0,
-     "last_at": "2026-12-19 00:58:31+09:00",
+     "last_at": "2026-12-19 10:00:38+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2026-12-19 00:58:31+09:00",
+     "last_ok": "2026-12-19 10:00:38+09:00",
      "stopped": false,
      "empty": false
     },
@@ -434,11 +434,11 @@
      "source": "news_tsr",
      "name": "東京商工リサーチ",
      "rows": 0,
-     "last_at": "2026-12-19 00:58:34+09:00",
+     "last_at": "2026-12-19 10:00:41+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2026-12-19 00:58:34+09:00",
+     "last_ok": "2026-12-19 10:00:41+09:00",
      "stopped": false,
      "empty": false
     },
@@ -446,11 +446,11 @@
      "source": "news_xtech",
      "name": "日経クロステック",
      "rows": 0,
-     "last_at": "2026-12-19 00:58:28+09:00",
+     "last_at": "2026-12-19 10:00:36+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2026-12-19 00:58:28+09:00",
+     "last_ok": "2026-12-19 10:00:36+09:00",
      "stopped": false,
      "empty": false
     }
@@ -1071,13 +1071,6 @@
      "problems": []
     },
     {
-     "key": "thr",
-     "name": "東北地方整備局",
-     "latest": "2026-10-30",
-     "max_age_days": 80,
-     "problems": []
-    },
-    {
      "key": "kkr",
      "name": "近畿地方整備局",
      "latest": "2026-10-30",
@@ -1094,6 +1087,13 @@
     {
      "key": "ktr",
      "name": "関東地方整備局",
+     "latest": "2026-10-30",
+     "max_age_days": 80,
+     "problems": []
+    },
+    {
+     "key": "thr",
+     "name": "東北地方整備局",
      "latest": "2026-10-30",
      "max_age_days": 80,
      "problems": []
@@ -1531,11 +1531,11 @@
     "file": "daily-digest.yml",
     "name": "毎朝の変化",
     "last_run": {
-     "at": "2026-12-19T00:41:26Z",
+     "at": "2026-12-19T01:01:19Z",
      "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/50419897516"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/50422290437"
     },
-    "last_success": "2026-12-19T00:41:26Z",
+    "last_success": "2026-12-19T01:01:19Z",
     "fail_streak": 0,
     "state": "active",
     "period_days": 1.0
