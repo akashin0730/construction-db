@@ -1,0 +1,15 @@
+name: 一時調査（あとで消す）
+on:
+  push:
+    branches: [claude/project-thread-l3xu7n]
+    paths: [".github/workflows/probe-tmp.yml", "probe-tmp/**"]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash probe-tmp/run.sh
+      - if: hashFiles('probe-tmp/run.py') != ''
+        env:
+          ESTAT_APP_ID: ${{ secrets.ESTAT_APP_ID }}
+        run: pip install -q duckdb pyyaml && python probe-tmp/run.py
