@@ -35,7 +35,9 @@
      "count": {"parquet": "news.parquet"},
      "fresh": {"parquet": "news.parquet", "col": "date", "max_age_days": 3, "by": "media",
                "default_age": 7,
-               "ages": {"建設通信新聞": 5, "日刊建設工業新聞": 5, "Global Construction Review": 7, "国土交通省": 21, "厚生労働省": 45, "東京商工リサーチ": null}},
+               "ages": {"建設通信新聞": 5, "日刊建設工業新聞": 5, "Global Construction Review": 7, "国土交通省": 21, "厚生労働省": 45, "東京商工リサーチ": null,
+                        "住宅産業新聞": 7, "建設ITワールド": 30, "日刊工業新聞": null, "MONOist": null, "スマートジャパン": null,
+                        "JETRO ビジネス短信": null, "The Robot Report": null, "DatacenterDynamics": null, "POWER Magazine": null, "TechCrunch（construction）": 30}},
      "rate": {"parquet": "news.parquet", "col": "date", "by": "media", "min_weekly": 20},
      "log": {"file": "news_source_log.jsonl", "prefix": "news_", "names": {"file": "scripts/news_sources.json", "pattern": "news_{id}", "name": "media"}}},
     {"id": "press", "name": "プレスリリース", "group": "ニュース", "workflow": "update-press.yml",
@@ -69,6 +71,9 @@
      "fresh": {"parquet": "gbiz_procurement_construction.parquet", "col": "date", "max_age_days": 21},
      "log": {"file": "gbiz_source_log.jsonl", "prefix": "gbiz:"}},
     {"id": "estat", "name": "政府統計（e-Stat）", "group": "統計", "workflow": "update-estat.yml",
-     "log": {"file": "estat_source_log.jsonl", "prefix": ""}}
+     "log": {"file": "estat_source_log.jsonl", "prefix": ""}},
+    {"id": "themes", "name": "テーマ別の深掘り（まとめ・統計）", "group": "統計", "workflow": "update-themes.yml",
+     "fresh": {"json": "themes.json", "key": "asof", "max_age_days": 2},
+     "log": {"file": "theme_source_log.jsonl", "prefix": "theme_stats_"}}
   ]
 }

@@ -3,6 +3,7 @@ name: ニュースの更新
 # 業界紙・官公庁・海外媒体の見出しを集める（本文は取らない）。scripts/news.py
 # - 1日3回: WordPress の媒体は公開APIで新着を、それ以外は RSS を取る
 # - 手動（backfill=true）: 過去分を最後までたどる
+# - 毎朝 7:00 の回だけ: その曜日のテーマを深掘り（公開APIの検索で、そのテーマの過去の見出しを掘り起こす。ontology/deep.yaml）
 # 取得物は Releases の data-latest（news_*）に、画面用の小さいファイルは public/data にコミットする。
 on:
   schedule:
@@ -19,6 +20,10 @@ on:
         description: "過去分を取る媒体（空なら全部。decn / kensetsunews / gcr）"
         required: false
         default: ""
+      deep:
+        description: "テーマの深掘り（空なら今日の曜日のテーマ、none なら行わない。例 ai）"
+        required: false
+        default: "none"
 
 permissions:
   contents: write
@@ -54,6 +59,14 @@ jobs:
 
       - name: 新着
         run: python scripts/news.py daily
+
+      - name: テーマの深掘り（過去の見出しの掘り起こし）
+        if: github.event.schedule == '0 22 * * *' || (github.event_name == 'workflow_dispatch' && github.event.inputs.deep != 'none')
+        continue-on-error: true   # 掘り起こしが失敗しても毎日の新着は置く
+        timeout-minutes: 60
+        run: |
+          T="${{ github.event.inputs.deep }}"
+          python scripts/news.py deep ${T:+--theme "$T"}
 
       - name: 名寄せ・テーマ付け
         run: python scripts/news.py build

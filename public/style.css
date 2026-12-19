@@ -803,3 +803,29 @@ textarea.w-url { height: 120px; }
 .htable tbody th { white-space: normal; width: 48%; }
 .htable td:not(.num) { white-space: nowrap; }
 @media (max-width: 640px) { .htable tbody th { min-width: 200px; } .hlogs { columns: 1; } }
+
+/* テーマ別の深掘り（public/theme.js） */
+.tdeep h2 { margin: 2px 0 6px; font-size: 22px; }
+.tkpi { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 4px; font-size: 13px; color: var(--muted, #555); }
+.tkpi b { color: var(--ink); font-size: 16px; }
+.tbars { display: flex; align-items: flex-end; gap: 2px; height: 72px; padding: 4px 0; }
+.tbars i { flex: 1; background: var(--accent); border-radius: 2px 2px 0 0; min-width: 3px; opacity: .85; }
+.tbars i:last-child { opacity: 1; background: var(--accent-ink, var(--accent)); }
+.tbars.short { height: 48px; }
+.tins { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.7; }
+.ttab { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 4px; }
+.ttab th, .ttab td { padding: 3px 4px; border-bottom: 1px solid var(--line); text-align: left; white-space: nowrap; }
+.ttab td:not(:first-child), .ttab th:not(:first-child) { text-align: right; }
+.ttab .up, .ttab small.up { color: #0a7d32; } .ttab .down, .ttab small.down { color: #c0392b; }
+.tday { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 12px; box-shadow: var(--shadow-sm); }
+.tday header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin-bottom: 10px; }
+.tday h3 { margin: 0; font-size: 15px; font-weight: 800; padding-left: 9px; border-left: 3px solid var(--accent); }
+.trot { margin: 0; display: flex; flex-wrap: wrap; gap: 4px; font-size: 11px; color: var(--faint); }
+.trot span { padding: 1px 7px; border-radius: 999px; background: var(--tint); }
+.trot span.on { background: var(--accent); color: #fff; font-weight: 700; }
+.tcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.tcard { all: unset; cursor: pointer; display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 10px; background: var(--tint); }
+.tcard:hover { background: var(--accent-soft); }
+.tcard:focus-visible { outline: 2px solid var(--accent); }
+.tcard .bc-big { font-size: 26px; font-weight: 800; } .tcard .bc-big small { font-size: 12px; font-weight: 600; margin-left: 3px; }
+.tcard .bc-sub { font-size: 12.5px; line-height: 1.5; } .tcard .bc-go { font-size: 12px; font-weight: 700; color: var(--accent-ink, var(--accent)); }

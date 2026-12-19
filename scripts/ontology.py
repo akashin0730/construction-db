@@ -36,7 +36,7 @@ PUBLIC = ROOT / "public"
 OUT = PUBLIC / "data" / "ontology.json"
 GROUPS = PUBLIC / "data" / "groups.json"
 NEWS_THEMES = ROOT / "scripts" / "news_themes.json"
-FILES = ["companies", "themes", "metrics", "periods", "places", "trades", "occupations", "lexicon", "schema"]
+FILES = ["companies", "themes", "metrics", "periods", "places", "trades", "occupations", "lexicon", "schema", "deep"]
 GENERATED = "ontology/*.yaml から scripts/ontology.py build で作るファイル。直接直さず ontology/ を直す。"
 
 
@@ -118,6 +118,8 @@ def compile_ontology(src: dict) -> dict:
         "honorifics": lx.get("honorifics", []),
         "filler": uniq(lx["filler"]),
         "particles": lx["particles"],
+        "deep": {"days": src["deep"].get("days", []), "weekly_summary_day": src["deep"].get("weekly_summary_day"),
+                 "plan": src["deep"].get("deep", [])},
     }
 
 
@@ -228,6 +230,20 @@ def cmd_check() -> int:
             re.compile(t["news_regex"])
         except re.error as e:
             errors.append(f"テーマ {t['id']} の news_regex が正規表現として読めない: {e}")
+    deep_days = o["deep"]["days"]
+    for d in o["deep"]["plan"]:
+        if d.get("theme") not in theme_ids:
+            errors.append(f"deep.yaml に無いテーマ: {d.get('theme')}")
+        if d.get("day") not in deep_days:
+            errors.append(f"deep.yaml のテーマ {d.get('theme')} の曜日が読めない: {d.get('day')}")
+        if "patents" in (d.get("extras") or []) and not d.get("patent_regex"):
+            errors.append(f"deep.yaml のテーマ {d.get('theme')} は patents があるのに patent_regex が無い")
+        try:
+            re.compile(d.get("patent_regex") or "")
+        except re.error as e:
+            errors.append(f"deep.yaml のテーマ {d.get('theme')} の patent_regex が読めない: {e}")
+    for dup in {d["theme"] for d in o["deep"]["plan"] if [x["theme"] for x in o["deep"]["plan"]].count(d["theme"]) > 1}:
+        errors.append(f"deep.yaml でテーマが重複: {dup}")
     for c in o["concepts"]:
         for x in c["metrics"]:
             if x not in metric_ids:
