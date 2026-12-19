@@ -117,7 +117,7 @@
 "alerts": [
 "press:press:site:adhzm"
 ],
-"checked_at": "2026-12-20T00:08:58+09:00",
+"checked_at": "2026-12-20T00:34:42+09:00",
 "counts": {
 "bids": 19642,
 "closures": 64003,
@@ -128,7 +128,7 @@
 "license": 483416,
 "master": 5867163,
 "nega": 1985,
-"news": 36756,
+"news": 36757,
 "people": 6110,
 "press": 12768,
 "projects": 1565,
@@ -148,7 +148,7 @@
 "press": "2026-12-19",
 "projects": "2026-12-18",
 "tanshin": "2026-12-15",
-"themes": "2026-12-19",
+"themes": "2026-12-20",
 "yuho": "2026-12-18"
 },
 "status": "alert"
