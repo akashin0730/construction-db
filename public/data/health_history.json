@@ -117,12 +117,12 @@
 "alerts": [
 "press:press:site:adhzm"
 ],
-"checked_at": "2026-12-20T00:34:42+09:00",
+"checked_at": "2026-12-20T09:05:27+09:00",
 "counts": {
 "bids": 19642,
 "closures": 64003,
-"edges": 94009,
-"financials": 159712,
+"edges": 94012,
+"financials": 159812,
 "gbiz": 545821,
 "holders": 1994,
 "license": 483416,
@@ -132,15 +132,15 @@
 "people": 6110,
 "press": 12768,
 "projects": 1565,
-"tanshin": 69902,
+"tanshin": 82284,
 "yuho": 1705
 },
 "latest": {
 "bids": "2026-11-30",
 "closures": "2026-12-16",
-"edges": "2026-12-19",
+"edges": "2026-12-20",
 "financials": "2026-12-15",
-"gbiz": "2026-12-17",
+"gbiz": "2026-12-18",
 "master": "2026-12-18",
 "nega": "2026-12-04",
 "news": "2026-12-19",
