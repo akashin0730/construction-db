@@ -1,6 +1,6 @@
 {
- "built_at": "2026-12-20T09:28:46+09:00",
- "articles": 36757,
+ "built_at": "2026-12-20T18:53:35+09:00",
+ "articles": 36758,
  "company_links": 4688,
  "by_media": {
   "Global Construction Review": 14843,
@@ -10,7 +10,7 @@
   "住宅産業新聞": 1245,
   "Construction Enquirer (UK)": 1210,
   "AEC Magazine": 200,
-  "ENR": 113,
+  "ENR": 114,
   "Construction News (UK)": 74,
   "日経クロステック": 50,
   "Construction Dive": 42,
@@ -23,13 +23,13 @@
   "建設ITワールド": 9,
   "厚生労働省": 9,
   "スマートジャパン": 6,
-  "POWER Magazine": 1,
   "MONOist": 1,
-  "東京商工リサーチ": 1
+  "東京商工リサーチ": 1,
+  "POWER Magazine": 1
  },
  "oldest": "2009-08-05",
  "by_theme": {
-  "overseas": 18971,
+  "overseas": 18972,
   "policy": 1553,
   "public_works": 1545,
   "house_maker": 1410,
@@ -41,7 +41,7 @@
   "environment": 739,
   "safety": 708,
   "shokunin": 577,
-  "orders_results": 546,
+  "orders_results": 547,
   "subcon": 415,
   "koumuten": 162,
   "bankruptcy": 56
@@ -64,6 +64,6 @@
   "2023": 1363,
   "2024": 1740,
   "2025": 3973,
-  "2026": 16829
+  "2026": 16830
  }
 }
