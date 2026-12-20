@@ -5,7 +5,7 @@ name: 検索画面の公開
 on:
   push:
     branches: [main]
-    paths: ["public/**", ".github/workflows/pages.yml", "scripts/brief.py"]
+    paths: ["public/**", ".github/workflows/pages.yml", "scripts/brief.py", "scripts/map_export.py", "scripts/muni_codes.json"]
   workflow_run:
     workflows: ["企業マスタの更新", "AI回答サーバーの公開", "ニュースの更新", "プレスリリースの更新", "国の公共工事の入札結果とつながりの更新", "民間などの建設物件の更新", "人事異動（部長・支店長まで）の更新", "監督処分・指名停止の更新", "有報（役員・関係会社・沿革・セグメント）の更新", "大株主・政策保有株式の更新", "政府統計（e-Stat）の更新", "毎朝の変化", "テーマ別の深掘り"]
     types: [completed]
@@ -39,6 +39,11 @@ jobs:
         run: |
           pip install --quiet "duckdb>=1.1"
           python scripts/brief.py
+      - name: 地図重ね（japan-population-map）に渡す地図用ファイル（public/map/。失敗しても地図の重ねが前日のままになるだけ）
+        continue-on-error: true
+        run: |
+          pip install --quiet "duckdb>=1.1"
+          python scripts/map_export.py
       - name: 画面の NEW 印のもと（changes.json。毎朝の変化 daily-digest.yml が Releases に置く。無ければ印が出ないだけ）
         env:
           GH_TOKEN: ${{ github.token }}
