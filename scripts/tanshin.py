@@ -40,7 +40,7 @@ import zipfile
 from http.cookiejar import CookieJar
 
 sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))
-from common import BUILD, PUBLIC, UA, log, now_jst, write_source_log  # noqa: E402
+from common import BUILD, PUBLIC, UA, fix_shifted_fy, log, now_jst, write_source_log  # noqa: E402
 
 BASE = "https://www2.jpx.co.jp"
 INIT = BASE + "/tseHpFront/JJK010010Action.do?Show=Show"
@@ -395,6 +395,9 @@ def cmd_merge_public():
                           AND e.period_type = t.period_type AND e.metric = t.metric
                           AND (e.doc_id IS NULL OR e.doc_id NOT LIKE 'TSE%'))
     """)
+    shifted = fix_shifted_fy(con, "a")
+    if shifted:
+        log(f"決算期の変更でずれていた期末を直した書類: {shifted}")
     na, nb = (con.execute(f"SELECT count(*) FROM {t} WHERE doc_id LIKE 'TSE%'").fetchone()[0] for t in ("a", "b"))
     con.execute(f"COPY (SELECT * FROM a ORDER BY corp_no, period_end, metric) TO '{fy}.tmp' (FORMAT parquet, COMPRESSION zstd)")
     con.execute(f"COPY (SELECT * FROM b ORDER BY corp_no, period_end, period_type, metric) TO '{it}.tmp' (FORMAT parquet, COMPRESSION zstd)")

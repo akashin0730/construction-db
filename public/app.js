@@ -1974,7 +1974,7 @@ function renderSegments(list) {
   const xs = [...periods].reverse()
   const top = names.filter((n) => xs.some((p) => val.get(n + '|' + p)?.revenue)).slice(0, SERIES.length)
   const seg = { xs, series: top.map((n, i) => ({ name: n, color: SERIES[i], points: xs.map((p) => ({ x: p, y: val.get(n + '|' + p)?.revenue ?? null })) })) }
-  return `${top.length && xs.length > 1 ? `<p class="meta">セグメント別の売上高</p>${legend(seg.series)}<div class="line-chart" data-seg="${esc(JSON.stringify(seg))}"></div>` : ''}<div class="table-wrap"><table><thead><tr><th>セグメント（売上 / 利益）</th>${periods.map((p) => `<th>${esc(p)}</th>`).join('')}</tr></thead><tbody>
+  return `${top.length && xs.length > 1 ? `<p class="meta">セグメント別の売上高</p>${legend(seg.series)}<div class="line-chart" data-seg="${esc(JSON.stringify(seg))}"></div>` : ''}${list.some((x) => x.profit_basis === '経常利益') ? '<p class="note">この会社のセグメント利益は経常利益ベース（有報の開示どおり）</p>' : ''}<div class="table-wrap"><table><thead><tr><th>セグメント（売上 / 利益）</th>${periods.map((p) => `<th>${esc(p)}</th>`).join('')}</tr></thead><tbody>
     ${names.map((n) => `<tr><td>${esc(n)}</td>${periods.map((p) => { const x = val.get(n + '|' + p); return `<td>${x ? oku(x.revenue) + (x.profit != null ? ' / ' + oku(x.profit) : '') : '—'}</td>` }).join('')}</tr>`).join('')}
   </tbody></table></div>`
 }

@@ -54,3 +54,43 @@ def write_source_log(entry: dict, file: str = "source_log.jsonl"):
     BUILD.mkdir(parents=True, exist_ok=True)
     with open(BUILD / file, "a", encoding="utf-8") as f:
         f.write(json.dumps(entry, ensure_ascii=False, default=str) + "\n")
+
+
+def fix_shifted_fy(con, table: str) -> int:
+    """決算期を変えた会社（3月→12月など）で、後の年の有報の「過去5年」から来た行の期末がずれていることがある
+    （例: 住友林業の 2017年3月期の数字が 2016-12-31 として入る）。通期（table は corp_no, period_end, metric,
+    value, doc_id, filed_on を持つ通期だけの表）について、同じ会社の 6か月以内の別の期末に同じ値が2指標以上あり、
+    その期末のほうが決算期の近くで出た書類なら、ずれた書類の行をそちらの期末へ移す（そちらに既にある指標は捨てる）。
+    移した書類の組の数を返す。"""
+    con.execute(f"""
+        CREATE OR REPLACE TEMP TABLE _shift AS
+        WITH g AS (
+          SELECT corp_no, period_end, doc_id, min(filed_on - period_end) AS lag_days
+          FROM {table} WHERE doc_id IS NOT NULL AND filed_on IS NOT NULL GROUP BY ALL),
+        m AS (
+          SELECT a.corp_no, a.period_end AS pe, a.doc_id, b.period_end AS to_pe, count(*) AS same
+          FROM {table} a JOIN {table} b
+            ON a.corp_no = b.corp_no AND a.metric = b.metric AND a.period_end <> b.period_end
+           AND b.period_end BETWEEN a.period_end - INTERVAL 6 MONTH AND a.period_end + INTERVAL 6 MONTH
+           AND a.value = b.value AND a.value <> 0
+          WHERE a.doc_id IS NOT NULL
+          GROUP BY ALL HAVING count(*) >= 2)
+        SELECT m.corp_no, m.pe, m.doc_id, arg_max(m.to_pe, m.same) AS to_pe
+        FROM m JOIN g ga ON ga.corp_no = m.corp_no AND ga.period_end = m.pe AND ga.doc_id = m.doc_id
+        WHERE ga.lag_days > 365 AND EXISTS (
+          SELECT 1 FROM g gb WHERE gb.corp_no = m.corp_no AND gb.period_end = m.to_pe AND gb.lag_days BETWEEN 0 AND 365)
+        GROUP BY ALL
+    """)
+    n = con.execute("SELECT count(*) FROM _shift").fetchone()[0]
+    if n:
+        con.execute(f"""
+            CREATE OR REPLACE TEMP TABLE _moved AS
+            SELECT t.* REPLACE (s.to_pe AS period_end)
+            FROM {table} t JOIN _shift s ON t.corp_no = s.corp_no AND t.period_end = s.pe AND t.doc_id = s.doc_id
+            WHERE NOT EXISTS (SELECT 1 FROM {table} x WHERE x.corp_no = t.corp_no AND x.period_end = s.to_pe
+                              AND x.metric = t.metric)
+        """)
+        con.execute(f"""DELETE FROM {table} t USING _shift s
+                        WHERE t.corp_no = s.corp_no AND t.period_end = s.pe AND t.doc_id = s.doc_id""")
+        con.execute(f"INSERT INTO {table} SELECT * FROM _moved")
+    return n
