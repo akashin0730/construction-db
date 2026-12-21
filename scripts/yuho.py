@@ -767,6 +767,8 @@ SEG_METRIC = [
     ("profit", re.compile(r"^(?:SegmentProfitLoss|OperatingIncome|OperatingProfitLoss|ProfitLossFromOperatingActivities|SegmentIncome)")),
     ("assets", re.compile(r"^(?:SegmentAssets|Assets)$")),
     ("employees", re.compile(r"^NumberOfEmployees$")),
+    # 営業利益の代わりに経常利益をセグメント利益にする会社がある（住友林業など）。営業系が無いときだけ使う
+    ("profit_ordinary", re.compile(r"^OrdinaryIncome(?:Loss)?$")),
 ]
 
 
@@ -789,6 +791,12 @@ def segments(r: dict) -> list[dict]:
                     p[key] = float(f["v"])
                 except ValueError:
                     pass
+    for p in by.values():
+        ordinary = p.pop("profit_ordinary", None)
+        if "profit" in p:
+            p["profit_basis"] = "営業利益"
+        elif ordinary is not None:
+            p["profit"], p["profit_basis"] = ordinary, "経常利益"
     return list(by.values())
 
 
@@ -847,7 +855,7 @@ def cmd_parse(a):
             his.append({**base, "seq": i + 1, **x})
         for x in segments(r):
             seg.append({**base, **{k2: x.get(k2) for k2 in ("member", "segment", "revenue", "profit", "assets",
-                                                              "employees")}})
+                                                              "employees", "profit_basis")}})
     con = duckdb.connect()
     BUILD.mkdir(parents=True, exist_ok=True)
 
@@ -870,7 +878,7 @@ def cmd_parse(a):
                            "name_key VARCHAR")
     save("history", his, f"{B}, seq INTEGER, ym VARCHAR, event VARCHAR")
     save("segment", seg, f"{B}, member VARCHAR, segment VARCHAR, revenue DOUBLE, profit DOUBLE, assets DOUBLE, "
-                         "employees DOUBLE")
+                         "employees DOUBLE, profit_basis VARCHAR")
 
     # 前の期との差（同じ会社の有報を決算期の順に並べ、1つ前と比べる）
     con.execute("""
@@ -952,8 +960,9 @@ def cmd_parse(a):
         TO '{pub / "history_construction.parquet"}' (FORMAT parquet, COMPRESSION zstd)
     """)
     con.execute(f"""
-        COPY (SELECT corp_no, strftime(period_end, '%Y-%m') AS period, segment, revenue, profit, employees
-              FROM segment WHERE corp_no IS NOT NULL ORDER BY corp_no, period DESC, revenue DESC NULLS LAST)
+        COPY (SELECT corp_no, strftime(period_end, '%Y-%m') AS period, segment, revenue, profit, employees, profit_basis
+              FROM segment WHERE corp_no IS NOT NULL
+                AND (revenue IS NOT NULL OR profit IS NOT NULL OR employees IS NOT NULL) ORDER BY corp_no, period DESC, revenue DESC NULLS LAST)
         TO '{pub / "segment_construction.parquet"}' (FORMAT parquet, COMPRESSION zstd)
     """)
     q = lambda s: con.execute(s).fetchone()  # noqa: E731

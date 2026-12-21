@@ -4,6 +4,7 @@ name: テーマ別の深掘り
 # - scripts/theme_stats.py: テーマで見る政府統計（大手50社の受注・建設工事の出来高・住宅着工。e-Stat）
 # - scripts/theme_deep.py: テーマごとのまとめ public/data/themes.json と、今日のテーマの Markdown（public/reports/themes/）
 #   毎日の数字は Releases の data-latest に theme_history.jsonl.gz として1日1行ずつ貯める（消さない）
+# - scripts/company_deep.py: 会社の深掘り（public/reports/company-<法人番号>.md。対象は public/reports/companies.json）
 # 毎朝の通知（daily-digest.yml）は「今日の深掘り」をこのまとめから載せる。過去の見出しの掘り起こしは update-news.yml の 7:00 の回。
 on:
   schedule:
@@ -52,6 +53,10 @@ jobs:
       - name: テーマごとのまとめ
         run: python scripts/theme_deep.py build
 
+      - name: 会社の深掘り（public/reports/companies.json の会社を作り直す）
+        continue-on-error: true
+        run: python scripts/company_deep.py build
+
       - name: 記録を Releases に置く
         run: |
           gh release view "$LATEST_TAG" >/dev/null 2>&1 || \
@@ -62,7 +67,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/data/themes.json public/reports/themes $(ls public/data/theme_stats.json 2>/dev/null)
+          git add public/data/themes.json public/reports/themes public/reports/index.json $(ls public/reports/company-*.md 2>/dev/null) $(ls public/data/theme_stats.json 2>/dev/null)
           if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
           git commit -q -m "テーマ別の深掘り $(TZ=Asia/Tokyo date +%F)"
           for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 10; done

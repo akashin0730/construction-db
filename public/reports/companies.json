@@ -1,0 +1,9 @@
+{
+ "_about": "会社の深掘りレポートを毎朝作り直す会社（scripts/company_deep.py add で増える）",
+ "companies": [
+  {
+   "corp_no": "4010001090011",
+   "short": "住友林業"
+  }
+ ]
+}

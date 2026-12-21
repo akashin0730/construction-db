@@ -162,6 +162,7 @@ https://akashin0730.github.io/construction-db/
 ### 課金なしの深掘り
 - **Claudeで深掘りする**: 質問と DB の該当データを添えて claude.ai を開く（自分の Claude プランの範囲で答える。API 料金なし）
 - **レポート**: `public/reports/<id>.md` を置き `reports/index.json` に `{"id","title","date","keywords"}` を足すと、keywords を含む質問でレポートへのリンクが出る。毎日のテーマ収集で増やしていく
+- **会社の深掘り**: `python scripts/company_deep.py add 住友林業` で、その会社の決算・予想の修正・セグメント・同業比較・M&A・株主・人事・発表・ニュース・特許・補助金・物件をまとめた `public/reports/company-<法人番号>.md` を作る。対象は `public/reports/companies.json` に残り、毎朝（update-themes.yml）作り直す。検索窓で「住友林業 深掘り」と打つと出る
 
 ### AI回答（`worker/`、任意・API課金あり）
 検索画面は質問と DB の該当データを Cloudflare Workers の中継サーバーに送り、Claude（Opus 5.5、Web検索つき）が回答を返す。

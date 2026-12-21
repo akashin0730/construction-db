@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import BUILD, PUBLIC, ROOT, log, now_jst  # noqa: E402
+from common import BUILD, PUBLIC, ROOT, fix_shifted_fy, log, now_jst  # noqa: E402
 
 # 商号に含まれていれば「建設関連の候補」とする語（推定。誤りを含む前提で confidence='inferred'）
 # 強い語はそれだけで候補。弱い語は建設以外にも多い（2026-12 の抜き取り検査で全体の約1割が建設以外、
@@ -144,14 +144,17 @@ def build():
         ) TO '{out}' (FORMAT parquet, COMPRESSION zstd)
     """)
 
-    # 画面用: 建設関連の会社の通期決算（検索結果の詳細に出す）
+    # 画面用: 建設関連の会社の通期決算（検索結果の詳細に出す）。決算期を変えた会社の期末のずれを直してから書く
+    con.execute("""
+        CREATE TEMP TABLE fy_pub AS
+        SELECT corp_no, period_end, metric, value, unit, doc_id, filed_on
+        FROM financials
+        WHERE period_type = 'FY' AND corp_no IN (SELECT corp_no FROM segment)
+    """)
+    fix_shifted_fy(con, "fy_pub")
     con.execute(f"""
-        COPY (
-          SELECT corp_no, period_end, metric, value, unit, doc_id, filed_on
-          FROM financials
-          WHERE period_type = 'FY' AND corp_no IN (SELECT corp_no FROM segment)
-          ORDER BY corp_no, period_end, metric
-        ) TO '{PUBLIC / "data" / "financials_construction.parquet"}' (FORMAT parquet, COMPRESSION zstd)
+        COPY (SELECT * FROM fy_pub ORDER BY corp_no, period_end, metric)
+        TO '{PUBLIC / "data" / "financials_construction.parquet"}' (FORMAT parquet, COMPRESSION zstd)
     """)
 
     # 画面用: 建設関連の会社の中間期・四半期決算（P6=中間期の累計など。「26年9月期の決算」のような質問に使う）
