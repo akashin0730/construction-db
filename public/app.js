@@ -453,7 +453,9 @@ function filterSearch(raw, q, plain) {
     if (P.prefSet && !P.prefSet.has(r.pref_name)) continue
     if (abbrs.size && !(r.kyoka_trades || '').split(',').some((a) => abbrs.has(a.replace(/特$/, ''))) && !tradeWords.some((w) => hay[i].includes(w))) continue
     if (!tokens.every((t) => hay[i].includes(t))) continue
-    if (cityTokens.length && !cityTokens.every((t) => P.prefs.some((p) => hay[i].includes(norm(p.name) + t)))) continue  // 「大阪府大阪市」で東大阪市を拾わない
+    // 「大阪府大阪市」で東大阪市を拾わない。郡は書かなくてもよい（「北海道余市町」→ 余市郡余市町。地図重ねの市区町村名には郡が無い）
+    if (cityTokens.length && !cityTokens.every((t) => P.prefs.some((p) => hay[i].includes(norm(p.name) + t) ||
+      norm((r.pref_name || '') + (r.city_name || '').replace(/^.+?郡(?=.+[町村]$)/, '')).startsWith(norm(p.name) + t)))) continue
     // 業種で聞かれたら: 社名にその業種の語がある会社 → その業種が本業らしい会社（許可の業種が少ない）→ 資本金の大きい順
     let sc = tokens.length ? score(r, nameQ, tokens) : 0
     if (abbrs.size) {
@@ -1441,6 +1443,11 @@ async function showClosureList(P, raw) {
   const codes = new Set(kinds.flatMap((k) => k.codes))
   let xs = all.filter((x) => codes.has(x.cause_code))
   if (P.prefSet) xs = xs.filter((x) => P.prefSet.has(x.pref_name))
+  // 市区町村（「千葉県市川市の廃業」・地図重ねから開いたとき）: 質問に書かれた市区町村名で絞る。郡名は無くてもよい
+  const cityOf = (c) => (c || '').replace(/^.+?郡(?=.+[町村]$)/, '')
+  const cityHits = P.prefSet ? [...new Set(xs.map((x) => x.city_name))].filter((c) => c && (flat.includes(c) || flat.includes(cityOf(c)))) : []
+  const cities = cityHits.filter((c) => !cityHits.some((d) => d !== c && d.includes(c) && flat.includes(d)))
+  if (cities.length) xs = xs.filter((x) => cities.includes(x.city_name))
   const words = [], abbrs = new Set()
   for (const t of P.trades) { abbrs.add(t.abbr); words.push(...(t.words || []), t.name.replace(/工事業$|業$/, '')) }
   for (const t of P.themes) if (THEME_NAME_WORDS[t.id]) words.push(...THEME_NAME_WORDS[t.id])
@@ -1449,7 +1456,7 @@ async function showClosureList(P, raw) {
   const licOnly = /許可(あり|のある|を持)|確実/.test(flat)
   if (licOnly) xs = xs.filter((x) => x.basis === '建設業許可あり')
   xs = xs.slice().sort((a, b) => fmtDate(b.date).localeCompare(fmtDate(a.date)))
-  const place = P.prefs.map((p) => p.name).join('・')
+  const place = P.prefs.map((p) => p.name).join('・') + cities.join('・')
   const what = [...P.trades.map((t) => t.name), ...P.themes.filter((t) => THEME_NAME_WORDS[t.id]).map((t) => t.name)].join('・')
   const pl = place ? place + 'の' : ''
   const title = `${pl}${what ? what + 'の' : '建設関連の会社の'}${kinds.map((k) => k.label).join('・')}`
