@@ -25,11 +25,11 @@
 - 06-19 [Multiplex sold to Japanese contractor Obayashi](https://www.constructionenquirer.com/2026/06/18/multiplex-sold-to-japanese-contractor-obayashi-for-490m/)（Construction Enquirer (UK)）
 
 **各社の発表**
+- 12-21 清水建設: [ガーナで道路インフラ改良プロジェクト「内環状道路改良計画」を受注 ~西アフリカの物流の要所・クマシ市で交通基盤を整備~](https://www.shimz.co.jp/company/about/news-release/2026/2026058.html)
 - 12-18 竹中工務店: [ニューヨーク・マンハッタンのオフィスビル「One Broadway」を取得](https://www.takenaka.co.jp/news/2026/12/09/)
 - 12-18 大林組: [ニュージーランドでLightyears社と太陽光発電事業を推進](https://www.obayashi.co.jp/news/detail/news20261218_3.html)
 - 12-18 大林組: [無鉛放射線防護建具「オレドアTM」、藤田医科大学病院で放射線防護性能を検証](https://www.obayashi.co.jp/news/detail/news20261218_1.html)
 - 12-16 竹中工務店: [建物計画用の将来気象データ「Met.box®」を拡充 設備設計と極端気象への対応に活用できる2種類の将来気象データを開発](https://www.takenaka.co.jp/news/2026/12/08/)
-- 12-16 大林組: [当社が利用する2つの業務システムへの不正アクセスによる情報漏えいの可能性について](https://www.obayashi.co.jp/news/detail/news20261216_1.html)
 
 **直近の決算**（営業利益が増えた会社 3/4社）
 | 会社 | 期末 | 売上高 | 前年比 | 営業利益 | 前年比 |
