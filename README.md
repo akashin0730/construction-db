@@ -162,7 +162,7 @@ https://akashin0730.github.io/construction-db/
 ### 課金なしの深掘り
 - **Claudeで深掘りする**: 質問と DB の該当データを添えて claude.ai を開く（自分の Claude プランの範囲で答える。API 料金なし）
 - **レポート**: `public/reports/<id>.md` を置き `reports/index.json` に `{"id","title","date","keywords"}` を足すと、keywords を含む質問でレポートへのリンクが出る。毎日のテーマ収集で増やしていく
-- **会社の深掘り**: `python scripts/company_deep.py add 住友林業` で、その会社の決算・予想の修正・セグメント・同業比較・M&A・株主・人事・発表・ニュース・特許・補助金・物件をまとめた `public/reports/company-<法人番号>.md` を作る。対象は `public/reports/companies.json` に残り、毎朝（update-themes.yml）作り直す。検索窓で「住友林業 深掘り」と打つと出る
+- **主要企業の深掘り**: `ontology/company_deep.yaml` の計画で、曜日のテーマの業界（月=ゼネコン・火=ハウスメーカー・水=サブコン/プラント・木=橋梁/基礎/地場）から毎朝数社を深掘りする（`python scripts/company_deep.py plan`、update-themes.yml）。決算・予想・関係会社・役員人事に変化があった会社が先、次にまだ見ていない会社（売上の大きい順）、次に前回が古い会社。日付つきの版を `public/reports/companies/<法人番号>/YYYY-MM-DD.md` に残し、最新版 `company-<法人番号>.md` には前回から変わったことを書く。一覧と予定は `company-deep.md`（検索窓で「深掘り 一覧」）。計画外の会社は `python scripts/company_deep.py add 住友林業`
 
 ### AI回答（`worker/`、任意・API課金あり）
 検索画面は質問と DB の該当データを Cloudflare Workers の中継サーバーに送り、Claude（Opus 5.5、Web検索つき）が回答を返す。

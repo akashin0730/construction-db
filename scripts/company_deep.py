@@ -2,14 +2,18 @@
 
 決算・四半期・業績予想の修正・セグメント・同業比較・M&A と関係会社の出入り・株主と持ち合い・役員と人事・
 プレスリリース・ニュース・特許・国との関係（補助金・表彰・契約）・物件と入札・働く人・グループ会社を1社分集め、
-数字から自動で「注目点」を挙げる。新しいデータが入るたびに作り直すので、レポートが古くならない。
+数字から自動で「注目点」を挙げ、前回の深掘りから変わったことを書く。
 
-  python scripts/company_deep.py add 住友林業 [積水ハウス ...]   # 会社を足して作る（略称・商号・法人番号のどれでも）
-  python scripts/company_deep.py build                           # 足した会社を全部作り直す（毎朝のワークフロー）
+主要企業は計画（ontology/company_deep.yaml）に沿って、曜日のテーマの業界から数社ずつ順に回る。
+決算・業績予想・関係会社・役員人事に変化があった会社を先に回し、残りはまだ見ていない会社→前回が古い会社の順。
 
-出力: public/reports/company-<法人番号>.md と public/reports/index.json の1行
-      （検索窓で「住友林業 深掘り」「住友林業」と打つとレポートとして出る）。
-対象の会社: public/reports/companies.json（add で増える。手で直してもよい）。
+  python scripts/company_deep.py plan [--dry]                    # 今日の分を選んで作る（毎朝のワークフロー）。--dry は選ぶだけ
+  python scripts/company_deep.py add 住友林業 [積水ハウス ...]   # 計画と関係なく今すぐ作る（略称・商号・法人番号のどれでも）
+
+出力: public/reports/companies/<法人番号>/YYYY-MM-DD.md（その日の版。消さない）
+      public/reports/company-<法人番号>.md（最新版。検索窓で「住友林業 深掘り」「住友林業」と打つと出る）
+      public/reports/company-deep.md（深掘りした会社と次の予定の一覧。「深掘り 一覧」で出る）
+記録: public/reports/companies.json（会社ごとに作った日・変化の目印・前回の数字）
 """
 from __future__ import annotations
 
@@ -27,6 +31,8 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "public" / "data"
 REPORTS = ROOT / "public" / "reports"
 TARGETS = REPORTS / "companies.json"
+PLAN = ROOT / "ontology" / "company_deep.yaml"
+WD = "月火水木金土日"
 JST = dt.timezone(dt.timedelta(hours=9))
 SITE = "https://akashin0730.github.io/construction-db/"
 METRIC_JA = {"revenue": "売上高", "operating_income": "営業利益", "ordinary_income": "経常利益", "net_income": "純利益",
@@ -109,7 +115,7 @@ def peers(corp: str) -> tuple[str, list[dict]]:
 
 # ---------------------------------------------------------------- 1社のレポート
 
-def build_one(db: DB, corp: str, short: str, today: dt.date) -> tuple[str, dict]:
+def build_one(db: DB, corp: str, short: str, today: dt.date, last_report: dict | None = None) -> tuple[str, dict, dict]:
     co = db.q("companies_construction.parquet", "select name, pref_name, city_name, street, sec_code, kyoka_trades, "
               "kyoka_tokutei, capital_thousand_yen from {f} where corp_no = ?", [corp])
     name, pref, city, street, sec, trades, tokutei, capital = co[0] if co else (short, "", "", "", None, None, None, None)
@@ -275,8 +281,17 @@ def build_one(db: DB, corp: str, short: str, today: dt.date) -> tuple[str, dict]
 
     # ---------------------------------------------------------------- Markdown
     L: list[str] = [f"# {short}の深掘り", "",
-                    f"<sub>{today:%Y-%m-%d} 時点で DB にあるものから自動で作成。データが増えると毎朝作り直します。"
+                    f"<sub>{today:%Y-%m-%d} 時点で DB にあるものから自動で作成。曜日ごとの計画で順に回り、決算などの変化があった会社を先に作り直します。"
                     f"法人番号 {corp}{f'・証券コード {sec}' if sec else ''}・{pref}{city}{street or ''}</sub>", ""]
+    facts = {"fy": str(years[-1]) if years else None, "revenue": last.get("revenue"), "op": last.get("operating_income"),
+             "fc_end": str(fc_end) if fc_end else None, "fc_ann": str(max(fc_hist)) if fc_hist else None,
+             "fc_op": fc_last.get("operating_income"), "fc_ni": fc_last.get("net_income"),
+             "q": f"{cur_q[0]} {cur_q[1]}" if cur_q else None, "q_op": itv[cur_q].get("operating_income") if cur_q else None,
+             "president": next((n for t, n, _, _ in off if "社長" in t and "副社長" not in t), None),
+             "jinji": str(jin_top[0][0]) if jin_top else None,
+             "affiliates_new": [r[2] for r in aff if r[1] == "加わった"][:15], "events": len(ev), "news": len(nw)}
+    if last_report and last_report.get("facts"):
+        L += [f"## 前回（{last_report['built'][-1]}）から変わったこと", ""] + [f"- {x}" for x in changes(last_report["facts"], facts)] + [""]
     L += ["## 注目点", ""] + [f"- {n}" for n in notes] + [""]
 
     if years:
@@ -419,18 +434,153 @@ def build_one(db: DB, corp: str, short: str, today: dt.date) -> tuple[str, dict]
                  f"国交省の建設業許可・入札結果。画面: [{short}を検索]({SITE}#q={short})</sub>", ""]
     meta = {"id": f"company-{corp}", "title": f"{short}の深掘り", "date": str(today),
             "keywords": [short, "深掘り"], "corp_no": corp, "kind": "company"}
-    return "\n".join(L), meta
+    return "\n".join(L), meta, facts
 
 
-# ---------------------------------------------------------------- 一覧
+def changes(a: dict, b: dict) -> list[str]:
+    """前回の数字 a と今回の数字 b の違いを文にする。"""
+    out = []
+    if b.get("fy") and a.get("fy") != b.get("fy"):
+        out.append(f"通期決算（{b['fy'][:7]}期）が入った: 売上 {oku(b.get('revenue'))}、営業利益 {oku(b.get('op'))}")
+    if b.get("fc_ann") and a.get("fc_ann") != b.get("fc_ann"):
+        same = a.get("fc_end") == b.get("fc_end")
+        out.append(f"業績予想（{b['fc_ann']} 発表）: 営業利益 " + (f"{oku(a.get('fc_op'))} → " if same else "") + oku(b.get("fc_op"))
+                   + "、純利益 " + (f"{oku(a.get('fc_ni'))} → " if same else "") + oku(b.get("fc_ni")))
+    if b.get("q") and a.get("q") != b.get("q"):
+        out.append(f"四半期決算（{b['q']}）が入った: 営業利益の累計 {oku(b.get('q_op'))}")
+    if b.get("president") and a.get("president") and a["president"] != b["president"]:
+        out.append(f"社長: {a['president']} → {b['president']}（有報）")
+    if b.get("jinji") and a.get("jinji") != b.get("jinji"):
+        out.append(f"役員クラスの人事の発表（{b['jinji']}）")
+    new = [x for x in b.get("affiliates_new", []) if x not in a.get("affiliates_new", [])]
+    if new:
+        out.append("関係会社に加わった: " + "、".join(new))
+    for k, ja in (("events", "会社の発表"), ("news", "ニュース")):
+        d = (b.get(k) or 0) - (a.get(k) or 0)
+        if d > 0:
+            out.append(f"{ja} +{d}件")
+    return out or ["大きな変化なし"]
 
-def load_targets() -> list[dict]:
-    return json.loads(TARGETS.read_text()).get("companies", []) if TARGETS.exists() else []
+
+# ---------------------------------------------------------------- 計画と記録
+
+def load_state() -> dict[str, dict]:
+    if not TARGETS.exists():
+        return {}
+    return {c["corp_no"]: c for c in json.loads(TARGETS.read_text()).get("companies", []) if c.get("built")}
 
 
-def save_targets(ts: list[dict]):
-    TARGETS.write_text(json.dumps({"_about": "会社の深掘りレポートを毎朝作り直す会社（scripts/company_deep.py add で増える）",
-                                   "companies": ts}, ensure_ascii=False, indent=1) + "\n")
+def last_plan() -> str | None:
+    return json.loads(TARGETS.read_text()).get("last_plan") if TARGETS.exists() else None
+
+
+def save_state(st: dict[str, dict], plan_day: str | None = None):
+    TARGETS.write_text(json.dumps({"_about": "会社の深掘りの記録（scripts/company_deep.py が書く）。built=作った日、"
+                                   "signature=変化の目印、facts=前回の数字、last_plan=計画で回した最後の日",
+                                   "last_plan": plan_day or last_plan(), "companies": list(st.values())},
+                                  ensure_ascii=False, indent=1) + "\n")
+
+
+def load_plan() -> dict:
+    import yaml
+    return yaml.safe_load(PLAN.read_text(encoding="utf-8"))
+
+
+def signatures(db: DB) -> dict[str, str]:
+    """会社ごとの「変化の目印」: 決算・四半期・予想・関係会社・人事の最新の日付をつないだもの。変わったら深掘りし直す。"""
+    got = []
+    for f, col in (("financials_construction.parquet", "filed_on"), ("financials_interim_construction.parquet", "period_end"),
+                   ("forecast_construction.parquet", "announced_on"), ("affiliate_construction.parquet", "period"),
+                   ("jinji_construction.parquet", "announced_on")):
+        got.append(dict(db.q(f, f"select corp_no, cast(max({col}) as varchar) from {{f}} group by 1")))
+    parts = {c: [g.get(c) or "" for g in got] for c in set().union(*got)}
+    return {c: "|".join(v) for c, v in parts.items()}
+
+
+def revenues(db: DB) -> dict[str, float]:
+    return dict(db.q("financials_construction.parquet",
+                     "select corp_no, arg_max(value, period_end) from {f} where metric = 'revenue' group by 1"))
+
+
+def choose(db: DB, st: dict, today: dt.date) -> list[dict]:
+    plan = load_plan()
+    day = (plan.get("days") or {}).get(WD[today.weekday()])
+    if not day:
+        return []
+    gap = int(plan.get("min_gap_days", 21))
+    gs = {g["id"]: g for g in groups()}
+    cands: dict[str, dict] = {}
+    for gid in day.get("groups", []):
+        for m in gs.get(gid, {}).get("members", []):
+            cands.setdefault(m["corp_no"], {"corp_no": m["corp_no"], "short": m["short"], "group": gs[gid]["name"]})
+    sig, rev = signatures(db), revenues(db)
+
+    def key(c):
+        s = st.get(c["corp_no"])
+        if not s:
+            return (1, -(rev.get(c["corp_no"]) or 0), "")
+        age = (today - dt.date.fromisoformat(s["built"][-1])).days
+        if age < gap:
+            return (9, 0, "")
+        changed = s.get("signature") != sig.get(c["corp_no"], "")
+        return (0 if changed else 2, -(rev.get(c["corp_no"]) or 0) if changed else 0, s["built"][-1])
+    ranked = sorted(cands.values(), key=key)
+    picked = [c for c in ranked if key(c)[0] < 9][: int(day.get("per_day", 3))]
+    for c in picked:
+        c["reason"] = {0: "変化あり", 1: "初めて", 2: "前回が古い"}[key(c)[0]]
+        c["signature"] = sig.get(c["corp_no"], "")
+    return picked
+
+
+def build(db: DB, targets: list[dict], today: dt.date, st: dict) -> list[dict]:
+    sig = None
+    metas = []
+    for t in targets:
+        prev = st.get(t["corp_no"])
+        md, meta, facts = build_one(db, t["corp_no"], t["short"], today, prev)
+        d = REPORTS / "companies" / t["corp_no"]
+        d.mkdir(parents=True, exist_ok=True)
+        (d / f"{today}.md").write_text(md)
+        (REPORTS / f"{meta['id']}.md").write_text(md)
+        if "signature" not in t:
+            sig = sig or signatures(db)
+        built = [x for x in (prev or {}).get("built", []) if x != str(today)] + [str(today)]
+        st[t["corp_no"]] = {"corp_no": t["corp_no"], "short": t["short"], "built": built,
+                            "signature": t.get("signature") or sig.get(t["corp_no"], ""), "facts": facts}
+        metas.append(meta)
+        print(f"{t['short']}（{t.get('reason', '指定')}）: public/reports/companies/{t['corp_no']}/{today}.md", file=sys.stderr)
+    return metas
+
+
+def write_overview(db: DB, st: dict, today: dt.date):
+    """深掘りした会社と、次に回る予定の一覧（public/reports/company-deep.md）。"""
+    plan = load_plan()
+    gs = {g["id"]: g for g in groups()}
+    L = ["# 主要企業の深掘り（一覧と予定）", "",
+         f"<sub>{today} 時点。曜日ごとにその業界の会社を順に深掘りし、決算・予想・人事などの変化があった会社を先に回します"
+         f"（計画: ontology/company_deep.yaml）。過去の版は残しています。</sub>", ""]
+    for wd, day in (plan.get("days") or {}).items():
+        names = [gs[g]["name"] for g in day.get("groups", []) if g in gs]
+        L += [f"## {wd}曜: " + "・".join(names) + f"（1日 {day.get('per_day')}社）", ""]
+        rows, seen = [], set()
+        for g in day.get("groups", []):
+            for m in gs.get(g, {}).get("members", []):
+                if m["corp_no"] in seen:
+                    continue
+                seen.add(m["corp_no"])
+                s = st.get(m["corp_no"])
+                rows.append([f"[{m['short']}](#report=company-{m['corp_no']})" if s else m["short"], gs[g]["name"],
+                             s["built"][-1] if s else "まだ", len(s["built"]) if s else 0])
+        done = sum(1 for r in rows if r[2] != "まだ")
+        L += [f"{len(rows)}社のうち {done}社 深掘り済み", "", table(["会社", "業界", "最新の深掘り", "回数"], rows), ""]
+    other = [s for c, s in st.items() if not any(c == m["corp_no"] for d in (plan.get("days") or {}).values()
+                                                    for g in d.get("groups", []) for m in gs.get(g, {}).get("members", []))]
+    if other:
+        L += ["## 計画の外で深掘りした会社", "", table(["会社", "最新の深掘り", "回数"],
+                                                  [[f"[{s['short']}](#report=company-{s['corp_no']})", s["built"][-1], len(s["built"])] for s in other]), ""]
+    (REPORTS / "company-deep.md").write_text("\n".join(L))
+    return {"id": "company-deep", "title": "主要企業の深掘り（一覧と予定）", "date": str(today),
+            "keywords": ["深掘り", "一覧"], "kind": "company_index"}
 
 
 def write_index(metas: list[dict]):
@@ -441,40 +591,36 @@ def write_index(metas: list[dict]):
     p.write_text(json.dumps(j, ensure_ascii=False, indent=1) + "\n")
 
 
-def build(targets: list[dict], today: dt.date) -> list[dict]:
-    db = DB()
-    metas = []
-    for t in targets:
-        md, meta = build_one(db, t["corp_no"], t["short"], today)
-        (REPORTS / f"{meta['id']}.md").write_text(md)
-        metas.append(meta)
-        print(f"{t['short']}: public/reports/{meta['id']}.md", file=sys.stderr)
-    write_index(metas)
-    return metas
-
-
 def main(argv=None):
     ap = argparse.ArgumentParser()
+    ap.add_argument("--asof")
     sub = ap.add_subparsers(dest="cmd", required=True)
     a1 = sub.add_parser("add")
     a1.add_argument("names", nargs="+")
-    sub.add_parser("build")
-    ap.add_argument("--asof")
+    a2 = sub.add_parser("plan")
+    a2.add_argument("--dry", action="store_true")
     a = ap.parse_args(argv)
     today = dt.date.fromisoformat(a.asof) if a.asof else dt.datetime.now(JST).date()
-    ts = load_targets()
+    db, st = DB(), load_state()
     if a.cmd == "add":
-        db = DB()
+        targets = []
         for n in a.names:
             r = resolve(db, n)
             if not r:
                 raise SystemExit(f"見つかりません: {n}")
-            if all(t["corp_no"] != r[0] for t in ts):
-                ts.append({"corp_no": r[0], "short": r[1]})
-        save_targets(ts)
-        build([t for t in ts if t["corp_no"] in {resolve(db, n)[0] for n in a.names}], today)
+            targets.append({"corp_no": r[0], "short": r[1]})
     else:
-        build(ts, today)
+        if last_plan() == str(today) and not a.dry:  # ワークフローは1日に何度も動く。計画で回すのは1日1回
+            print(f"{today} の分は作成済み", file=sys.stderr)
+            return
+        targets = choose(db, st, today)
+        for t in targets:
+            print(f"{WD[today.weekday()]}曜の深掘り: {t['short']}（{t['group']}・{t['reason']}）", file=sys.stderr)
+        if a.dry:
+            return
+    metas = build(db, targets, today, st)
+    save_state(st, str(today) if a.cmd == "plan" else None)
+    write_index(metas + [write_overview(db, st, today)])
 
 
 if __name__ == "__main__":

@@ -11,6 +11,16 @@
    ],
    "corp_no": "4010001090011",
    "kind": "company"
+  },
+  {
+   "id": "company-deep",
+   "title": "主要企業の深掘り（一覧と予定）",
+   "date": "2026-12-21",
+   "keywords": [
+    "深掘り",
+    "一覧"
+   ],
+   "kind": "company_index"
   }
  ]
 }

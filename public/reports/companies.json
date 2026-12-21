@@ -1,9 +1,41 @@
 {
- "_about": "会社の深掘りレポートを毎朝作り直す会社（scripts/company_deep.py add で増える）",
+ "_about": "会社の深掘りの記録（scripts/company_deep.py が書く）。built=作った日、signature=変化の目印、facts=前回の数字",
  "companies": [
   {
    "corp_no": "4010001090011",
-   "short": "住友林業"
+   "short": "住友林業",
+   "built": [
+    "2026-12-21"
+   ],
+   "signature": "2026-08-13|2026-09-30|2026-11-05|2025-12|2026-11-30",
+   "facts": {
+    "fy": "2025-12-31",
+    "revenue": 2267577000000.0,
+    "op": 168724000000.0,
+    "fc_end": "2026-12-31",
+    "fc_ann": "2026-11-05",
+    "fc_op": 125000000000.0,
+    "fc_ni": 60000000000.0,
+    "q": "2026-09-30 P9",
+    "q_op": 99637000000.0,
+    "president": "光吉敏郎",
+    "jinji": "2026-11-30",
+    "affiliates_new": [
+     "Scott Park Group Pty Ltd.",
+     "SFA JPI Top Holdings, LLC",
+     "Met Group Holdings Pty Ltd.",
+     "Brightland Homes, Ltd.",
+     "住友林業フォレストサービス(株)",
+     "Mark III Properties, LLC",
+     "Crescent Communities, LLC",
+     "Crescent Communities II, LLC",
+     "(株)熊谷組",
+     "Edge Utah HoldCo, LLC",
+     "紋別バイオマス発電(株)"
+    ],
+    "events": 82,
+    "news": 67
+   }
   }
  ]
 }

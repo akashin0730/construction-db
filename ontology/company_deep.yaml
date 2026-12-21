@@ -1,0 +1,17 @@
+# 主要企業の深掘りを回す計画（scripts/company_deep.py plan が読む。ontology.py の辞書には入らない）
+#
+# 曜日ごとのテーマ（deep.yaml）に合わせて、その業界の会社を per_day 社ずつ深掘りする。
+# 選ぶ順番:
+#   1. 前回のレポートのあとに大きな変化（通期・四半期の決算、業績予想、関係会社の出入り、役員クラスの人事）が入った会社
+#      （ただし前回から min_gap_days 日たっていること）
+#   2. まだ一度も深掘りしていない会社（売上高の大きい順）
+#   3. 前回の深掘りがいちばん古い会社
+# 作ったレポートは日付つきで残す（public/reports/companies/<法人番号>/YYYY-MM-DD.md）。最新版は company-<法人番号>.md。
+#
+# groups: public/data/groups.json（ontology/companies.yaml の業界区分）の id
+min_gap_days: 21
+days:
+  月: {groups: [super_general, semi_major_general, mid_general, marine, road], per_day: 4}
+  火: {groups: [house_maker, power_builder], per_day: 4}
+  水: {groups: [subcon, telecom_construction, plant], per_day: 4}
+  木: {groups: [bridge_pc, foundation, regional_general], per_day: 3}
