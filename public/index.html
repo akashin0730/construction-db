@@ -8,6 +8,15 @@
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#ffffff">
 <link rel="stylesheet" href="style.css?v=__V__">
+<link rel="modulepreload" href="store.js?v=__V__">
+<link rel="modulepreload" href="ontology.js?v=__V__">
+<link rel="modulepreload" href="charts.js?v=__V__">
+<link rel="modulepreload" href="brief.js?v=__V__">
+<link rel="modulepreload" href="theme.js?v=__V__">
+<link rel="modulepreload" href="watch.js?v=__V__">
+<link rel="modulepreload" href="health.js?v=__V__">
+<link rel="modulepreload" href="graph.js?v=__V__">
+<link rel="modulepreload" href="vendor/hyparquet.min.js?v=__V__">
 </head>
 <body>
 <main id="app" class="home">
@@ -48,6 +57,7 @@
 addEventListener("error",function(e){var el=document.getElementById("err");if(el){el.hidden=false;el.textContent="エラー: "+(e.message||e.type)+" "+(e.filename||"")+":"+(e.lineno||"")}});
 addEventListener("unhandledrejection",function(e){var el=document.getElementById("err");if(el){el.hidden=false;el.textContent="エラー: "+(e.reason&&e.reason.message||e.reason)}});
 </script>
+<script type="application/json" id="files">{}</script>
 <script type="module" src="app.js?v=__V__"></script>
 </body>
 </html>

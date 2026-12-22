@@ -5,7 +5,7 @@ name: 検索画面の公開
 on:
   push:
     branches: [main]
-    paths: ["public/**", ".github/workflows/pages.yml", "scripts/brief.py", "scripts/map_export.py", "scripts/muni_codes.json"]
+    paths: ["public/**", ".github/workflows/pages.yml", "scripts/brief.py", "scripts/map_export.py", "scripts/pack_site.py", "scripts/muni_codes.json"]
   workflow_run:
     workflows: ["企業マスタの更新", "AI回答サーバーの公開", "ニュースの更新", "プレスリリースの更新", "国の公共工事の入札結果とつながりの更新", "民間などの建設物件の更新", "人事異動（部長・支店長まで）の更新", "監督処分・指名停止の更新", "有報（役員・関係会社・沿革・セグメント）の更新", "大株主・政策保有株式の更新", "政府統計（e-Stat）の更新", "毎朝の変化", "テーマ別の深掘り"]
     types: [completed]
@@ -48,6 +48,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release download data-latest --dir public/data --pattern changes.json --clobber || echo "changes.json なし"
+      - name: 読み込みを軽くする（public/data/pack/ と、データごとのハッシュ。失敗しても画面は元の Parquet を読む）
+        continue-on-error: true
+        run: |
+          pip install --quiet "duckdb>=1.1"
+          python scripts/pack_site.py
       - name: 容量の確認（Pages は1GBまで）
         run: |
           du -sh public
