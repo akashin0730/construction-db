@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-22T12:11:33+09:00",
+ "checked_at": "2026-12-22T12:27:23+09:00",
  "status": "alert",
  "summary": "止まっている収集元: プレスリリース（安藤ハザマ）（取得エラー（6回続けて）new=0 status=502）",
  "alerts": [
@@ -57,11 +57,11 @@
     "file": "pages.yml",
     "name": "検索画面の公開",
     "last_run": {
-     "at": "2026-12-22T02:55:35Z",
+     "at": "2026-12-22T03:26:20Z",
      "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/50958401016"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/50963075627"
     },
-    "last_success": "2026-12-22T02:55:35Z",
+    "last_success": "2026-12-22T03:26:20Z",
     "fail_streak": 0,
     "state": "active",
     "period_days": 1
@@ -313,33 +313,6 @@
      "week_avg": 6.2
     },
     {
-     "key": "MONOist",
-     "name": "MONOist",
-     "latest": "2026-12-22",
-     "max_age_days": null,
-     "problems": [],
-     "week": 3,
-     "week_avg": 0.0
-    },
-    {
-     "key": "日経クロステック",
-     "name": "日経クロステック",
-     "latest": "2026-12-22",
-     "max_age_days": 7,
-     "problems": [],
-     "week": 35,
-     "week_avg": 8.5
-    },
-    {
-     "key": "DatacenterDynamics",
-     "name": "DatacenterDynamics",
-     "latest": "2026-12-22",
-     "max_age_days": null,
-     "problems": [],
-     "week": 2,
-     "week_avg": 0.0
-    },
-    {
      "key": "Construction Enquirer (UK)",
      "name": "Construction Enquirer (UK)",
      "latest": "2026-12-22",
@@ -376,6 +349,33 @@
      "week_avg": 674.2
     },
     {
+     "key": "MONOist",
+     "name": "MONOist",
+     "latest": "2026-12-22",
+     "max_age_days": null,
+     "problems": [],
+     "week": 3,
+     "week_avg": 0.0
+    },
+    {
+     "key": "日経クロステック",
+     "name": "日経クロステック",
+     "latest": "2026-12-22",
+     "max_age_days": 7,
+     "problems": [],
+     "week": 35,
+     "week_avg": 8.5
+    },
+    {
+     "key": "DatacenterDynamics",
+     "name": "DatacenterDynamics",
+     "latest": "2026-12-22",
+     "max_age_days": null,
+     "problems": [],
+     "week": 2,
+     "week_avg": 0.0
+    },
+    {
      "key": "For Construction Pros",
      "name": "For Construction Pros",
      "latest": "2026-12-21",
@@ -403,15 +403,6 @@
      "week_avg": 12.5
     },
     {
-     "key": "World Construction Network",
-     "name": "World Construction Network",
-     "latest": "2026-12-21",
-     "max_age_days": 7,
-     "problems": [],
-     "week": 9,
-     "week_avg": 0.8
-    },
-    {
      "key": "JETRO ビジネス短信",
      "name": "JETRO ビジネス短信",
      "latest": "2026-12-21",
@@ -419,6 +410,15 @@
      "problems": [],
      "week": 2,
      "week_avg": 0.0
+    },
+    {
+     "key": "World Construction Network",
+     "name": "World Construction Network",
+     "latest": "2026-12-21",
+     "max_age_days": 7,
+     "problems": [],
+     "week": 9,
+     "week_avg": 0.8
     },
     {
      "key": "POWER Magazine",
@@ -1786,15 +1786,15 @@
    "problems": [],
    "subs": [
     {
-     "key": "news",
-     "name": "業界紙の見出し",
+     "key": "press",
+     "name": "各社の発表",
      "latest": "2026-12-21",
      "max_age_days": 7,
      "problems": []
     },
     {
-     "key": "press",
-     "name": "各社の発表",
+     "key": "news",
+     "name": "業界紙の見出し",
      "latest": "2026-12-21",
      "max_age_days": 7,
      "problems": []
@@ -2034,11 +2034,11 @@
     "file": "update-themes.yml",
     "name": "テーマ別の深掘り",
     "last_run": {
-     "at": "2026-12-22T02:54:36Z",
+     "at": "2026-12-22T03:25:27Z",
      "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/50958250803"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/50962942631"
     },
-    "last_success": "2026-12-22T02:54:36Z",
+    "last_success": "2026-12-22T03:25:27Z",
     "fail_streak": 0,
     "state": "active",
     "period_days": 1.0
