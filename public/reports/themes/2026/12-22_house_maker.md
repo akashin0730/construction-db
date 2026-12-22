@@ -32,11 +32,11 @@
 - 11-11 [Bellway latest house builder to cut jobs](https://www.constructionenquirer.com/2026/11/11/bellway-latest-house-builder-to-cut-jobs/)（Construction Enquirer (UK)）
 
 **各社の発表**
+- 12-22 大和ハウス: [ソフトバンクと大和ハウス工業、建設業に特化したフィジカルAIの社会実装に向けて協業を開始](https://www.daiwahouse.co.jp/about/release/house/20261221193104.html)
+- 12-22 大和ハウス: [子育て世代の声を生かした賃貸レジデンス「COCOWA(ココワ)」シリーズ 第3弾「COCOWA赤塚」入居者募集開始](https://www.daiwahouse.co.jp/about/release/group/20261221183908.html)
+- 12-21 大和ハウス: [「災害発生時における支援協力に関する協定書」を締結](https://www.daiwahouse.co.jp/about/release/house/20261217150737.html)
+- 12-21 大和ハウス: [コスモスイニシア、12月21日から企業広告を展開](https://www.daiwahouse.co.jp/about/release/group/20261218143154.html)
 - 12-18 大和ハウス: [「Dual Life 〜仕事とスポーツが織りなす住まい〜」がアスリートファースト・リノベーション賞(特別賞)を受賞](https://www.daiwahouse.co.jp/about/release/group/20261217135353.html)
-- 12-18 大和ハウス: [銭湯跡地のマンション開発で継承した建材・意匠・歴史を紹介するリーフレットを制作し 近隣住民への配布開始](https://www.daiwahouse.co.jp/about/release/group/20261217114323.html)
-- 12-17 東建コーポレーション: [夜空から届くクリスマスプレゼント！ホームメイトが「ISOGAI花火劇場 in 名古屋港」に協賛します](https://prtimes.jp/main/html/rd/p/000000109.000023091.html)
-- 12-16 大和ハウス: [当社所属プロゴルファー桑木志帆選手が 2026年シーズン年間女王のタイトルを獲得](https://www.daiwahouse.co.jp/about/release/house/20261216095037.html)
-- 12-16 大和ハウス: [当社所属プロゴルファー桑木志帆選手が2026年シーズン年間女王のタイトルを獲得(ニュースレター)](https://prtimes.jp/main/html/rd/p/000002865.000002296.html)
 
 **直近の決算**（営業利益が増えた会社 5/11社）
 | 会社 | 期末 | 売上高 | 前年比 | 営業利益 | 前年比 |
