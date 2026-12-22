@@ -79,7 +79,7 @@ function renderExplore(el, b, seg, root, ask, graph) {
   const parts = []
   const opts = b.graph || []
   parts.push(`<div class="xhead"><h2>つながりから探る</h2><p>点を押すと、その会社・人・工事・テーマを中心にたどれます</p></div>`)
-  if (opts.length && graph) parts.push(`<div class="xfocus" role="tablist" aria-label="図の中心">${opts.map((o, i) => `<button type="button" role="tab" data-focus="${esc(o.focus.join(','))}" aria-selected="${i === 0}">${esc(o.label)}</button>`).join('')}</div><div id="homegraph" class="homegraph"><p class="meta xwait">関係図を準備しています（会社データの読み込み後に出ます）</p></div>`)
+  if (opts.length && graph) parts.push(`<div class="xfocus" role="tablist" aria-label="図の中心">${opts.map((o, i) => `<button type="button" role="tab" data-focus="${esc(o.focus.join(','))}" aria-selected="${i === 0}">${esc(o.label)}</button>`).join('')}</div><div id="homegraph" class="homegraph"><p class="meta xwait">関係図を準備しています</p></div>`)
   const cols = []
   const tt = root.theme_trend || []
   if (tt.length) cols.push(panel('テーマで俯瞰', '業界紙の見出しに占める割合・直近12週', `<div class="ttiles">${tt.slice(0, 12).map((t) => `<button type="button" class="ttile" data-q="${esc(t.q)}のつながり">

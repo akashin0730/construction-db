@@ -142,6 +142,7 @@ https://akashin0730.github.io/construction-db/
 - 検索窓ひとつ。社名（ひらがな・カタカナの読みも可）、法人番号13桁、証券コード、所在地を空白区切りで組み合わせて検索できる（例: `大阪 塗装`、`(株)ノバック`、`1812`）
 - `public/` がそのままサイトになる（`.github/workflows/pages.yml`。main への push と毎日のデータ更新のあとに公開し直す）
 - データは `public/data/` の Parquet をブラウザが読み、検索はすべて手元で行う（サーバーなし。Parquet の読み込みは同梱の [hyparquet](https://github.com/hyparam/hyparquet)、MIT）
+- 読み込みを軽くする仕組み: 公開時に `scripts/pack_site.py` が、会社の一覧を軽い形（`public/data/pack/`。社名などを先に、番地・ふりがなを後から読む）に直し、大きい表（許可・特許など）を法人番号の下2桁で100個に分け、データごとの中身のハッシュを `index.html` に書く。`public/store.js` はこのハッシュで版を見分け、一度読んだファイルを端末（Cache Storage）に残して、中身が変わるまで取り直さない。作れなかったとき・古いブラウザでは元の Parquet を読む。`companies_construction.parquet` の列を画面で使い始めるときは、`pack_site.py` と `store.js` の `Company` にも足す
 - 会社を開くと関連データを出す。**データを足すとき**は、`corp_no` 列を持つ Parquet を `public/data/` に置き、`public/app.js` の `DETAIL_SOURCES` に1行足す。`license_construction.parquet`（建設業許可）と `event_construction.parquet`（ニュース等）は置けば自動で出る
 - `?q=鹿島建設` のように URL で検索結果を共有できる
 
