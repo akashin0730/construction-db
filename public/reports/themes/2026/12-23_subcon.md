@@ -21,8 +21,8 @@
 - 12-22 [山形県立中央病院/ユアテックJVに/受変電・発電設備更新](https://www.kensetsunews.com/archives/1325103)（建設通信新聞）
 - 12-22 [12月27日開幕の全国高校ラグビー大会に協賛/関電工](https://www.kensetsunews.com/archives/1325074)（建設通信新聞）
 - 12-21 [首都高速会社／湾岸線扇島出入口他ＥＴＣ設備他電気設備入札公告](https://www.decn.co.jp/?p=192261)（日刊建設工業新聞）
+- 12-21 [関電工／田母神社長が茨城支店管内で冬季パト／安全作業の徹底呼びかけ](https://www.decn.co.jp/?p=192241)（日刊建設工業新聞）
 - 12-21 [東京都財務局／高島高等学校改築電気設備２／北陸電気工事に](https://www.decn.co.jp/?p=192189)（日刊建設工業新聞）
-- 12-21 [ミライト・ワン／夜間工事をクリーンで静かに／水素燃料電池の導入効果を実証](https://www.decn.co.jp/?p=192160)（日刊建設工業新聞）
 
 **海外**
 - 12-20 [10 Ways Subcontractors Can Stop Payment Delays Before They Start](https://www.forconstructionpros.com/business/business-services/business-management/article/22979673/siteline-stop-payment-delays-10-subcontractor-billing-habits)（For Construction Pros）

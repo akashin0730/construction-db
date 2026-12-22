@@ -3,7 +3,7 @@
 建設業DB（https://akashin0730.github.io/construction-db/）に貯まったデータから毎日作る記録です。見出しは各媒体へのリンクです。
 
 ### プラント（水曜の深掘り）
-見出し 直近7日 **20件**（前の7日 26件）・直近28日 64件・DBに計 181件 ・ [画面で見る](https://akashin0730.github.io/construction-db/?q=%E3%83%97%E3%83%A9%E3%83%B3%E3%83%88)
+見出し 直近7日 **21件**（前の7日 26件）・直近28日 65件・DBに計 182件 ・ [画面で見る](https://akashin0730.github.io/construction-db/?q=%E3%83%97%E3%83%A9%E3%83%B3%E3%83%88)
 
 **読みどころ**
 - 見出しに急に増えた会社: 日揮HD（0→4件）、ヤハギ道路（0→3件）
@@ -25,10 +25,10 @@
 - 12-18 [1月12日まで参加表明/豊田市の小水力発電所整備運営](https://www.kensetsunews.com/archives/1323894)（建設通信新聞）
 
 **海外**
+- 12-22 [Construction begins on large gas plant with carbon capture, possibly a US first](https://www.constructiondive.com/news/construction-begins-large-gas-plant-carbon-capture/886542/)（Construction Dive）
 - 12-22 [Hawk Ridge urges Array Digital Infrastructure to explore sale of remaining assets](https://www.datacenterdynamics.com/en/news/hawk-ridge-urges-array-digital-infrastructure-to-explore-sale-of-remaining-assets/)（DatacenterDynamics）
 - 12-22 [US Steel to invest $475M at Indiana plant; Path Robotics to add 750 jobs](https://www.constructiondive.com/news/us-steel-indiana-plant-path-robotics-adds-jobs/886420/)（Construction Dive）
 - 12-21 [Telecom Italia secures €500m financing from EIB to boost 5G, cloud, and data center infrastructure in Italy](https://www.datacenterdynamics.com/en/news/telecom-italia-secures-500m-financing-from-eib-to-boost-5g-cloud-and-data-center-infrastructure-in-italy/)（DatacenterDynamics）
-- 12-21 [Ofwat blocks £91.5m water investment for 11 Manchester data centres](https://www.constructionnews.co.uk/cn-intelligence/sector/infrastructure/ofwat-blocks-91-5m-water-investment-for-11-manchester-data-centres-21-12-2026/)（Construction News (UK)）
 
 **各社の発表**
 - 12-23 PR TIMES: [東京パワーテクノロジー、福島第一原子力発電所における「2号機燃料デブリ試験的取り出し」工事に一次協力企業として参画し、経済産業大臣より感謝状を受領](https://prtimes.jp/main/html/rd/p/000000055.000157138.html)
