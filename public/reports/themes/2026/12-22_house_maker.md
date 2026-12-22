@@ -3,7 +3,7 @@
 建設業DB（https://akashin0730.github.io/construction-db/）に貯まったデータから毎日作る記録です。見出しは各媒体へのリンクです。
 
 ### ハウスメーカー・住宅（火曜の深掘り）
-見出し 直近7日 **22件**（前の7日 34件）・直近28日 94件・DBに計 951件 ・ [画面で見る](https://akashin0730.github.io/construction-db/?q=%E3%83%8F%E3%82%A6%E3%82%B9%E3%83%A1%E3%83%BC%E3%82%AB%E3%83%BC)
+見出し 直近7日 **26件**（前の7日 34件）・直近28日 98件・DBに計 955件 ・ [画面で見る](https://akashin0730.github.io/construction-db/?q=%E3%83%8F%E3%82%A6%E3%82%B9%E3%83%A1%E3%83%BC%E3%82%AB%E3%83%BC)
 
 **読みどころ**
 - 見出しに急に増えた会社: 大和ハウス（7→18件）
@@ -15,14 +15,14 @@
 **増えた言葉** マルビル（新）
 
 **最新の見出し**
+- 12-22 [スペインインテリア展示会に「ヴィビア」を出展=YAMAGIWA](https://www.housenews.jp/equipment/39161)（住宅産業新聞）
 - 12-22 [DAIKEN、青学と共同研究、「無意識コンピューティング」建材と合わせ暮らしへ応用](https://www.housenews.jp/equipment/39159)（住宅産業新聞）
+- 12-22 [2027年「水回りのトレンド」、PHS窪井健司水廻りシステム事業部国内マーケ統括部長に聞く](https://www.housenews.jp/equipment/39155)（住宅産業新聞）
+- 12-22 [「スマートホームハブ」発売、Matterに準拠、開口部と家電を連携=YKKAP](https://www.housenews.jp/equipment/39152)（住宅産業新聞）
 - 12-22 [西五反田に共同住宅/パナソニックホームズとマリモ](https://www.kensetsunews.com/archives/1325093)（建設通信新聞）
 - 12-22 [大和ハウス/赤羽南に1.4万㎡共住/隣接地でも解体進む](https://www.kensetsunews.com/archives/1325082)（建設通信新聞）
+- 12-21 [一条工務店、福島伊達市に「ICHIJO PLAZA伊達」を開設](https://www.housenews.jp/house/39149)（住宅産業新聞）
 - 12-21 [アイダ設計、會田大輔専務が新社長に就任](https://www.housenews.jp/house/39145)（住宅産業新聞）
-- 12-21 [「おうちメーカーbySUUMO」、注文住宅のプラン具体化へ](https://www.housenews.jp/event/39141)（住宅産業新聞）
-- 12-21 [ミツヤジーホーム、耐水害住宅を開発・完成=19年10月の台風をきっかけに、地下室の技術生かす](https://www.housenews.jp/house/39138)（住宅産業新聞）
-- 12-18 [積水ハウス、広島の住宅団地「みどり坂」でEV路線バス使用電力を地域由来の再エネに](https://www.housenews.jp/house/39136)（住宅産業新聞）
-- 12-18 [第13回JEGデザインコンテスト2026プレゼンテーション大会=グランプリは住友林業緑化の「森のグランメゾン」、建物+庭のデザイン競う](https://www.housenews.jp/house/39133)（住宅産業新聞）
 
 **海外**
 - 12-09 [Embodied carbon is becoming the next major challenge for housebuilders](https://www.pbctoday.co.uk/news/mmc-news/embodied-carbon-major-challenge-housebuilding/168354/)（PBC Today (UK)）
