@@ -7,7 +7,7 @@ name: けんせつ朝礼ラジオ
 on:
   push:
     branches: ["claude/**"]
-    paths: ["radio/scripts/*.json"]
+    paths: ["radio/scripts/*.json", ".github/workflows/radio.yml"]
   workflow_dispatch:
     inputs:
       date:
@@ -72,7 +72,7 @@ jobs:
         if: env.UP != 'done'
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
-          (cd radio && npm install --no-save --silent playwright@1.56.1 && npx playwright install --with-deps chromium >/dev/null)
+          (cd radio && npm install --no-save --silent playwright@1.63.0 && npx playwright install --with-deps chromium >/dev/null)
           mkdir -p radio/fonts
           B=https://raw.githubusercontent.com/google/fonts/main/ofl
           for f in mplusrounded1c/MPLUSRounded1c-Bold.ttf mplusrounded1c/MPLUSRounded1c-ExtraBold.ttf kleeone/KleeOne-SemiBold.ttf; do
