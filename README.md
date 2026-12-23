@@ -163,7 +163,7 @@ https://akashin0730.github.io/construction-db/
 ### 課金なしの深掘り
 - **Claudeで深掘りする**: 質問と DB の該当データを添えて claude.ai を開く（自分の Claude プランの範囲で答える。API 料金なし）
 - **レポート**: `public/reports/<id>.md` を置き `reports/index.json` に `{"id","title","date","keywords"}` を足すと、keywords を含む質問でレポートへのリンクが出る。毎日のテーマ収集で増やしていく
-- **主要企業の深掘り**: `ontology/company_deep.yaml` の計画で、曜日のテーマの業界（月=ゼネコン・火=ハウスメーカー・水=サブコン/プラント・木=橋梁/基礎/地場）から毎朝数社を深掘りする（`python scripts/company_deep.py plan`、update-themes.yml）。決算・予想・関係会社・役員人事に変化があった会社が先、次にまだ見ていない会社（売上の大きい順）、次に前回が古い会社。日付つきの版を `public/reports/companies/<法人番号>/YYYY-MM-DD.md` に残し、最新版 `company-<法人番号>.md` には前回から変わったことを書く。一覧と予定は `company-deep.md`（検索窓で「深掘り 一覧」）。計画外の会社は `python scripts/company_deep.py add 住友林業`
+- **主要企業の深掘り**: `ontology/company_deep.yaml` の計画で、業界区分の会社と区分の無い建設会社（有報提出・Gビズインフォの業種が建設業）の約230社を、月〜土に1日6〜8社（週約44社）深掘りする（`python scripts/company_deep.py plan`、update-themes.yml）。決算・予想・関係会社・人事に変化があった会社が先（前回から7日以上）、次にまだ見ていない会社（売上の大きい順）、次に前回が古い会社（21日以上）。レポートは「よく聞かれること（DBの答え）」・注目点・業績/予想の修正/3か月ごと・財務とCF・セグメント・同業比較・M&A・株主・人事・発表・ニュースとテーマ・知財と補助金・物件と入札（発注者・競合）・処分歴・役員の経歴・働く人・許可。日付つきの版を `public/reports/companies/<法人番号>/YYYY-MM-DD.md` に残し、最新版 `company-<法人番号>.md` には前回から変わったことを書く。一覧と予定は `company-deep.md`（検索窓で「深掘り 一覧」）。全社を作り直すときは `company_deep.py all`、計画外の会社は `company_deep.py add 住友林業`
 
 ### AI回答（`worker/`、任意・API課金あり）
 検索画面は質問と DB の該当データを Cloudflare Workers の中継サーバーに送り、Claude（Opus 5.5、Web検索つき）が回答を返す。

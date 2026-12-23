@@ -102,7 +102,15 @@ def resolve(db: DB, key: str) -> tuple[str, str] | None:
                  [key, f"{key}株式会社", f"株式会社{key}"])
     if not r:
         return None
-    return r[0][0], re.sub(r"^(株式会社|\(株\))|(株式会社|\(株\))$", "", r[0][1])
+    return r[0][0], short_name(r[0][1])
+
+
+def aliases_of(corp: str) -> list[str]:
+    for g in groups():
+        for m in g.get("members", []):
+            if m["corp_no"] == corp:
+                return list(m.get("aliases", []))
+    return []
 
 
 def peers(corp: str) -> tuple[str, list[dict]]:
@@ -219,13 +227,40 @@ def build_one(db: DB, corp: str, short: str, today: dt.date, last_report: dict |
     grp = db.q("companies_construction.parquet", "select name, city_name, kyoka_trades, capital_thousand_yen from {f} "
                "where name like ? and corp_no <> ? order by capital_thousand_yen desc nulls last", [f"%{short}%", corp])
 
+    # 入札（国・自治体）: 勝った工事・発注者・よく競う相手
+    T, TL = DATA / "tender_construction.parquet", DATA / "tender_local.parquet"
+    wins = db.q("bidder_construction.parquet", f"select t.bid_date, t.bureau_name, t.title, t.contract_amount from {{f}} b "
+                f"join '{T}' t using (tender_id) where b.corp_no = ? and b.won order by t.bid_date desc", [corp]) if T.exists() else []
+    agencies = db.q("bidder_construction.parquet", f"select t.bureau_name, count(*), count(*) filter (where b.won) from {{f}} b "
+                    f"join '{T}' t using (tender_id) where b.corp_no = ? group by 1 order by 2 desc limit 6", [corp]) if T.exists() else []
+    wins_l = db.q("bidder_local.parquet", f"select t.bid_date, t.agency_name, t.title, t.contract_amount from {{f}} b "
+                  f"join '{TL}' t using (tender_id) where b.corp_no = ? and b.won order by t.bid_date desc", [corp]) if TL.exists() else []
+    rivals = db.q("edges.parquet", f"select coalesce(c.name, e.b), e.n, e.evidence from {{f}} e left join "
+                  f"'{DATA / 'companies_construction.parquet'}' c on c.corp_no = e.b where e.a = ? and e.rel = 'bid_against' "
+                  "order by e.n desc limit 8", [corp])
+    # 処分・許可・人のつながり・ニュースのテーマ
+    sanc = db.q("sanction_construction.parquet", "select date, kind, agency, action, period_from, period_to, left(cause, 120) "
+                "from {f} where corp_no = ? order by date desc", [corp])
+    lic = db.q("license_construction.parquet", "select permit_no, authority, trade, expires_on from {f} where corp_no = ?", [corp])
+    origins = db.q("edges.parquet", "select e2.a_name, e2.rel, coalesce(e2.b_name, e2.b), e2.evidence from {f} e1 join {f} e2 "
+                   "on e2.a = e1.a and e2.b <> ? and e2.rel in ('career_at', 'assoc_role') "
+                   "where e1.rel = 'officer_of' and e1.b = ? order by e2.a_name limit 30", [corp, corp])
+    parent = db.q("edges.parquet", f"select coalesce(e.a_name, c.name, e.a) from {{f}} e left join "
+                  f"'{DATA / 'companies_construction.parquet'}' c on c.corp_no = e.a where e.b = ? and e.rel = 'parent_of' limit 1", [corp])
+    themes = Counter()
+    for (t,) in db.q("news.parquet", "select themes from {f} where corp_nos like ?", [f"%{corp}%"]):
+        themes.update(x for x in (t or "").split(",") if x)
+    theme_ja = {d.get("id"): d.get("name") for d in json.loads((DATA / "ontology.json").read_text()).get("themes", [])} \
+        if (DATA / "ontology.json").exists() else {}
+
     # 同業
     gname, members = peers(corp)
     peer_rows = []
     for m in members:
         r = db.q("financials_construction.parquet", "select period_end, metric, value from {f} where corp_no = ? and "
-                 "metric in ('revenue','operating_income','net_income') and period_end >= (select max(period_end) from {f} "
-                 "where corp_no = ? and metric = 'revenue') - interval 13 month", [m["corp_no"], m["corp_no"]])
+                 "metric in ('revenue','operating_income','net_income','roe','equity_ratio','avg_salary','employees') and "
+                 "period_end >= (select max(period_end) from {f} where corp_no = ? and metric = 'revenue') - interval 13 month",
+                 [m["corp_no"], m["corp_no"]])
         d: dict[dt.date, dict] = {}
         for pe, mt, v in r:
             d.setdefault(pe, {})[mt] = v
@@ -234,7 +269,7 @@ def build_one(db: DB, corp: str, short: str, today: dt.date, last_report: dict |
         ks = sorted(d)
         a, b = d[ks[-1]], (d[ks[-2]] if len(ks) > 1 else {})
         peer_rows.append((m["short"], ks[-1], a.get("revenue"), pct(a.get("revenue"), b.get("revenue")),
-                          a.get("operating_income"), a.get("net_income"), m["corp_no"] == corp))
+                          a.get("operating_income"), a.get("net_income"), m["corp_no"] == corp, a))
     peer_rows.sort(key=lambda x: -(x[2] or 0))
 
     # ---------------------------------------------------------------- 注目点（数字から自動で）
@@ -267,6 +302,9 @@ def build_one(db: DB, corp: str, short: str, today: dt.date, last_report: dict |
         neg = [s["segment"] for s in cur if (s.get("profit") or 0) < 0]
         if neg:
             notes.append("赤字のセグメント: " + "、".join(neg))
+    for d, k, a, ac, f1, f2, _ in sanc:
+        if f2 and f2 >= today:
+            notes.insert(0, f"いま{ac}中（{a}、{f1}〜{f2}）")
     new_aff = [r for r in aff if r[1] == "加わった"][:5]
     if new_aff:
         notes.append("最近加わった関係会社: " + "、".join(f"{r[2]}（{r[0]}）" for r in new_aff))
@@ -274,7 +312,7 @@ def build_one(db: DB, corp: str, short: str, today: dt.date, last_report: dict |
     fin_ev = [r for r in ev if fin_words.search(r[2] or "") and not re.search(r"ランキング|受賞|仲介", r[2] or "")][:8]
     if fin_ev:
         notes.append("お金・M&Aに関わる最近の開示: " + "／".join(f"{r[0]:%Y-%m-%d} {r[2][:45]}" for r in fin_ev))
-    if jin_top:
+    if jin_top and (today - jin_top[0][0]).days <= 365:
         notes.append(f"経営陣の人事（直近の発表 {jin_top[0][0]}）: " + "、".join(f"{r[2]} → {r[3][:24]}" for r in jin_top[:4]))
     if held_by:
         notes.append("株主になっている先: " + "、".join(f"{n}（{r:.1f}%）" for n, r, _ in held_by[:5]))
@@ -292,7 +330,8 @@ def build_one(db: DB, corp: str, short: str, today: dt.date, last_report: dict |
              "affiliates_new": [r[2] for r in aff if r[1] == "加わった"][:15], "events": len(ev), "news": len(nw)}
     if last_report and last_report.get("facts"):
         L += [f"## 前回（{last_report['built'][-1]}）から変わったこと", ""] + [f"- {x}" for x in changes(last_report["facts"], facts)] + [""]
-    L += ["## 注目点", ""] + [f"- {n}" for n in notes] + [""]
+    L += ["## よく聞かれること（DBの答え）", ""] + [f"- **{q}** {a}" for q, a in qa(locals()) if a] + [""]
+    L += ["## 注目点", ""] + [f"- {n}" for n in (notes or ["DBに目立った動きは見つかっていない（データが少ない会社）"])] + [""]
 
     if years:
         ms = [("revenue", "売上高"), ("operating_income", "営業利益"), ("ordinary_income", "経常利益"), ("net_income", "純利益")]
@@ -315,6 +354,29 @@ def build_one(db: DB, corp: str, short: str, today: dt.date, last_report: dict |
         rows = [[f"{k[0]:%Y-%m}", *[oku(itv[k].get(m)) for m in ("revenue", "operating_income", "ordinary_income", "net_income")]]
                 for k in qs]
         L += [f"## 同じ時期の累計で比べる（{cur_q[1]}）", "", table(["期末", "売上高", "営業利益", "経常利益", "純利益"], rows), ""]
+        # 3か月ごと（累計の差）
+        seq = sorted(itv)[-9:]
+        qrows = []
+        for i, k in enumerate(seq):
+            prevk = next((p for p in reversed(seq[:i]) if 0 < (k[0] - p[0]).days < 100), None)
+            one = itv[k] if k[1] == "P3" or not prevk else {m: (itv[k].get(m) - itv[prevk].get(m)) if itv[k].get(m) is not None
+                                                             and itv[prevk].get(m) is not None else None for m in itv[k]}
+            if k[1] in ("P3", "P6", "P9") and (k[1] == "P3" or prevk):
+                qrows.append([f"{k[0]:%Y-%m}", oku(one.get("revenue")), oku(one.get("operating_income")), oku(one.get("net_income"))])
+        if len(qrows) > 1:
+            L += ["3か月ごと（四半期の累計から差し引き。第4四半期は通期から別に計算できるが、ここでは出さない）", "",
+                  table(["3か月の期末", "売上高", "営業利益", "純利益"], qrows), ""]
+
+    if years:
+        rows = []
+        for y in years[-6:]:
+            v = fyv[y]
+            rows.append([f"{y:%Y-%m}", oku(v.get("total_assets")), f"{v['equity_ratio'] * 100:.1f}%" if v.get("equity_ratio") else "—",
+                         oku(v.get("ocf")), oku(v.get("icf")), oku(v.get("capex")), f"{v['dps']:.0f}円" if v.get("dps") else "—",
+                         f"{v['payout'] * 100:.0f}%" if v.get("payout") and v["payout"] < 5 else "—",
+                         f"{v['per']:.1f}倍" if v.get("per") else "—"])
+        L += ["## 財務・お金の流れ・株主還元", "", table(["期", "総資産", "自己資本比率", "営業CF", "投資CF", "設備投資", "配当",
+                                                       "配当性向", "PER"], rows), ""]
 
     if seg_periods:
         names = list(dict.fromkeys(s["segment"] for s in segd if s["period"] in seg_periods))
@@ -334,8 +396,11 @@ def build_one(db: DB, corp: str, short: str, today: dt.date, last_report: dict |
 
     if peer_rows:
         rows = [[("**" + s + "**") if me else s, f"{pe:%Y-%m}", oku(r), g, oku(o),
-                 f"{o / r * 100:.1f}%" if o and r else "—", oku(n)] for s, pe, r, g, o, n, me in peer_rows]
-        L += [f"## 同業（{gname}）と比べる", "", table(["会社", "期", "売上高", "前期比", "営業利益", "営業利益率", "純利益"], rows), ""]
+                 f"{o / r * 100:.1f}%" if o and r else "—", oku(n),
+                 f"{a['roe'] * 100:.1f}%" if a.get("roe") else "—", f"{a['equity_ratio'] * 100:.0f}%" if a.get("equity_ratio") else "—",
+                 f"{a['avg_salary'] / 1e4:,.0f}万" if a.get("avg_salary") else "—"] for s, pe, r, g, o, n, me, a in peer_rows]
+        L += [f"## 同業（{gname}）と比べる", "", table(["会社", "期", "売上高", "前期比", "営業利益", "営業利益率", "純利益",
+                                                     "ROE", "自己資本比率", "平均年収"], rows), ""]
 
     if hist or aff:
         L += ["## M&A・グループの変化", ""]
@@ -404,9 +469,22 @@ def build_one(db: DB, corp: str, short: str, today: dt.date, last_report: dict |
             L += [table(["日付", "役割", "物件", "場所", "段階", "出典"],
                         [[d, r, n, f"{p or ''}{c or ''}", s, src] for d, r, n, p, c, s, src in pj[:12]]), ""]
         if bids and bids[0][0]:
-            L += [f"国の入札（地方整備局）: 参加 {bids[0][0]}件・落札 {bids[0][1]}件", ""]
+            L += [f"国の入札（地方整備局）: 参加 {bids[0][0]}件・落札 {bids[0][1]}件"
+                  + (f"、落札額の計 {oku(sum(w[3] or 0 for w in wins))}" if wins else ""), ""]
+            if agencies:
+                L += ["発注者別: " + "、".join(f"{a}（参加 {n}・落札 {w}）" for a, n, w in agencies), ""]
+            if wins:
+                L += [table(["入札日", "発注者", "工事", "契約額"], [[d, a, t, oku(m)] for d, a, t, m in wins[:10]]), ""]
         if bids_l and bids_l[0][0]:
             L += [f"自治体の入札: 参加 {bids_l[0][0]}件・落札 {bids_l[0][1]}件", ""]
+            if wins_l:
+                L += [table(["入札日", "発注者", "工事", "契約額"], [[d, a, t, oku(m)] for d, a, t, m in wins_l[:8]]), ""]
+        if rivals:
+            L += ["よく同じ工事で競う相手: " + "、".join(f"{n}（{k}回）" for n, k, _ in rivals), ""]
+
+    if sanc:
+        L += ["## 行政処分・指名停止", "", table(["日付", "種類", "処分者", "内容", "期間", "理由（抜粋）"],
+                                             [[d, k, a, ac, f"{f1}〜{f2}" if f1 else "", c] for d, k, a, ac, f1, f2, c in sanc[:10]]), ""]
 
     work = []
     for k, ja, fmt in (("employees_parent", "従業員（単体）", "{:,.0f}人"), ("avg_age", "平均年齢", "{:.1f}歳"),
@@ -422,10 +500,22 @@ def build_one(db: DB, corp: str, short: str, today: dt.date, last_report: dict |
             e, fr, fm, mg, tm, tf, _ = prof[0]
             L += [f"Gビズインフォ: 管理職 {mg}人のうち女性 {fm}人、平均勤続 男性 {tm}年・女性 {tf}年", ""]
 
-    if grp or trades:
+    if origins:
+        rel_ja = {"career_at": "経歴・兼職", "assoc_role": "団体の役職"}
+        L += ["## 役員の経歴・兼職（社外とのつながり）", "",
+              table(["役員", "つながり", "相手", "根拠"], [[n, rel_ja.get(r, r), b, (e or "")[:50]] for n, r, b, e in origins]), ""]
+
+    if themes:
+        L += ["## ニュースのテーマ", "", "、".join(f"{theme_ja.get(t, t)} {n}件" for t, n in themes.most_common(12)), ""]
+
+    if grp or trades or lic:
         L += ["## 建設業許可とグループ会社", ""]
         if trades:
             L += [f"{short}本体の許可: {trades}{'（特定あり）' if tokutei else ''}", ""]
+        for no, auth, tr, exp in lic[:3]:
+            L += [f"- {auth} {no}（有効期限 {exp}）: {(tr or '')[:200]}"]
+        if lic:
+            L += [""]
         if grp:
             L += [table(["会社", "所在地", "許可業種", "資本金"],
                         [[n, c, t or "—", f"{cap / 1e5:,.1f}億円" if cap else "—"] for n, c, t, cap in grp[:15]]), ""]
@@ -433,8 +523,68 @@ def build_one(db: DB, corp: str, short: str, today: dt.date, last_report: dict |
     L += ["---", f"<sub>出典: EDINET（有報）・東証（決算短信）・各社サイトの発表・業界紙/海外誌の見出し・Gビズインフォ・国税庁法人番号・"
                  f"国交省の建設業許可・入札結果。画面: [{short}を検索]({SITE}#q={short})</sub>", ""]
     meta = {"id": f"company-{corp}", "title": f"{short}の深掘り", "date": str(today),
-            "keywords": [short, "深掘り"], "corp_no": corp, "kind": "company"}
+            "keywords": [short, *aliases_of(corp), "深掘り"], "corp_no": corp, "kind": "company"}
     return "\n".join(L), meta, facts
+
+
+def qa(v: dict) -> list[tuple[str, str]]:
+    """よく聞かれる質問に、DBの数字で一行ずつ答える（build_one の中の変数を受け取る）。"""
+    last, years, segd, seg_periods = v["last"], v["years"], v["segd"], v["seg_periods"]
+    out = []
+    segs = [s["segment"] for s in segd if seg_periods and s["period"] == seg_periods[0]]
+    summ = re.sub(r"\s+", "", (v["prof"][0][6] or "")) if v["prof"] else ""
+    summ = re.sub(r"^[０-９0-9]+[．.、]", "", re.split(r"[。\n]|[２2][．.]", summ)[0])
+    out.append(("どんな会社？", "、".join(x for x in [("事業: " + "・".join(segs)) if segs else "", summ[:80],
+                                                   f"本社 {v['pref']}{v['city']}" if v["pref"] else ""] if x)))
+    if last.get("revenue"):
+        rank = ""
+        if v["peer_rows"]:
+            ordered = [r for r in v["peer_rows"] if r[2]]
+            me = next((i for i, r in enumerate(ordered) if r[6]), None)
+            if me is not None:
+                rank = f"。{v['gname']}{len(ordered)}社の中で売上 {me + 1}位"
+        size = f"売上 {oku(last['revenue'])}・営業利益 {oku(last.get('operating_income'))}"
+        if last.get("employees"):
+            size += f"・従業員 {last['employees']:,.0f}人（連結）"
+        out.append(("規模は？", f"{size}（{years[-1]:%Y-%m}期）{rank}"))
+    if last.get("operating_income") and last.get("revenue"):
+        om = last["operating_income"] / last["revenue"] * 100
+        peers_om = [r[4] / r[2] * 100 for r in v["peer_rows"] if r[4] and r[2] and not r[6]]
+        avg = f"（同業の平均 {sum(peers_om) / len(peers_om):.1f}%）" if peers_om else ""
+        out.append(("儲かっている？", f"営業利益率 {om:.1f}%{avg}" + (f"、ROE {last['roe'] * 100:.1f}%" if last.get("roe") else "")))
+    if v["fc_last"]:
+        fe, fl, ff = v["fc_end"], v["fc_last"], v["fc_first"]
+        rev = "" if ff.get("operating_income") == fl.get("operating_income") else f"（期初は {oku(ff.get('operating_income'))}）"
+        out.append(("今期の見通しは？", f"{fe:%Y年%m月期} 売上 {oku(fl.get('revenue'))}・営業利益 {oku(fl.get('operating_income'))}{rev}"
+                    f"・純利益 {oku(fl.get('net_income'))}" + (f"・配当 {fl['dps']:.0f}円" if fl.get("dps") else "")))
+    pres = next(((t, n, b) for t, n, b, _ in v["off"] if "社長" in t and "副社長" not in t), None)
+    if pres:
+        out.append(("社長は？", f"{pres[1]}（{pres[2][:4]}年生まれ、有報）" if pres[2] else pres[1]))
+    if v["parent"]:
+        out.append(("親会社は？", v["parent"][0][0]))
+    holders = [n for _, _, n, _ in v["sh"] if not re.search(r"信託|カストディ|ノミニー|BNY|STATE STREET|JP ?MORGAN|持株会|ステート|バンク|トラスト|常任代理人|GOLDMAN|証券", n, re.I)]
+    if holders:
+        out.append(("大株主は？", "、".join(f"{n}（{x}%）" for _, _, n, x in v["sh"] if n in holders[:3])))
+    key2 = v["short"][:2]
+    subs = sorted([(n, k) for _, c, n, k, _ in v["aff"] if c == "現在"],
+                  key=lambda x: (key2 not in x[0], "連結" not in (x[1] or ""), x[0]))[:6]
+    subs = [n for n, _ in subs]
+    if subs:
+        out.append(("主な子会社・関連会社は？", "、".join(subs)))
+    ma = [f"{ym} {e[:40]}" for ym, e in v["hist"][::-1] if re.search(r"取得|買収|合併|子会社化|資本提携", e)][:3]
+    if ma:
+        out.append(("最近のM&Aは？", "／".join(ma)))
+    if last.get("avg_salary"):
+        out.append(("給料は？", f"平均年収 {last['avg_salary'] / 1e4:,.0f}万円・平均 {last.get('avg_age') or 0:.1f}歳（単体、有報）"))
+    b = v["bids"][0] if v["bids"] else (0, 0)
+    bl = v["bids_l"][0] if v["bids_l"] else (0, 0)
+    if b[0] or bl[0]:
+        out.append(("公共工事は？", f"国の入札 参加 {b[0]}・落札 {b[1]}、自治体 参加 {bl[0]}・落札 {bl[1]}（DBにある分）"))
+    out.append(("処分歴は？", f"{len(v['sanc'])}件（最新 {v['sanc'][0][0]} {v['sanc'][0][2]}の{v['sanc'][0][3]}）" if v["sanc"] else "DBには無し"))
+    if v["pat"] or last.get("rnd"):
+        out.append(("技術・研究開発は？", "、".join(x for x in [f"研究開発費 {oku(last['rnd'])}" if last.get("rnd") else "",
+                                                       "知財 " + "・".join(f"{t}{n}" for t, n, _ in v["pat"]) if v["pat"] else ""] if x)))
+    return out
 
 
 def changes(a: dict, b: dict) -> list[str]:
@@ -502,13 +652,33 @@ def revenues(db: DB) -> dict[str, float]:
                      "select corp_no, arg_max(value, period_end) from {f} where metric = 'revenue' group by 1"))
 
 
+def short_name(name: str) -> str:
+    return re.sub(r"^(株式会社|\(株\))\s*|\s*(株式会社|\(株\))$", "", name).strip()
+
+
+def all_groups(db: DB) -> dict[str, dict]:
+    """業界区分（groups.json）に、区分の無い建設会社（有報を出している建設業・Gビズインフォの業種が建設業で決算がある会社）を
+    「_others: その他の建設会社」として足したもの。"""
+    gs = {g["id"]: g for g in groups()}
+    known = {m["corp_no"] for g in gs.values() for m in g.get("members", [])}
+    y = {r[0] for r in db.q("officer_construction.parquet", "select distinct corp_no from {f}")}
+    d = {r[0] for r in db.q("gbiz_profile_construction.parquet", "select corp_no from {f} where industry like 'D%'")}
+    rev = revenues(db)
+    others = [c for c in (y | d) - known if c in rev or c in y]
+    names = dict(db.q("companies_construction.parquet", "select corp_no, name from {f}"))
+    ms = sorted(({"corp_no": c, "short": short_name(names[c])} for c in others if c in names), key=lambda m: -(rev.get(m["corp_no"]) or 0))
+    gs["_others"] = {"id": "_others", "name": "その他の建設会社", "members": ms}
+    return gs
+
+
 def choose(db: DB, st: dict, today: dt.date) -> list[dict]:
     plan = load_plan()
     day = (plan.get("days") or {}).get(WD[today.weekday()])
     if not day:
         return []
     gap = int(plan.get("min_gap_days", 21))
-    gs = {g["id"]: g for g in groups()}
+    changed_gap = int(plan.get("changed_gap_days", 7))
+    gs = all_groups(db)
     cands: dict[str, dict] = {}
     for gid in day.get("groups", []):
         for m in gs.get(gid, {}).get("members", []):
@@ -520,9 +690,9 @@ def choose(db: DB, st: dict, today: dt.date) -> list[dict]:
         if not s:
             return (1, -(rev.get(c["corp_no"]) or 0), "")
         age = (today - dt.date.fromisoformat(s["built"][-1])).days
-        if age < gap:
-            return (9, 0, "")
         changed = s.get("signature") != sig.get(c["corp_no"], "")
+        if age < (changed_gap if changed else gap):
+            return (9, 0, "")
         return (0 if changed else 2, -(rev.get(c["corp_no"]) or 0) if changed else 0, s["built"][-1])
     ranked = sorted(cands.values(), key=key)
     picked = [c for c in ranked if key(c)[0] < 9][: int(day.get("per_day", 3))]
@@ -555,7 +725,7 @@ def build(db: DB, targets: list[dict], today: dt.date, st: dict) -> list[dict]:
 def write_overview(db: DB, st: dict, today: dt.date):
     """深掘りした会社と、次に回る予定の一覧（public/reports/company-deep.md）。"""
     plan = load_plan()
-    gs = {g["id"]: g for g in groups()}
+    gs = all_groups(db)
     L = ["# 主要企業の深掘り（一覧と予定）", "",
          f"<sub>{today} 時点。曜日ごとにその業界の会社を順に深掘りし、決算・予想・人事などの変化があった会社を先に回します"
          f"（計画: ontology/company_deep.yaml）。過去の版は残しています。</sub>", ""]
@@ -597,6 +767,7 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     a1 = sub.add_parser("add")
     a1.add_argument("names", nargs="+")
+    sub.add_parser("all")  # 計画の全社を今すぐ作る（最初の一回や、レポートの形を変えたとき）
     a2 = sub.add_parser("plan")
     a2.add_argument("--dry", action="store_true")
     a = ap.parse_args(argv)
@@ -609,6 +780,15 @@ def main(argv=None):
             if not r:
                 raise SystemExit(f"見つかりません: {n}")
             targets.append({"corp_no": r[0], "short": r[1]})
+    elif a.cmd == "all":
+        gs, plan = all_groups(db), load_plan()
+        seen, targets = set(), []
+        for day in (plan.get("days") or {}).values():
+            for g in day.get("groups", []):
+                for m in gs.get(g, {}).get("members", []):
+                    if m["corp_no"] not in seen:
+                        seen.add(m["corp_no"])
+                        targets.append({"corp_no": m["corp_no"], "short": m["short"], "reason": "全社"})
     else:
         if last_plan() == str(today) and not a.dry:  # ワークフローは1日に何度も動く。計画で回すのは1日1回
             print(f"{today} の分は作成済み", file=sys.stderr)
