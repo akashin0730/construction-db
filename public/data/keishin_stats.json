@@ -2,26 +2,8 @@
  "rows": 248576,
  "companies": 29242,
  "latest": "2026-12-21",
- "updated": "2026-12-24T04:07:49+09:00",
+ "updated": "2026-12-24T08:04:23+09:00",
  "lists": {
-  "fukuoka": {
-   "name": "福岡県",
-   "asof": "2026-05-01",
-   "fetched_on": "2026-12-24",
-   "firms": 6903,
-   "rows": 23320,
-   "unmatched": 674,
-   "bad": 0
-  },
-  "skr": {
-   "name": "四国地方整備局",
-   "asof": "2025-06-16",
-   "fetched_on": "2026-12-24",
-   "firms": 3520,
-   "rows": 18224,
-   "unmatched": 5,
-   "bad": 0
-  },
   "ktr": {
    "name": "関東地方整備局",
    "asof": "2026-12-15",
@@ -38,6 +20,15 @@
    "firms": 5548,
    "rows": 30487,
    "unmatched": 70,
+   "bad": 0
+  },
+  "skr": {
+   "name": "四国地方整備局",
+   "asof": "2025-06-16",
+   "fetched_on": "2026-12-24",
+   "firms": 3520,
+   "rows": 18224,
+   "unmatched": 5,
    "bad": 0
   },
   "eizen": {
@@ -83,6 +74,15 @@
    "firms": 4594,
    "rows": 17452,
    "unmatched": 191,
+   "bad": 0
+  },
+  "fukuoka": {
+   "name": "福岡県",
+   "asof": "2026-05-01",
+   "fetched_on": "2026-12-24",
+   "firms": 6903,
+   "rows": 23320,
+   "unmatched": 674,
    "bad": 0
   }
  }
