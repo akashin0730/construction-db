@@ -3,26 +3,26 @@
 建設業DB（https://akashin0730.github.io/construction-db/）に貯まったデータから毎日作る記録です。見出しは各媒体へのリンクです。
 
 ### サブコン・設備（水曜の深掘り）
-見出し 直近7日 **30件**（前の7日 39件）・直近28日 123件・DBに計 367件 ・ [画面で見る](https://akashin0730.github.io/construction-db/?q=%E3%82%B5%E3%83%96%E3%82%B3%E3%83%B3)
+見出し 直近7日 **34件**（前の7日 39件）・直近28日 127件・DBに計 372件 ・ [画面で見る](https://akashin0730.github.io/construction-db/?q=%E3%82%B5%E3%83%96%E3%82%B3%E3%83%B3)
 
 **読みどころ**
 - 見出しに急に増えた会社: トーエネック（4→13件）、三機工業（3→8件）、ダイダン（1→8件）
 - 半年間なかった言葉が出てきた: 覚書
 - 直近の決算で営業利益が前年同期より増えたのは 27 社中 22 社
 
-**よく出る会社（直近30日・件数／その前30日）** トーエネック 13／4、三機工業 8／3、ダイダン 8／1、関電工 7／5、ユアテック 6／1、朝日工業社 6／6、ミライト・ワン 5／2、きんでん 5／7
+**よく出る会社（直近30日・件数／その前30日）** トーエネック 13／4、三機工業 8／3、ダイダン 8／1、ユアテック 7／1、関電工 7／5、朝日工業社 6／6、大氣社 5／0、ミライト・ワン 5／2
 
 **増えた言葉** 覚書（新）、ポンプ、確認
 
 **最新の見出し**
+- 12-23 [エンジニアリング本部で設計積算競技会/ユアテック](https://www.kensetsunews.com/archives/1325737)（建設通信新聞）
+- 12-23 [北海電工に決まる/北大の共創環境強化拠点施設電気](https://www.kensetsunews.com/archives/1325725)（建設通信新聞）
+- 12-23 [人事異動・大気社](https://www.kensetsunews.com/archives/1325680)（建設通信新聞）
+- 12-23 [富綜を子会社化/警備体制強化へ/エクシオグループ](https://www.kensetsunews.com/archives/1325676)（建設通信新聞）
 - 12-22 [福岡県／県立学校体育館空調設備整備第３工区／岡工務店に](https://www.decn.co.jp/?p=192485)（日刊建設工業新聞）
 - 12-22 [トーエネックら／中部配電スピリットの初会合開く／配電現場の課題など共有](https://www.decn.co.jp/?p=192451)（日刊建設工業新聞）
-- 12-22 [1月8、12日に入札書/広島市の南観音ポンプ場電気設備](https://www.kensetsunews.com/archives/1325160)（建設通信新聞）
 - 12-22 [山形県立中央病院/ユアテックJVに/受変電・発電設備更新](https://www.kensetsunews.com/archives/1325103)（建設通信新聞）
-- 12-22 [12月27日開幕の全国高校ラグビー大会に協賛/関電工](https://www.kensetsunews.com/archives/1325074)（建設通信新聞）
-- 12-21 [首都高速会社／湾岸線扇島出入口他ＥＴＣ設備他電気設備入札公告](https://www.decn.co.jp/?p=192261)（日刊建設工業新聞）
-- 12-21 [関電工／田母神社長が茨城支店管内で冬季パト／安全作業の徹底呼びかけ](https://www.decn.co.jp/?p=192241)（日刊建設工業新聞）
-- 12-21 [東京都財務局／高島高等学校改築電気設備２／北陸電気工事に](https://www.decn.co.jp/?p=192189)（日刊建設工業新聞）
+- 12-22 [1月8、12日に入札書/広島市の南観音ポンプ場電気設備](https://www.kensetsunews.com/archives/1325160)（建設通信新聞）
 
 **海外**
 - 12-20 [10 Ways Subcontractors Can Stop Payment Delays Before They Start](https://www.forconstructionpros.com/business/business-services/business-management/article/22979673/siteline-stop-payment-delays-10-subcontractor-billing-habits)（For Construction Pros）
@@ -31,11 +31,11 @@
 - 11-18 [Morgan Sindall completes £2.8m HVAC upgrade at Worthing Hospital’s MRI suite](https://www.pbctoday.co.uk/news/energy-news/morgan-sindall-completes-2-8m-hvac-upgrade-worthing-hospitals-mri-suite/167791/)（PBC Today (UK)）
 
 **各社の発表**
-- 12-22 三機工業: [年末年始休業日のお知らせ](https://www.sanki.co.jp/news/release/article793.html)
+- 12-23 エクシオ: [埼玉県内の高校生を対象に「第2回 ICTネットワーク学生技能競技会 ~ つなげる力、ひらく未来 ~」を開催](https://www.exeo.co.jp/news/8273.html)
+- 12-22 大氣社: [代表取締役の異動(退任)に関するお知らせ](https://www.taikisha.co.jp/common/mtimg/20261222.pdf)
 - 12-22 ミライト・ワン: [年末年始の当サイトでのお問い合わせ対応について](https://www.mirait-one.com/info/002059.html)
-- 12-21 エクシオ: [有限会社富綜の株式取得に関するお知らせ](https://www.exeo.co.jp/news/8271.html)
+- 12-22 三機工業: [年末年始休業日のお知らせ](https://www.sanki.co.jp/news/release/article793.html)
 - 12-21 高砂熱学: [当社「技術とサービス」サイトが第14回Webグランプリで「企業BtoBサイト賞 優秀賞」を受賞](https://www.tte-net.com/article_source/data/news/detail/2026/842.html)
-- 12-21 ミライト・ワン: [ワクワクする未来を創るテクノロジー情報サイト『未来図』 更新のお知らせ](https://www.mirait-one.com/info/002060.html)
 
 **直近の決算**（営業利益が増えた会社 22/27社）
 | 会社 | 期末 | 売上高 | 前年比 | 営業利益 | 前年比 |
