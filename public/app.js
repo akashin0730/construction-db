@@ -985,7 +985,7 @@ async function showRanking(P) {
   const pool = rows.filter((r) => (r.segments || '').includes('listed_construction') && (!P.prefSet || P.prefSet.has(r.pref_name)))
   const list = pool.map((r) => {
     const all = [...(fy?.get(r.corp_no) || []).map((x) => ({ ...x, period_type: 'FY' })), ...(interim?.get(r.corp_no) || [])]
-    if (isOrder) all.push(...asMetrics(ord?.get(r.corp_no), all))
+    if (isOrder) all.push(...asMetrics(ord?.get(r.corp_no), all, { orders: '単体', backlog: '単体' }))   // 大手の多くは単体しか載せない
     const p = pickPeriod(all, P.period)
     if (!p) return null
     const v = metricValue(p.v, m), pv = metricValue(p.pv, m)
@@ -1003,7 +1003,7 @@ async function showRanking(P) {
   const defNote = RATE_DEF[m] ? `${name} ＝ ${RATE_DEF[m]}。` : ''
   statusEl.textContent = `${title}（${list.length}社・${label}）`
   const short = (r) => onto.companyByCorp.get(r.corp_no)?.short || r.name.replace(CORP_WORDS, '')
-  const item = (x, i) => ({ label: `${i + 1}. ${short(x.r)}`, key: x.r.corp_no, value: byGrowth ? x.g * 100 : x.v, text: byGrowth ? `${fmtChange(m, x.g)}（${fmtValue(m, x.v)}）` : fmtValue(m, x.v) + (DERIVED[m] && x.p.v(DERIVED[m]) != null ? `（${AMOUNT_NAME[DERIVED[m]].replace(/（.*/, '')} ${fmtValue(DERIVED[m], x.p.v(DERIVED[m]))}）` : ''), sub: `${x.p.date.slice(0, 7)}期 ${TYPE_JA[x.p.type] || ''}${x.scope ? '・' + x.scope : ''}${x.g != null && !byGrowth ? ' ・ 前年同期比 ' + fmtChange(m, x.g) : ''}` })
+  const item = (x, i) => ({ label: `${i + 1}. ${short(x.r)}`, key: x.r.corp_no, value: byGrowth ? x.g * 100 : x.v, text: byGrowth ? `${fmtChange(m, x.g)}（${fmtValue(m, x.v)}）` : fmtValue(m, x.v) + (x.scope === '連結' ? '（連結）' : '') + (DERIVED[m] && x.p.v(DERIVED[m]) != null ? `（${AMOUNT_NAME[DERIVED[m]].replace(/（.*/, '')} ${fmtValue(DERIVED[m], x.p.v(DERIVED[m]))}）` : ''), sub: `${x.p.date.slice(0, 7)}期 ${TYPE_JA[x.p.type] || ''}${x.scope ? '・' + x.scope : ''}${x.g != null && !byGrowth ? ' ・ 前年同期比 ' + fmtChange(m, x.g) : ''}` })
   const vals = list.map((x) => x.v).sort((a, b) => a - b)
   const median = vals.length ? vals[Math.floor((vals.length - 1) / 2)] : null
   let n = 30
@@ -1023,7 +1023,7 @@ async function showRanking(P) {
     </div>
     <div class="rank-bars"></div>
     <button type="button" class="link rank-more">全${list.length}社を見る</button>
-    <p class="meta">${esc(defNote)}${isOrder ? 'グループ全体（連結）の数字がある会社は連結、無い会社は提出会社だけ（単体）で並べています。' : ''}出典: EDINET（有価証券報告書・半期報告書、連結。平均年収・平均年齢・勤続年数は単体）。会社名を押すと詳細。業界で絞るには「ゼネコンの${esc(name)}」のように聞いてください。${odd.length ? `<br>元データの値が不自然な${odd.length}社（${odd.map((x) => esc(short(x.r))).join('、')}）は順位から外しています。` : ''}</p>
+    <p class="meta">${esc(defNote)}${isOrder ? '大手の多くが単体しか公表しないため、提出会社だけの数字（単体）で並べています。単体の無い会社はグループ全体の数字で、「（連結）」と付けています。' : ''}出典: EDINET（有価証券報告書・半期報告書、連結。平均年収・平均年齢・勤続年数は単体）。会社名を押すと詳細。業界で絞るには「ゼネコンの${esc(name)}」のように聞いてください。${odd.length ? `<br>元データの値が不自然な${odd.length}社（${odd.map((x) => esc(short(x.r))).join('、')}）は順位から外しています。` : ''}</p>
   </article>`
   resultsEl.querySelector('.rank-more').addEventListener('click', () => { n = list.length; draw() })
   draw()
@@ -1069,10 +1069,11 @@ function showCompanyTopic(idx, topic, others) {
     return
   }
   const P = onto ? parse(onto, topic) : null
-  const focus = P ? ['awards', 'subsidy', 'procurement', 'certifications', 'patents', 'workplace', 'sanctions', 'holders', 'crossholdings',
+  const justOrders = /^受注(状況|実績|推移)?$/.test(topic.replace(/[のは\s]/g, ''))   // 「鹿島建設の受注」
+  const focus = justOrders ? 'orders' : P ? ['awards', 'subsidy', 'procurement', 'certifications', 'patents', 'workplace', 'sanctions', 'holders', 'crossholdings',
     'officer_changes', 'officers', 'affiliates', 'segments', 'history', 'license', 'projects', 'press', 'news'].find((i) => P.intents.includes(i))
     || (P.metrics.some((m) => ORDER_METRICS.has(m.id)) ? 'orders' : P.intents.includes('financials') ? 'financials' : null) : null
-  const asked = P?.metrics.find((m) => m.available !== false)?.id || null
+  const asked = P?.metrics.find((m) => m.available !== false)?.id || (justOrders ? 'orders' : null)
   if (focus || (PRESS_WORDS.test(topic) && topic.replace(PRESS_WORDS, '').replace(/[のをが\s一覧最新]/g, '') === '')) {
     const item = resultItem(r, { focus: focus || 'press', open: true, metric: asked })
     resultsEl.appendChild(item)

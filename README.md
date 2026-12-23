@@ -50,6 +50,7 @@ SELECT * FROM 'https://github.com/akashin0730/construction-db/releases/download/
 | yuho_exec | 取締役を兼ねない執行役員（役位・氏名・担当）。有報「役員の状況」の注記の一覧から（注記に氏名を載せない会社は無い） | 同上 |
 | jinji_people | 人事異動（部長・支店長・執行役員・役員）: 発令日・氏名・新しい職・前の職・出典URL | 各社サイトの「人事異動」「役員人事」のお知らせ（scripts/people.py） |
 | yuho_affiliate / yuho_affiliate_change | 関係会社の状況（区分・名称・住所・資本金・事業・議決権割合・関係内容）と、前の期との差（加わった・外れた） | 同上 |
+| orders / orders_part | 受注高・繰越高（手持ち工事）・同じ範囲の完成高と内訳。連結（グループ全体）と単体（提出会社だけ）を必ず分けて持つ。通期と中間期 | [EDINET](https://disclosure2.edinet-fsa.go.jp/)（金融庁）の有価証券報告書・半期報告書 |
 | yuho_history / yuho_segment | 沿革（年月・出来事）、セグメント（名称・売上・利益・資産・従業員数） | 同上 |
 | event（event_type=press） | プレスリリースの日付・見出し・URL（本文は持たない） | 各社サイトのニュースリリース一覧（`scripts/press_sources.json`）、[PR TIMES](https://prtimes.jp/)（見出しとリンクのみ。規約上、閲覧・引用の範囲で使う） |
 | stat_value | 政府統計（職人の人数・一人親方・年齢・女性、職種別賃金、建設業の事業所数）。long 形式（dataset・表ID・地域・次元・値） | [e-Stat](https://www.e-stat.go.jp/) API: 総務省「国勢調査」（2020年抽出詳細集計、1985〜2020年の時系列）、「経済センサス‐活動調査」（2021年）、厚生労働省「賃金構造基本統計調査」（2020年〜）。政府標準利用規約に沿い出典を明記して加工 |
@@ -78,6 +79,13 @@ SELECT * FROM 'https://github.com/akashin0730/construction-db/releases/download/
 - 表の見出し（新職・旧職・氏名・継続職）から列を決め、「新しい職・氏名・前の職」と発令日だけを `public/data/jinji_construction.parquet` に出す。本文の文字は Actions のキャッシュにだけ置き公開しない
 - 確認: `python scripts/people.py check 住友林業` で読み取り結果を見る。件数は `public/data/jinji_stats.json`
 - 毎日 7:40 JST に `.github/workflows/update-people.yml`
+
+## 受注高の取り方（scripts/orders.py、update-orders.yml が毎日 10:40 JST）
+- 対象は有報と同じ会社。有報の書類番号は `yuho_state.json` を使い、半期報告書（書類種別 160、2024年4月以降）は `scan` で自分で探す
+- `fetch` で「受注」を含む章だけを Releases の `orders_raw.jsonl.gz` に貯め、`parse` で表と文章から数字を読む。読み方を直したら parse だけやり直せばよい
+- 受注高に共通のタグは無く、表の形が会社ごとに違う。「前期繰越＋受注＝完成＋次期繰越」が合うか、書類の2か所で同じ数字なら `check` に印が付く。ほかの期の中央値から30倍以上離れた値は載せない
+- 連結を載せる会社と単体だけの会社がある。比べる画面では範囲をそろえ、そろわない会社には「連結」「単体」と付ける
+- 確認: `python scripts/orders.py check 鹿島`（書類ごとの読み取り候補）、`parse -v`（読めなかった書類）。件数は `public/data/orders_stats.json`
 
 ## 有報（役員・組織の変遷）の取り方（scripts/yuho.py）
 - 対象: EDINET コードリストで業種が「建設業」の提出者と、`public/data/groups.json` の会社（ハウスメーカーなど業種が建設業以外の会社も）。有報を出していれば非上場も含む
