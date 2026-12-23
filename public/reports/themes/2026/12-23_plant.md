@@ -3,26 +3,26 @@
 建設業DB（https://akashin0730.github.io/construction-db/）に貯まったデータから毎日作る記録です。見出しは各媒体へのリンクです。
 
 ### プラント（水曜の深掘り）
-見出し 直近7日 **21件**（前の7日 26件）・直近28日 65件・DBに計 182件 ・ [画面で見る](https://akashin0730.github.io/construction-db/?q=%E3%83%97%E3%83%A9%E3%83%B3%E3%83%88)
+見出し 直近7日 **23件**（前の7日 26件）・直近28日 67件・DBに計 199件 ・ [画面で見る](https://akashin0730.github.io/construction-db/?q=%E3%83%97%E3%83%A9%E3%83%B3%E3%83%88)
 
 **読みどころ**
 - 見出しに急に増えた会社: 日揮HD（0→4件）、ヤハギ道路（0→3件）
 - 半年間なかった言葉が出てきた: フィルム、型太陽電池
 - 直近の決算で営業利益が前年同期より増えたのは 7 社中 5 社
 
-**よく出る会社（直近30日・件数／その前30日）** 日揮HD 4／0、ヤハギ道路 3／0、東急建設 2／0、東芝プラントシステム 1／0、JFEエンジニアリング 1／4、川崎重工業 1／0、熊谷組 1／0、太平電業 1／0
+**よく出る会社（直近30日・件数／その前30日）** 日揮HD 4／0、ヤハギ道路 3／0、JFEエンジニアリング 2／4、東急建設 2／0、ユアテック 1／0、東芝プラントシステム 1／0、日揮グローバル 1／0、川崎重工業 1／0
 
 **増えた言葉** フィルム（新）、型太陽電池（新）
 
 **最新の見出し**
+- 12-23 [JFEエンジ、国交省「インフラDX大賞」優秀賞を受賞 高力ボルト締めロボ](https://www.nikkan.co.jp/articles/view/800389)（日刊工業新聞）
+- 12-23 [エンジニアリング本部で設計積算競技会/ユアテック](https://www.kensetsunews.com/archives/1325737)（建設通信新聞）
 - 12-22 [所論諸論／木村実／データセンター狂騒曲](https://www.decn.co.jp/?p=192456)（日刊建設工業新聞）
 - 12-22 [C.Iプラント、パイプ加工機販売拡充 切断・面取り一体化](https://www.nikkan.co.jp/articles/view/800294)（日刊工業新聞）
 - 12-22 [福島原発廃炉工事で経産副大臣が感謝状/東芝、東芝プラントシステムら](https://www.kensetsunews.com/archives/1325070)（建設通信新聞）
 - 12-21 [日揮グローバル／パプアニューギニアでＬＮＧプラントＥＰＣ受注](https://www.decn.co.jp/?p=192245)（日刊建設工業新聞）
 - 12-21 [落じん灰を再資源化/JFEエンジ、金銀銅回収し最終処分費削減](https://www.kensetsunews.com/archives/1324345)（建設通信新聞）
 - 12-18 [ヤハギ道路、アスファルト混合物新プラント 廃食油など燃料に](https://www.nikkan.co.jp/articles/view/799967)（日刊工業新聞）
-- 12-18 [丸の内供給とTMES/ugo製ロボを活用/プラント設備点検に](https://www.kensetsunews.com/archives/1323964)（建設通信新聞）
-- 12-18 [1月12日まで参加表明/豊田市の小水力発電所整備運営](https://www.kensetsunews.com/archives/1323894)（建設通信新聞）
 
 **海外**
 - 12-22 [Construction begins on large gas plant with carbon capture, possibly a US first](https://www.constructiondive.com/news/construction-begins-large-gas-plant-carbon-capture/886542/)（Construction Dive）
