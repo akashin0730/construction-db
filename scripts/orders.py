@@ -65,7 +65,7 @@ def cmd_scan(a):
     tg = yuho.targets()
     day = (dt.date.fromisoformat(st["scanned_until"]) + dt.timedelta(days=1)) if st.get("scanned_until") else HALF_SINCE
     today = now_jst().date()
-    found = days = 0
+    found = days = back = 0
     err = None
     types, yuho.DOC_TYPES = yuho.DOC_TYPES, {"160"}
     try:
@@ -80,13 +80,41 @@ def cmd_scan(a):
             days += 1
             day += dt.timedelta(days=1)
             time.sleep(0.3)
+        if not err:
+            back = scan_missing_fy(st, tg, deadline)
     finally:
         yuho.DOC_TYPES = types
         save_state(st)
-    log(f"[scan] {days} 日分、半期報告書 {found} 件（累計 {len(st['docs']):,}）〜{st.get('scanned_until')}")
+    log(f"[scan] {days} 日分、半期報告書 {found} 件（累計 {len(st['docs']):,}）〜{st.get('scanned_until')}、足りない会社の有報 {back} 件")
     write_source_log({"run_id": started.isoformat(), "source": "edinet_orders_scan", "url": f"{yuho.API}/documents.json",
                       "started_at": started, "finished_at": now_jst(), "rows_in": found,
                       "status": "error" if err and not days else "ok", "message": err or f"days={days}"}, SLOG)
+
+
+def scan_missing_fy(st: dict, tg: dict, deadline: float) -> int:
+    """yuho.py の一覧に有報が1通も無い会社（あとから groups.json に足した橋梁メーカーなど）の有報を、過去へさかのぼって探す。
+    数回の実行に分けて進み、足りない会社の顔ぶれが変わったら最初からやり直す"""
+    have = {d.get("corp_no") for d in yuho.load_state().get("docs", {}).values()}
+    lack = {e: t for e, t in tg.items() if t["corp_no"] and t["corp_no"] not in have}
+    mark = sorted(lack)
+    bf = st.get("missing_fy") or {}
+    if bf.get("edinet") != mark:
+        bf = st["missing_fy"] = {"edinet": mark, "back_to": now_jst().date().isoformat()}
+    day, oldest = dt.date.fromisoformat(bf["back_to"]) - dt.timedelta(days=1), now_jst().date() - dt.timedelta(days=3652)
+    found = 0
+    yuho.DOC_TYPES = {"120"}
+    while lack and day >= oldest and time.time() < deadline:
+        if day.weekday() < 5:
+            try:
+                found += yuho.scan_day(day, lack, st["docs"])
+            except Exception as e:  # noqa: BLE001
+                log(f"[scan] {day} 失敗（続きは次回） {e}")
+                break
+            time.sleep(0.3)
+        bf["back_to"] = day.isoformat()
+        day -= dt.timedelta(days=1)
+    log(f"[scan] 有報の無い提出者 {len(lack)}: 〜{bf['back_to']} まで {found} 件")
+    return found
 
 
 def extract(zbytes: bytes) -> dict:
@@ -174,7 +202,7 @@ SUBTOTAL_RE = re.compile(r"計$")
 DATE_RE = re.compile(r"(20\d\d|令和\s*(?:\d+|元)|平成\s*(?:\d+|元))\s*年\s*(\d{1,2})\s*月")
 METRIC_RES = [   # 上から順に当てる
     ("begin", re.compile(r"前期繰越|前期末?手持|期首|前年度繰越|前(?:事業|連結会計)年度(?:末)?(?:より)?(?:の)?繰越|前(?:期|年度)より")),
-    ("backlog", re.compile(r"次期繰越|翌期繰越|次年度繰越|次期への繰越|翌期へ|受注残|契約残|期末(?:手持|繰越|受注)|手持(?:ち)?(?:工事|受注)?(?:残)?高|手持(?:ち)?工事|繰越(?:工事|受注)?高|繰越(?:工事|残)")),
+    ("backlog", re.compile(r"次期繰越|翌期繰越|次年度繰越|次期への繰越|翌期へ|受注(?:工事)?残|契約残|期末(?:手持|繰越|受注)|手持(?:ち)?(?:工事|受注)?(?:残)?高|手持(?:ち)?工事|繰越(?:工事|受注)?高|繰越(?:工事|残)")),
     ("orders", re.compile(r"受注|契約(?:高|実績|金額)")),
     ("sales", re.compile(r"完成|売上|販売|生産|施工|引渡|仕入|外注")),
 ]
@@ -291,7 +319,7 @@ def caption_of(lines: list[str]) -> tuple[str | None, str]:
 
 def read_table(g: list[list[str]], lines: list[str], end: dt.date) -> dict | None:
     """表1つ → {rows: [{metric, period, unit, labels, value, period_text}], ...}。受注に関係なければ None。"""
-    width = max(map(len, g))
+    width = max(map(len, g), default=0)
     # 「※2,242 301,713」（為替の調整額と本体が1マスに入る）は本体だけにする
     g = [[flat(re.sub(r"^\s*[※*]\s*[△▲\-]?[\d,]+\s+(?=[△▲\-]?\d)", "", yuho.nfkc(c))) for c in r] + [""] * (width - len(r)) for r in g]
     cap_metric, cap = caption_of(lines)
@@ -444,9 +472,22 @@ def pick_total(cells: list[dict]) -> tuple[dict | None, str]:
     return None, ""
 
 
+def end_of(r: dict) -> dt.date:
+    """その書類の数字の期末。半期報告書は書類一覧の期末が「通期の期末」なので、期首から6か月目の月末に直す"""
+    end = dt.date.fromisoformat(yuho.period_end(r))
+    start = r["meta"].get("period_start")
+    if r["meta"].get("type") != "160" or not start:
+        return end
+    s = dt.date.fromisoformat(start)
+    if (end - s).days < 200:
+        return end
+    m = s.month + 6
+    return dt.date(s.year + (m - 1) // 12, (m - 1) % 12 + 1, 1) - dt.timedelta(days=1)
+
+
 def read_doc(r: dict, revenue: float | None = None) -> list[dict]:
     """1つの書類から [{metric, period(cur/prev), scope, value(円), carry_ok, how, parts}]。"""
-    end = dt.date.fromisoformat(yuho.period_end(r))
+    end = end_of(r)
     out = []
     for name, h in r["text"].items():
         units = re.findall(r"[(（](百万円|千円|億円)[)）]|単位\s*[:：]?\s*(百万円|千円|億円)", flat(re.sub(r"<[^>]+>", "", h)))
@@ -478,6 +519,8 @@ def read_doc(r: dict, revenue: float | None = None) -> list[dict]:
                     if (m, "cur") not in tot and len(cs) == len(sales):
                         parts = [{**c, "labels": [re.sub(r"金額.*$", "", c["col"])]} if c["where"] == "row" else c for c in cs]
                         tot[(m, "cur")] = (sum(c["value"] * UNITS.get(c["unit"] or "", 0) for c in cs), "事業の合計", {**cs[0]}, parts)
+            if consolidated and any(how == "事業の合計" for _, how, *_ in tot.values()):
+                scope = "連結"      # 連結の売上高と合ったから使った表
             for (m, p), (v, how, c, cs) in tot.items():
                 if m not in ("orders", "backlog", "sales") or p not in ("cur", "prev"):
                     continue
@@ -549,7 +592,7 @@ def cmd_parse(a):
         corp = m.get("corp_no")
         if not corp:
             continue
-        end = dt.date.fromisoformat(yuho.period_end(r))
+        end = end_of(r)
         kind = "P6" if m.get("type") == "160" else "FY"
         cells = read_doc(r, rev.get((corp, kind, end.isoformat()[:7])))
         n = 0
@@ -581,17 +624,22 @@ def cmd_parse(a):
                                     "doc_id": r["doc_id"], "filed_on": (m.get("submitted") or "")[:10], "filer": m.get("filer"), "parts": []}
         if not n:
             unread.append(f"{m.get('filer')} {end} {r['doc_id']}")
+    fix_scopes(got)
+    drop_strays(got)
+    drop_halves(got)
     drop_jumps(got)
+    partial = partial_corps(got, rev)
     rows, parts = [], []
     for (corp, pe, kind, scope, metric), x in got.items():
-        rows.append([corp, pe, kind, metric, x["value"], scope, x["check"], x["how"], x["doc_id"], x["filed_on"] or None])
+        rows.append([corp, pe, kind, metric, x["value"], scope, x["check"], x["how"], x["doc_id"], x["filed_on"] or None,
+                     (corp, scope) in partial and metric != "completed"])
         parts += [[corp, pe, kind, metric, scope, i, k, v, x["doc_id"]] for i, (k, v) in enumerate(x["parts"]) if k]
     con.execute("CREATE TABLE o (corp_no VARCHAR, period_end DATE, period_type VARCHAR, metric VARCHAR, value DOUBLE, scope VARCHAR, "
-                "\"check\" VARCHAR, how VARCHAR, doc_id VARCHAR, filed_on DATE)")
+                "\"check\" VARCHAR, how VARCHAR, doc_id VARCHAR, filed_on DATE, partial BOOLEAN)")
     con.execute("CREATE TABLE p (corp_no VARCHAR, period_end DATE, period_type VARCHAR, metric VARCHAR, scope VARCHAR, seq INTEGER, "
                 "part VARCHAR, value DOUBLE, doc_id VARCHAR)")
     if rows:
-        con.executemany(f"INSERT INTO o VALUES ({','.join('?' * 10)})", rows)
+        con.executemany(f"INSERT INTO o VALUES ({','.join('?' * 11)})", rows)
     if parts:
         con.executemany(f"INSERT INTO p VALUES ({','.join('?' * 9)})", parts)
     con.execute(f"COPY (SELECT * FROM o ORDER BY ALL) TO '{BUILD / 'orders.parquet'}' (FORMAT parquet, COMPRESSION zstd)")
@@ -599,9 +647,9 @@ def cmd_parse(a):
     pub = PUBLIC / "data"
     # 画面用: part が空の行が合計、ほかは内訳（合計に使った表の行。小計は除く）
     con.execute(f"""COPY (SELECT * EXCLUDE (seq) FROM (
-          SELECT corp_no, period_end, period_type, metric, scope, '' AS part, value, "check", doc_id, filed_on, -1 AS seq FROM o
+          SELECT corp_no, period_end, period_type, metric, scope, '' AS part, value, "check", doc_id, filed_on, partial, -1 AS seq FROM o
           UNION ALL
-          SELECT corp_no, period_end, period_type, metric, scope, part, max(value), '', any_value(doc_id), NULL, min(seq) FROM p
+          SELECT corp_no, period_end, period_type, metric, scope, part, max(value), '', any_value(doc_id), NULL, NULL, min(seq) FROM p
           WHERE NOT regexp_matches(part, '計$|うち|^内') AND value <> 0 GROUP BY ALL)
         ORDER BY corp_no, period_end, period_type, scope, metric, seq)
         TO '{pub / 'orders_construction.parquet'}' (FORMAT parquet, COMPRESSION zstd)""")
@@ -626,6 +674,53 @@ def back_year(d: dt.date) -> dt.date:
     return first - dt.timedelta(days=1)
 
 
+def fix_scopes(got: dict):
+    """「単体」と読んだ受注高が同じ期の連結より大きいことは無い。書類の注記の読み違いで、その表は連結なので付け替える"""
+    for corp, pe, kind, scope, metric in list(got):
+        if (scope, metric) != ("単体", "orders"):
+            continue
+        both = got.get((corp, pe, kind, "連結", "orders"))
+        if both and got[(corp, pe, kind, "単体", "orders")]["value"] > both["value"] * 1.02:
+            for m in ("orders", "backlog", "completed"):
+                x = got.pop((corp, pe, kind, "単体", m), None)
+                if x:
+                    got[(corp, pe, kind, "連結", m)] = x
+
+
+def drop_strays(got: dict):
+    """毎年は連結を載せない会社の、ある年だけ文章にあった連結の数字を落とす（推移にも比較にも使えず、古い1点だけが残る）"""
+    years: dict[tuple, list] = {}
+    for k in got:
+        if k[2] == "FY":
+            years.setdefault((k[0], k[3], k[4]), []).append(k)
+    for (corp, scope, metric), ks in years.items():
+        if scope == "連結" and len(ks) == 1 and got[ks[0]]["how"] == "本文" and len(years.get((corp, "単体", metric), [])) >= 3:
+            del got[ks[0]]
+
+
+def drop_halves(got: dict):
+    """半年分の受注高のうち、文章や1行から拾って検算できず、通期の0.2〜0.95倍に入らないもの（一部の事業や通期の数字）を落とす"""
+    for key in [k for k in got if k[2] == "P6" and k[4] == "orders"]:
+        corp, pe, _, scope, metric = key
+        x = got[key]
+        full = [y["value"] for k, y in got.items() if k[0] == corp and k[2:] == ("FY", scope, metric) and abs((k[1] - pe).days) < 380]
+        if x["check"] and full:
+            continue
+        if not full or not min(full) * 0.25 <= x["value"] <= max(full) * 0.95:
+            log(f"[parse] 半年分として合わないので外す: {x['filer']} {pe} {scope} {x['value']:,.0f}")
+            del got[key]
+
+
+def partial_corps(got: dict, rev: dict) -> set[tuple]:
+    """(法人, 連結) のうち、受注高がいつも売上高の半分に届かない会社。注文住宅や工事だけなど、一部の事業の受注高しか公表していない"""
+    ratio: dict[tuple, list] = {}
+    for (corp, pe, kind, scope, metric), x in got.items():
+        v = rev.get((corp, kind, pe.isoformat()[:7]))
+        if (kind, scope, metric) == ("FY", "連結", "orders") and v:
+            ratio.setdefault((corp, scope), []).append(x["value"] / v)
+    return {k for k, xs in ratio.items() if sorted(xs)[len(xs) // 2] < 0.5}
+
+
 def drop_jumps(got: dict):
     """単位の読み違い（千円と百万円など）を落とす: 同じ会社・範囲・指標で、ほかの期の中央値から30倍以上離れた値"""
     series: dict[tuple, list] = {}
@@ -646,7 +741,7 @@ def cmd_check(a):
     for r in raw_load().values():
         if a.q not in (r["meta"].get("filer") or "") and a.q != r["doc_id"]:
             continue
-        print("==", r["meta"].get("filer"), yuho.period_end(r), r["doc_id"])
+        print("==", r["meta"].get("filer"), end_of(r), r["doc_id"])
         for x in read_doc(r):
             print("  ", x["metric"], x["period"], x["scope"], f"{x['value'] / 1e8:,.1f}億", x["how"], x["carry_ok"], f"表{x['table']}",
                   [(clean_part(k), round(v / 1e8, 1)) for k, v in x["parts"]][:6])

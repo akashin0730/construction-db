@@ -46,7 +46,8 @@ export default async function (el, s, { core, ask, alive }) {
     const me = s.co && L.findIndex(r => r[0] === s.co), first = L[0]
     $('#rh').textContent = !first ? `${y}年度の${label}は公開データなし` : s.co && me >= 0 ? `${name(s.co)}の${label}は${L.length}社中${me + 1}位` : `${label}の首位は${name(first[0])}`
     const other = m === 'orders' ? L.map(r => r[0]).filter(c => orderKey(c) !== OR[most]).map(name) : []
-    const scope = m !== 'orders' ? def : ['連結（グループ全体）', '単体（提出会社だけ）'][most] + (other.length ? `。${other.join('、')}だけ${['単体', '連結'][most]}` : '')
+    const some = m === 'orders' ? L.map(r => r[0]).filter(c => race[c]?.[y]?.orders_part).map(name) : []
+    const scope = m !== 'orders' ? def : ['連結（グループ全体）', '単体（提出会社だけ）'][most] + (other.length ? `。${other.join('、')}だけ${['単体', '連結'][most]}` : '') + (some.length ? `。${some.join('、')}は一部の事業だけの受注高` : '')
     $('#rd').textContent = `${title ? title + '　' : ''}${y}年度${scope ? '　' + scope : ''}${L.length > SHOW ? `　上位${SHOW}社を表示` : ''}`
     $('#ry').textContent = y; $('#yl').textContent = y + '年度'; $('#yr').value = years.indexOf(y)
     $$('.chips button', el).forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m))

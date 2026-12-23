@@ -1,10 +1,10 @@
 {
- "built_at": "2026-12-24T04:08:25+09:00",
- "docs": 128,
- "rows": 737,
- "companies": 124,
- "checked_rows": 559,
+ "built_at": "2026-12-24T07:56:13+09:00",
+ "docs": 2172,
+ "rows": 6116,
+ "companies": 193,
+ "checked_rows": 4350,
  "latest_filed": "2026-12-21",
- "scanned_until": null,
- "docs_without_orders": 4
+ "scanned_until": "2026-12-23",
+ "docs_without_orders": 379
 }

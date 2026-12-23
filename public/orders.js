@@ -33,8 +33,11 @@ export function asMetrics(list, fin, scopes = {}) {
   return out
 }
 
-/** その会社・その期の数字が連結か単体か */
-export const scopeAt = (list, metric, date) => list.find((x) => x.metric === metric && x.scope && ymd(x.period_end) === date)?.scope || ''
+/** その会社・その期の数字が連結か単体か。注文住宅だけなど一部の事業しか公表しない会社は、そう付ける */
+export const scopeAt = (list, metric, date) => {
+  const x = list.find((x) => x.metric === metric && x.scope && ymd(x.period_end) === date)
+  return x ? x.scope + (x.partial ? '・一部事業' : '') : ''
+}
 
 const yoy = (a, b) => a == null || !(b > 0) ? null : (a - b) / b
 const signed = (g) => g == null ? '' : `<span class="${g >= 0 ? 'up' : 'down'}">${g >= 0 ? '+' : ''}${(g * 100).toFixed(1)}%</span>`
@@ -80,6 +83,7 @@ export function renderOrders(list, fmt) {
       ${names.map((n) => `<tr><td>${esc(n)}</td>${ms.map(([m]) => { const a = val(n, m, last.slice(0, 7)); return `<td>${a == null ? '' : fmt(a)}</td><td>${signed(yoy(a, val(n, m, old)))}</td>` }).join('')}</tr>`).join('')}
     </tbody></table></div>`
   }).join('')
-  return `${block('連結', 'FY')}${block('単体', 'FY')}${block('連結', 'P6')}${block('単体', 'P6')}${tables}
+  const some = xs.some((x) => x.partial) ? '<p class="meta">この会社の受注高は売上高の半分に届きません。注文住宅や工事など、一部の事業の受注だけを公表しているとみられます。</p>' : ''
+  return `${some}${block('連結', 'FY')}${block('単体', 'FY')}${block('連結', 'P6')}${block('単体', 'P6')}${tables}
     <p class="meta">出典: EDINET（有価証券報告書・半期報告書の「生産、受注及び販売の実績」）。受注の数え方は会社ごとに違い、連結の受注高を公表しない会社もあります（その場合は単体だけ）。${tables ? '内訳は書類の表のとおりで、大きい区分とその中の細かい区分が両方並ぶことがあります。' : ''}</p>`
 }

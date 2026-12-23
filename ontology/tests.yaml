@@ -183,3 +183,9 @@ cases:
     expect: {categories: [super_general], metrics: [orders], rest: []}
   - q: 奥村組の手持ち工事
     expect: {companies: [奥村組], metrics: [backlog], rest: []}
+  - q: 鹿島の経審の点数
+    expect: {companies: [鹿島建設], intents: [keishin], rest: []}
+  - q: スーパーゼネコンの経審
+    expect: {categories: [super_general], intents: [keishin], rest: []}
+  - q: 福岡県の舗装工事の総合評定値
+    expect: {trades: [舗], prefs: [福岡県], intents: [keishin], rest: []}

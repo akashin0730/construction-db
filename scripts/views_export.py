@@ -6,7 +6,7 @@
   race.json         比べる: 会社×年度の決算
   news.json         動き: 直近26週の日本語の見出し
   projects.json     地図: 位置の分かる物件
-  co/<00-99>.json   会社: 1社ぶんの決算・事業・予想・役員・処分・見出し（法人番号の下2桁で分割）
+  co/<00-99>.json   会社: 1社ぶんの決算・事業・予想・役員・経審・処分・見出し（法人番号の下2桁で分割）
   area/<県>.json    地図: 市区町村×業種の許可業者の数と、資本金の大きい会社
 
   python scripts/views_export.py
@@ -76,6 +76,7 @@ def company_files(corps, fin):
         WHERE metric IN ('operating_income', 'net_income') AND value IS NOT NULL ORDER BY announced_on""", "forecast_construction")
     officer = by_corp("SELECT corp_no, period p, title t, name n, birth_ym b, career c FROM {0} WHERE title LIKE '%代表%'", "officer_construction")
     sanction = by_corp("SELECT corp_no, date::VARCHAR d, action, cause, agency, source_url u FROM {0} ORDER BY date DESC", "sanction_construction")
+    keishin = by_corp("SELECT corp_no, trade t, score s, grade g, list_name l, as_of::VARCHAR d FROM {0} WHERE kind = '経営事項評価点数' ORDER BY score DESC", "keishin_construction")
     news = by_corp("SELECT corp_no, occurred_on::VARCHAR d, title t, publisher p, url u FROM {0} ORDER BY occurred_on DESC", "news_construction")
     press = by_corp("SELECT corp_no, occurred_on::VARCHAR d, title t, publisher p, url u FROM {0} ORDER BY occurred_on DESC", "event_construction")
     jinji = by_corp("SELECT corp_no, effective_on::VARCHAR d, name n, post_new a FROM {0} WHERE effective_on IS NOT NULL ORDER BY effective_on DESC", "jinji_construction")
@@ -89,7 +90,7 @@ def company_files(corps, fin):
             "fin": [{"p": p, **{k: v for k, v in fin[c][p].items() if k in FIN}} for p in sorted(fin[c])[-11:]],
             "segp": latest, "seg": [{k: s[k] for k in "nrpb"} for s in segment[c] if s["period"] == latest],
             "segPrev": {s["n"]: s["p"] for s in segment[c] if s["period"] == before},
-            "fc": [f for f in forecast[c] if f["fy"] == fy], "off": officer[c], "san": sanction[c],
+            "fc": [f for f in forecast[c] if f["fy"] == fy], "off": officer[c], "san": sanction[c], "kei": keishin[c][:6],
             "news": news[c][:20], "press": press[c][:12], "jin": jinji[c][:8]}
     for k, v in shards.items():
         write(f"co/{k}.json", v)
@@ -98,7 +99,7 @@ def company_files(corps, fin):
 
 def race_file(corps, fin):
     # 受注高: 連結と単体を別々に持つ（scripts/orders.py）。どちらで並べるかは画面が決める
-    orders = by_corp("SELECT corp_no, period_end::VARCHAR p, scope, value v FROM {0} WHERE metric = 'orders' AND part = '' AND period_type = 'FY'",
+    orders = by_corp("SELECT corp_no, period_end::VARCHAR p, scope, value v, partial FROM {0} WHERE metric = 'orders' AND part = '' AND period_type = 'FY'",
                      "orders_construction")
     out = {}
     for c in corps:
@@ -109,6 +110,8 @@ def race_file(corps, fin):
         for o in orders[c]:
             if fiscal_year(o["p"]) in years:
                 years[fiscal_year(o["p"])]["orders_c" if o["scope"] == "連結" else "orders_s"] = o["v"]
+                if o["partial"]:      # 注文住宅だけなど、一部の事業の受注高しか公表していない会社
+                    years[fiscal_year(o["p"])]["orders_part"] = 1
         if years:
             out[c] = years
     write("race.json", out)

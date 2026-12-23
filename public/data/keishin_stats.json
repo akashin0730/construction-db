@@ -1,0 +1,89 @@
+{
+ "rows": 248576,
+ "companies": 29242,
+ "latest": "2026-12-21",
+ "updated": "2026-12-24T04:07:49+09:00",
+ "lists": {
+  "fukuoka": {
+   "name": "福岡県",
+   "asof": "2026-05-01",
+   "fetched_on": "2026-12-24",
+   "firms": 6903,
+   "rows": 23320,
+   "unmatched": 674,
+   "bad": 0
+  },
+  "skr": {
+   "name": "四国地方整備局",
+   "asof": "2025-06-16",
+   "fetched_on": "2026-12-24",
+   "firms": 3520,
+   "rows": 18224,
+   "unmatched": 5,
+   "bad": 0
+  },
+  "ktr": {
+   "name": "関東地方整備局",
+   "asof": "2026-12-15",
+   "fetched_on": "2026-12-24",
+   "firms": 7748,
+   "rows": 38654,
+   "unmatched": 130,
+   "bad": 0
+  },
+  "cbr": {
+   "name": "中部地方整備局",
+   "asof": "2026-12-15",
+   "fetched_on": "2026-12-24",
+   "firms": 5548,
+   "rows": 30487,
+   "unmatched": 70,
+   "bad": 0
+  },
+  "eizen": {
+   "name": "国土交通省 官庁営繕部",
+   "asof": "2026-12-15",
+   "fetched_on": "2026-12-24",
+   "firms": 6385,
+   "rows": 17978,
+   "unmatched": 87,
+   "bad": 0
+  },
+  "kkr": {
+   "name": "近畿地方整備局",
+   "asof": "2026-12-15",
+   "fetched_on": "2026-12-24",
+   "firms": 7056,
+   "rows": 37681,
+   "unmatched": 52,
+   "bad": 0
+  },
+  "hrr": {
+   "name": "北陸地方整備局",
+   "asof": "2026-12-15",
+   "fetched_on": "2026-12-24",
+   "firms": 4782,
+   "rows": 26792,
+   "unmatched": 60,
+   "bad": 0
+  },
+  "qsr": {
+   "name": "九州地方整備局",
+   "asof": "2026-12-15",
+   "fetched_on": "2026-12-24",
+   "firms": 7206,
+   "rows": 39962,
+   "unmatched": 30,
+   "bad": 0
+  },
+  "hkd": {
+   "name": "北海道開発局",
+   "asof": "2026-12-21",
+   "fetched_on": "2026-12-24",
+   "firms": 4594,
+   "rows": 17452,
+   "unmatched": 191,
+   "bad": 0
+  }
+ }
+}

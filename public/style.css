@@ -824,3 +824,15 @@ textarea.w-url { height: 120px; }
 .tcard:focus-visible { outline: 2px solid var(--accent); }
 .tcard .bc-big { font-size: 26px; font-weight: 800; } .tcard .bc-big small { font-size: 12px; font-weight: 600; margin-left: 3px; }
 .tcard .bc-sub { font-size: 12.5px; line-height: 1.5; } .tcard .bc-go { font-size: 12px; font-weight: 700; color: var(--accent-ink, var(--accent)); }
+
+/* 経審: 工事の種類の切り替えと、発注者ごとの等級 */
+.kei-trades button.chip { border: 0; cursor: pointer; font: inherit; font-size: 13px; padding: 6px 10px; margin: 0 4px 6px 0; }
+.table-wrap td.kei-lists { white-space: normal; min-width: 260px; }
+.kei-table :is(th, td) { vertical-align: top; }
+@media (max-width: 640px) {
+  .kei-table :is(th, td) { white-space: normal; padding-left: 8px; padding-right: 8px; }
+  .kei-table :is(th, td):first-child { position: static; min-width: 5.5em; box-shadow: none; }
+  .table-wrap td.kei-lists { min-width: 0; }
+  .kei-lists .kei-at { white-space: normal; margin-right: 8px; }
+}
+.kei-at { display: inline-block; margin: 0 14px 2px 0; font-size: 13px; white-space: nowrap; }
