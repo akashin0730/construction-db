@@ -152,6 +152,19 @@ https://akashin0730.github.io/construction-db/
 - **毎朝の通知に載せる**: 画面の「毎朝の通知にも載せる」で内容をコピーし、`public/watchlist.json` に貼って保存する。通知は `scripts/watch.py` の `watch_events(since)` で同じ規則の新着を作る（`python scripts/watch.py --since 2026-12-15` で Markdown）。新しいブラウザで初めて開いたときもこのファイルが初期値になる
 - 新着の規則を変えるときは `public/watch.js` と `scripts/watch.py` の両方を直す
 
+### 4つの結果画面（`public/views/`）
+質問に合う画面があれば、表や一覧の代わりにそれを出す。下のボタンで同じ話題をほかの画面に切り替えられ、「詳しく」（URL の `&detail`）で今までの表・一覧・関係図になる。
+| 画面 | 質問の例 | 中身 |
+| --- | --- | --- |
+| 会社（`story.js`） | `鹿島建設` | 決算・事業・会社予想・社長・処分・新しい動きを、縦にめくって読む。文は数字から規則で作る |
+| 比べる（`race.js`） | `スーゼネの利益率`、`鹿島と大林組` | 年度を動かすと入れ替わる順位と、二社の対戦 |
+| 地図（`map.js`） | `渋谷区の再開発`、`大阪の電気工事` | 建つ予定の建物（高さ）か、許可業者の数が柱で立つ |
+| 動き（`news.js`） | `人手不足の動向`、`大成建設のニュース` | 直近26週の日本語の見出しを、1週間1枚の紙面で |
+
+- 振り分けは `public/views/read.js`。質問の部品（`public/ontology.js`）を全部使い切れるときだけ画面で答え、役員・補助金・決算期の指定などは今までの表に任せる。直したら `python scripts/views_export.py && node tests/views.test.mjs`
+- データは公開時に `scripts/views_export.py` が `public/data/views/` に作る（コミットしない。無ければ今までの表で答える）。手元で見るときも先に1回動かす
+- 市区町村の形・鉄道・駅は `public/data/geo/`（変わらないのでコミット済み。作り直しは `scripts/views_geo.py`）
+
 ### 質問の解釈（検索窓に何を入れるか）
 | 入れたもの | 出るもの |
 | --- | --- |

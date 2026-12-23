@@ -9,6 +9,8 @@ const HASH = INFO.hash || {}
 const SHARDED = new Set(INFO.sharded || [])
 
 export const dataUrl = (file) => `${DATA}${file}?v=${HASH[file] || V}`
+// 県や会社ごとに分けた小さいファイル（data/views/・data/geo/）。ファイルごとのハッシュは持たず、フォルダ全体の版を付ける
+export const viewUrl = (file) => `${DATA}${file}?v=${INFO.dirs?.[file.split('/')[0]] || V}`
 export const hasPack = () => !!HASH['pack/companies_core.bin.gz'] && !!HASH['pack/companies_extra.bin.gz'] && typeof DecompressionStream === 'function'
 
 // 保存が使えない環境（プライベートモード・http など）では null。そのときはふつうに取り寄せる

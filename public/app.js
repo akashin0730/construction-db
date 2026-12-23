@@ -7,6 +7,7 @@ import { renderBrief } from './brief.js'
 import { loadThemes, deepPanel, todayPanel } from './theme.js'
 import * as WL from './watch.js'
 import { HEALTH_Q, showHealth, healthBadge } from './health.js'
+import { setupViews } from './views/index.js'
 import { graphIndex, buildGraph, drawGraph, insights as graphInsights, legendHtml, edgeLegendHtml, connectionsOf, TYPES as GTYPES, EDGES as GEDGES, LENSES, defaultKinds } from './graph.js'
 
 const V = new URL(import.meta.url).searchParams.get('v') || 'dev'  // 画面の版（公開のたびに変わる。古いファイルを使わない）
@@ -98,6 +99,8 @@ async function readParquet(file) {
 }
 
 let ready = null  // 会社データの読み込みが終わると解決する
+let startRows = null  // 会社データ（61万社）を読み始める
+const rowsWanted = new Promise((r) => { startRows = r })
 async function load() {
   const t0 = performance.now()
   readJson('stats.json').then(showStats).catch(() => {})
@@ -124,6 +127,15 @@ async function load() {
   } else {
     try { groups = (await readJson('groups.json'))?.groups || [] } catch { groups = [] }
   }
+  // 1b) 会社・比べる・地図・動きの画面で答えられる質問なら、ほかのデータを待たずに先に出す
+  const asked = params.has('watch') || location.hash.startsWith('#report=') ? null : params.get('q')
+  let answered = false
+  if (onto) {
+    views = setupViews({ onto,
+      ask: (text, detail = false) => { qInput.value = text; search(text, true, false, detail); scrollTo({ top: 0 }) },
+      skip: (P, raw) => HEALTH_Q.test(raw) || ORG_Q.test(raw) || /深掘り$/.test(raw.trim()) || !!workforceRoute(P) })
+    if (asked) { qInput.value = asked; app.classList.remove('home'); answered = await views.open(asked, params.has('detail')) }
+  }
   //    関係（人・親子会社）。人の名前を辞書に足すので、URL の質問を読む前に待つ
   if (onto) await relP.then((j) => {
     if (!j) return
@@ -142,8 +154,11 @@ async function load() {
   aliasIndex = [...al].sort((a, b) => b[0].length - a[0].length)
   // 2) 61万社の会社データは裏で読む。トップでは「今日の建設業」を出し終えてから（先に読むと、見える部分が遅くなる）
   setLoading(true)
-  if (!home) detailIndex('financials_construction.parquet')
-  ready = (home ? briefShown : Promise.resolve()).then(loadRows).then(() => {
+  //    画面で答えたときは、動きが重くならないよう少し待つ（表と一覧に切り替えたらすぐ読む）
+  if (answered) setTimeout(startRows, 5000)
+  else if (home) briefShown.then(startRows)
+  else { detailIndex('financials_construction.parquet'); startRows() }
+  ready = rowsWanted.then(loadRows).then(() => {
     setLoading(false)
     console.info(`loaded ${rows.length} rows in ${Math.round(performance.now() - t0)}ms`)
   })
@@ -151,7 +166,7 @@ async function load() {
   const rep = location.hash.match(/^#report=(.+)$/)
   if (new URLSearchParams(location.search).has('watch')) showWatch(false)
   else if (rep) { await fetch(`reports/index.json?v=${V}`).then((r) => r.ok ? r.json() : null).then((j) => { REPORTS = j?.reports || REPORTS }).catch(() => {}); showReport(decodeURIComponent(rep[1])) }
-  else if (q) { qInput.value = q; search(q, false) }
+  else if (q && !answered) { qInput.value = q; search(q, false) }
   await ready
 }
 
@@ -291,10 +306,32 @@ async function deepAnswer(raw) {
 const shortOrgName = (n) => String(n || '').replace(/株式会社|有限会社|一般社団法人|公益社団法人|一般財団法人|公益財団法人/g, '').trim()
 
 // ---------- 検索 ----------
-function search(raw, push = true, plain = false) {
+// 質問に合う画面（public/views/ の会社・比べる・地図・動き）があればそれで答え、無ければ今までの表と一覧（classic）で答える。
+// detail（URL の &detail）は、合う画面があっても表と一覧で見る。plain は社名として探す
+let views = null
+function search(raw, push = true, plain = false, detail = false) {
+  const q = normQuery(raw).trim()
+  if (push) { history.pushState(null, '', q ? `?q=${encodeURIComponent(raw.trim())}${detail ? '&detail' : ''}` : './'); graphRestore = null }
+  else detail = new URLSearchParams(location.search).has('detail')
+  if (!views || !q || plain) { views?.close(); classic(raw, plain); return }
+  clearClassic(q)
+  views.open(raw, detail).then((ok) => { if (!ok) classic(raw, plain) })
+}
+// 前の質問の表・一覧・関係図・ニュースを消し、読み込み中のものも出さない
+function clearClassic(q) {
+  app.classList.toggle('home', !q)
+  statusEl.textContent = ''
+  resultsEl.innerHTML = ''
+  tailEl.innerHTML = ''
+  moreBtn.hidden = true
+  newsToken++; graphToken++
+  graphTrail = []   // 残すと、戻る・進むを「関係図の中の移動」と取り違える
+  newsEl.hidden = graphEl.hidden = true
+}
+function classic(raw, plain = false) {
+  startRows()
   const q = normQuery(raw).trim()
   lastPlain = plain
-  if (push) { history.pushState(null, '', q ? `?q=${encodeURIComponent(raw.trim())}` : './'); graphRestore = null }
   app.classList.toggle('home', !q)
   resultsEl.innerHTML = ''
   tailEl.innerHTML = ''
@@ -308,14 +345,14 @@ function search(raw, push = true, plain = false) {
   // 「ハウスメーカーの深掘り」: テーマ別の深掘り（data/themes.json）の1枚を出す。当てはまるテーマが無ければふつうの検索
   if (!plain && /深掘り$/.test(raw.trim()) && deepTried !== q) {
     deepTried = q
-    deepAnswer(raw).then((ok) => { if (!ok && normQuery(qInput.value).trim() === q) search(raw, false, plain) })
+    deepAnswer(raw).then((ok) => { if (!ok && normQuery(qInput.value).trim() === q) classic(raw, plain) })
     return
   }
   const t0 = performance.now()
   // 「国土交通省出身の役員」「みずほ銀行OB」: 略歴に出てくる組織から人と会社をたどる（見つからなければふつうの検索）
   if (!plain && ORG_Q.test(raw) && orgTried !== q) {
     orgTried = q
-    orgAnswer(raw, q).then((ok) => { if (!ok && normQuery(qInput.value).trim() === q) search(raw, false, plain) })
+    orgAnswer(raw, q).then((ok) => { if (!ok && normQuery(qInput.value).trim() === q) classic(raw, plain) })
     return
   }
   orgTried = null
@@ -323,7 +360,7 @@ function search(raw, push = true, plain = false) {
   if (!plain && answer(q, raw)) return
   if (!rows.length) {
     statusEl.textContent = '会社データを読み込み中です。終わりしだい結果を出します…'
-    ready?.then(() => { if (normQuery(qInput.value).trim() === q) search(raw, false, plain) })
+    ready?.then(() => { if (normQuery(qInput.value).trim() === q) classic(raw, plain) })
     return
   }
   const digits = q.replace(/[^0-9]/g, '')
@@ -369,7 +406,7 @@ function search(raw, push = true, plain = false) {
     const again = () => normQuery(qInput.value).trim() === q
     if (!n) {
       statusEl.textContent = 'ふりがな・番地まで調べています…'
-      extraReady.then(() => { if (again()) search(raw, false, plain) })
+      extraReady.then(() => { if (again()) classic(raw, plain) })
       return
     }
     extraReady.then(() => {
@@ -377,7 +414,7 @@ function search(raw, push = true, plain = false) {
       const m = countHits(raw, q, plain)
       if (m <= n) return
       statusEl.insertAdjacentHTML('beforeend', `　<button type="button" class="link">ふりがな・番地まで含めると${m.toLocaleString()}件（出し直す）</button>`)
-      statusEl.querySelector('button').addEventListener('click', () => search(raw, false, plain))
+      statusEl.querySelector('button').addEventListener('click', () => classic(raw, plain))
     })
   }
   shown = 0
@@ -2148,6 +2185,7 @@ function findReports(q) {
 }
 async function showReport(id) {
   const r = REPORTS.find((x) => x.id === id) || { id, title: id }
+  views?.close()
   app.classList.remove('home')
   hits = []; moreBtn.hidden = true
   statusEl.textContent = 'レポート'
@@ -2358,6 +2396,8 @@ const watchCtx = {
 }
 function showWatch(push = true) {
   if (push) history.pushState(null, '', '?watch')
+  views?.close()
+  startRows()
   app.classList.remove('home')
   qInput.value = ''
   statusEl.textContent = ''
