@@ -1,19 +1,19 @@
 {
- "built_at": "2026-12-22T12:41:14+09:00",
- "companies_total": 5868586,
- "companies_active": 5068110,
- "construction_official": 405079,
- "construction_inferred": 344546,
- "financial_rows": 874434,
- "licenses_current": 483416,
- "licenses_individual": 69162,
- "licenses_matched": 405235,
- "licenses_with_detail": 48825,
- "construction_total": 612070,
+ "built_at": "2026-12-23T09:04:47+09:00",
+ "companies_total": 5869209,
+ "companies_active": 5068488,
+ "construction_official": 405426,
+ "construction_inferred": 344544,
+ "financial_rows": 881157,
+ "licenses_current": 483777,
+ "licenses_individual": 69226,
+ "licenses_matched": 405577,
+ "licenses_with_detail": 51325,
+ "construction_total": 612347,
  "sources": [
   {
    "source": "company-analysis",
-   "last_ok": "2026-12-22 12:40:42"
+   "last_ok": "2026-12-23 09:04:15"
   },
   {
    "source": "e-stat",
@@ -56,28 +56,32 @@
    "last_ok": "2026-12-22 12:30:54"
   },
   {
+   "source": "edinet_codelist_20261223",
+   "last_ok": "2026-12-23 08:54:20"
+  },
+  {
    "source": "edinet_documents",
-   "last_ok": "2026-12-21 11:17:02"
+   "last_ok": "2026-12-22 12:57:45"
   },
   {
    "source": "edinet_yuho_parse",
-   "last_ok": "2026-12-21 11:18:42"
+   "last_ok": "2026-12-22 12:59:45"
   },
   {
    "source": "edinet_yuho_xbrl",
-   "last_ok": "2026-12-21 11:17:05"
+   "last_ok": "2026-12-22 12:58:00"
   },
   {
    "source": "mlit_etsuran_detail",
-   "last_ok": "2026-12-22 11:07:38"
+   "last_ok": "2026-12-23 08:52:15"
   },
   {
    "source": "mlit_etsuran_list",
-   "last_ok": "2026-12-10 02:27:29"
+   "last_ok": "2026-12-23 07:01:15"
   },
   {
    "source": "mlit_etsuran_match",
-   "last_ok": "2026-12-22 11:08:17"
+   "last_ok": "2026-12-23 08:53:18"
   },
   {
    "source": "nta_sabun_20261209",
@@ -116,12 +120,16 @@
    "last_ok": "2026-12-22 12:30:45"
   },
   {
+   "source": "nta_sabun_20261223",
+   "last_ok": "2026-12-23 08:54:12"
+  },
+  {
    "source": "nta_zenken_20261209",
    "last_ok": "2026-12-09 20:39:22"
   },
   {
    "source": "press:prtimes",
-   "last_ok": "2026-12-22 11:54:01"
+   "last_ok": "2026-12-23 02:07:56"
   },
   {
    "source": "press:site:adhzm",
@@ -277,8 +285,8 @@
   },
   {
    "source": "tse-tanshin",
-   "last_ok": "2026-12-22 05:26:50"
+   "last_ok": "2026-12-23 03:13:47"
   }
  ],
- "public_file_mb": 21.0
+ "public_file_mb": 21.1
 }
