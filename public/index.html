@@ -31,10 +31,9 @@
   <header class="top">
     <div class="top-inner">
       <h1 class="brand"><a href="./" aria-label="建設業DB トップへ"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V10l7-5 7 5v11M9 21v-6h6v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="brand-name">建設業<b>DB</b></span></a></h1>
-      <p class="tagline"><span>決算・許可・役員・ニュースまで。</span><span>日本の建設業を、ひとつの検索窓で。</span></p>
       <form id="search" role="search" autocomplete="off">
         <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-        <input id="q" type="search" name="q" enterkeyhint="search" placeholder="会社名、業界、決算期、地域×業種、テーマで質問" aria-label="質問や社名">
+        <input id="q" type="search" name="q" enterkeyhint="search" placeholder="会社名、業界、地域など" aria-label="質問や社名">
         <kbd class="kbd" aria-hidden="true">/</kbd>
         <button type="button" id="mic" class="mic" hidden aria-label="音声で入力" title="音声で入力"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
         <p id="voicenote" class="voicenote" aria-live="polite" hidden></p>
@@ -43,17 +42,18 @@
       <a id="watchlink" class="watchlink" href="?watch" title="気になる会社・キーワード・地域を登録して新着を追う"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg><span>ウォッチ</span><b hidden></b></a>
     </div>
   </header>
-  <div class="intro">
-    <div id="datastrip" class="datastrip" hidden></div>
+  <p id="counts" class="counts" aria-label="収録件数"></p>
+  <p id="status" class="status"></p>
+  <div id="today" hidden>
     <section id="brief" class="brief" aria-label="今日の建設業" hidden></section>
     <section id="explore" class="explore" aria-label="つながりから探る" hidden></section>
-    <p id="loadnote" class="loadnote"></p>
+    <div id="datastrip" class="datastrip" hidden></div>
   </div>
-  <p id="status" class="status"></p>
   <section id="results" aria-live="polite"></section>
   <button id="more" type="button" hidden>もっと見る</button>
 </main>
 <footer>
+  <p class="fnav"><a href="?q=今日の建設業">今日の建設業</a><a href="?q=つながりから探る">つながりから探る</a><a href="?q=収集の状況">収集の状況</a></p>
   <p id="stats"></p>
   <p>出典：国税庁法人番号公表サイト（国税庁）（<a href="https://www.houjin-bangou.nta.go.jp/">https://www.houjin-bangou.nta.go.jp/</a>）、EDINET（金融庁）。ニュースは各媒体（日刊建設工業新聞、建設通信新聞、国土交通省、厚生労働省、東京商工リサーチ、ENR ほか）の見出しとリンクのみを載せています。
   このサイトは公表データを加工して作成したもので、国税庁・金融庁が作成したものではありません。

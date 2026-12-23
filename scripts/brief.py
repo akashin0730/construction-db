@@ -1,10 +1,11 @@
-"""トップページの「今日の建設業」（public/data/brief.json）を作る。
+"""「今日の建設業」（public/data/brief.json。検索窓に「今日の建設業」と入れると開く）と、
+トップページの収録件数（public/data/counts.json）を作る。
 
 開いた瞬間に「おっ」と思えるように、手元の Parquet から次を集める:
 - 数字のヘッドライン（決算の伸び・急に話題になった会社/テーマ・大型落札・処分）
 - 最新ニュース・プレスリリース・海外・人事・物件・処分の短い一覧
 - 同じものを業界ごと（スーパーゼネコン・売上1000億円以上のゼネコン・ハウスメーカー・プラント・サブコン・その他）にも作る。
-  トップの業界タブを押すと、その業界の版に切り替わる。
+  業界タブを押すと、その業界の版に切り替わる。
 
 ネットには出ない。公開（pages.yml）のたびに作り直すので、データ更新が画面にそのまま出る。
 使い方: python scripts/brief.py [--asof 2026-12-15]
@@ -517,7 +518,7 @@ def build(asof: dt.date) -> dict:
     out.update(section(D, None))
     out["schedule"] = schedule()
     stats = {}
-    for f in ("stats.json", "news_stats.json", "yuho_stats.json", "bids_stats.json", "projects_stats.json", "nega_stats.json", "edges_stats.json", "jinji_stats.json", "gbiz_stats.json"):
+    for f in ("stats.json", "news_stats.json", "yuho_stats.json", "bids_stats.json", "projects_stats.json", "nega_stats.json", "bids_local_stats.json", "edges_stats.json", "jinji_stats.json", "gbiz_stats.json"):
         try:
             stats[f.removesuffix(".json")] = json.loads((DATA / f).read_text(encoding="utf-8"))
         except (OSError, ValueError):
@@ -531,6 +532,11 @@ def build(asof: dt.date) -> dict:
              "国とのかかわり", "補助金・表彰・認定・契約"),
             (g("edges_stats", "edges"), "つながり", "会社・人・工事の線")]
     out["kpis"] = [{"n": n, "label": l, "sub": sub} for n, l, sub in kpis if n]
+    # トップの検索窓の下に出す件数。会社は検索できる建設関連の会社、公共工事は国と自治体の入札結果
+    works = (g("bids_stats", "tenders") or 0) + (g("bids_local_stats", "tenders") or 0)
+    counts = [(g("stats", "construction_total"), "会社", "社"), (g("stats", "financial_rows"), "決算データ", "件"),
+              (g("news_stats", "articles"), "ニュース", "本"), (works, "公共工事", "件"), (g("edges_stats", "edges"), "つながり", "本")]
+    out["counts"] = [{"n": n, "label": l, "unit": u} for n, l, u in counts if n]
     out["segments"] = [{"id": s["id"], "name": s["name"], "short": s.get("short", s["name"]), **section(D, s)} for s in SEGMENTS]
     return out
 
@@ -542,6 +548,7 @@ def main():
     a = ap.parse_args()
     asof = dt.date.fromisoformat(a.asof) if a.asof else jst_today()
     b = build(asof)
+    Path(a.out).with_name("counts.json").write_text(json.dumps({"asof": b["asof"], "items": b.pop("counts")}, ensure_ascii=False), encoding="utf-8")
     Path(a.out).write_text(json.dumps(b, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
     print(f"brief: cards={len(b['cards'])} headlines={len(b['headlines'])} press={len(b['press'])} "
           + " ".join(f"{s['id']}={len(s['members'])}社/{len(s['headlines'])}本/{len(s['press'])}発表/{len(s['cards'])}枚" for s in b["segments"]) + f" -> {a.out}")

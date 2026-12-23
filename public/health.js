@@ -40,7 +40,7 @@ function spark(vals) {
 const dot = (st) => `<span class="hdot ${LV[st]?.[1] || 'ok'}" aria-hidden="true"></span>`
 const reasons = (ps) => ps.map((p) => `<span class="hreason ${p.level}">${esc(p.reason)}</span>`).join('')
 
-// トップの「毎日自動で更新」の横に出す小さな札（押すと収集の状況）
+// 「今日の建設業」の「毎日自動で更新」の横に出す小さな札（押すと収集の状況）
 export async function healthBadge(stripEl, ask) {
   if (!stripEl) return
   const [h] = await loadHealth()

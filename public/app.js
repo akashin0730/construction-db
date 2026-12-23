@@ -100,23 +100,21 @@ async function readParquet(file) {
 
 let ready = null  // 会社データの読み込みが終わると解決する
 let startRows = null  // 会社データ（61万社）を読み始める
+let booting = true, booted = null  // 質問の辞書（オントロジー）を読み終えると booted() が呼ばれる
+const boot = new Promise((r) => { booted = () => { booting = false; r() } })
 const rowsWanted = new Promise((r) => { startRows = r })
 async function load() {
   const t0 = performance.now()
   readJson('stats.json').then(showStats).catch(() => {})
-  // トップの「今日の建設業」（scripts/brief.py が公開時に作る。無ければ出さない）
-  // 前回見てから増えたもの（changes.json は毎朝の変化 daily-digest.yml が作る。無ければ NEW 印が出ないだけ）
   const params = new URLSearchParams(location.search)
   const home = !params.has('q') && !params.has('watch') && !location.hash.startsWith('#report=')
-  const briefShown = Promise.all([readJson('brief.json'), readJson('changes.json')])
-    .then(([b, changes]) => renderBrief($('brief'), b, (text) => { qInput.value = text; search(text); scrollTo({ top: 0 }) },
-      { strip: $('datastrip'), explore: $('explore'), graph: showHomeGraph, changes }))
-    // 収集の見張りの札（「収集は正常」「2件の収集が止まっています」）。押すと収集元ごとの状況
-    .then(() => healthBadge($('datastrip'), (text) => { qInput.value = text; search(text); scrollTo({ top: 0 }) }))
-    // テーマ別の深掘り（scripts/theme_deep.py。曜日ごとのテーマ）。無ければ出さない
-    .then(() => loadThemes(dataUrl('themes.json')))
-    .then((doc) => { const p = todayPanel(doc, (text) => { qInput.value = text; search(text); scrollTo({ top: 0 }) }); const b = $('brief'); if (p && b && !b.hidden) b.prepend(p) })
-    .catch((e) => console.warn(e))
+  const counted = showCounts()
+  const asked = params.has('watch') || location.hash.startsWith('#report=') ? null : params.get('q')
+  let answered = false
+  if (isToday(asked)) {
+    await null  // このファイルの残り（下のほうの変数）を読み終えてから
+    qInput.value = asked; showToday(asked); answered = true
+  }
   // 1) 小さい辞書を先に読む（業界比較はこれだけで答えられる）
   //    オントロジー（業界区分・会社の別名と旧社名・テーマ・指標・期間・地域・業種）。読めなければ従来の groups.json だけで動く
   const relP = readJson('relations.json'), staffFiles = loadStaffFiles()  // 順番に待たず、先に取り寄せておく
@@ -128,14 +126,13 @@ async function load() {
     try { groups = (await readJson('groups.json'))?.groups || [] } catch { groups = [] }
   }
   // 1b) 会社・比べる・地図・動きの画面で答えられる質問なら、ほかのデータを待たずに先に出す
-  const asked = params.has('watch') || location.hash.startsWith('#report=') ? null : params.get('q')
-  let answered = false
   if (onto) {
     views = setupViews({ onto,
       ask: (text, detail = false) => { qInput.value = text; search(text, true, false, detail); scrollTo({ top: 0 }) },
-      skip: (P, raw) => HEALTH_Q.test(raw) || ORG_Q.test(raw) || /深掘り$/.test(raw.trim()) || !!workforceRoute(P) })
-    if (asked) { qInput.value = asked; app.classList.remove('home'); answered = await views.open(asked, params.has('detail')) }
+      skip: (P, raw) => HEALTH_Q.test(raw) || !!isToday(raw) || ORG_Q.test(raw) || /深掘り$/.test(raw.trim()) || !!workforceRoute(P) })
+    if (asked && !answered) { qInput.value = asked; app.classList.remove('home'); answered = await views.open(asked, params.has('detail')) }
   }
+  booted()
   //    関係（人・親子会社）。人の名前を辞書に足すので、URL の質問を読む前に待つ
   if (onto) await relP.then((j) => {
     if (!j) return
@@ -152,11 +149,11 @@ async function load() {
   const al = new Map()
   for (const g of groups) for (const m of g.members) for (const a of [m.short, ...(m.aliases || []), ...(m.former_names || []), ...(m.aliases_en || [])]) al.set(norm(a), m.corp_no)
   aliasIndex = [...al].sort((a, b) => b[0].length - a[0].length)
-  // 2) 61万社の会社データは裏で読む。トップでは「今日の建設業」を出し終えてから（先に読むと、見える部分が遅くなる）
+  // 2) 61万社の会社データは裏で読む。トップでは収録件数を出し終えてから
   setLoading(true)
   //    画面で答えたときは、動きが重くならないよう少し待つ（表と一覧に切り替えたらすぐ読む）
   if (answered) setTimeout(startRows, 5000)
-  else if (home) briefShown.then(startRows)
+  else if (home) counted.then(() => setTimeout(startRows, app.classList.contains('home') ? 0 : 5000))  // もう質問されていたら、その画面を先に
   else { detailIndex('financials_construction.parquet'); startRows() }
   ready = rowsWanted.then(loadRows).then(() => {
     setLoading(false)
@@ -166,7 +163,7 @@ async function load() {
   const rep = location.hash.match(/^#report=(.+)$/)
   if (new URLSearchParams(location.search).has('watch')) showWatch(false)
   else if (rep) { await fetch(`reports/index.json?v=${V}`).then((r) => r.ok ? r.json() : null).then((j) => { REPORTS = j?.reports || REPORTS }).catch(() => {}); showReport(decodeURIComponent(rep[1])) }
-  else if (q && !answered) { qInput.value = q; search(q, false) }
+  else if (q && !answered && !document.body.dataset.v && $('today').hidden) { qInput.value = q; search(q, false) }
   await ready
 }
 
@@ -222,32 +219,46 @@ const late = (k, r) => extraDone ? esc(LATE[k](r)) : `<span data-late="${k}" dat
 
 function setLoading(on) {
   document.body.classList.toggle('loading', on)
-  const el = $('loadnote')
-  if (el) el.textContent = on ? '会社データを読み込み中です。業界の比較はすぐ使えます。' : `${rows.length.toLocaleString()}社のデータを読み込みました`
 }
 
 function showStats(s) {
   if (!s) return
   const d = (s.built_at || '').slice(0, 10)
   $('stats').textContent = `全法人 ${s.companies_total?.toLocaleString()}社のうち建設関連を表示・上場決算 ${s.financial_rows?.toLocaleString()}行・データ更新 ${d}`
-  showKpis(s)
 }
 
-// トップの「収録データ」（stats.json・news_stats.json・yuho_stats.json から。読めない項目は出さない）
-async function showKpis(s) {
-  const el = $('kpis')
-  if (!el) return
-  const get = readJson
-  const [news, yuho] = await Promise.all([get('news_stats.json'), get('yuho_stats.json')])
-  const man = (n) => n >= 10000 ? `${(n / 10000).toFixed(n >= 1e6 ? 0 : 1).replace(/\.0$/, '')}<small>万</small>` : n.toLocaleString()
-  const items = [
-    [s.companies_total, '法人番号', '国税庁の全法人'],
-    [s.licenses_current, '建設業許可', '国交省 許可業者'],
-    [s.financial_rows, '決算データ', 'EDINET 行数'],
-    [yuho?.docs, '有報', '役員・関係会社・沿革'],
-    [news?.articles, 'ニュース', '業界紙・官公庁・海外'],
-  ].filter(([n]) => n > 0)
-  el.innerHTML = items.map(([n, l, sub]) => `<li><b>${man(n)}</b><span>${esc(l)}</span><small>${esc(sub)}</small></li>`).join('')
+// トップの検索窓の下に出す収録件数（data/counts.json。scripts/brief.py が公開時に作る。無ければ出さない）
+async function showCounts() {
+  const c = await readJson('counts.json')
+  if (!c) return
+  const man = (n) => n < 10000 ? n.toLocaleString() : `${(n / 10000).toFixed(n < 1e5 ? 1 : 0).replace(/\.0$/, '')}万`
+  $('counts').innerHTML = c.items.map((x) => `<span>${esc(x.label)} <b>${man(x.n)}</b>${esc(x.unit)}</span>`).join('')
+}
+
+// ---------- 今日の建設業・つながりから探る（トップの外。質問で開く） ----------
+const TODAY_Q = /^(今日|本日|きょう)の?(建設業界?|業界|ニュース|動き|まとめ)$/
+const EXPLORE_Q = /^つながり(から探る|を探る|を見る)?$/
+const isToday = (raw) => { const t = String(raw || '').normalize('NFKC').replace(/\s+/g, ''); return EXPLORE_Q.test(t) ? 'explore' : TODAY_Q.test(t) ? 'today' : null }
+let todayReady = null   // 中身は最初に開いたときに1回だけ作る
+function showToday(raw) {
+  clearClassic('today')
+  const el = $('today')
+  el.className = isToday(raw)
+  el.hidden = false
+  if (todayReady) { if (homeGraph) showHomeGraph(...homeGraph); return }
+  const ask = (text) => { qInput.value = text; search(text); scrollTo({ top: 0 }) }
+  statusEl.textContent = '読み込んでいます…'
+  // brief.json は scripts/brief.py が公開時に作る。changes.json（前回見てから増えたもの）は毎朝の変化 daily-digest.yml が作り、無ければ NEW 印が出ないだけ
+  todayReady = Promise.all([readJson('brief.json'), readJson('changes.json')]).then(([b, changes]) => {
+    if (!el.hidden) statusEl.textContent = b ? '' : '今日のまとめを読み込めませんでした。'
+    if (!b) { todayReady = null; return }
+    renderBrief($('brief'), b, ask, { strip: $('datastrip'), explore: $('explore'), graph: showHomeGraph, changes })
+    // 収集の見張りの札（「収集は正常」「2件の収集が止まっています」）。押すと収集元ごとの状況
+    return healthBadge($('datastrip'), ask)
+      // テーマ別の深掘り（scripts/theme_deep.py。曜日ごとのテーマ）。無ければ出さない
+      .then(() => loadThemes(dataUrl('themes.json')))
+      .then((doc) => { const p = todayPanel(doc, ask); if (p) $('brief').prepend(p) })
+  }).catch((e) => console.warn(e))
 }
 
 // ---------- 組織（略歴の出身・兼職先）から人をたどる ----------
@@ -313,6 +324,14 @@ function search(raw, push = true, plain = false, detail = false) {
   const q = normQuery(raw).trim()
   if (push) { history.pushState(null, '', q ? `?q=${encodeURIComponent(raw.trim())}${detail ? '&detail' : ''}` : './'); graphRestore = null }
   else detail = new URLSearchParams(location.search).has('detail')
+  if (booting && q && !isToday(raw)) {
+    // 開いてすぐ（トップは窓だけなので、辞書より先に聞かれることがある）は、辞書を待ってから答える
+    views?.close()
+    clearClassic(q)
+    statusEl.textContent = '読み込んでいます…'
+    boot.then(() => { if (normQuery(new URLSearchParams(location.search).get('q')).trim() === q) search(raw, false, plain) })
+    return
+  }
   if (!views || !q || plain) { views?.close(); classic(raw, plain); return }
   clearClassic(q)
   views.open(raw, detail).then((ok) => { if (!ok) classic(raw, plain) })
@@ -320,6 +339,7 @@ function search(raw, push = true, plain = false, detail = false) {
 // 前の質問の表・一覧・関係図・ニュースを消し、読み込み中のものも出さない
 function clearClassic(q) {
   app.classList.toggle('home', !q)
+  $('today').hidden = true
   statusEl.textContent = ''
   resultsEl.innerHTML = ''
   tailEl.innerHTML = ''
@@ -329,6 +349,8 @@ function clearClassic(q) {
   newsEl.hidden = graphEl.hidden = true
 }
 function classic(raw, plain = false) {
+  if (!plain && isToday(raw)) { showToday(raw); return }
+  $('today').hidden = true
   startRows()
   const q = normQuery(raw).trim()
   lastPlain = plain
@@ -341,7 +363,7 @@ function classic(raw, plain = false) {
   if (q && HEALTH_Q.test(raw)) { statusEl.textContent = ''; showHealth(resultsEl); return }
   const newsP = showNews(raw)
   const graphShown = showGraphFor(raw, q)
-  if (!q) { statusEl.textContent = ''; if (homeGraph) showHomeGraph(...homeGraph); return }
+  if (!q) { statusEl.textContent = ''; return }
   // 「ハウスメーカーの深掘り」: テーマ別の深掘り（data/themes.json）の1枚を出す。当てはまるテーマが無ければふつうの検索
   if (!plain && /深掘り$/.test(raw.trim()) && deepTried !== q) {
     deepTried = q
@@ -2187,6 +2209,7 @@ async function showReport(id) {
   const r = REPORTS.find((x) => x.id === id) || { id, title: id }
   views?.close()
   app.classList.remove('home')
+  $('today').hidden = true
   hits = []; moreBtn.hidden = true
   statusEl.textContent = 'レポート'
   const res = await fetch(`reports/${encodeURIComponent(id)}.md`)
@@ -2342,7 +2365,11 @@ qInput.addEventListener('compositionend', () => { setTimeout(() => { composing =
 qInput.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.isComposing || e.keyCode === 229)) e.preventDefault() })
 $('search').addEventListener('submit', (e) => { e.preventDefault(); if (composing) return; stopVoice(); qInput.blur(); search(qInput.value) })
 setupVoice()
-document.querySelectorAll('.examples button').forEach((b) => b.addEventListener('click', () => { qInput.value = b.textContent; search(b.textContent) }))
+// ページの一番下の「今日の建設業」など。読み込み直さずに開く
+document.querySelector('.fnav').addEventListener('click', (e) => {
+  if (e.target.tagName !== 'A' || e.metaKey || e.ctrlKey || e.shiftKey) return
+  e.preventDefault(); qInput.value = e.target.textContent; search(e.target.textContent); scrollTo({ top: 0 })
+})
 moreBtn.addEventListener('click', renderMore)
 // 「/」で検索窓へ（入力中は除く）
 addEventListener('keydown', (e) => {
@@ -2399,6 +2426,7 @@ function showWatch(push = true) {
   views?.close()
   startRows()
   app.classList.remove('home')
+  $('today').hidden = true
   qInput.value = ''
   statusEl.textContent = ''
   tailEl.innerHTML = ''
@@ -2876,7 +2904,7 @@ function showGraphFor(raw, q) {
   return true
 }
 
-// トップの「つながりから探る」に関係図を出す（brief.js から。中心を切り替えると描き直す）
+// 「つながりから探る」に関係図を出す（brief.js から。中心を切り替えると描き直す）
 let homeGraph = null
 async function showHomeGraph(focus, slot) {
   if (!slot) return
@@ -2887,9 +2915,10 @@ async function showHomeGraph(focus, slot) {
   const back = takeRestore(focus)
   if (back) graphTrail = back
   await inView(slot)  // 関係図のデータ（ニュース・入札など約8MB）は、そこまで画面を送ったときに読む
+  startRows()
   while (!ready) await new Promise((r) => setTimeout(r, 100))
   await ready
-  if (token !== graphToken || !app.classList.contains('home')) return
+  if (token !== graphToken || $('today').hidden) return
   slot.querySelector('.xwait')?.remove()
   slot.append(graphEl)
   graphEl.className = 'main home-graph'

@@ -92,7 +92,7 @@ export function deepPanel(d, ask, site = './') {
   return el
 }
 
-// トップに出す「今日の深掘り」。日曜は全テーマの1週間
+// 「今日の建設業」に出す「今日の深掘り」。日曜は全テーマの1週間
 export function todayPanel(doc, ask) {
   if (!doc?.themes) return null
   const el = document.createElement('section')
