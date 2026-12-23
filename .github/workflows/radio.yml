@@ -1,0 +1,137 @@
+name: けんせつ朝礼ラジオ
+
+# 毎朝の台本（radio/scripts/日付.json）が push されたら、声と映像を作って YouTube に投稿し、Issue でURLを届ける。
+# 台本は、早朝に Claude の定期実行が claude/ で始まるブランチに置く。コミットの1行目が「けんせつ朝礼ラジオの台本」で始まるときだけ動く。
+# GitHub の定時実行は数時間遅れることがあるので使わない。
+# YouTube の鍵（YT_CLIENT_ID / YT_CLIENT_SECRET / YT_REFRESH_TOKEN）がまだ無い間は、動画を作るところまで。
+on:
+  push:
+    branches: ["claude/**"]
+    paths: ["radio/scripts/*.json"]
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "台本の日付（例 2026-12-24）"
+        required: true
+      upload:
+        description: "YouTube に投稿する（true/false）"
+        default: "false"
+
+permissions:
+  contents: write   # 台本を main に残し、投稿の記録を Releases に置くため
+  issues: write
+
+concurrency:
+  group: radio
+  cancel-in-progress: false
+
+jobs:
+  radio:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, 'けんせつ朝礼ラジオの台本')
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    services:
+      voicevox:
+        image: voicevox/voicevox_engine:cpu-ubuntu24.04-0.26.2
+        ports: ["50021:50021"]
+    env:
+      GH_TOKEN: ${{ github.token }}
+      LABEL: けんせつ朝礼ラジオ
+      IN_DATE: ${{ github.event.inputs.date }}
+      IN_UPLOAD: ${{ github.event.inputs.upload }}
+      YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
+      YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
+      YT_REFRESH_TOKEN: ${{ secrets.YT_REFRESH_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: どの日の台本か・投稿するか
+        run: |
+          D="$IN_DATE"; UP="$IN_UPLOAD"
+          if [ -z "$D" ]; then
+            D=$(TZ=Asia/Tokyo date +%F); UP=true
+            [ -f "radio/scripts/$D.json" ] || { echo "::error::きょう（$D）の台本がありません"; exit 1; }
+          fi
+          [[ "$D" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || { echo "::error::日付の形が違います"; exit 1; }
+          pip install --quiet numpy pillow
+          python radio/build.py "radio/scripts/$D.json" --check
+          # 同じ日を2回投稿しない
+          mkdir -p build
+          gh release download data-latest --dir build --pattern radio_log.jsonl 2>/dev/null || touch build/radio_log.jsonl
+          if grep -q "\"date\": \"$D\"" build/radio_log.jsonl; then echo "$D は投稿済み"; UP=done; fi
+          if [ "$UP" = true ] && [ -z "$YT_REFRESH_TOKEN" ]; then echo "::notice::YouTube の鍵が無いので、動画を作るだけにします"; UP=false; fi
+          echo "D=$D" >> "$GITHUB_ENV"; echo "UP=$UP" >> "$GITHUB_ENV"
+
+      - name: 道具とフォント
+        if: env.UP != 'done'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          (cd radio && npm install --no-save --silent playwright@1.56.1 && npx playwright install --with-deps chromium >/dev/null)
+          mkdir -p radio/fonts
+          B=https://raw.githubusercontent.com/google/fonts/main/ofl
+          for f in mplusrounded1c/MPLUSRounded1c-Bold.ttf mplusrounded1c/MPLUSRounded1c-ExtraBold.ttf kleeone/KleeOne-SemiBold.ttf; do
+            curl -sSf --retry 3 -o "radio/fonts/$(basename "$f")" "$B/$f"
+          done
+          for i in $(seq 60); do curl -sf http://127.0.0.1:50021/version && break; sleep 2; done
+
+      - name: 声と映像を作る
+        if: env.UP != 'done'
+        run: python radio/build.py "radio/scripts/$D.json"
+
+      - uses: actions/upload-artifact@v4
+        if: env.UP != 'done'
+        with:
+          name: radio-${{ env.D }}
+          path: |
+            radio/out/${{ env.D }}/video.mp4
+            radio/out/${{ env.D }}/description.txt
+            radio/out/${{ env.D }}/readings.txt
+          retention-days: 14
+
+      - name: YouTube に投稿して記録する
+        if: env.UP == 'true'
+        run: |
+          set -o pipefail
+          python radio/upload.py "radio/out/$D" | tee build/upload.txt
+          URL=$(tail -1 build/upload.txt)
+          echo "URL=$URL" >> "$GITHUB_ENV"
+          echo "{\"date\": \"$D\", \"url\": \"$URL\"}" >> build/radio_log.jsonl
+          bash scripts/release_upload.sh data-latest build/radio_log.jsonl
+
+      - name: Issue で届ける（前の日の分は閉じる）
+        if: env.UP == 'true'
+        run: |
+          R="repos/$GITHUB_REPOSITORY"
+          gh api "$R/labels" -f name="$LABEL" -f color=e8892b >/dev/null 2>&1 || true
+          OLD=$(gh api -X GET "$R/issues" -f state=open -f labels="$LABEL" --jq '.[].number')
+          python - <<'PY' > build/issue.json
+          import json, os, pathlib
+          d = os.environ["D"]
+          desc = pathlib.Path(f"radio/out/{d}/description.txt").read_text()
+          title = desc.splitlines()[0]
+          print(json.dumps({"title": title, "body": f"@akashin0730 けさの動画です。\n\n{os.environ['URL']}\n\n{desc}", "labels": [os.environ["LABEL"]]}, ensure_ascii=False))
+          PY
+          gh api "$R/issues" --input build/issue.json --jq .html_url
+          for n in $OLD; do gh api -X PATCH "$R/issues/$n" -f state=closed >/dev/null; done
+
+      - name: 台本を main に残す（次の日に、同じ話題を避けるため）
+        if: github.event_name == 'push' && env.UP == 'true'
+        run: |
+          cp "radio/scripts/$D.json" build/script.json; cp radio/readings.json build/readings.json
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4 5; do
+            git fetch -q origin main && git checkout -q -f -B radio-main origin/main
+            cp build/script.json "radio/scripts/$D.json"; cp build/readings.json radio/readings.json
+            git add "radio/scripts/$D.json" radio/readings.json
+            git diff --cached --quiet && exit 0
+            git commit -qm "けんせつ朝礼ラジオの台本 $D"
+            git push -q origin HEAD:main && exit 0
+            sleep $((i * 5))
+          done
+          echo "::error::台本を main に残せませんでした"; exit 1

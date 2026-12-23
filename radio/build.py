@@ -14,6 +14,7 @@ import json
 import math
 import re
 import subprocess
+import sys
 import unicodedata
 import urllib.parse
 import urllib.request
@@ -169,13 +170,61 @@ def frames(job) -> str:
     return str(dst)
 
 
+ICONS = {"robot", "chat", "globe", "building", "tank"}
+
+
+def check(p: dict, name: str) -> list[str]:
+    """台本の形の点検。だめなところを日本語で返す"""
+    bad = []
+    if p.get("date") != name:
+        bad.append(f"date がファイル名と違う: {p.get('date')}")
+    if not 10 <= len(p.get("video_title", "")) <= 90:
+        bad.append("video_title は10〜90字")
+    kinds = [g["card"]["type"] for g in p["segments"]]
+    if kinds[:1] != ["opening"] or kinds[-1:] != ["closing"] or "number" not in kinds or kinds.count("board") < 3:
+        bad.append(f"構成は opening・board 3つ以上・number・closing: {kinds}")
+    total = 0
+    for g in p["segments"]:
+        c, w = g["card"], g["id"]
+        if c["type"] in ("board", "number"):
+            if not g.get("sources") or not g.get("links") or not all(u.startswith("http") for u in g["links"]):
+                bad.append(f"{w}: sources と links（URL）が要る")
+            if len("／".join(g.get("sources", []))) > 60:
+                bad.append(f"{w}: sources が長くて1行に収まらない")
+        if c["type"] == "board":
+            if len(c["rows"]) != 4 or c.get("icon") not in ICONS or len(c["kenmei"]) > 22:
+                bad.append(f"{w}: 黒板は4行・icon は {sorted(ICONS)}・kenmei は22字まで")
+            bad += [f"{w}: 黒板の行が長い: {v}" for k, v in c["rows"] if len(v) > 26 or len(k) > 4]
+        if c["type"] == "opening" and not 3 <= len(c["topics"]) <= 5:
+            bad.append("opening の topics は3〜5個")
+        if c["type"] == "number" and not (isinstance(c.get("dots", 0), int) and 0 <= c.get("dots", 0) <= 36):
+            bad.append("number の dots は36まで（多いときは0）")
+        for line in g["lines"]:
+            if line[0] not in ("beaver", "tsubame", "both"):
+                bad.append(f"{w}: 話し手が不明 {line[0]}")
+            for s in split(shown(line[1])):
+                total += len(s)
+                if len(s) > 60:
+                    bad.append(f"{w}: 1文が長い（{len(s)}字）: {s}")
+    if not 1600 <= total <= 3400:
+        bad.append(f"せりふが合計{total}字（1,900〜2,800字が目安）")
+    return bad
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("script", type=Path)
     ap.add_argument("--segment", help="この項目だけ作る")
     ap.add_argument("--readings", action="store_true", help="読みの点検だけ（動画は作らない）")
+    ap.add_argument("--check", action="store_true", help="台本の形の点検だけ（VOICEVOX は要らない）")
     a = ap.parse_args()
     p = json.loads(a.script.read_text())
+    bad = check(p, a.script.stem)
+    if bad:
+        sys.exit("台本を直してください\n- " + "\n- ".join(bad))
+    if a.check:
+        print("台本の形はOK")
+        return
     if a.segment:
         p["segments"] = [s for s in p["segments"] if s["id"] == a.segment]
     dic = json.loads((HERE / "readings.json").read_text())
