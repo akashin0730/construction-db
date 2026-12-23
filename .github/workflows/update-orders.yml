@@ -31,9 +31,9 @@ jobs:
         run: |
           mkdir -p build
           gh release download "$LATEST_TAG" --dir build --pattern 'yuho_state.json' --pattern 'orders_*'
-      - run: python scripts/orders.py scan
       - run: python scripts/orders.py fetch --minutes 8
       - run: cd build && ../scripts/release_upload.sh "$LATEST_TAG" orders_state.json orders_raw.jsonl.gz
+      - run: python scripts/orders.py scan --minutes 40
       - run: python scripts/orders.py fetch --minutes 200
       - name: Releases に置く
         if: always()
