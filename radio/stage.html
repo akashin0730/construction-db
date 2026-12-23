@@ -1,0 +1,94 @@
+<!doctype html><html lang="ja"><meta charset="utf-8">
+<style>
+@font-face{font-family:Klee;src:url(fonts/KleeOne-SemiBold.ttf)}
+@font-face{font-family:Maru;src:url(fonts/MPLUSRounded1c-Bold.ttf);font-weight:700}
+@font-face{font-family:Maru;src:url(fonts/MPLUSRounded1c-ExtraBold.ttf);font-weight:800}
+*{box-sizing:border-box;margin:0}
+body{width:1920px;height:1080px;overflow:hidden;font-family:Maru;font-weight:700;color:#23343b;background:transparent}
+#sky{position:absolute;inset:0}
+#bar{position:absolute;left:0;right:0;top:0;height:76px;background:#f7f3e8;display:flex;align-items:center;padding:0 40px;gap:28px;border-bottom:5px solid #e8892b}
+#bar b{font-weight:800;font-size:34px;letter-spacing:.02em}
+#bar .d{font-size:28px;color:#6b5a3f}
+#nav{margin-left:auto;display:flex;gap:8px}
+#nav span{font-size:24px;padding:7px 16px;border-radius:8px;color:#8b7d63}
+#nav span.on{background:#e8892b;color:#fff}
+#board{position:absolute;left:360px;top:112px;width:1200px;height:684px;background:#8a5a33;border-radius:10px;padding:20px;box-shadow:0 14px 0 #0002}
+#in{position:relative;width:100%;height:100%;background:#27503f;color:#f4f1e4;font-family:Klee;border:3px solid #dfe5d8;overflow:hidden;display:flex;flex-direction:column}
+.r{display:flex;height:106px;border-bottom:3px solid #dfe5d8}
+.r:last-child{border-bottom:0;flex:1}
+.r>.k{flex:0 0 184px;border-right:3px solid #dfe5d8;display:flex;align-items:center;justify-content:center;font-size:38px;color:#cfe0d2}
+.r>.v{flex:1;display:flex;align-items:center;padding:0 30px;font-size:44px;line-height:1.2}
+.r.t{height:208px}.r.t .v{font-size:60px;color:#ffe58a;padding-right:230px;word-break:auto-phrase;text-wrap:balance}
+.off{visibility:hidden}
+#icon{position:absolute;right:26px;top:14px;width:190px;height:180px}
+#icon svg,.ic{width:100%;height:100%;fill:none;stroke:#f4f1e4;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.op{padding:44px 60px}.op h1{font-size:84px;color:#ffe58a;font-weight:400;line-height:1.1}.op .s{font-size:36px;color:#cfe0d2;margin:8px 0 26px}
+.op ol{list-style:none;padding:0;font-size:46px;line-height:1.62}.op ol i{font-style:normal;color:#ff9f8a;margin-right:26px}
+.nu{display:flex;height:100%}.nu .l{flex:0 0 520px;text-align:center;padding-top:64px}.nu .l p{font-size:46px;color:#cfe0d2}
+.nu .n{font-size:300px;line-height:1.05;color:#ffe58a}.nu .n small{font-size:90px;margin-left:10px}
+.nu .rr{flex:1;padding:64px 40px 0 10px;font-size:40px;line-height:1.35}
+.dots{display:grid;grid-template-columns:repeat(9,54px);gap:18px 12px;margin:34px 0}
+.dots svg{width:52px;height:40px}
+.cl{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.cl h2{font-weight:400;font-size:48px;color:#cfe0d2;margin-bottom:36px}.cl p{font-size:80px;line-height:1.45;color:#ffe58a;white-space:pre-line}
+#src{position:absolute;left:360px;width:1200px;top:806px;text-align:center;font-size:21px;color:#23343b;white-space:nowrap}
+#src span{background:#f7f3e8dd;padding:4px 16px;border-radius:6px}
+#sub{position:absolute;left:0;right:0;bottom:0;height:206px;background:#17262ef0;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;font-weight:800;font-size:54px;line-height:1.4;padding:0 170px}
+#sub i{position:absolute;top:18px;font-style:normal;font-size:28px;color:#17262e;background:#fff;padding:2px 16px;border-radius:7px}#sub.tsubame i{left:26px;background:#9fd0f5}#sub.beaver i{right:26px;background:#ffc06f}
+#sub.beaver{border-top:8px solid #e8892b}#sub.tsubame{border-top:8px solid #3f8fd0}#sub.both{border-top:8px solid #f4d35e}
+#sub div{text-wrap:balance;word-break:auto-phrase}
+#sprite{position:absolute;left:0;top:0;width:400px;height:480px}
+</style><body><script>
+const helm='<path d="M4 32c0-16 10-26 22-26s22 10 22 26z M0 34h52" />';
+const ICON={
+robot:'<svg viewBox="0 0 190 180"><rect x="66" y="12" width="58" height="42" rx="12"/><circle cx="84" cy="33" r="4"/><circle cx="106" cy="33" r="4"/><path d="M95 54v10M62 66h66l-6 52H68zM62 72 40 98l20 22M128 72l24 22-6 28M80 118v46h-14M110 118v46h14"/><path d="M138 122h16v42h-16z" stroke="#ffe58a"/></svg>',
+chat:'<svg viewBox="0 0 190 180"><path d="M14 20h112v66H56L36 106V86H14z"/><path d="M30 42h78M30 60h52"/><path d="M78 104h98v56H78z" stroke="#ffe58a"/><path d="m86 152 26-28 18 18 12-12 26 24" stroke="#ffe58a"/><circle cx="152" cy="120" r="6" stroke="#ffe58a"/></svg>',
+globe:'<svg viewBox="0 0 190 180"><circle cx="92" cy="92" r="70"/><ellipse cx="92" cy="92" rx="30" ry="70"/><path d="M22 92h140M32 56h120M32 128h120"/><path d="M128 40c20-20 44-14 44 6 0 14-22 34-22 34s-22-20-22-34" fill="#27503f" stroke="#ffe58a"/><circle cx="150" cy="44" r="6" stroke="#ffe58a"/></svg>',
+tank:'<svg viewBox="0 0 190 180"><ellipse cx="60" cy="52" rx="42" ry="14"/><path d="M18 52v78c0 8 18 14 42 14s42-6 42-14V52M102 100h26v24"/><path d="M96 130h84l-14 28h-58zM126 130v-22h32v22" stroke="#ffe58a"/><path d="M20 168q12-10 24 0t24 0 24 0 24 0 24 0 24 0"/></svg>',
+building:'<svg viewBox="0 0 190 180"><path d="M20 164h150M34 164V70h76v94M110 164V98h48v66"/><path d="M50 88h14M80 88h14M50 110h14M80 110h14M50 132h14M80 132h14M126 116h16M126 138h16"/><path d="M72 70V18M72 24h92M72 24 46 40M150 24v26" stroke="#ffe58a"/></svg>'};
+const E=(h)=>{const d=document.createElement('div');d.innerHTML=h;while(d.firstChild)document.body.insertBefore(d.firstChild,null)};
+const clear=()=>{[...document.body.children].forEach(e=>e.tagName!='SCRIPT'&&e.remove())};
+function sky(){return `<svg id="sky" viewBox="0 0 1920 1080"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fcbe0"/><stop offset=".55" stop-color="#f6dfb8"/><stop offset=".8" stop-color="#f3b98a"/></linearGradient></defs>
+<rect width="1920" height="1080" fill="url(#g)"/><circle cx="1690" cy="560" r="120" fill="#fff1cf"/>
+<g fill="none" stroke="#7fa5b3" stroke-width="7"><path d="M150 900V190M182 900V190M150 190h32M30 230h316M166 150 30 230M166 150l180 80M66 230v90"/><path d="${Array.from({length:14},(_,i)=>`M150 ${240+i*48}l32 48`).join('')}" stroke-width="4"/></g>
+<g fill="#93b4bd"><path d="M0 900V640h110v260zM240 900V560h120v340zM1580 900V600h90v300zM1700 900V680h220v220z"/></g>
+<g stroke="#7d9fa9" stroke-width="5" fill="none"><path d="M1580 640h90M1580 680h90M1580 720h90M1625 600v300M240 610h120M240 660h120M240 710h120M300 560v340"/></g>
+<rect y="860" width="1920" height="220" fill="#b58a5c"/><path d="M0 860h1920" stroke="#9c7347" stroke-width="8"/></svg>`}
+function card(c,s){const v=n=>s>=n?'':'off';
+ if(c.type=='opening')return `<div class="op"><h1>けんせつ朝礼ラジオ</h1><div class="s">${P.date_label}　きょうの項目</div><ol class="${v(1)}">${c.topics.map((t,i)=>`<li><i>${i+1}</i>${t}</li>`).join('')}</ol></div>`;
+ if(c.type=='board')return `<div class="r t"><div class="k">件名</div><div class="v">${c.kenmei}</div></div><div id="icon">${ICON[c.icon]||''}</div>`+c.rows.map((r,i)=>`<div class="r"><div class="k">${s>i?r[0]:''}</div><div class="v">${s>i?r[1]:''}</div></div>`).join('');
+ if(c.type=='number')return `<div class="nu"><div class="l"><p>${c.label}</p><div class="n">${c.num}<small>${c.unit}</small></div></div><div class="rr"><div class="${v(1)}">${c.caption}<div class="dots">${Array.from({length:c.dots||0},(_,i)=>`<svg viewBox="0 0 52 40" fill="${s>1&&i<c.compare?'#ff9f8a':'#ffe58a'}" stroke="none">${helm}<rect y="32" width="52" height="6" rx="3"/></svg>`).join('')}</div>${c.sub}</div><div class="${v(2)}" style="color:#ff9f8a;margin-top:14px">${c.compare_label?`${c.compare_label}は ${c.compare}${c.unit}`:''}</div></div></div>`;
+ return `<div class="cl"><h2>${c.title}</h2><p class="${v(1)}">${c.body}</p></div>`}
+let P;const NAME={beaver:'ダン',tsubame:'スミ'};
+function base(p,i,s){P=p;clear();const g=p.segments[i];E(sky()+`<div id="sub" style="border-top:8px solid #51626b"></div><div id="bar"><b>けんせつ朝礼ラジオ</b><span class="d">${p.date_label}</span><div id="nav">${p.segments.map((x,j)=>`<span class="${i==j?'on':''}">${x.nav}</span>`).join('')}</div></div><div id="board"><div id="in">${card(g.card,s)}</div></div>${g.sources?`<div id="src"><span>出典　${g.sources.join('　／　')}</span></div>`:''}`)}
+function sub(who,t){clear();E(`<div id="sub" class="${who}">${NAME[who]?`<i>${NAME[who]}</i>`:''}<div>${t}</div></div>`)}
+/* キャラクター。mouth 0閉 1半 2開、blink 0/1 */
+function sprite(who,m,b){clear();
+ const eye=(x,y,r,c)=>b?`<path d="M${x-r} ${y}q${r} ${r*.8} ${r*2} 0" fill="none" stroke="${c}" stroke-width="6" stroke-linecap="round"/>`:`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/><circle cx="${x+r*.32}" cy="${y-r*.38}" r="${r*.32}" fill="#fff"/>`;
+ const beaver=`<svg id="sprite" viewBox="0 0 400 480">
+ <path d="M300 372c70-34 98 18 82 74-10 36-60 40-96 10z" fill="#5a3a28"/><path d="M322 390l44 44M352 384l-34 54M306 414l40 34" stroke="#432a1c" stroke-width="5"/>
+ <path d="M84 480c-14-110 26-176 116-176s130 66 116 176z" fill="#9a6440"/>
+ <path d="M92 480c-6-84 14-140 44-160l28 160zM308 480c6-84-14-140-44-160l-28 160z" fill="#f07f1f"/><path d="M96 414h60M304 414h-60" stroke="#f8f4c9" stroke-width="16"/><path d="M118 336l30 144M282 336l-30 144" stroke="#f8f4c9" stroke-width="14"/>
+ <circle cx="92" cy="168" r="30" fill="#7d4e31"/><circle cx="308" cy="168" r="30" fill="#7d4e31"/><circle cx="92" cy="168" r="14" fill="#c98f68"/><circle cx="308" cy="168" r="14" fill="#c98f68"/>
+ <path d="M72 214c0-92 52-134 128-134s128 42 128 134c0 80-50 122-128 122S72 294 72 214z" fill="#9a6440"/>
+ <path d="M122 254c0-34 34-48 78-48s78 14 78 48c0 40-34 68-78 68s-78-28-78-68z" fill="#d9ab84"/>
+ ${m==0?`<path d="M164 270q36 18 72 0" fill="none" stroke="#4a2c1c" stroke-width="6" stroke-linecap="round"/>`:`<path d="M160 264h80q-4 ${m==1?34:58}-40 ${m==1?34:58}t-40-${m==1?34:58}z" fill="#6b2323"/>`}
+ <path d="M180 266h19v${m?26:24}h-19zM201 266h19v${m?26:24}h-19z" fill="#fffdf2" stroke="#d8c9a8" stroke-width="2"/>
+ <ellipse cx="200" cy="228" rx="26" ry="18" fill="#3b2418"/>
+ ${eye(144,190,14,'#2a1a12')}${eye(256,190,14,'#2a1a12')}<path d="M118 160q22-16 46-4M282 160q-22-16-46-4" stroke="#5a3a28" stroke-width="11" fill="none" stroke-linecap="round"/>
+ <path d="M76 138C78 60 130 22 200 22s122 38 124 116z" fill="#f7c22f"/><path d="M178 24h44v112h-44z" fill="#e5ad17"/><path d="M52 136h296q10 0 8 12t-14 12H58q-12 0-14-12t8-12z" fill="#f7c22f"/><path d="M50 160h300" stroke="#c99512" stroke-width="5"/><circle cx="200" cy="96" r="22" fill="#fff"/><path d="M200 82v28M186 96h28" stroke="#2f8f5b" stroke-width="9"/></svg>`;
+ const tsubame=`<svg id="sprite" viewBox="0 0 400 480">
+ <path d="M96 400 20 474l70-10-30 16h90zM304 400l76 74-70-10 30 16h-90z" fill="#1d3f66"/>
+ <path d="M92 480c-18-120 32-186 108-186s126 66 108 186z" fill="#f6f3ea"/>
+ <path d="M96 480c-34-84-10-160 40-178-14 60 0 120 16 178zM304 480c34-84 10-160-40-178 14 60 0 120-16 178z" fill="#27527f"/>
+ <path d="M150 320c30 22 70 22 100 0l-10 40c-26 14-54 14-80 0z" fill="#3f8fd0"/><path d="M196 356l-14 60 22-10 14 14-8-64z" fill="#3f8fd0"/>
+ <path d="M70 208c0-88 54-128 130-128s130 40 130 128c0 78-54 122-130 122S70 286 70 208z" fill="#27527f"/>
+ <path d="M108 236c0-40 34-52 92-52s92 12 92 52c0 56-40 88-92 88s-92-32-92-88z" fill="#c9502f"/>
+ <path d="M112 196c0-30 26-44 48-40 20 4 40 24 40 24s20-20 40-24c22-4 48 10 48 40 0 34-30 46-50 44-20-2-38-20-38-20s-18 18-38 20c-20 2-50-10-50-44z" fill="#f6f3ea"/>
+ ${eye(152,198,17,'#16202b')}${eye(248,198,17,'#16202b')}
+ <ellipse cx="116" cy="238" rx="16" ry="9" fill="#f2907a"/><ellipse cx="284" cy="238" rx="16" ry="9" fill="#f2907a"/>
+ ${m?`<path d="M168 236h64l-32 ${m==1?40:62}z" fill="#d98a12"/><path d="M178 240h44l-22 ${m==1?22:42}z" fill="#6b2323"/>`:''}
+ <path d="M164 238q36-40 72 0-36 ${m?8:30}-72 0z" fill="#f4b02c"/>${m?'':'<path d="M168 238q32 10 64 0" stroke="#c07d10" stroke-width="4" fill="none"/>'}
+ <path d="M76 138C78 60 130 22 200 22s122 38 124 116z" fill="#fbfbf8"/><path d="M178 24h44v112h-44z" fill="#dfe6ea"/><path d="M52 136h296q10 0 8 12t-14 12H58q-12 0-14-12t8-12z" fill="#fbfbf8"/><path d="M50 160h300" stroke="#b9c6cd" stroke-width="5"/><path d="M78 118q122-26 244 0" stroke="#3f8fd0" stroke-width="12" fill="none"/></svg>`;
+ E(who=='beaver'?beaver:tsubame)}
+</script></body></html>
