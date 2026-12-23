@@ -26,7 +26,8 @@ metrics:
   - {id: rnd, name: 研究開発費, unit: 円, words: [研究開発費, 研究開発, R&D, 開発費]}
   - {id: female_mgr, name: 女性管理職比率, unit: 率, words: [女性管理職比率, 女性管理職, 女性活躍]}
   - {id: male_leave, name: 男性育休取得率, unit: 率, words: [男性育休取得率, 男性育休, 育休取得率, 育休]}
-  - {id: orders, name: 受注高, unit: 円, available: false, words: [受注高, 受注額, 受注残, 手持ち工事]}
+  - {id: orders, name: 受注高, unit: 円, words: [受注高, 受注額, 受注工事高, 新規受注]}
+  - {id: backlog, name: 繰越高（手持ち工事）, unit: 円, words: [受注残高, 受注残, 手持ち工事高, 手持ち工事, 手持工事高, 手持工事, 繰越工事高, 次期繰越高, 繰越高, バックログ]}
 
 # まとめて聞く言葉 → どの指標を見るか
 concepts:

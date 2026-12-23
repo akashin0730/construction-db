@@ -1,7 +1,7 @@
 import { $, $$, esc, load, yen, pct, detail } from './lib.js'
 
 const M = {
-  revenue: ['売上高', yen, ''], operating_income: ['営業利益', yen, ''], net_income: ['純利益', yen, ''],
+  revenue: ['売上高', yen, ''], operating_income: ['営業利益', yen, ''], orders: ['受注高', yen, ''], net_income: ['純利益', yen, ''],
   margin: ['営業利益率', v => pct(v), '営業利益 ÷ 売上高'], equity_ratio: ['自己資本比率', v => pct(v), '自己資本 ÷ 総資産'], avg_salary: ['平均年収', v => Math.round(v / 1e4).toLocaleString() + '万円', '有価証券報告書の提出会社だけの平均。持株会社は人数が少なく、高く出ることがあります'],
 }
 const COLORS = ['#1f5fd0', '#e8590c', '#0f8a6a', '#b8327a', '#8a6400', '#5b46c9', '#1b7f95', '#c0392b', '#4c6b1f', '#7a4a2b', '#3d4f66', '#a0467f']
@@ -11,12 +11,16 @@ export default async function (el, s, { core, ask, alive }) {
   const race = await load('views/race.json'); if (!alive()) return
   const gs = (s.groups || []).map(id => core.groups.find(g => g.id === id))
   const ids = s.ids || [...new Set(gs.flatMap(g => g.m))], title = gs.map(g => g.n).join('・')
-  const val = (c, y, m) => { const r = race[c]?.[y]; if (!r) return null; if (m === 'margin') return r.revenue > 0 && r.operating_income != null ? r.operating_income / r.revenue : null; return r[m] ?? null }
+  // 受注高は連結（グループ全体）と単体（提出会社だけ）のどちらかしか無い会社がある。並べる会社でいちばんそろうほうを使い、無い会社だけもう片方で出す
+  const OR = ['orders_c', 'orders_s'], newest = (c, k) => Object.keys(race[c] || {}).filter(y => OR.some(o => race[c][y][o] != null)).slice(-1).some(y => race[c][y][k] != null)
+  const most = ids.filter(c => newest(c, 'orders_s')).length > ids.filter(c => newest(c, 'orders_c')).length ? 1 : 0
+  const orderKey = c => newest(c, OR[most]) ? OR[most] : OR[1 - most]
+  const val = (c, y, m) => { const r = race[c]?.[y]; if (!r) return null; if (m === 'orders') return r[orderKey(c)] ?? null; if (m === 'margin') return r.revenue > 0 && r.operating_income != null ? r.operating_income / r.revenue : null; return r[m] ?? null }
   const has = ids.filter(c => Object.keys(race[c] || {}).length), none = ids.filter(c => !has.includes(c))
   const years = [...new Set(has.flatMap(c => Object.keys(race[c]).map(Number)))].sort().filter(y => has.filter(c => val(c, y, 'revenue') != null).length >= Math.max(1, has.length * .6))
   const color = c => COLORS[ids.indexOf(c) % COLORS.length], name = c => core.co[c]
   if (!years.length) { el.innerHTML = `<section class="race"><h1>${esc(title)}は決算データがありません</h1>${detail('今までの表と一覧で見る')}</section>`; return }
-  let m = s.m || 'revenue', y = years.at(-1), timer = null, duo = null
+  let m = s.metric || 'revenue', y = years.at(-1), timer = null, duo = null
 
   el.innerHTML = `<section class="race"><h1 id="rh"></h1><p class="def" id="rd"></p>
     <div class="chips" role="group" aria-label="比べるもの">${Object.entries(M).map(([k, v]) => `<button type="button" data-m="${k}">${v[0]}</button>`).join('')}</div>
@@ -41,7 +45,9 @@ export default async function (el, s, { core, ask, alive }) {
     })
     const me = s.co && L.findIndex(r => r[0] === s.co), first = L[0]
     $('#rh').textContent = !first ? `${y}年度の${label}は公開データなし` : s.co && me >= 0 ? `${name(s.co)}の${label}は${L.length}社中${me + 1}位` : `${label}の首位は${name(first[0])}`
-    $('#rd').textContent = `${title ? title + '　' : ''}${y}年度${def ? '　' + def : ''}${L.length > SHOW ? `　上位${SHOW}社を表示` : ''}`
+    const other = m === 'orders' ? L.map(r => r[0]).filter(c => orderKey(c) !== OR[most]).map(name) : []
+    const scope = m !== 'orders' ? def : ['連結（グループ全体）', '単体（提出会社だけ）'][most] + (other.length ? `。${other.join('、')}だけ${['単体', '連結'][most]}` : '')
+    $('#rd').textContent = `${title ? title + '　' : ''}${y}年度${scope ? '　' + scope : ''}${L.length > SHOW ? `　上位${SHOW}社を表示` : ''}`
     $('#ry').textContent = y; $('#yl').textContent = y + '年度'; $('#yr').value = years.indexOf(y)
     $$('.chips button', el).forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m))
     $('#pp').textContent = timer ? '止める' : '動かす'
@@ -62,11 +68,12 @@ export default async function (el, s, { core, ask, alive }) {
     const i = s.co ? rk.indexOf(s.co) : -1
     duo = s.ids ? [ids.find(c => rk.includes(c)), ids.filter(c => rk.includes(c))[1]] : i > 0 ? [s.co, rk[i - 1]] : [rk[0], rk[1]]
     const y5 = years.at(-6)
-    const EV = [['売上高', c => val(c, Y, 'revenue'), yen], ['営業利益', c => val(c, Y, 'operating_income'), yen], ['売上の伸び', c => { const a = y5 && val(c, y5, 'revenue'), b = val(c, Y, 'revenue'); return a > 0 && b ? b / a - 1 : null }, v => (v >= 0 ? '+' : '−') + pct(Math.abs(v), 0), `${y5}年度から${Y}年度`],
+    const EV = [['売上高', c => val(c, Y, 'revenue'), yen], ['営業利益', c => val(c, Y, 'operating_income'), yen], ['受注高', c => duo.every(d => orderKey(d) === orderKey(duo[0])) ? val(c, Y, 'orders') : null, yen, () => orderKey(duo[0]) !== orderKey(duo[1]) ? '連結と単体で範囲が違うので比べません' : orderKey(duo[0]) === 'orders_c' ? '連結' : '単体（提出会社だけ）'], ['売上の伸び', c => { const a = y5 && val(c, y5, 'revenue'), b = val(c, Y, 'revenue'); return a > 0 && b ? b / a - 1 : null }, v => (v >= 0 ? '+' : '−') + pct(Math.abs(v), 0), `${y5}年度から${Y}年度`],
       ['営業利益率', c => val(c, Y, 'margin'), v => pct(v), '営業利益 ÷ 売上高'], ['自己資本比率', c => val(c, Y, 'equity_ratio'), v => pct(v), '自己資本 ÷ 総資産'], ['平均年収', c => val(c, Y, 'avg_salary'), M.avg_salary[1], '提出会社のみ']]
     const duel = () => {
       const [a, b] = duo; let wa = 0, wb = 0
-      const rows = EV.map(([n, f, fmt, d]) => {
+      const rows = EV.map(([n, f, fmt, say]) => {
+        const d = typeof say === 'function' ? say() : say
         const p = f(a), q = f(b); if (p == null || q == null) return `<li class="na"><p>${n}</p><span>片方のデータがありません</span></li>`
         const x = Math.max(p, 0), z = Math.max(q, 0), sh = x + z ? Math.min(92, Math.max(8, x / (x + z) * 100)) : 50, fp = fmt(p), fq = fmt(q), w = fp === fq ? 0 : p > q ? 1 : 2
         if (w === 1) wa++; if (w === 2) wb++

@@ -6,6 +6,7 @@ import { barChart, columnChart, lineChart, legend, tileMap, pointMap, SERIES } f
 import { renderBrief } from './brief.js'
 import { loadThemes, deepPanel, todayPanel } from './theme.js'
 import * as WL from './watch.js'
+import { ORDER_METRICS, ORDERS_FILE, asMetrics, commonScope, scopeAt, renderOrders } from './orders.js'
 import { HEALTH_Q, showHealth, healthBadge } from './health.js'
 import { setupViews } from './views/index.js'
 import { graphIndex, buildGraph, drawGraph, insights as graphInsights, legendHtml, edgeLegendHtml, connectionsOf, TYPES as GTYPES, EDGES as GEDGES, LENSES, defaultKinds } from './graph.js'
@@ -21,6 +22,8 @@ const DETAIL_SOURCES = [
   // 四半期・中間期（半期報告書と決算短信。2024年4月からの第1・第3四半期は短信だけ）と業績予想: scripts/tanshin.py
   { id: 'quarterly', tab: '四半期', file: 'financials_interim_construction.parquet', title: '四半期・中間期の決算（期首からの累計。半期報告書・決算短信）', render: renderQuarterly },
   { id: 'forecast', tab: '業績予想', file: 'forecast_construction.parquet', title: '通期の業績予想と修正の履歴（決算短信・業績予想の修正のお知らせ）', render: renderForecast },
+  // 受注高・繰越高（手持ち工事）: scripts/orders.py
+  { id: 'orders', tab: '受注', file: ORDERS_FILE, title: '受注高と繰越高（手持ち工事）', render: (l) => renderOrders(l, (v) => fmtValue('orders', v)) },
   // 有報（EDINET）から: scripts/yuho.py
   { id: 'segments', tab: 'セグメント', file: 'segment_construction.parquet', title: 'セグメントの変遷（有報）', render: renderSegments },
   { id: 'officers', tab: '役員', file: 'officer_construction.parquet', title: '役員（最新の有報）', render: renderOfficers },
@@ -823,11 +826,13 @@ function fmtYoy(r) {
 
 async function showCompare(title, members, want = null, P = null) {
   hits = []
-  const [fy, interim] = await Promise.all([detailIndex('financials_construction.parquet'), detailIndex('financials_interim_construction.parquet')])
+  const [fy, interim, ord] = await Promise.all([detailIndex('financials_construction.parquet'), detailIndex('financials_interim_construction.parquet'), detailIndex(ORDERS_FILE)])
+  const ordScope = Object.fromEntries([...ORDER_METRICS].map((m) => [m, commonScope(ord, members.map((x) => x.corp_no), m)]))
   const cols = members.map((m) => {
     const i = byCorp.get(m.corp_no)
-    const list = [...(fy?.get(m.corp_no) || []).map((x) => ({ ...x, period_type: 'FY' })), ...(interim?.get(m.corp_no) || [])]
-    const fyList = fy?.get(m.corp_no) || []
+    const ordRows = asMetrics(ord?.get(m.corp_no), [...(fy?.get(m.corp_no) || []), ...(interim?.get(m.corp_no) || [])], ordScope)
+    const fyList = [...(fy?.get(m.corp_no) || []), ...ordRows.filter((x) => x.period_type === 'FY')]
+    const list = [...fyList.map((x) => ({ ...x, period_type: 'FY' })), ...(interim?.get(m.corp_no) || []), ...ordRows.filter((x) => x.period_type !== 'FY')]
     const periods = [...new Set(fyList.map((x) => fmtDate(x.period_end)))].sort()
     const p = pickPeriod(list, want)
     const vFY = (metric, d) => fyList.find((x) => x.metric === metric && fmtDate(x.period_end) === d)?.value
@@ -863,10 +868,13 @@ async function showCompare(title, members, want = null, P = null) {
     ['経常利益', cell((c) => fmtValue('ordinary_income', c.p.v('ordinary_income')))],
     ['純利益', cell((c) => fmtValue('net_income', c.p.v('net_income')))],
     ['　前年同期比', cell((c) => fmtYoy(yoy(c.p.v('net_income'), c.p.pv('net_income'))))],
+    // 受注高・繰越高は連結と単体が混ざりうるので、1社ずつどちらかを書く
+    ...[...ORDER_METRICS].flatMap((m) => [[metricName(onto, m) || m, cell((c) => c.p.v(m) == null ? '' : `${fmtValue(m, c.p.v(m))}<br><span class="meta">${scopeAt(c.list, m, c.p.date)}</span>`)],
+      ['　前年同期比', cell((c) => fmtYoy(yoy(c.p.v(m), c.p.pv(m))))]]),
     ['自己資本比率', cell((c) => fmtValue('equity_ratio', c.p.v('equity_ratio')))],
     ...(want?.type && want.type !== 'FY' ? [] : [['ROE', cell((c) => fmtValue('roe', c.p.v('roe')))], ['1株配当', cell((c) => fmtValue('dps', c.p.v('dps')))]]),
     // 質問で聞かれた指標が上の表に無ければ足す（例: 設備投資、従業員数）
-    ...(sortM && !['revenue', 'operating_income', 'operating_margin', 'gross_profit', 'gross_margin', 'ordinary_income', 'net_income', 'equity_ratio', 'roe', 'dps'].includes(sortM)
+    ...(sortM && !['revenue', 'operating_income', 'operating_margin', 'gross_profit', 'gross_margin', 'ordinary_income', 'net_income', 'equity_ratio', 'roe', 'dps', ...ORDER_METRICS].includes(sortM)
       ? [[sortName, cell((c) => fmtValue(sortM, dv(c, sortM)))], ['　前年同期比', cell((c) => { const g = metricChange(sortM, dv(c, sortM), dv(c, sortM, true)); return g == null ? '' : `<span class="${g >= 0 ? 'up' : 'down'}">${fmtChange(sortM, g)}</span>` })]] : []),
   ]
   const head = `<tr><th></th>${cols.map((c) => `<th><button type="button" class="link" data-corp="${esc(c.m.corp_no)}">${esc(c.m.short)}</button></th>`).join('')}</tr>`
@@ -893,6 +901,11 @@ async function showCompare(title, members, want = null, P = null) {
     cols.filter((c) => c.fyList.length).map((c) => `<tr><td>${esc(c.m.short)}</td>${years.map((y) => `<td>${fmtValue(trendM, byYear(c, y))}</td>`).join('')}</tr>`).join('')
   const notes = cols.filter((c) => !c.p).map((c) => `${esc(c.m.short)}: ${esc(c.list.length ? 'この期の決算データなし' : (c.m.note || '決算データなし'))}`)
   for (const m of P?.metrics || []) if (m.available === false) notes.push(`${esc(m.name)}はまだDBに入っていません（今後の収集候補）`)
+  if (ORDER_METRICS.has(sortM)) {
+    const none = has.filter((c) => dv(c, sortM) == null).map((c) => esc(c.m.short))
+    if (none.length) notes.push(`${none.join('、')}: この期の有報・半期報告書から${esc(sortName)}を読み取れていません（公表していない会社もあります）`)
+  }
+  if (has.some((c) => dv(c, 'orders') != null || dv(c, 'backlog') != null)) notes.push('受注高・繰越高の「連結」はグループ全体、「単体」は提出会社だけの数字です。並べた会社でいちばんそろう範囲を使い、それが無い会社だけもう片方で出しています。')
   // グラフ: 並べ替えた指標の棒と、その前年同期比の棒、売上高の推移（8社まで折れ線）
   const chartM = sortM || 'revenue'
   const chartName = metricName(onto, chartM) || '売上高'
@@ -902,7 +915,9 @@ async function showCompare(title, members, want = null, P = null) {
   // 率で聞かれたとき（粗利率・営業利益率）は元の金額（粗利・営業利益）を先に出す。指標の指定が無いときは売上高と粗利
   const pair = (m, title) => {
     const nm = title || metricName(onto, m)
-    return barChart(has.map((c) => ({ label: c.m.short, key: c.m.corp_no, value: dv(c, m) })), { title: rateTitle(m, nm), note: label, fmt: (v) => fmtValue(m, v), onClick: true }) +
+    const scope = ORDER_METRICS.has(m) ? new Map(has.map((c) => [c, scopeAt(c.list, m, c.p.date)])) : null
+    const kinds = [...new Set([...(scope?.values() || [])].filter(Boolean))]   // 連結と単体が混ざるときだけ、会社名にどちらかを付ける
+    return barChart(has.map((c) => ({ label: c.m.short + (kinds.length > 1 && scope.get(c) ? `（${scope.get(c)}）` : ''), key: c.m.corp_no, value: dv(c, m) })), { title: rateTitle(m, nm), note: kinds.length === 1 ? `${label}・${kinds[0]}` : label, fmt: (v) => fmtValue(m, v), onClick: true }) +
       barChart(has.map((c) => { const g = metricChange(m, dv(c, m), dv(c, m, true)); return { label: c.m.short, key: c.m.corp_no, value: g == null ? null : g * 100, text: fmtChange(m, g) } }),
         { title: RATE.has(m) ? `${nm}の前年同期との差` : `${nm}の前年同期比`, note: RATE.has(m) ? 'ポイント差' : '増減率', onClick: true })
   }
@@ -946,7 +961,7 @@ async function showCompare(title, members, want = null, P = null) {
     if (best) items.push({ q: `${best[0].m.short}の決算`, why: `営業利益の伸びが最大（${pct(best[1])}）` })
     if (revG[0] && revG[0][1] < 0) items.push({ q: `${revG[0][0].m.short}のニュース`, why: `減収（売上高 ${pct(revG[0][1])}）。何があったか` })
     if (topM && topM[0] !== best?.[0]) items.push({ q: `${topM[0].m.short} セグメント`, why: `営業利益率がトップ（${(topM[1] * 100).toFixed(1)}%）。どの事業で稼いでいるか` })
-    for (const m of ['avg_salary', 'gross_margin', 'equity_ratio', 'employees'].filter((m) => m !== sortM).slice(0, 2)) items.push({ q: `${base}${join}${metricName(onto, m)}`, why: '同じ顔ぶれを別の指標で並べる' })
+    for (const m of [...(has.some((c) => c.p.v('orders') != null) ? ['orders'] : []), 'avg_salary', 'gross_margin', 'equity_ratio', 'employees'].filter((m) => m !== sortM).slice(0, 2)) items.push({ q: `${base}${join}${metricName(onto, m)}`, why: '同じ顔ぶれを別の指標で並べる' })
     if (!want && has.some((c) => c.list.some((x) => x.period_type === 'P6'))) items.push({ q: `${base}${join}中間決算`, why: '通期の後に出た最新の中間期を見る' })
     if (cats.length === 1 && onto) { const all = onto.data.categories, nx = all[(all.findIndex((c) => c.id === cats[0].id) + 1) % all.length]; items.push({ q: `${nx.aliases[0]}の比較`, why: `別の業界区分（${nx.members.length}社）と見比べる` }) }
     for (const c of cols.filter((c) => !c.p && !c.list.length).slice(0, 1)) items.push({ q: c.m.short, why: '決算データがない会社。役員・関係会社・ニュースを見る' })
@@ -964,16 +979,17 @@ const SANE = { avg_salary: [2e6, 3e7], avg_age: [20, 70], avg_tenure: [0, 50], f
 // 指標だけの質問: EDINETの業種が建設業の上場企業を、その指標で並べる
 async function showRanking(P) {
   hits = []
-  const m = P.sortMetric, name = metricName(onto, m)
-  const [fy, interim] = await Promise.all([detailIndex('financials_construction.parquet'), detailIndex('financials_interim_construction.parquet')])
+  const m = P.sortMetric, name = metricName(onto, m), isOrder = ORDER_METRICS.has(m)
+  const [fy, interim, ord] = await Promise.all([detailIndex('financials_construction.parquet'), detailIndex('financials_interim_construction.parquet'), isOrder ? detailIndex(ORDERS_FILE) : null])
   const region = [...P.regions.map((r) => r.name), ...P.prefs.map((p) => p.name)].join('・')
   const pool = rows.filter((r) => (r.segments || '').includes('listed_construction') && (!P.prefSet || P.prefSet.has(r.pref_name)))
   const list = pool.map((r) => {
     const all = [...(fy?.get(r.corp_no) || []).map((x) => ({ ...x, period_type: 'FY' })), ...(interim?.get(r.corp_no) || [])]
+    if (isOrder) all.push(...asMetrics(ord?.get(r.corp_no), all))
     const p = pickPeriod(all, P.period)
     if (!p) return null
     const v = metricValue(p.v, m), pv = metricValue(p.pv, m)
-    return v == null ? null : { r, p, v, g: metricChange(m, v, pv) }
+    return v == null ? null : { r, p, v, g: metricChange(m, v, pv), scope: isOrder ? scopeAt(all, m, p.date) : '' }
   }).filter(Boolean)
   // 元データの単位違いなど、明らかにおかしい値は順位から外す（例: 平均年収が数十億円）
   const sane = SANE[m], odd = sane ? list.filter((x) => x.v < sane[0] || x.v > sane[1]) : []
@@ -987,7 +1003,7 @@ async function showRanking(P) {
   const defNote = RATE_DEF[m] ? `${name} ＝ ${RATE_DEF[m]}。` : ''
   statusEl.textContent = `${title}（${list.length}社・${label}）`
   const short = (r) => onto.companyByCorp.get(r.corp_no)?.short || r.name.replace(CORP_WORDS, '')
-  const item = (x, i) => ({ label: `${i + 1}. ${short(x.r)}`, key: x.r.corp_no, value: byGrowth ? x.g * 100 : x.v, text: byGrowth ? `${fmtChange(m, x.g)}（${fmtValue(m, x.v)}）` : fmtValue(m, x.v) + (DERIVED[m] && x.p.v(DERIVED[m]) != null ? `（${AMOUNT_NAME[DERIVED[m]].replace(/（.*/, '')} ${fmtValue(DERIVED[m], x.p.v(DERIVED[m]))}）` : ''), sub: `${x.p.date.slice(0, 7)}期 ${TYPE_JA[x.p.type] || ''}${x.g != null && !byGrowth ? ' ・ 前年同期比 ' + fmtChange(m, x.g) : ''}` })
+  const item = (x, i) => ({ label: `${i + 1}. ${short(x.r)}`, key: x.r.corp_no, value: byGrowth ? x.g * 100 : x.v, text: byGrowth ? `${fmtChange(m, x.g)}（${fmtValue(m, x.v)}）` : fmtValue(m, x.v) + (DERIVED[m] && x.p.v(DERIVED[m]) != null ? `（${AMOUNT_NAME[DERIVED[m]].replace(/（.*/, '')} ${fmtValue(DERIVED[m], x.p.v(DERIVED[m]))}）` : ''), sub: `${x.p.date.slice(0, 7)}期 ${TYPE_JA[x.p.type] || ''}${x.scope ? '・' + x.scope : ''}${x.g != null && !byGrowth ? ' ・ 前年同期比 ' + fmtChange(m, x.g) : ''}` })
   const vals = list.map((x) => x.v).sort((a, b) => a - b)
   const median = vals.length ? vals[Math.floor((vals.length - 1) / 2)] : null
   let n = 30
@@ -1007,7 +1023,7 @@ async function showRanking(P) {
     </div>
     <div class="rank-bars"></div>
     <button type="button" class="link rank-more">全${list.length}社を見る</button>
-    <p class="meta">${esc(defNote)}出典: EDINET（有価証券報告書・半期報告書、連結。平均年収・平均年齢・勤続年数は単体）。会社名を押すと詳細。業界で絞るには「ゼネコンの${esc(name)}」のように聞いてください。${odd.length ? `<br>元データの値が不自然な${odd.length}社（${odd.map((x) => esc(short(x.r))).join('、')}）は順位から外しています。` : ''}</p>
+    <p class="meta">${esc(defNote)}${isOrder ? 'グループ全体（連結）の数字がある会社は連結、無い会社は提出会社だけ（単体）で並べています。' : ''}出典: EDINET（有価証券報告書・半期報告書、連結。平均年収・平均年齢・勤続年数は単体）。会社名を押すと詳細。業界で絞るには「ゼネコンの${esc(name)}」のように聞いてください。${odd.length ? `<br>元データの値が不自然な${odd.length}社（${odd.map((x) => esc(short(x.r))).join('、')}）は順位から外しています。` : ''}</p>
   </article>`
   resultsEl.querySelector('.rank-more').addEventListener('click', () => { n = list.length; draw() })
   draw()
@@ -1054,7 +1070,8 @@ function showCompanyTopic(idx, topic, others) {
   }
   const P = onto ? parse(onto, topic) : null
   const focus = P ? ['awards', 'subsidy', 'procurement', 'certifications', 'patents', 'workplace', 'sanctions', 'holders', 'crossholdings',
-    'officer_changes', 'officers', 'affiliates', 'segments', 'history', 'license', 'projects', 'press', 'news', 'financials'].find((i) => P.intents.includes(i)) : null
+    'officer_changes', 'officers', 'affiliates', 'segments', 'history', 'license', 'projects', 'press', 'news'].find((i) => P.intents.includes(i))
+    || (P.metrics.some((m) => ORDER_METRICS.has(m.id)) ? 'orders' : P.intents.includes('financials') ? 'financials' : null) : null
   const asked = P?.metrics.find((m) => m.available !== false)?.id || null
   if (focus || (PRESS_WORDS.test(topic) && topic.replace(PRESS_WORDS, '').replace(/[のをが\s一覧最新]/g, '') === '')) {
     const item = resultItem(r, { focus: focus || 'press', open: true, metric: asked })
@@ -1147,7 +1164,8 @@ async function toggleDetail(el, r) {
   const lists = await Promise.all(DETAIL_SOURCES.map((src) => detailOf(src.file, r.corp_no)))
   DETAIL_SOURCES.forEach((src, i) => { if (lists[i]?.length) found.push({ src, list: lists[i] }) })
   const fin = found.find((x) => x.src.id === 'financials')?.list
-  box.querySelector('.co-top').innerHTML = (fin ? companyKpis(fin, el._metric) : '') + `<dl>
+  const orders = found.find((x) => x.src.id === 'orders')?.list
+  box.querySelector('.co-top').innerHTML = (fin ? companyKpis([...fin, ...asMetrics(orders, fin)], el._metric) : '') + `<dl>
       <dt>法人種別</dt><dd>${esc(KIND[r.kind] || r.kind || '')}</dd>
       <dt>法人番号指定日</dt><dd>${late('assigned', r)}</dd>
       ${groupRow(r)}
@@ -1161,7 +1179,7 @@ async function toggleDetail(el, r) {
   if (el._focus === 'press' && !found.some((x) => x.src.id === 'press')) found.push({ src: DETAIL_SOURCES.find((s) => s.id === 'press'), list: [] })
   if (!found.length) { sections.innerHTML = '<p class="meta">このDBにある詳しいデータはまだありません（決算・許可・有報・ニュースは上場企業や許可業者から順に入っています）。</p>'; return }
   const start = found.find((x) => x.src.id === el._focus) || found[0]
-  sections.innerHTML = `<div class="tabs" role="tablist">${found.map((x, i) => `<button type="button" role="tab" data-i="${i}" aria-selected="${x === start}">${esc(x.src.tab || x.src.title)}${x.list.length > 1 && !['financials', 'segments', 'quarterly', 'forecast'].includes(x.src.id) ? `<small>${x.list.length > 999 ? '999+' : x.list.length}</small>` : ''}</button>`).join('')}</div>
+  sections.innerHTML = `<div class="tabs" role="tablist">${found.map((x, i) => `<button type="button" role="tab" data-i="${i}" aria-selected="${x === start}">${esc(x.src.tab || x.src.title)}${x.list.length > 1 && !['financials', 'orders', 'segments', 'quarterly', 'forecast'].includes(x.src.id) ? `<small>${x.list.length > 999 ? '999+' : x.list.length}</small>` : ''}</button>`).join('')}</div>
     <div class="tab-panel" role="tabpanel"></div>`
   const panel = sections.querySelector('.tab-panel')
   const show = async (x) => {
@@ -1227,7 +1245,7 @@ function companyKpis(list, asked = null) {
       const g = metricChange(asked, mv(d), d0 ? mv(d0) : null)
       const baseM = DERIVED[asked], bv = baseM ? v(baseM, d) : null, bg = baseM && d0 ? yoy(bv, v(baseM, d0)) : null
       answerHtml = `<div class="asked"><div><span>${esc(rateTitle(asked, metricName(onto, asked)))}</span><b>${esc(fmtValue(asked, mv(d)))}</b>
-          <em>${d.slice(0, 7)}期${g != null ? ` ・ 前期${RATE.has(asked) ? 'との差' : '比'} <span class="${g >= 0 ? 'up' : 'down'}">${fmtChange(asked, g)}</span>` : ''}</em>
+          <em>${d.slice(0, 7)}期${scopeAt(list, asked, d) ? `・${scopeAt(list, asked, d)}` : ''}${g != null ? ` ・ 前期${RATE.has(asked) ? 'との差' : '比'} <span class="${g >= 0 ? 'up' : 'down'}">${fmtChange(asked, g)}</span>` : ''}</em>
           ${bv != null ? `<em>${esc(AMOUNT_NAME[baseM])} ${esc(fmtValue(baseM, bv))}${bg != null ? `（前期比 ${fmtYoy(bg)}）` : ''} ÷ 売上高 ${esc(fmtValue('revenue', v('revenue', d)))}</em>` : ''}</div>
         ${columnChart(withData.map((x) => ({ label: x.slice(2, 4) + '/' + x.slice(5, 7), value: mv(x) })), { fmt: (x) => fmtValue(asked, x), height: 84, color: SERIES[2] })}</div>`
     }
@@ -1243,6 +1261,7 @@ function companyKpis(list, asked = null) {
       ${kpi('粗利（売上総利益）', fmtValue('gross_profit', gp), both(growth('gross_profit'), rateOf('粗利率', gp)))}
       ${kpi('営業利益', fmtValue('operating_income', op), both(growth('operating_income'), rateOf('営業利益率', op)))}
       ${kpi('純利益', fmtValue('net_income', ni), growth('net_income'))}
+      ${kpi('受注高', fmtValue('orders', v('orders', p)), both(growth('orders'), scopeAt(list, 'orders', p)))}
       ${kpi('自己資本比率', fmtValue('equity_ratio', v('equity_ratio', p)))}
       ${kpi('従業員', fmtValue('employees', v('employees', p)))}
     </div>
@@ -2897,8 +2916,8 @@ function showGraphFor(raw, q) {
   } else if (P.categories.length) {
     focus = P.categories.slice(0, 2).map((c) => 'g:' + c.id)
     main = net || !topical
-  } else if (P.themes.length) {
-    focus = P.themes.slice(0, 2).map((t) => 't:' + t.id)
+  } else if ((P.metrics.length ? otherThemes(P) : P.themes).length) {   // 「受注高ランキング」は受注・業績のニュースの話ではない
+    focus = (P.metrics.length ? otherThemes(P) : P.themes).slice(0, 2).map((t) => 't:' + t.id)
     main = true
   }
   if (!focus.length) return false

@@ -169,6 +169,14 @@ def build_one(db: DB, corp: str, short: str, today: dt.date, last_report: dict |
     segd = [dict(zip(seg_cols, r)) for r in seg]
     seg_periods = sorted({s["period"] for s in segd}, reverse=True)[:2]
 
+    # 受注高・繰越高（手持ち工事）。連結と単体は混ぜない
+    od = db.q("orders_construction.parquet", "select scope, period_end, period_type, metric, part, value from {f} where corp_no = ? "
+              "order by period_end", [corp])
+    odv: dict[str, dict[dt.date, dict]] = {}
+    for sc, pe, pt, m, part, v in od:
+        if pt == "FY" and not part:
+            odv.setdefault(sc, {}).setdefault(pe, {})[m] = v
+
     # 関係会社・沿革・株主・持ち合い
     aff = db.q("affiliate_construction.parquet", "select period, change, name, category, ratio from {f} where corp_no = ? "
                "order by period desc", [corp])
@@ -292,6 +300,8 @@ def build_one(db: DB, corp: str, short: str, today: dt.date, last_report: dict |
                      f"営業利益 {oku(last.get('operating_income'))}（{pct(last.get('operating_income'), prev.get('operating_income'))}）")
     if len(years) >= 6 and fyv[years[-6]].get("revenue") and last.get("revenue"):
         notes.append(f"売上は5期で {last['revenue'] / fyv[years[-6]]['revenue']:.1f}倍（{years[-6]:%Y-%m}期→{years[-1]:%Y-%m}期）")
+    for line in order_notes(odv):
+        notes.append(line)
     if len(seg_periods) >= 1:
         cur = [s for s in segd if s["period"] == seg_periods[0]]
         tot = sum(s["revenue"] or 0 for s in cur)
@@ -343,6 +353,25 @@ def build_one(db: DB, corp: str, short: str, today: dt.date, last_report: dict |
                          f"{v['roe'] * 100:.1f}%" if v.get("roe") else "—",
                          f"{v['employees']:,.0f}" if v.get("employees") else "—"])
         L += ["## 業績の推移（通期）", "", table(["期", *[n for _, n in ms], "営業利益率", "ROE", "従業員(連結)"], rows), ""]
+
+    for sc in ("連結", "単体"):
+        ys = [y for y in sorted(odv.get(sc, {})) if {"orders", "backlog"} & odv[sc][y].keys()][-10:]
+        if not ys:
+            continue
+        rows = []
+        for y in ys:
+            v, p = odv[sc][y], next((odv[sc][q] for q in odv[sc] if 350 <= (y - q).days <= 380), {})
+            rows.append([f"{y:%Y-%m}", oku(v.get("orders")), pct(v.get("orders"), p.get("orders")), oku(v.get("backlog")),
+                         pct(v.get("backlog"), p.get("backlog")), oku(v.get("completed")),
+                         f"{v['backlog'] / v['completed']:.1f}年分" if v.get("backlog") and v.get("completed") else "—"])
+        parts = [(m, part, v) for s_, pe, pt, m, part, v in od if s_ == sc and pt == "FY" and part and pe == ys[-1]]
+        L += [f"## 受注高と手持ち工事（{sc}{'＝グループ全体' if sc == '連結' else '＝提出会社だけ'}）", "",
+              table(["期", "受注高", "前期比", "繰越高（手持ち工事）", "前期比", "完成高", "繰越高÷完成高"], rows), ""]
+        if len({x[1] for x in parts}) > 1:
+            names = list(dict.fromkeys(x[1] for x in parts))
+            pv = {(m, n): v for m, n, v in parts}
+            L += [f"内訳（{ys[-1]:%Y-%m}期、書類の表のとおり）", "",
+                  table(["区分", "受注高", "繰越高"], [[n, oku(pv.get(("orders", n))), oku(pv.get(("backlog", n)))] for n in names]), ""]
 
     if fc_hist:
         rows = [[str(a), *[oku(d.get(m)) for m in ("revenue", "operating_income", "ordinary_income", "net_income")],
@@ -552,6 +581,17 @@ def qa(v: dict) -> list[tuple[str, str]]:
         peers_om = [r[4] / r[2] * 100 for r in v["peer_rows"] if r[4] and r[2] and not r[6]]
         avg = f"（同業の平均 {sum(peers_om) / len(peers_om):.1f}%）" if peers_om else ""
         out.append(("儲かっている？", f"営業利益率 {om:.1f}%{avg}" + (f"、ROE {last['roe'] * 100:.1f}%" if last.get("roe") else "")))
+    if v["odv"]:
+        sc = next((s for s in ("連結", "単体") if any("orders" in x for x in v["odv"].get(s, {}).values())), None)
+        ys = sorted(y for y, x in v["odv"].get(sc, {}).items() if "orders" in x)
+        if ys:
+            a, p = v["odv"][sc][ys[-1]], next((v["odv"][sc][q] for q in ys if 350 <= (ys[-1] - q).days <= 380), {})
+            g = f"（前期比 {pct(a['orders'], p['orders'])}）" if p.get("orders") else ""
+            b_sc = next((s for s in ("連結", "単体") if "backlog" in v["odv"].get(s, {}).get(ys[-1], {})), None)
+            b = v["odv"][b_sc][ys[-1]] if b_sc else {}
+            out.append(("仕事は取れている？", f"受注高 {oku(a['orders'])}{g}（{ys[-1]:%Y-%m}期、{sc}）"
+                        + (f"。手持ち工事（繰越高）{oku(b['backlog'])}（{b_sc}）" if b else "")
+                        + (f"で、1年の完成高の {b['backlog'] / b['completed']:.1f}年分" if b.get("completed") else "")))
     if v["fc_last"]:
         fe, fl, ff = v["fc_end"], v["fc_last"], v["fc_first"]
         rev = "" if ff.get("operating_income") == fl.get("operating_income") else f"（期初は {oku(ff.get('operating_income'))}）"
@@ -584,6 +624,23 @@ def qa(v: dict) -> list[tuple[str, str]]:
     if v["pat"] or last.get("rnd"):
         out.append(("技術・研究開発は？", "、".join(x for x in [f"研究開発費 {oku(last['rnd'])}" if last.get("rnd") else "",
                                                        "知財 " + "・".join(f"{t}{n}" for t, n, _ in v["pat"]) if v["pat"] else ""] if x)))
+    return out
+
+
+def order_notes(odv: dict) -> list[str]:
+    """受注高・繰越高の目立つ動き（1割以上の増減、手元の期でいちばん多い）"""
+    out = []
+    for m, ja in (("orders", "受注高"), ("backlog", "手持ち工事（繰越高）")):
+        sc = next((s for s in ("連結", "単体") if any(m in x for x in odv.get(s, {}).values())), None)
+        if not sc:
+            continue
+        ys = sorted(y for y, x in odv[sc].items() if m in x)
+        a = odv[sc][ys[-1]][m]
+        b = next((odv[sc][q][m] for q in ys if 350 <= (ys[-1] - q).days <= 380), None)
+        top = len(ys) >= 5 and a >= max(odv[sc][y][m] for y in ys)
+        if (b and abs(a / b - 1) >= 0.1) or top:
+            out.append(f"{ja}（{sc}、{ys[-1]:%Y-%m}期）は {oku(a)}" + (f"、前期比 {pct(a, b)}" if b else "")
+                       + (f"。DBにある{len(ys)}期でいちばん多い" if top else ""))
     return out
 
 

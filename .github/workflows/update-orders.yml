@@ -1,10 +1,21 @@
 name: 受注高の更新
 
+# EDINET の有価証券報告書・半期報告書から、建設関連の会社の受注高・繰越高（手持ち工事）を取り出す（scripts/orders.py）。
+# - 毎日 10:40 JST: 前日までに出た書類を取り込む。残り時間で過去（約10年前まで）へさかのぼる
+# - 会社の一覧と有報の書類番号は update-yuho.yml が残した yuho_state.json を使う（こちらでは書き換えない）
 on:
-  push:
-    branches: [claude/project-thread-tir9xt]
-    paths: [.github/workflows/update-orders.yml]
+  schedule:
+    - cron: "40 1 * * *"      # 10:40 JST
   workflow_dispatch:
+    inputs:
+      scan_minutes:
+        description: "書類一覧を見る時間（分）"
+        required: false
+        default: "40"
+      fetch_minutes:
+        description: "有報・半期報告書を取る時間（分）"
+        required: false
+        default: "200"
 
 permissions:
   contents: write
@@ -27,16 +38,37 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install --quiet "duckdb>=1.1" lxml
+
+      # 前回分が取れないまま進むと、空の状態で上書きして過去分を失う。だから失敗したら止める
       - name: 前回のデータを取ってくる
         run: |
           mkdir -p build
-          gh release download "$LATEST_TAG" --dir build --pattern 'yuho_state.json' --pattern 'orders_*'
-      - run: python scripts/orders.py fetch --minutes 8
-      - run: cd build && ../scripts/release_upload.sh "$LATEST_TAG" orders_state.json orders_raw.jsonl.gz
-      - run: python scripts/orders.py scan --minutes 40
-      - run: python scripts/orders.py fetch --minutes 200
+          gh release download "$LATEST_TAG" --dir build --pattern 'yuho_state.json' --pattern 'orders_state.json' \
+            --pattern 'orders_raw.jsonl.gz' --pattern 'orders_source_log.jsonl'
+          test -s build/orders_state.json && test -s build/orders_raw.jsonl.gz
+
+      - name: 書類一覧
+        run: python scripts/orders.py scan --minutes "${{ github.event.inputs.scan_minutes || '20' }}"
+
+      - name: 有報・半期報告書
+        run: python scripts/orders.py fetch --minutes "${{ github.event.inputs.fetch_minutes || '90' }}"
+
+      - name: 表にする
+        run: python scripts/orders.py parse
+
       - name: Releases に置く
-        if: always()
+        if: ${{ !cancelled() && hashFiles('build/orders_state.json') != '' && hashFiles('build/orders_raw.jsonl.gz') != '' }}
         run: |
           cd build
-          ../scripts/release_upload.sh "$LATEST_TAG" orders_state.json orders_raw.jsonl.gz orders_source_log.jsonl
+          ../scripts/release_upload.sh "$LATEST_TAG" $(ls orders_state.json orders_raw.jsonl.gz orders_source_log.jsonl orders.parquet orders_part.parquet 2>/dev/null)
+
+      - name: 画面用ファイルをコミット
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/orders_construction.parquet public/data/orders_stats.json
+          if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
+          git commit -q -m "受注高 更新 $(TZ=Asia/Tokyo date +%Y-%m-%d)"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 10; done
+          exit 1
