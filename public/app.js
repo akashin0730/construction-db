@@ -31,6 +31,8 @@ const DETAIL_SOURCES = [
   { id: 'affiliates', tab: '関係会社', file: 'affiliate_construction.parquet', title: '関係会社（現在の一覧と、期ごとに加わった・外れた会社）', render: renderAffiliates },
   { id: 'history', tab: '沿革', file: 'history_construction.parquet', title: '沿革（最新の有報）', render: renderHistory },
   { id: 'license', tab: '建設業許可', file: 'license_construction.parquet', title: '建設業許可', render: renderLicense },
+  // 経審（経営事項審査）の点数: 国の地方整備局・自治体の有資格業者名簿から。scripts/keishin.py
+  { id: 'keishin', tab: '経審', file: 'keishin_construction.parquet', title: '経審（経営事項審査）の点数と格付（公共工事の有資格業者名簿）', render: renderKeishin },
   { id: 'press', tab: 'プレスリリース', file: 'event_construction.parquet', title: 'プレスリリース（各社サイト・PR TIMES）', render: renderDated },
   { id: 'news', tab: 'ニュース', file: 'news_construction.parquet', title: 'ニュース（業界紙・官公庁ほか。見出しとリンク）', render: renderDated },
   // 国交省ネガティブ情報（監督処分・指名停止）: scripts/nega.py。有報の大株主・政策保有株式: scripts/holders.py
@@ -652,6 +654,15 @@ function answer(q, raw) {
     if (P.intents.includes('sanctions') && !P.companies.length && !P.categories.length) {
       return showSanctionList(P, raw), true
     }
+    // 0) 経審の点数（例: 経審ランキング、スーゼネの経審、福岡の舗装の経審、鹿島と大林の経審）。会社1社なら企業カードの「経審」タブ
+    if (P.intents.includes('keishin') && !P.people.length) {
+      if (!rows.length) return false
+      const one = P.companies.length === 1 && !P.categories.length ? byCorp.get(P.companies[0].corp_no) : null
+      if (one != null) return showCompanyTopic(one, '経審', 0), true
+      const ct = !P.companies.length && P.rest.length ? splitCompanyTopic(raw) : null
+      if (ct) return showCompanyTopic(ct.idx, '経審', ct.others), true
+      return showKeishin(P), true
+    }
     // 0) 国の補助金・表彰・届出認定・国との契約・特許（例: 優良工事表彰、DX認定の建設会社、関西の工務店の補助金、ドローンの特許）
     const gk = GOV_INTENTS.find((i) => P.intents.includes(i))
     if (gk && !P.companies.length && !P.people.length) {
@@ -823,7 +834,8 @@ function fmtYoy(r) {
 
 async function showCompare(title, members, want = null, P = null) {
   hits = []
-  const [fy, interim] = await Promise.all([detailIndex('financials_construction.parquet'), detailIndex('financials_interim_construction.parquet')])
+  const [fy, interim, kei] = await Promise.all([detailIndex('financials_construction.parquet'), detailIndex('financials_interim_construction.parquet'), Promise.all(members.map((m) => detailOf(KEISHIN, m.corp_no)))])
+  const keiOf = new Map(members.map((m, i) => [m.corp_no, keishinBest(kei[i] || [])]))
   const cols = members.map((m) => {
     const i = byCorp.get(m.corp_no)
     const list = [...(fy?.get(m.corp_no) || []).map((x) => ({ ...x, period_type: 'FY' })), ...(interim?.get(m.corp_no) || [])]
@@ -869,6 +881,8 @@ async function showCompare(title, members, want = null, P = null) {
     ...(sortM && !['revenue', 'operating_income', 'operating_margin', 'gross_profit', 'gross_margin', 'ordinary_income', 'net_income', 'equity_ratio', 'roe', 'dps'].includes(sortM)
       ? [[sortName, cell((c) => fmtValue(sortM, dv(c, sortM)))], ['　前年同期比', cell((c) => { const g = metricChange(sortM, dv(c, sortM), dv(c, sortM, true)); return g == null ? '' : `<span class="${g >= 0 ? 'up' : 'down'}">${fmtChange(sortM, g)}</span>` })]] : []),
   ]
+  // 経審の点数（決算が無い会社にも出せる）。載っている会社の多い工事から3つ
+  for (const t of keishinTrades([...keiOf.values()]).slice(0, 3)) lines.push([`経審の点数（${esc(t)}）`, (c) => { const x = keiOf.get(c.m.corp_no).get(t); return x ? `${x.score.toLocaleString()}点${x.grade ? `<br><span class="meta">${esc(x.grade)}等級</span>` : ''}` : '' }])
   const head = `<tr><th></th>${cols.map((c) => `<th><button type="button" class="link" data-corp="${esc(c.m.corp_no)}">${esc(c.m.short)}</button></th>`).join('')}</tr>`
   const body = lines.filter(([, f]) => cols.some((c) => f(c))).map(([label, f]) => `<tr><td>${label}</td>${cols.map((c) => `<td>${f(c)}</td>`).join('')}</tr>`).join('')
 
@@ -924,7 +938,7 @@ async function showCompare(title, members, want = null, P = null) {
     ${series.length ? `${legend(series)}<div class="line-chart"></div>` : ''}
     <details class="raw"${series.length ? '' : ' open'}><summary>表で見る</summary><div class="table-wrap"><table>${trend}</table></div></details>
     ${notes.length ? `<p class="meta">${notes.join('<br>')}</p>` : ''}
-    <p class="meta">出典: EDINET（有価証券報告書・半期報告書、連結）。会社名を押すと詳細。</p>
+    <p class="meta">出典: EDINET（有価証券報告書・半期報告書、連結）${keishinTrades([...keiOf.values()]).length ? '、経審の点数は国の地方整備局・自治体の有資格業者名簿' : ''}。会社名を押すと詳細。</p>
     <p class="meta"><button type="button" class="link plain">「${esc(qInput.value)}」を社名で探す</button></p>
   </article>`
   resultsEl.querySelector('.plain')?.addEventListener('click', () => search(qInput.value, false, true))
@@ -1053,7 +1067,7 @@ function showCompanyTopic(idx, topic, others) {
     return
   }
   const P = onto ? parse(onto, topic) : null
-  const focus = P ? ['awards', 'subsidy', 'procurement', 'certifications', 'patents', 'workplace', 'sanctions', 'holders', 'crossholdings',
+  const focus = P ? ['keishin', 'awards', 'subsidy', 'procurement', 'certifications', 'patents', 'workplace', 'sanctions', 'holders', 'crossholdings',
     'officer_changes', 'officers', 'affiliates', 'segments', 'history', 'license', 'projects', 'press', 'news', 'financials'].find((i) => P.intents.includes(i)) : null
   const asked = P?.metrics.find((m) => m.available !== false)?.id || null
   if (focus || (PRESS_WORDS.test(topic) && topic.replace(PRESS_WORDS, '').replace(/[のをが\s一覧最新]/g, '') === '')) {
@@ -1425,6 +1439,92 @@ function renderLicense(list) {
     return `<div class="license"><div class="license-head"><b>${esc(x.permit_no)}</b><span class="meta">${esc(x.authority || '')}${x.expires_on ? ' ・ 有効期限 ' + esc(fmtDate(x.expires_on)) : ''}${x.holder_name ? ' ・ ' + esc(x.holder_name) : ''}</span></div>
       <div class="trades">${trades.map((t) => { const s = /\(特定\)|特$/.test(t); return `<span class="chip${s ? ' strong' : ''}">${esc(t.replace(/\((特定|一般)\)/, ''))}</span>` }).join('')}</div></div>`
   }).join('') + '<p class="meta">濃い色は特定建設業、薄い色は一般建設業。出典: 国土交通省 建設業者・宅建業者等企業情報検索システム。</p>'
+}
+
+// ---------- 経審（経営事項審査）の点数 ----------
+// 1行 = 名簿 × 会社 × 工事の種類。score は名簿に載る経審の点数、kind はその呼び方
+//（国の名簿は「経営事項評価点数」、自治体は「総合評定値」）。tech / total は発注者が足す技術の点と合計
+const KEISHIN = 'keishin_construction.parquet'
+const KEISHIN_NOTE = '「経審の点数」は公共工事の名簿に載っている客観的な点数です。国の地方整備局の名簿は「経営事項評価点数」、自治体の名簿は「総合評定値（P）」で、国の点数は国の工事の区分ごとに計算されるため、経審の通知書のP点と一致しないことがあります。名簿は原則2年ごとの申請で作られ、点数は申請したときの審査の結果です。名簿に申請していない会社は出ません。出典: 国土交通省 各地方整備局・自治体の有資格業者名簿を加工して作成。'
+// 1社ぶんの行 → 工事の種類ごとに、いちばん新しい名簿の行（同じ日なら国の名簿）
+function keishinBest(list) {
+  const best = new Map()
+  for (const x of list) {
+    if (x.score == null) continue
+    const b = best.get(x.trade)
+    const newer = !b || fmtDate(x.asof) > fmtDate(b.asof) || (fmtDate(x.asof) === fmtDate(b.asof) && x.kind === '経営事項評価点数' && b.kind !== x.kind)
+    if (newer) best.set(x.trade, x)
+  }
+  return best
+}
+// 会社ごとの best の並びから、載っている会社の多い順の工事の種類
+function keishinTrades(bests) {
+  const n = new Map()
+  for (const b of bests) for (const t of b.keys()) n.set(t, (n.get(t) || 0) + 1)
+  return [...n].sort((a, b) => b[1] - a[1]).map((x) => x[0])
+}
+
+function renderKeishin(list) {
+  const best = [...keishinBest(list).values()].sort((a, b) => b.score - a.score)
+  const xs = list.slice().sort((a, b) => a.trade.localeCompare(b.trade, 'ja') || fmtDate(b.asof).localeCompare(fmtDate(a.asof)) || a.list_name.localeCompare(b.list_name, 'ja'))
+  const n = (v) => v == null ? '' : v.toLocaleString()
+  return `${barChart(best.map((x) => ({ label: x.trade, value: x.score, text: `${n(x.score)}点${x.grade ? `（${x.grade}等級）` : ''}` })), { title: '工事の種類ごとの経審の点数', note: 'いちばん新しい名簿' })}
+    <div class="table-wrap"><table class="text"><thead><tr><th>工事の種類</th><th>名簿</th><th>経審の点数</th><th>技術の点数</th><th>合計</th><th>等級</th><th>順位</th></tr></thead><tbody>
+    ${xs.map((x) => `<tr><td>${esc(x.trade)}</td><td><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.list_name)}</a><br><span class="meta">${esc(fmtDate(x.asof))}時点</span></td><td>${n(x.score)}</td><td>${n(x.tech)}</td><td>${n(x.total)}</td><td>${esc(x.grade || '')}</td><td>${x.rank ? n(x.rank) + '位' : ''}</td></tr>`).join('')}
+    </tbody></table></div><p class="meta">${KEISHIN_NOTE}</p>`
+}
+
+// 経審の点数の順位。業界区分・会社・地域（本社）・業種で絞る。工事の種類はボタンで切り替える
+async function showKeishin(P) {
+  hits = []
+  statusEl.textContent = '経審の点数を読み込んでいます…'
+  const asked = qInput.value
+  const idx = await detailIndex(KEISHIN)
+  if (qInput.value !== asked) return
+  if (!idx?.size) { statusEl.textContent = ''; resultsEl.innerHTML = '<article class="answer"><h2>経審の点数を読み込めませんでした</h2><p class="meta">少し待ってから、もう一度検索してください。</p></article>'; return }
+  const corps = P.companies.length || P.categories.length
+    ? new Set([...P.companies.map((c) => c.corp_no), ...P.categories.flatMap((c) => c.members)]) : null
+  const pool = []
+  for (const [c, list] of idx) {
+    if (corps && !corps.has(c)) continue
+    const i = byCorp.get(c)
+    if (i == null || (P.prefSet && !P.prefSet.has(rows[i].pref_name))) continue
+    pool.push({ r: rows[i], best: keishinBest(list) })
+  }
+  const abbrs = new Set(P.trades.map((t) => t.abbr))
+  let trades = keishinTrades(pool.map((x) => x.best))
+  if (abbrs.size) {
+    const ok = new Set(); for (const x of pool) for (const b of x.best.values()) if (abbrs.has(b.trade_abbr)) ok.add(b.trade)
+    trades = trades.filter((t) => ok.has(t))
+  }
+  const who = [...P.regions.map((r) => r.name), ...P.prefs.map((p) => p.name), ...P.categories.map((c) => c.name), ...P.companies.map((c) => c.short)].join('・')
+  const title = `${who ? who + 'の' : ''}経審の点数`
+  let trade = trades[0], n = 30
+  const draw = () => {
+    const list = pool.filter((x) => x.best.has(trade)).map((x) => ({ r: x.r, x: x.best.get(trade) })).sort((a, b) => b.x.score - a.x.score || (b.x.total || 0) - (a.x.total || 0))
+    const vals = list.map((y) => y.x.score), median = vals.length ? vals[Math.floor(vals.length / 2)] : null
+    statusEl.textContent = trades.length ? `${title}（${trade}・${list.length.toLocaleString()}社）` : title
+    resultsEl.innerHTML = `<article class="answer">
+      <p class="eyebrow">経審</p>
+      <h2>${esc(title)} <span class="meta">${trades.length ? `${esc(trade)}・点数の高い順` : ''}</span></h2>
+      <p class="meta understood">こう読みました: ${esc(describe(onto, P))}</p>
+      ${trades.length ? `<p class="pills kei-trades">${trades.slice(0, 30).map((t) => `<button type="button" class="chip${t === trade ? ' strong' : ''}" aria-pressed="${t === trade}" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</p>
+      <div class="kpi-row"><div class="kpi"><span>対象</span><b>${list.length.toLocaleString()}<small>社</small></b><em>名簿に載っている会社</em></div>
+        <div class="kpi"><span>1位</span><b class="small">${esc(qName(list[0].r))}</b><em>${list[0].x.score.toLocaleString()}点</em></div>
+        <div class="kpi"><span>中央値</span><b>${median.toLocaleString()}<small>点</small></b></div></div>
+      ${barChart(list.slice(0, n).map((y, i) => ({ label: `${i + 1}. ${qName(y.r)}`, key: y.r.corp_no, value: y.x.score, text: `${y.x.score.toLocaleString()}点${y.x.grade ? `（${y.x.grade}等級）` : ''}` })), { onClick: true })}
+      ${list.length > n ? `<button type="button" class="link rank-more">さらに${Math.min(100, list.length - n)}社を見る（全${list.length.toLocaleString()}社）</button>` : ''}` : '<p>この条件で名簿に載っている会社は見つかりませんでした。</p>'}
+      <p class="meta">${KEISHIN_NOTE}</p></article>`
+    resultsEl.querySelectorAll('.kei-trades button').forEach((b) => b.addEventListener('click', () => { trade = b.dataset.t; n = 30; draw() }))
+    resultsEl.querySelector('.rank-more')?.addEventListener('click', () => { n += 100; draw() })
+    resultsEl.querySelectorAll('button[data-corp]').forEach((b) => b.addEventListener('click', () => { const q = `${qName(rows[byCorp.get(b.dataset.corp)])}の経審`; qInput.value = q; search(q); scrollTo({ top: 0 }) }))
+    if (!list.length) return
+    const items = [{ q: `${qName(list[0].r)}の経審`, why: `${trade}で1位（${list[0].x.score.toLocaleString()}点）。工事の種類ごとの点数` }]
+    if (!P.categories.length) items.push({ q: 'スーパーゼネコンの経審', why: '大手5社どうしで比べる' })
+    if (!P.prefSet) items.push({ q: '福岡県の経審', why: '本社のある県でしぼる' })
+    const nb = nextBox(items); if (nb) resultsEl.append(nb)
+  }
+  draw()
 }
 
 // 監督処分・指名停止（国交省ネガティブ情報）: 新しい順。原因となった事実と出典
@@ -2877,8 +2977,9 @@ function showGraphFor(raw, q) {
   if (P.intents.includes('segments')) want('business')
   graphLens = lens.size ? lens : null
   graphExtra = new Set()
-  const topicIntents = ['awards', 'subsidy', 'procurement', 'certifications', 'patents', 'workplace', 'projects', 'financials', 'compare', 'officers', 'officer_changes', 'affiliates', 'segments', 'history', 'license', 'press', 'news', 'list']
+  const topicIntents = ['keishin', 'awards', 'subsidy', 'procurement', 'certifications', 'patents', 'workplace', 'projects', 'financials', 'compare', 'officers', 'officer_changes', 'affiliates', 'segments', 'history', 'license', 'press', 'news', 'list']
   const topical = P.intents.some((i) => topicIntents.includes(i)) || !!P.sortMetric || P.metrics.length > 0 || !!P.period
+  if (!net && P.intents.includes('keishin')) return false
   // 一覧・統計の質問（業種×地域、職人の統計、指標だけのランキング）は図にしない
   if (!net && (P.trades.length || P.occupations?.length || P.wmeasures?.length || P.prefSet)) return false
   // 国の補助金・表彰・特許などを会社を問わず聞かれたら、一覧（showGovList）だけ

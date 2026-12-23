@@ -10,6 +10,8 @@ intents:
   - {id: press, name: プレスリリース, words: [プレスリリース, ニュースリリース, リリース, 発表, お知らせ]}
   - {id: officers, name: 役員, words: [役員, 社長, 会長, 取締役, 経営陣, 役員人事, 執行役員, 人事, トップ交代]}
   - {id: license, name: 建設業許可, words: [建設業許可, 許可業者, 許可, 特定建設業, 一般建設業, 業種]}
+  # 国の地方整備局・自治体の有資格業者名簿（scripts/keishin.py）
+  - {id: keishin, name: 経審, words: [経審, 経営事項審査, 経審の点数, 経審点数, 総合評定値, 経営事項評価点数, P点]}
   - {id: history, name: 沿革, words: [沿革, 歴史, 創業, 設立]}
   - {id: affiliates, name: 関係会社, words: [関係会社, 子会社, 連結子会社, グループ会社, 関連会社, 親会社, グループ企業]}
   - {id: segments, name: セグメント, words: [セグメント, セグメント推移, 事業別, 事業構成, 部門別, 事業セグメント]}
