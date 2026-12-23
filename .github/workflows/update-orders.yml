@@ -1,0 +1,40 @@
+name: 受注高の更新
+
+on:
+  push:
+    branches: [claude/project-thread-tir9xt]
+    paths: [.github/workflows/update-orders.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-orders
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    env:
+      GH_TOKEN: ${{ github.token }}
+      LATEST_TAG: data-latest
+      EDINET_API_KEY: ${{ secrets.EDINET_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet "duckdb>=1.1" lxml
+      - name: 前回のデータを取ってくる
+        run: |
+          mkdir -p build
+          gh release download "$LATEST_TAG" --dir build --pattern 'yuho_state.json' --pattern 'orders_*'
+      - run: python scripts/orders.py scan
+      - run: python scripts/orders.py fetch --minutes 200
+      - name: Releases に置く
+        if: always()
+        run: |
+          cd build
+          ../scripts/release_upload.sh "$LATEST_TAG" orders_state.json orders_raw.jsonl.gz orders_source_log.jsonl
