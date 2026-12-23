@@ -1,5 +1,6 @@
 // 建設業DB 検索画面。データは public/data/ の Parquet をブラウザで読み、すべて手元で検索する（サーバー不要）。
 import { parquetReadObjects, compressors } from './vendor/hyparquet.min.js'
+import { readData, readJson, dataUrl, shardOf, hasPack, loadCompanies, loadCompaniesExtra } from './store.js'
 import { loadOntology, parse, describe, otherThemes, periodLabel as ontoPeriodLabel, metricName, addPeople } from './ontology.js'
 import { barChart, columnChart, lineChart, legend, tileMap, pointMap, SERIES } from './charts.js'
 import { renderBrief } from './brief.js'
@@ -9,7 +10,6 @@ import { HEALTH_Q, showHealth, healthBadge } from './health.js'
 import { graphIndex, buildGraph, drawGraph, insights as graphInsights, legendHtml, edgeLegendHtml, connectionsOf, TYPES as GTYPES, EDGES as GEDGES, LENSES, defaultKinds } from './graph.js'
 
 const V = new URL(import.meta.url).searchParams.get('v') || 'dev'  // 画面の版（公開のたびに変わる。古いファイルを使わない）
-const DATA = 'data/'
 const PAGE = 30
 
 // 会社を開いたときに出す関連データ。corp_no 列を持つ Parquet を public/data/ に置き、ここに1行足せば画面に出る。
@@ -80,9 +80,10 @@ let rel = { links: [], people: [], parents: new Map(), children: new Map(), byPe
 
 // ---------- 文字の正規化 ----------
 const toKata = (s) => s.replace(/[ぁ-ゖ]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60))
+const HYPHENS = /[‐‑‒–—―ー－-]/g
 const norm = (s) => toKata((s || '').normalize('NFKC').toLowerCase())
   .replace(/[\s　]+/g, ' ')
-  .replace(/[‐‑‒–—―ー－-]/g, 'ー')
+  .replace(HYPHENS, 'ー')
 const CORP_ABBR = [[/\(株\)|㈱/g, '株式会社'], [/\(有\)|㈲/g, '有限会社'], [/\(同\)/g, '合同会社'], [/\(資\)/g, '合資会社'], [/\(名\)/g, '合名会社']]
 const CORP_WORDS = /株式会社|有限会社|合同会社|合資会社|合名会社|一般社団法人|一般財団法人/g
 function normQuery(s) {
@@ -93,38 +94,38 @@ function normQuery(s) {
 
 // ---------- 読み込み ----------
 async function readParquet(file) {
-  const res = await fetch(`${DATA}${file}?v=${V}`)
-  if (!res.ok) throw new Error(`${file}: ${res.status}`)
-  return parquetReadObjects({ file: await res.arrayBuffer(), compressors })
+  return parquetReadObjects({ file: await readData(file), compressors })
 }
 
 let ready = null  // 会社データの読み込みが終わると解決する
 async function load() {
   const t0 = performance.now()
-  fetch(`${DATA}stats.json?v=${V}`).then((r) => r.ok ? r.json() : null).then(showStats).catch(() => {})
+  readJson('stats.json').then(showStats).catch(() => {})
   // トップの「今日の建設業」（scripts/brief.py が公開時に作る。無ければ出さない）
   // 前回見てから増えたもの（changes.json は毎朝の変化 daily-digest.yml が作る。無ければ NEW 印が出ないだけ）
-  const getJson = (f) => fetch(`${DATA}${f}?v=${V}`).then((r) => r.ok ? r.json() : null).catch(() => null)
-  Promise.all([getJson('brief.json'), getJson('changes.json')])
+  const params = new URLSearchParams(location.search)
+  const home = !params.has('q') && !params.has('watch') && !location.hash.startsWith('#report=')
+  const briefShown = Promise.all([readJson('brief.json'), readJson('changes.json')])
     .then(([b, changes]) => renderBrief($('brief'), b, (text) => { qInput.value = text; search(text); scrollTo({ top: 0 }) },
       { strip: $('datastrip'), explore: $('explore'), graph: showHomeGraph, changes }))
     // 収集の見張りの札（「収集は正常」「2件の収集が止まっています」）。押すと収集元ごとの状況
     .then(() => healthBadge($('datastrip'), (text) => { qInput.value = text; search(text); scrollTo({ top: 0 }) }))
     // テーマ別の深掘り（scripts/theme_deep.py。曜日ごとのテーマ）。無ければ出さない
-    .then(() => loadThemes(`${DATA}themes.json?v=${V}`))
+    .then(() => loadThemes(dataUrl('themes.json')))
     .then((doc) => { const p = todayPanel(doc, (text) => { qInput.value = text; search(text); scrollTo({ top: 0 }) }); const b = $('brief'); if (p && b && !b.hidden) b.prepend(p) })
     .catch((e) => console.warn(e))
   // 1) 小さい辞書を先に読む（業界比較はこれだけで答えられる）
   //    オントロジー（業界区分・会社の別名と旧社名・テーマ・指標・期間・地域・業種）。読めなければ従来の groups.json だけで動く
-  onto = await loadOntology(`${DATA}ontology.json?v=${V}`).catch((e) => { console.warn(e); return null })
+  const relP = readJson('relations.json'), staffFiles = loadStaffFiles()  // 順番に待たず、先に取り寄せておく
+  onto = await loadOntology(dataUrl('ontology.json')).catch((e) => { console.warn(e); return null })
   if (onto) {
     groups = onto.data.categories.map((c) => ({ ...c, members: c.members.map((corp) => onto.companyByCorp.get(corp)) }))
     NEWS_THEMES = onto.data.themes.map((t) => ({ id: t.id, name: t.name, words: t.query_words.map(norm).sort((a, b) => b.length - a.length) }))
   } else {
-    try { groups = (await (await fetch(`${DATA}groups.json?v=${V}`)).json()).groups || [] } catch { groups = [] }
+    try { groups = (await readJson('groups.json'))?.groups || [] } catch { groups = [] }
   }
   //    関係（人・親子会社）。人の名前を辞書に足すので、URL の質問を読む前に待つ
-  if (onto) await fetch(`${DATA}relations.json?v=${V}`).then((r) => r.ok ? r.json() : null).then((j) => {
+  if (onto) await relP.then((j) => {
     if (!j) return
     rel.links = j.links; rel.people = j.people
     for (const l of j.links) {
@@ -139,14 +140,10 @@ async function load() {
   const al = new Map()
   for (const g of groups) for (const m of g.members) for (const a of [m.short, ...(m.aliases || []), ...(m.former_names || []), ...(m.aliases_en || [])]) al.set(norm(a), m.corp_no)
   aliasIndex = [...al].sort((a, b) => b[0].length - a[0].length)
-  detailIndex('financials_construction.parquet')
-  // 2) 34万社の会社データ（約9MB）は裏で読む
+  // 2) 61万社の会社データは裏で読む。トップでは「今日の建設業」を出し終えてから（先に読むと、見える部分が遅くなる）
   setLoading(true)
-  ready = readParquet('companies_construction.parquet').then((list) => {
-    rows = list
-    hay = rows.map((r) => norm([r.name, r.furigana, (r.pref_name || '') + (r.city_name || '') + (r.street || ''),
-      r.corp_no, r.sec_code].join(' ')))
-    rows.forEach((r, i) => byCorp.set(r.corp_no, i))
+  if (!home) detailIndex('financials_construction.parquet')
+  ready = (home ? briefShown : Promise.resolve()).then(loadRows).then(() => {
     setLoading(false)
     console.info(`loaded ${rows.length} rows in ${Math.round(performance.now() - t0)}ms`)
   })
@@ -158,10 +155,60 @@ async function load() {
   await ready
 }
 
+// 会社の一覧。軽くしたもの（scripts/pack_site.py）を2回に分けて読む: まず社名・市区町村・許可業種、続けて番地・ふりがな。
+// 無いとき・古いブラウザでは元の Parquet を読む
+let extraReady = null   // 番地・ふりがなまで検索できるようになると解決する
+let extraDone = false
+async function loadRows() {
+  if (hasPack()) {
+    try {
+      const c = await loadCompanies()
+      const h = await normAll(c.rows, (r) => `${r.name} ${r.corp_no} ${r.sec_code || ''} ${r.pref_name || ''}${r.city_name || ''}`)
+      byCorp = c.byCorp; hay = h; rows = c.rows
+      extraReady = loadCompaniesExtra().then(async () => {
+        const more = await normAll(rows, (r) => `${r.street || ''} ${r.furigana || ''}`)
+        // core の最後が市区町村、extra の最初が番地なので、つなぐと住所が続く
+        hay = hay.map((x, i) => x + more[i])
+        extraDone = true
+        console.info('番地・ふりがなまで読み込みました')
+        document.querySelectorAll('[data-late]').forEach((el) => { const r = rows[byCorp.get(el.dataset.corp)]; if (r) el.textContent = LATE[el.dataset.late](r) })
+      }).catch((e) => { extraDone = true; console.warn(e) })
+      return
+    } catch (e) { console.warn('pack を読めないので Parquet を読む', e) }
+  }
+  const list = await readParquet('companies_construction.parquet')
+  hay = await normAll(list, (r) => `${r.name} ${r.corp_no} ${r.sec_code || ''} ${r.pref_name || ''}${r.city_name || ''}${r.street || ''} ${r.furigana || ''}`)
+  list.forEach((r, i) => byCorp.set(r.corp_no, i))
+  rows = list
+  extraDone = true
+}
+// たくさんの文字列をまとめて norm() する。1件ずつだと数秒固まるので、改行でつないで一度にかけ、合間に画面へ返す
+async function normAll(list, text) {
+  const out = []
+  for (let i = 0; i < list.length; i += 20000) {
+    const part = list.slice(i, i + 20000).map(text)
+    const xs = normLines(part)
+    for (const x of xs) out.push(x)
+    await new Promise((r) => setTimeout(r))
+  }
+  return out
+}
+function normLines(part) {
+  const xs = toKata(part.join('\n').normalize('NFKC').toLowerCase()).replace(/[^\S\n]+/g, ' ').replace(HYPHENS, 'ー').split('\n')
+  return xs.length === part.length ? xs : part.map(norm)
+}
+// あとから届く列の表示
+const LATE = {
+  addr: (r) => `${r.pref_name || ''}${r.city_name || ''}${r.street || ''}`,
+  furigana: (r) => r.furigana ? ' ・ ' + r.furigana : '',
+  assigned: (r) => fmtDate(r.assignment_date),
+}
+const late = (k, r) => extraDone ? esc(LATE[k](r)) : `<span data-late="${k}" data-corp="${esc(r.corp_no)}">${esc(LATE[k](r))}</span>`
+
 function setLoading(on) {
   document.body.classList.toggle('loading', on)
   const el = $('loadnote')
-  if (el) el.textContent = on ? '会社データを読み込み中です（初回は数秒〜十数秒）。業界の比較はすぐ使えます。' : `${rows.length.toLocaleString()}社のデータを読み込みました`
+  if (el) el.textContent = on ? '会社データを読み込み中です。業界の比較はすぐ使えます。' : `${rows.length.toLocaleString()}社のデータを読み込みました`
 }
 
 function showStats(s) {
@@ -175,7 +222,7 @@ function showStats(s) {
 async function showKpis(s) {
   const el = $('kpis')
   if (!el) return
-  const get = (f) => fetch(`${DATA}${f}?v=${V}`).then((r) => r.ok ? r.json() : null).catch(() => null)
+  const get = readJson
   const [news, yuho] = await Promise.all([get('news_stats.json'), get('yuho_stats.json')])
   const man = (n) => n >= 10000 ? `${(n / 10000).toFixed(n >= 1e6 ? 0 : 1).replace(/\.0$/, '')}<small>万</small>` : n.toLocaleString()
   const items = [
@@ -231,7 +278,7 @@ async function orgAnswer(raw, q) {
 let deepTried = null
 async function deepAnswer(raw) {
   const name = normQuery(raw.trim().replace(/の?深掘り$/, '')).replace(/ /g, '')
-  const doc = await loadThemes(`${DATA}themes.json?v=${V}`)
+  const doc = await loadThemes(dataUrl('themes.json'))
   if (!doc?.themes || !name) return false
   const words = (id) => [doc.themes[id].name, doc.themes[id].query, ...(onto?.data.themes.find((t) => t.id === id)?.query_words || [])]
   const id = Object.keys(doc.themes).find((k) => words(k).some((w) => normQuery(w).replace(/ /g, '') === name))
@@ -246,6 +293,7 @@ const shortOrgName = (n) => String(n || '').replace(/株式会社|有限会社|�
 // ---------- 検索 ----------
 function search(raw, push = true, plain = false) {
   const q = normQuery(raw).trim()
+  lastPlain = plain
   if (push) { history.pushState(null, '', q ? `?q=${encodeURIComponent(raw.trim())}` : './'); graphRestore = null }
   app.classList.toggle('home', !q)
   resultsEl.innerHTML = ''
@@ -292,7 +340,7 @@ function search(raw, push = true, plain = false) {
     themeQ = true
     // 深掘りしているテーマ（ontology/deep.yaml）なら、そのまとめを答えの上に出す
     const ids = parse(onto, raw).themes.map((t) => t.id)
-    loadThemes(`${DATA}themes.json?v=${V}`).then((doc) => {
+    loadThemes(dataUrl('themes.json')).then((doc) => {
       const d = ids.map((id) => doc?.themes?.[id]).find(Boolean)
       if (!d || normQuery(qInput.value).trim() !== q || resultsEl.querySelector('.tdeep')) return
       resultsEl.prepend(deepPanel(d, (text) => { qInput.value = text; search(text); scrollTo({ top: 0 }) }))
@@ -315,6 +363,23 @@ function search(raw, push = true, plain = false) {
   }
   const ms = Math.round(performance.now() - t0)
   statusEl.textContent = hits.length ? `${hits.length.toLocaleString()}件（${ms}ミリ秒）${understood ? '　こう読みました: ' + understood : ''}` : '会社名ではなくテーマとして読みました。業界の動き（ニュース）を下に出しています。'
+  if (!extraDone && extraReady && !themeQ) {
+    // 番地・ふりがなはまだ調べていない。1件も無ければ待つ。あれば出しておき、増えたら知らせる
+    const n = hits.length
+    const again = () => normQuery(qInput.value).trim() === q
+    if (!n) {
+      statusEl.textContent = 'ふりがな・番地まで調べています…'
+      extraReady.then(() => { if (again()) search(raw, false, plain) })
+      return
+    }
+    extraReady.then(() => {
+      if (!again() || plain !== lastPlain) return
+      const m = countHits(raw, q, plain)
+      if (m <= n) return
+      statusEl.insertAdjacentHTML('beforeend', `　<button type="button" class="link">ふりがな・番地まで含めると${m.toLocaleString()}件（出し直す）</button>`)
+      statusEl.querySelector('button').addEventListener('click', () => search(raw, false, plain))
+    })
+  }
   shown = 0
   renderMore()
   if (filtered) resultsEl.prepend(distribution(parse(onto, raw), hits))
@@ -333,6 +398,15 @@ function search(raw, push = true, plain = false) {
       newsP.then((n) => { if (!n && normQuery(qInput.value).trim() === q) tailEl.prepend(suggestBox(raw)) })
     }
   }
+}
+
+// 今の検索語に当たる会社の数（番地・ふりがなを読み終えたあとの数え直し用）
+let lastPlain = false
+function countHits(raw, q, plain) {
+  const f = filterSearch(raw, q, plain)
+  if (f) return f.length
+  const tokens = q.split(' ').filter(Boolean)
+  return hay.reduce((n, h) => n + (tokens.every((t) => h.includes(t)) ? 1 : 0), 0)
 }
 
 // ---------- 次に知りたいこと ----------
@@ -453,7 +527,9 @@ function filterSearch(raw, q, plain) {
     if (P.prefSet && !P.prefSet.has(r.pref_name)) continue
     if (abbrs.size && !(r.kyoka_trades || '').split(',').some((a) => abbrs.has(a.replace(/特$/, ''))) && !tradeWords.some((w) => hay[i].includes(w))) continue
     if (!tokens.every((t) => hay[i].includes(t))) continue
-    if (cityTokens.length && !cityTokens.every((t) => P.prefs.some((p) => hay[i].includes(norm(p.name) + t)))) continue  // 「大阪府大阪市」で東大阪市を拾わない
+    // 「大阪府大阪市」で東大阪市を拾わない。郡は書かなくてもよい（「北海道余市町」→ 余市郡余市町。地図重ねの市区町村名には郡が無い）
+    if (cityTokens.length && !cityTokens.every((t) => P.prefs.some((p) => hay[i].includes(norm(p.name) + t) ||
+      norm((r.pref_name || '') + (r.city_name || '').replace(/^.+?郡(?=.+[町村]$)/, '')).startsWith(norm(p.name) + t)))) continue
     // 業種で聞かれたら: 社名にその業種の語がある会社 → その業種が本業らしい会社（許可の業種が少ない）→ 資本金の大きい順
     let sc = tokens.length ? score(r, nameQ, tokens) : 0
     if (abbrs.size) {
@@ -631,7 +707,7 @@ function splitCompanyTopic(raw) {
   const bySpace = m[2] !== 'の'
   const name = norm(m[1]).replace(CORP_WORDS, '').replace(/ /g, '')
   if (name.length < 2) return null
-  nameKeys ??= rows.map((r) => norm(r.name).replace(CORP_WORDS, '').replace(/ /g, ''))
+  nameKeys ??= normLines(rows.map((r) => r.name)).map((n) => n.replace(CORP_WORDS, '').replace(/ /g, ''))
   const exact = []
   for (let i = 0; i < nameKeys.length; i++) if (nameKeys[i] === name) exact.push(i)
   if (!exact.length) return null
@@ -901,7 +977,7 @@ async function showRanking(P) {
 // 「プレスリリース」「ニュースリリース」「お知らせ」など、その会社の発表そのものを聞く語
 const PRESS_WORDS = /プレスリリース|ニュースリリース|リリース|プレス|発表|お知らせ|press|release/i
 let pressSites = null  // data/press_sites.json: corp_no -> { name, url, enabled, note, prtimes }
-const loadPressSites = () => (pressSites ??= fetch(DATA + 'press_sites.json').then((r) => r.ok ? r.json() : {}).catch(() => ({})))
+const loadPressSites = () => (pressSites ??= readJson('press_sites.json').then((j) => j || {}))
 
 function showCompanyTopic(idx, topic, others) {
   const r = rows[idx]
@@ -975,14 +1051,13 @@ function resultItem(r, { focus = null, open = false, metric = null } = {}) {
   el.className = 'result'
   el._focus = focus
   el._metric = metric
-  const addr = `${r.pref_name || ''}${r.city_name || ''}${r.street || ''}`
   const chips = []
   if (r.sec_code) chips.push(`<span class="chip strong">上場 ${esc(r.sec_code)}</span>`)
   if ((r.segments || '').includes('listed_construction')) chips.push('<span class="chip">EDINET業種: 建設業</span>')
   chips.push(r.kyoka_trades ? `<span class="chip">建設業許可あり${r.kyoka_tokutei ? '（特定）' : ''}</span>` : r.official ? '' : '<span class="chip">建設関連（社名から推定）</span>')
   el.innerHTML = `
     <h2><button type="button">${esc(r.name)}</button></h2>
-    <div class="meta">${chips.join('')} ${esc(addr)}<br>法人番号 ${esc(r.corp_no)}${r.furigana ? ' ・ ' + esc(r.furigana) : ''}</div>
+    <div class="meta">${chips.join('')} ${late('addr', r)}<br>法人番号 ${esc(r.corp_no)}${late('furigana', r)}</div>
     <div class="detail" hidden></div>`
   el.querySelector('h2 button').addEventListener('click', () => toggleDetail(el, r))
   if (open) { el._main = true; queueMicrotask(() => toggleDetail(el, r)) }
@@ -1010,15 +1085,12 @@ async function toggleDetail(el, r) {
     <div class="sections"><p class="meta">読み込み中…</p></div>`
   // その会社のデータがあるものだけタブにする
   const found = []
-  for (const src of DETAIL_SOURCES) {
-    const idx = await detailIndex(src.file)
-    const list = idx?.get(r.corp_no)
-    if (list?.length) found.push({ src, list })
-  }
+  const lists = await Promise.all(DETAIL_SOURCES.map((src) => detailOf(src.file, r.corp_no)))
+  DETAIL_SOURCES.forEach((src, i) => { if (lists[i]?.length) found.push({ src, list: lists[i] }) })
   const fin = found.find((x) => x.src.id === 'financials')?.list
   box.querySelector('.co-top').innerHTML = (fin ? companyKpis(fin, el._metric) : '') + `<dl>
       <dt>法人種別</dt><dd>${esc(KIND[r.kind] || r.kind || '')}</dd>
-      <dt>法人番号指定日</dt><dd>${esc(fmtDate(r.assignment_date))}</dd>
+      <dt>法人番号指定日</dt><dd>${late('assigned', r)}</dd>
       ${groupRow(r)}
       ${r.capital_thousand_yen ? `<dt>資本金</dt><dd>${esc(fmtCapital(r.capital_thousand_yen))}</dd>` : ''}
       ${profileRows(found.find((x) => x.src.id === 'workplace')?.list[0])}
@@ -1121,6 +1193,19 @@ function companyKpis(list, asked = null) {
       ${columnChart(last.map((d) => ({ label: d.slice(2, 4) + '/' + d.slice(5, 7), value: v('operating_income', d) })), { title: '営業利益の推移', fmt: (x) => fmtValue('operating_income', x), color: SERIES[1] })}
     </div>`
 }
+
+// 1社ぶんの行。大きい表（許可・特許など）は法人番号の下2桁で分けたファイルだけを読む。全部を読み終えていればそれを使う
+async function detailOf(file, corp) {
+  const url = detailCache.has(file) ? null : shardOf(file, corp)
+  if (!url) return (await detailIndex(file))?.get(corp)
+  if (!shardCache.has(url)) shardCache.set(url, fetch(url).then(async (res) => {
+    if (!res.ok) throw new Error(`${url}: ${res.status}`)
+    return parquetReadObjects({ file: await res.arrayBuffer(), compressors })
+  }).catch((e) => { console.warn(e); return null }))
+  const list = await shardCache.get(url)
+  return list ? list.filter((x) => x.corp_no === corp) : (await detailIndex(file))?.get(corp)
+}
+const shardCache = new Map()
 
 async function detailIndex(file) {
   if (!detailCache.has(file)) {
@@ -1441,6 +1526,11 @@ async function showClosureList(P, raw) {
   const codes = new Set(kinds.flatMap((k) => k.codes))
   let xs = all.filter((x) => codes.has(x.cause_code))
   if (P.prefSet) xs = xs.filter((x) => P.prefSet.has(x.pref_name))
+  // 市区町村（「千葉県市川市の廃業」・地図重ねから開いたとき）: 質問に書かれた市区町村名で絞る。郡名は無くてもよい
+  const cityOf = (c) => (c || '').replace(/^.+?郡(?=.+[町村]$)/, '')
+  const cityHits = P.prefSet ? [...new Set(xs.map((x) => x.city_name))].filter((c) => c && (flat.includes(c) || flat.includes(cityOf(c)))) : []
+  const cities = cityHits.filter((c) => !cityHits.some((d) => d !== c && d.includes(c) && flat.includes(d)))
+  if (cities.length) xs = xs.filter((x) => cities.includes(x.city_name))
   const words = [], abbrs = new Set()
   for (const t of P.trades) { abbrs.add(t.abbr); words.push(...(t.words || []), t.name.replace(/工事業$|業$/, '')) }
   for (const t of P.themes) if (THEME_NAME_WORDS[t.id]) words.push(...THEME_NAME_WORDS[t.id])
@@ -1449,7 +1539,7 @@ async function showClosureList(P, raw) {
   const licOnly = /許可(あり|のある|を持)|確実/.test(flat)
   if (licOnly) xs = xs.filter((x) => x.basis === '建設業許可あり')
   xs = xs.slice().sort((a, b) => fmtDate(b.date).localeCompare(fmtDate(a.date)))
-  const place = P.prefs.map((p) => p.name).join('・')
+  const place = P.prefs.map((p) => p.name).join('・') + cities.join('・')
   const what = [...P.trades.map((t) => t.name), ...P.themes.filter((t) => THEME_NAME_WORDS[t.id]).map((t) => t.name)].join('・')
   const pl = place ? place + 'の' : ''
   const title = `${pl}${what ? what + 'の' : '建設関連の会社の'}${kinds.map((k) => k.label).join('・')}`
@@ -1735,7 +1825,7 @@ function personQuery(P) {
   // 辞書に無い会社（例: ノバックの山田社長）: 残りの語のうち社名と完全に一致するもの
   const rest = [...P.rest]
   if (!corps.length && rows.length && rest.length >= 2) {
-    nameKeys ??= rows.map((r) => norm(r.name).replace(CORP_WORDS, '').replace(/ /g, ''))
+    nameKeys ??= normLines(rows.map((r) => r.name)).map((n) => n.replace(CORP_WORDS, '').replace(/ /g, ''))
     for (const t of rest) {
       const k = norm(t).replace(CORP_WORDS, '').replace(/ /g, '')
       if (k.length < 2) continue
@@ -1883,9 +1973,12 @@ async function showPeople(people, opt = {}) {
 }
 
 // ---------- 執行役員・部長・支店長（有報の注記＋人事異動） ----------
-let staffP = null
+let staffP = null, staffFilesP = null
+function loadStaffFiles() {
+  return staffFilesP ??= Promise.all([readParquet('exec_construction.parquet').catch(() => []), readParquet('jinji_construction.parquet').catch(() => [])])
+}
 function loadStaff() {
-  staffP ??= Promise.all([readParquet('exec_construction.parquet').catch(() => []), readParquet('jinji_construction.parquet').catch(() => [])]).then(([ex, jj]) => {
+  staffP ??= loadStaffFiles().then(([ex, jj]) => {
     const all = []
     for (const x of ex) all.push({ corp_no: x.corp_no, name: squash(x.name), title: x.title, duty: x.duty || '', when: x.period, label: `${x.period}期の有報（執行役員の一覧）`, src: 'exec' })
     for (const x of jj) {
@@ -2477,7 +2570,7 @@ async function pressPanel(r, given) {
 // 「大工の人数 都道府県別」「とび職の年収」「大阪の左官の高齢化」「一人親方」「建設業の事業所数」:
 // 職種（ontology/occupations.yaml）と見方（人数・一人親方・年齢・賃金・女性・事業所数）を読み、国勢調査・経済センサス・賃金構造で答える
 let workforce = null
-const loadWorkforce = () => (workforce ??= fetch(`${DATA}workforce.json?v=${V}`).then((r) => r.ok ? r.json() : null).catch(() => null))
+const loadWorkforce = () => (workforce ??= readJson('workforce.json'))
 const fmtPeople = (n) => n == null ? '—' : n >= 1e4 ? `${(n / 1e4).toFixed(n >= 1e5 ? 1 : 2)}万人` : `${Math.round(n).toLocaleString()}人`
 const fmtPct = (x) => x == null || !isFinite(x) ? '—' : `${(x * 100).toFixed(1)}%`
 const fmtMan = (yen) => yen == null ? '—' : `${Math.round(yen / 1e4).toLocaleString()}万円`
@@ -2753,6 +2846,8 @@ async function showHomeGraph(focus, slot) {
   graphPage = location.search
   const back = takeRestore(focus)
   if (back) graphTrail = back
+  await inView(slot)  // 関係図のデータ（ニュース・入札など約8MB）は、そこまで画面を送ったときに読む
+  while (!ready) await new Promise((r) => setTimeout(r, 100))
   await ready
   if (token !== graphToken || !app.classList.contains('home')) return
   slot.querySelector('.xwait')?.remove()
@@ -2760,6 +2855,12 @@ async function showHomeGraph(focus, slot) {
   graphEl.className = 'main home-graph'
   await renderGraph(graphTrail.at(-1), token)
 }
+// 要素が画面に近づくまで待つ
+const inView = (el) => new Promise((done) => {
+  if (!globalThis.IntersectionObserver) return done()
+  const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); done() } }, { rootMargin: '300px' })
+  io.observe(el)
+})
 async function showGraph(focus, main) {
   const token = ++graphToken
   await ready  // 社名（34万社）を読み終えてから（つながりの索引で使う）
