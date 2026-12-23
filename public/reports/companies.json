@@ -1,9 +1,6503 @@
 {
- "_about": "会社の深掘りレポートを毎朝作り直す会社（scripts/company_deep.py add で増える）",
+ "_about": "会社の深掘りの記録（scripts/company_deep.py が書く）。built=作った日、signature=変化の目印、facts=前回の数字、last_plan=計画で回した最後の日",
+ "last_plan": null,
  "companies": [
   {
    "corp_no": "4010001090011",
-   "short": "住友林業"
+   "short": "住友林業",
+   "built": [
+    "2026-12-21",
+    "2026-12-23"
+   ],
+   "signature": "2026-08-13|2026-09-30|2026-11-05|2025-12|2026-11-30",
+   "facts": {
+    "fy": "2025-12-31",
+    "revenue": 2267577000000.0,
+    "op": 168724000000.0,
+    "fc_end": "2026-12-31",
+    "fc_ann": "2026-11-05",
+    "fc_op": 125000000000.0,
+    "fc_ni": 60000000000.0,
+    "q": "2026-09-30 P9",
+    "q_op": 99637000000.0,
+    "president": "光吉敏郎",
+    "jinji": "2026-11-30",
+    "affiliates_new": [
+     "Scott Park Group Pty Ltd.",
+     "SFA JPI Top Holdings, LLC",
+     "Met Group Holdings Pty Ltd.",
+     "Brightland Homes, Ltd.",
+     "住友林業フォレストサービス(株)",
+     "Mark III Properties, LLC",
+     "Crescent Communities, LLC",
+     "Crescent Communities II, LLC",
+     "(株)熊谷組",
+     "Edge Utah HoldCo, LLC",
+     "紋別バイオマス発電(株)"
+    ],
+    "events": 82,
+    "news": 100
+   }
+  },
+  {
+   "corp_no": "8010401006744",
+   "short": "鹿島建設",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-12|2026-09-30|2026-11-11|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 3067275000000.0,
+    "op": 240780000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-11-11",
+    "fc_op": 234000000000.0,
+    "fc_ni": 170000000000.0,
+    "q": "2026-09-30 P6",
+    "q_op": 101786000000.0,
+    "president": "桐生雅文",
+    "jinji": null,
+    "affiliates_new": [
+     "アイコン・CO・ ホールディングス・ PTY・リミテッド",
+     "インテグレーテッド・アールイー・ PTY・リミテッド",
+     "カジマ・ベンチャー・ パートナーズ・L.L.C.",
+     "セプルヴェダ・プロパティーズ・ L.L.C.",
+     "合同会社クレイン・アンド・スターズを営業者とする匿名組合",
+     "ザ・ギア・バイ・カジマ・ PTE・リミテッド",
+     "ジーピーティー特定目的会社",
+     "バトソンクック・ ホールディングス・ インコーポレーテッド",
+     "プリマステック・ PTE・リミテッド",
+     "元赤坂特定目的会社",
+     "(株)かたばみ",
+     "アイコン・SI(AUST) PTY・リミテッド",
+     "カジマ・キャピタル・オセアニア・ PTY・リミテッド",
+     "カジマ・ドイツ・GmbH",
+     "メコン・リゾート・ソール・ カンパニー・リミテッド"
+    ],
+    "events": 0,
+    "news": 173
+   }
+  },
+  {
+   "corp_no": "7010401088742",
+   "short": "大林組",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-13|2026-09-30|2026-05-13|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 2586258000000.0,
+    "op": 194678000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-05-13",
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": 98352000000.0,
+    "president": "佐藤俊美",
+    "jinji": null,
+    "affiliates_new": [
+     "オーク・ロジ川越2 特定目的会社",
+     "神田司町二丁目 特定目的会社",
+     "Eastland Generation",
+     "ウォーターパートナー大阪管路株式会社",
+     "MWH",
+     "オーク・ロジ川越 特定目的会社",
+     "大林クリーンエナジー ニュージーランド",
+     "オーク・ロジ岩槻特定 目的会社",
+     "オーク・ロジ東松山特定目的会社",
+     "オーク名古屋特定目的会社",
+     "株式会社 サイプレス・スナダヤ",
+     "オーク・ロジ厚木特定 目的会社",
+     "PFI大阪第6合同庁舎 株式会社",
+     "株式会社 特研メカトロニクス",
+     "うめきた開発特定目的会社"
+    ],
+    "events": 1142,
+    "news": 140
+   }
+  },
+  {
+   "corp_no": "4011101011880",
+   "short": "大成建設",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-12|2026-09-30|2026-11-11|2026-03|2007-10-26",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 2089091000000.0,
+    "op": 187973000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-11-11",
+    "fc_op": 212000000000.0,
+    "fc_ni": 170000000000.0,
+    "q": "2026-09-30 P6",
+    "q_op": 102717000000.0,
+    "president": "相川善郎",
+    "jinji": "2007-10-26",
+    "affiliates_new": [
+     "(株)トマック",
+     "タチバナ工業(株)",
+     "テクオス(株)",
+     "日下部建設(株)",
+     "東建商事(株)",
+     "東洋建設(株)",
+     "浜松町プロパティー(同)",
+     "CCT CONSTRUCTORS CORPORATION",
+     "ピーエス・コンストラクション(株)",
+     "平和不動産(株)",
+     "菱建商事(株)",
+     "(株)ピーエスケー",
+     "(株)ピーエス三菱",
+     "(株)佐藤秀",
+     "ピー・エス・コンクリート(株)"
+    ],
+    "events": 1346,
+    "news": 200
+   }
+  },
+  {
+   "corp_no": "1010401013565",
+   "short": "清水建設",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-10|2026-09-30|2026-05-12|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 2057802000000.0,
+    "op": 118669000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-05-12",
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": 88073000000.0,
+    "president": "新村達也",
+    "jinji": null,
+    "affiliates_new": [
+     "Grandwork Interior Pte. Ltd.",
+     "あおみ建設(株)",
+     "丸彦渡辺建設(株)",
+     "SC Boylston Investment, LLC",
+     "SCB Boylston PO, LLC",
+     "SCB Boylston Holding, LLC",
+     "MM21-46特定目的会社",
+     "つくば営農型太陽光発電(株)",
+     "シミズ・USA・ ホールディングス社",
+     "シミズ・アメリカ社",
+     "シミズ・リアルティ・デベロップメント(U.S.A.)社",
+     "日本ファブテック(株)",
+     "日本建設(株)"
+    ],
+    "events": 97,
+    "news": 172
+   }
+  },
+  {
+   "corp_no": "3120001077469",
+   "short": "竹中工務店",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "|||2025-12|2019-01-30",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": "丁野成人",
+    "jinji": "2019-01-30",
+    "affiliates_new": [
+     "(同)TAKホスピタリティ広島",
+     "TAK CAPITAL ASIA PTE.LTD.",
+     "TAK California, LLC",
+     "TAK Hawaii, LLC",
+     "TAK Realty NY, LLC",
+     "TAK Seattle, LLC",
+     "TAK U.S.A. Holdings, Inc.",
+     "TAK-D2, LLC",
+     "TAKENAKA INDIA PRIVATE LTD.",
+     "Kawailoa Development, LLC",
+     "TAKENAKA INDIA PRIVARE LTD.",
+     "TAKENAKA SINGAPORE PTE. LTD",
+     "(株)DTプレコン",
+     "NEUES ATRIUM PROPERTY GmbH",
+     "TAK Capital U.S.A., Inc."
+    ],
+    "events": 632,
+    "news": 133
+   }
+  },
+  {
+   "corp_no": "7010401024061",
+   "short": "長谷工",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-12|2026-09-30|2026-11-12|2026-03|2026-11-12",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 1273136000000.0,
+    "op": 98743000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-11-12",
+    "fc_op": 110000000000.0,
+    "fc_ni": 66000000000.0,
+    "q": "2026-09-30 P6",
+    "q_op": 55485000000.0,
+    "president": "熊野聡",
+    "jinji": null,
+    "affiliates_new": [
+     "(株)ウッドフレンズ",
+     "(株)ランバーランド",
+     "HASEKO UK LIMITED",
+     "Santa Maria II Multifamily LLC.",
+     "森林公園ゴルフ場運営(株)",
+     "(株)フォレストノート",
+     "(株)長谷工総合開発",
+     "GS HNA Elk Grove JV, LLC",
+     "HASTHC Lakemont JV LLC",
+     "KW-HAS Vancouver JV, LLC",
+     "(株)長谷工ファニシング",
+     "HASEKO North America,Inc.",
+     "Santa Maria II Murtifamily LLC.",
+     "Morgan Hill Multifamily LLC.",
+     "Murrieta II Multifamily LLC."
+    ],
+    "events": 24,
+    "news": 28
+   }
+  },
+  {
+   "corp_no": "1010001000006",
+   "short": "五洋建設",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-09|2026-09-30|2026-11-09|2026-03|2026-02-19",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 794306000000.0,
+    "op": 55304000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-11-09",
+    "fc_op": 63000000000.0,
+    "fc_ni": 38000000000.0,
+    "q": "2026-09-30 P6",
+    "q_op": 32417000000.0,
+    "president": "清水琢三",
+    "jinji": "2026-02-19",
+    "affiliates_new": [
+     "ジャパンオフショアマリンDK社",
+     "Koh Brothers Eco Engineering社",
+     "ジャパンオフショアマリン(株)",
+     "ペンタオーシャン・ベトナム社",
+     "UG M&E社",
+     "PKYマリン(株)",
+     "ペンタオーシャン・ラオス社"
+    ],
+    "events": 744,
+    "news": 56
+   }
+  },
+  {
+   "corp_no": "6010001034874",
+   "short": "戸田建設",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-13|2026-09-30|2026-11-13|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 645737000000.0,
+    "op": 38215000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-11-13",
+    "fc_op": 44000000000.0,
+    "fc_ni": 41100000000.0,
+    "q": "2026-09-30 P6",
+    "q_op": 19293000000.0,
+    "president": "大谷清介",
+    "jinji": null,
+    "affiliates_new": [
+     "TODA Energia 3 Ltda.",
+     "Coherent Hotel Ltd.",
+     "Japan Wind Farm Construction(株)",
+     "TGCゼネラルサービス(株)",
+     "Usina Eolica Casqueira A Ltda.",
+     "Usina Eolica Casqueira B Ltda.",
+     "フローティング・ウィンド・アグリゲーション(株)",
+     "(株)カケン",
+     "TODA Investimentos do Brasil Ltda.",
+     "Toda Asia Pacific Pte. Ltd.",
+     "グリーン・サポート・ システムズ(株)",
+     "TODA Energia 2 Ltda.",
+     "Toda Investimento do Brasil Ltda.",
+     "Jack-up Wind Farm Construction(株)",
+     "Toda Energia do Brasil Ltda."
+    ],
+    "events": 166,
+    "news": 94
+   }
+  },
+  {
+   "corp_no": "8010401021454",
+   "short": "西松建設",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-10|2026-09-30|2026-11-10|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 396030000000.0,
+    "op": 28029000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-11-10",
+    "fc_op": 30000000000.0,
+    "fc_ni": 21500000000.0,
+    "q": "2026-09-30 P6",
+    "q_op": 17660000000.0,
+    "president": "細川雅一",
+    "jinji": null,
+    "affiliates_new": [
+     "伊藤忠商事(株)",
+     "扇コンサルタンツ(株)",
+     "IN INFRA AUSTRALIA PTY LTD.",
+     "エヌエナジー(株)",
+     "西松台灣投資股份有限公司",
+     "(株)西松ホテルマネジメント",
+     "山陽小野田グリーンエナジー(株)",
+     "西松リアルエステート・デベロップメント(USA)社",
+     "西松リアルエステート・デベロップメント(タイランド)社",
+     "バンコクサトーンホテルマネジメント社",
+     "西松アセットマネジメント(株)",
+     "ハノイPHインベストメント社",
+     "合同会社三軒茶屋壱号",
+     "西松リアルエステート・デベロップメント(アジア)社"
+    ],
+    "events": 376,
+    "news": 71
+   }
+  },
+  {
+   "corp_no": "4010001008789",
+   "short": "前田建設工業",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "|||2021-03|2026-02-26",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": "前田操治",
+    "jinji": "2026-02-26",
+    "affiliates_new": [
+     "(株)エフビーエス",
+     "愛知国際会議展示場 (株)",
+     "匿名組合八峰風力開発",
+     "(株)エフビーエス・ミヤマ",
+     "匿名組合美祢太陽光発電"
+    ],
+    "events": 113,
+    "news": 52
+   }
+  },
+  {
+   "corp_no": "2010401051696",
+   "short": "安藤ハザマ",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-12|2026-09-30|2026-11-12|2026-03|2026-02-12",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 439615000000.0,
+    "op": 33618000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-11-12",
+    "fc_op": 37600000000.0,
+    "fc_ni": 26900000000.0,
+    "q": "2026-09-30 P6",
+    "q_op": 18651000000.0,
+    "president": "国谷一彦",
+    "jinji": "2026-02-12",
+    "affiliates_new": [
+     "QXYリソーシズ",
+     "坂出バイオマスパワー合同会社",
+     "ベトナムディベロップメントコンストラクション"
+    ],
+    "events": 1022,
+    "news": 68
+   }
+  },
+  {
+   "corp_no": "1210001001082",
+   "short": "熊谷組",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-12|2026-09-30||2026-03|2026-02-13",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 487698000000.0,
+    "op": 27092000000.0,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": 10505000000.0,
+    "president": "上田真",
+    "jinji": "2026-02-13",
+    "affiliates_new": [
+     "(株)KGディノ・リゾート",
+     "Japan Wind Farm Construction(株)",
+     "ローカルエナジーシステム(株)",
+     "華熊営造(股)",
+     "住友林業(株)"
+    ],
+    "events": 75,
+    "news": 66
+   }
+  },
+  {
+   "corp_no": "9011001040166",
+   "short": "東急建設",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-10|2026-09-30|2026-11-09|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 341181000000.0,
+    "op": 16306000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-11-09",
+    "fc_op": 18000000000.0,
+    "fc_ni": 12100000000.0,
+    "q": "2026-09-30 P6",
+    "q_op": 5632000000.0,
+    "president": "久田浩司",
+    "jinji": null,
+    "affiliates_new": [
+     "INDOCHINE ENGINEERING VIETNAM LLC",
+     "TC PACIFIC CONSTRUCTION, LLC",
+     "岩瀬プレキャスト株式会社",
+     "東急建設-GBイノベーション投資事業有限責任組合",
+     "INDOCHINE ENGINEERING LIMITED",
+     "INDOCHINE ENGINEERING VIETNAM JSC.",
+     "株式会社川村積算",
+     "INDOCHINE ENGINEERING PTY.LIMITED",
+     "東急株式会社",
+     "株式会社プランタールファーム"
+    ],
+    "events": 341,
+    "news": 52
+   }
+  },
+  {
+   "corp_no": "7120001004931",
+   "short": "奥村組",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-11|2026-09-30|2026-11-11|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 307202000000.0,
+    "op": 15928000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-11-11",
+    "fc_op": 20500000000.0,
+    "fc_ni": 15400000000.0,
+    "q": "2026-09-30 P6",
+    "q_op": 8574000000.0,
+    "president": "奥村太加典",
+    "jinji": null,
+    "affiliates_new": [
+     "平田バイオエナジー(同)",
+     "石狩バイオエナジー(同)",
+     "石狩新港新エネルギー 発電(同)"
+    ],
+    "events": 0,
+    "news": 41
+   }
+  },
+  {
+   "corp_no": "2010001008709",
+   "short": "鉄建建設",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-13|2026-09-30|2026-05-14|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 179825000000.0,
+    "op": 5622000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-05-14",
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": 3921000000.0,
+    "president": "今井政人",
+    "jinji": null,
+    "affiliates_new": [
+     "東日本旅客鉄道(株)",
+     "鉄建プロパティーズ(株)",
+     "テッケン興産(株)",
+     "テッケン興産(株) .4"
+    ],
+    "events": 6,
+    "news": 33
+   }
+  },
+  {
+   "corp_no": "8120001022651",
+   "short": "淺沼組",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-13|2026-09-30|2026-05-13|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 175294000000.0,
+    "op": 7211000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-05-13",
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": 4976000000.0,
+    "president": "浅沼誠",
+    "jinji": null,
+    "affiliates_new": [
+     "EVERGREEN ENGINEERING & CONSTRUCTION PTE. LTD.",
+     "SINGAPORE PAINTS & CONTRACTOR PTE. LTD."
+    ],
+    "events": 0,
+    "news": 17
+   }
+  },
+  {
+   "corp_no": "5120001049004",
+   "short": "錢高組",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-12|2026-09-30|2026-05-14|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 125497000000.0,
+    "op": 4708000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-05-14",
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": 1516000000.0,
+    "president": "銭高久善",
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 35,
+    "news": 13
+   }
+  },
+  {
+   "corp_no": "3010001034869",
+   "short": "大豊建設",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-13|2026-09-30|2026-05-13|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 139818000000.0,
+    "op": 6895000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-05-13",
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": 2335000000.0,
+    "president": "益田浩史",
+    "jinji": null,
+    "affiliates_new": [
+     "(株)森本組 ・5",
+     "(株)麻生"
+    ],
+    "events": 0,
+    "news": 16
+   }
+  },
+  {
+   "corp_no": "6011101014147",
+   "short": "東鉄工業",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-12|2026-09-30|2026-11-12|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 163018353000.0,
+    "op": 17601513000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-11-12",
+    "fc_op": 18000000000.0,
+    "fc_ni": 13000000000.0,
+    "q": "2026-09-30 P6",
+    "q_op": 5774914000.0,
+    "president": "伊勢勝巳",
+    "jinji": null,
+    "affiliates_new": [
+     "東日本旅客鉄道(株)"
+    ],
+    "events": 11,
+    "news": 16
+   }
+  },
+  {
+   "corp_no": "3010401022812",
+   "short": "日本国土開発",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-08-21|2026-08-31|2026-10-15|2026-05|",
+   "facts": {
+    "fy": "2026-05-31",
+    "revenue": 135207000000.0,
+    "op": 7150000000.0,
+    "fc_end": "2027-05-31",
+    "fc_ann": "2026-10-15",
+    "fc_op": 6300000000.0,
+    "fc_ni": 4000000000.0,
+    "q": "2026-08-31 P3",
+    "q_op": 1942000000.0,
+    "president": "長谷川幸生",
+    "jinji": null,
+    "affiliates_new": [
+     "CSMレンタル(株)",
+     "JDCエナジー合同会社",
+     "JDCグリーンエナジー合同会社",
+     "ユリ伏見合同会社を営業者とする匿名組合",
+     "田老発電合同会社を営業者とする匿名組合",
+     "小郡ロジ特定目的会社",
+     "合同会社地域共生発電所を営業者とする匿名組合",
+     "延岡太陽光発電合同会社を営業者とする匿名組合",
+     "藤信化建(株)",
+     "コクドビルエース(株)",
+     "松島太陽光発電合同会社を営業者とする匿名組合",
+     "海洋工業(株)"
+    ],
+    "events": 0,
+    "news": 13
+   }
+  },
+  {
+   "corp_no": "4010001008731",
+   "short": "ナカノフドー建設",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-13|2026-09-30|2026-11-13|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 138071000000.0,
+    "op": 5375000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-11-13",
+    "fc_op": 5100000000.0,
+    "fc_ni": 3700000000.0,
+    "q": "2026-09-30 P6",
+    "q_op": 3053000000.0,
+    "president": "飯塚隆",
+    "jinji": null,
+    "affiliates_new": [
+     "(株)NFリアルティ",
+     "(株)NFエージェンシー",
+     "(株)トライネット",
+     "竜峡レミコン(株)",
+     "関東興業(株)"
+    ],
+    "events": 0,
+    "news": 10
+   }
+  },
+  {
+   "corp_no": "2120001056705",
+   "short": "高松コンストラクショングループ",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-12|2026-09-30|2026-11-11|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 357675000000.0,
+    "op": 17897000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-11-11",
+    "fc_op": 24000000000.0,
+    "fc_ni": 15000000000.0,
+    "q": "2026-09-30 P6",
+    "q_op": 12797000000.0,
+    "president": "髙松浩孝",
+    "jinji": null,
+    "affiliates_new": [
+     "(株)髙松都市開発",
+     "他6社",
+     "他2社",
+     "タカマツハウス不動産(株)",
+     "タカマツハウス(株)",
+     "タカマツハウス関西(株)",
+     "髙松テクノサービス(株)",
+     "タカマツハウス(株) [大阪府]",
+     "TPG(Laguna Niguel)Acquisition,LLC",
+     "タカマツハウス(株) [東京都]",
+     "タカマツビルド(株)",
+     "髙松エステート(株)",
+     "他4社",
+     "TPG 2020-1 (LN-CROWN VALLEY) OWNER,LLC",
+     "TSKハウジング(株)"
+    ],
+    "events": 1,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "8010001008703",
+   "short": "飛島建設",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "|||2024-03|",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": "乘京正弘",
+    "jinji": null,
+    "affiliates_new": [
+     "ロード・システム(有)",
+     "大起造船工業(株)",
+     "(株)ネクストフィールド",
+     "(株)テクアノーツ",
+     "(株)アクシスウェア",
+     "杉田建設(株)",
+     "(株)グラン・アーデル",
+     "(株)フォーユー",
+     "(株)ホテルケイエスピー",
+     "ジャパンレイクアンドキャナル(株)",
+     "ノダック(株)",
+     "杉田建設興業(株)"
+    ],
+    "events": 0,
+    "news": 39
+   }
+  },
+  {
+   "corp_no": "5120001026309",
+   "short": "鴻池組",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": null,
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 31
+   }
+  },
+  {
+   "corp_no": "3011101055078",
+   "short": "東亜建設工業",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-11|2026-09-30|2026-11-10|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 358697000000.0,
+    "op": 24199000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-11-10",
+    "fc_op": 24700000000.0,
+    "fc_ni": 16500000000.0,
+    "q": "2026-09-30 P6",
+    "q_op": 13602000000.0,
+    "president": "早川毅",
+    "jinji": null,
+    "affiliates_new": [
+     "東亜リアテック(株)",
+     "PT TOA TUNAS JAYA INDONESIA",
+     "東亜リアルエステート(株)"
+    ],
+    "events": 0,
+    "news": 23
+   }
+  },
+  {
+   "corp_no": "6290801012011",
+   "short": "若築建設",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-10|2026-09-30|2026-05-14|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 104748000000.0,
+    "op": 6649000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-05-14",
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": 4373000000.0,
+    "president": "長廻幹彦",
+    "jinji": null,
+    "affiliates_new": [
+     "(株)麻生 (福岡県飯塚市)"
+    ],
+    "events": 0,
+    "news": 9
+   }
+  },
+  {
+   "corp_no": "9120001077496",
+   "short": "東洋建設",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": "中村龍由",
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 38
+   }
+  },
+  {
+   "corp_no": "4010001141053",
+   "short": "不動テトラ",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-10|2026-09-30|2026-11-09|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 81700000000.0,
+    "op": 5919000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-11-09",
+    "fc_op": 4800000000.0,
+    "fc_ni": 3200000000.0,
+    "q": "2026-09-30 P6",
+    "q_op": 3221000000.0,
+    "president": "奥田眞也",
+    "jinji": null,
+    "affiliates_new": [
+     "興洋建設工業(株)",
+     "Advanced Geosolutions Inc.",
+     "愛知ベース工業(株)",
+     "日本土質試験センター(株)"
+    ],
+    "events": 0,
+    "news": 6
+   }
+  },
+  {
+   "corp_no": "7010401020201",
+   "short": "東亜道路",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-09|2026-09-30|2026-11-09|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 121327000000.0,
+    "op": 5788000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-11-09",
+    "fc_op": 6000000000.0,
+    "fc_ni": 4200000000.0,
+    "q": "2026-09-30 P6",
+    "q_op": 103000000.0,
+    "president": "森下協一",
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 7
+   }
+  },
+  {
+   "corp_no": "1010401015438",
+   "short": "世紀東急",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-06|2026-09-30|2026-11-05|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 95259000000.0,
+    "op": 6417000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-11-05",
+    "fc_op": 6700000000.0,
+    "fc_ni": 4700000000.0,
+    "q": "2026-09-30 P6",
+    "q_op": 2210000000.0,
+    "president": "平喜一",
+    "jinji": null,
+    "affiliates_new": [
+     "株式会社ゼネラルアクト",
+     "STK PACIFIC CORPORATION",
+     "みちのく工業株式会社",
+     "やまびこ工業株式会社",
+     "クマレキ工業株式会社",
+     "日東道路株式会社",
+     "舗栄建設工業株式会社",
+     "舗道工業株式会社",
+     "株式会社孝松工務店",
+     "SEIKITOKYU MYANMAR ROAD COMPANY LIMITED",
+     "東急株式会社"
+    ],
+    "events": 0,
+    "news": 7
+   }
+  },
+  {
+   "corp_no": "8010001135778",
+   "short": "ショーボンド",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-09-24|2026-09-30|2026-08-10|2026-06|",
+   "facts": {
+    "fy": "2026-06-30",
+    "revenue": 89204000000.0,
+    "op": 20831000000.0,
+    "fc_end": "2027-06-30",
+    "fc_ann": "2026-08-10",
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P3",
+    "q_op": 4028000000.0,
+    "president": "岸本達也",
+    "jinji": null,
+    "affiliates_new": [
+     "SHO-BOND & MIT USA, Inc.",
+     "Structural Technologies, LLC",
+     "CPAC SB&M Lifetime Solution Co.,Ltd.",
+     "CPAC SB&M Lifetime Solutions Co.,Ltd.",
+     "キーナテック株式会社",
+     "SHO-BOND&MIT インフラメンテナンス株式会社",
+     "中国化工建設株式会社"
+    ],
+    "events": 0,
+    "news": 3
+   }
+  },
+  {
+   "corp_no": "6010701009184",
+   "short": "前田道路",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": null,
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 31
+   }
+  },
+  {
+   "corp_no": "4010001034835",
+   "short": "大成ロテック",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": null,
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 19
+   }
+  },
+  {
+   "corp_no": "1010001001805",
+   "short": "鹿島道路",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": null,
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 13
+   }
+  },
+  {
+   "corp_no": "4010601028815",
+   "short": "大林道路",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "|||2017-03|",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": "福本勝司",
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 11
+   }
+  },
+  {
+   "corp_no": "9010001034987",
+   "short": "NIPPO",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "|||2021-03|",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": "吉川芳和",
+    "jinji": null,
+    "affiliates_new": [
+     "(株)フェアロードほか192社",
+     "ENEOSホールディングス(株)",
+     "(株)フェアロード他187社",
+     "三協道路(株)",
+     "(株)フェアロード他177社",
+     "JXエンジニアリング(株)他1社",
+     "(株)フェアロード他162社"
+    ],
+    "events": 0,
+    "news": 24
+   }
+  },
+  {
+   "corp_no": "9010401023409",
+   "short": "日本道路",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "|||2025-03|",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": "石井敏行",
+    "jinji": null,
+    "affiliates_new": [
+     "タイ日本道路(株)",
+     "日本道路マレーシア(株)"
+    ],
+    "events": 0,
+    "news": 35
+   }
+  },
+  {
+   "corp_no": "5010401031200",
+   "short": "佐藤渡辺",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-11|2026-09-30|2026-05-11|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 33704761000.0,
+    "op": 1070455000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-05-11",
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": -366545000.0,
+    "president": "鎌田修治",
+    "jinji": null,
+    "affiliates_new": [
+     "佐藤工業(株)",
+     "小石川建設(株)",
+     "あすなろ道路(株)"
+    ],
+    "events": 0,
+    "news": 7
+   }
+  },
+  {
+   "corp_no": "8120001059652",
+   "short": "積水ハウス",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-09-11|2026-10-31|2026-12-10|2026-01|",
+   "facts": {
+    "fy": "2026-01-31",
+    "revenue": 4197922000000.0,
+    "op": 341402000000.0,
+    "fc_end": "2027-01-31",
+    "fc_ann": "2026-12-10",
+    "fc_op": 350000000000.0,
+    "fc_ni": 224000000000.0,
+    "q": "2026-10-31 P9",
+    "q_op": 250955000000.0,
+    "president": "仲井嘉浩",
+    "jinji": null,
+    "affiliates_new": [
+     "SEKISUI HOUSE U.S., Inc.()",
+     "積水ハウスGMパートナーズ(株)",
+     "積水ハウスサポートプラス(株)()",
+     "積水ハウスシャーメゾンPM中国四国(株) ()",
+     "積水ハウスシャーメゾンPM中部(株) ()",
+     "積水ハウスシャーメゾンPM九州(株) ()",
+     "積水ハウスシャーメゾンPM東京(株) ()",
+     "積水ハウスシャーメゾンPM東北(株) ()",
+     "積水ハウスシャーメゾンPM関西(株) ()",
+     "積水ハウスホテルマネジメント(株)",
+     "積水ハウス不動産(株) ()",
+     "M.D.C. HOLDINGS, INC.",
+     "積水ハウス ノイエ(株) ()",
+     "積水ハウス不動産 ホールディングス(株) ()",
+     "積水ハウス不動産中国 四国(株)()"
+    ],
+    "events": 0,
+    "news": 335
+   }
+  },
+  {
+   "corp_no": "6120001059662",
+   "short": "大和ハウス",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-12|2026-09-30|2026-11-11|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 5576861000000.0,
+    "op": 614879000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-11-11",
+    "fc_op": 500000000000.0,
+    "fc_ni": 287000000000.0,
+    "q": "2026-09-30 P6",
+    "q_op": 250945000000.0,
+    "president": "大友浩嗣",
+    "jinji": null,
+    "affiliates_new": [
+     "AP 355 N. Central Holdings, LLC",
+     "DH Phoenix, LLC",
+     "住友電設(株)",
+     "日本住宅ローングループ(株)",
+     "CRC Holdings LLC",
+     "Broadway Community Owner LLC",
+     "Daiwa House USA Member LLC",
+     "Broadway Community Venture LLC",
+     "Broadway Commyunity Owner LLC",
+     "DH MQW Pty Ltd",
+     "Daiwa House Malaysia Logistic Sdn. Bhd.",
+     "Elephant Park Plot H11b LLP",
+     "大和ハウスグループ投資事業有限責任組合",
+     "大和ランテック(株)",
+     "Daiwa House Malaysia Sdn. Bhd."
+    ],
+    "events": 37,
+    "news": 375
+   }
+  },
+  {
+   "corp_no": "7010401057862",
+   "short": "タマホーム",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-08-26|2026-08-31|2026-10-13|2026-05|",
+   "facts": {
+    "fy": "2026-05-31",
+    "revenue": 197740000000.0,
+    "op": 3842000000.0,
+    "fc_end": "2027-05-31",
+    "fc_ann": "2026-10-13",
+    "fc_op": 7500000000.0,
+    "fc_ni": 4000000000.0,
+    "q": "2026-08-31 P3",
+    "q_op": -4559000000.0,
+    "president": "玉木伸弥",
+    "jinji": null,
+    "affiliates_new": [
+     "Kakehashi Tama Home Development Co.,Ltd.",
+     "TAMA SON THANH VIETNAM JOINT STOCK COMPANY",
+     "THオートリース(株)"
+    ],
+    "events": 5,
+    "news": 18
+   }
+  },
+  {
+   "corp_no": "5011001028165",
+   "short": "オープンハウス",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-12-21|2026-06-30|2026-11-06|2026-09|",
+   "facts": {
+    "fy": "2026-09-30",
+    "revenue": 1477986000000.0,
+    "op": 181804000000.0,
+    "fc_end": "2027-09-30",
+    "fc_ann": "2026-11-06",
+    "fc_op": 185000000000.0,
+    "fc_ni": 120000000000.0,
+    "q": "2026-06-30 P9",
+    "q_op": 120959000000.0,
+    "president": "福岡良介",
+    "jinji": null,
+    "affiliates_new": [
+     "株式会社プレサンス",
+     "MELDIA DEVELOPMENT LLC",
+     "株式会社メルディア",
+     "株式会社オープンハウス",
+     "株式会社オープンハウス・リアルエステート",
+     "株式会社 プレサンスコーポレーション",
+     "株式会社ホーク・ワン",
+     "Open House Texas Realty & Investments LLC",
+     "株式会社オープンハウス・アーキテクト"
+    ],
+    "events": 0,
+    "news": 12
+   }
+  },
+  {
+   "corp_no": "4010601022396",
+   "short": "一条工務店",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": null,
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 302,
+    "news": 11
+   }
+  },
+  {
+   "corp_no": "3011101001453",
+   "short": "旭化成ホームズ",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": null,
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 80
+   }
+  },
+  {
+   "corp_no": "2030001032649",
+   "short": "ヒノキヤグループ",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "|||2021-12|",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": "近藤昭",
+    "jinji": null,
+    "affiliates_new": [
+     "(株)桧家住宅名古屋",
+     "(株)ヤマダホールディングス",
+     "(株)ヒノキヤレスコ",
+     "Hinokiya TWGroup Co.,Ltd.",
+     "(株)日本ハウジング ソリューション",
+     "(株)桧家不動産",
+     "(株)桧家住宅東海"
+    ],
+    "events": 0,
+    "news": 15
+   }
+  },
+  {
+   "corp_no": "4010401016607",
+   "short": "大東建託",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-13|2026-09-30|2026-10-30|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 1984743000000.0,
+    "op": 135256000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-10-30",
+    "fc_op": 150000000000.0,
+    "fc_ni": 109000000000.0,
+    "q": "2026-09-30 P6",
+    "q_op": 79299000000.0,
+    "president": "竹内啓",
+    "jinji": null,
+    "affiliates_new": [
+     "(株)一戸フォレストパワー",
+     "KME PROP REAL ESTATE, LLC.",
+     "大東建託インベストメント・マネジメント(株)",
+     "(株)一戸森林資源",
+     "(株)アスコット",
+     "(株)アスコット・アセット・コンサルティング",
+     "(株)アスコット・インベストメント・マネジメント",
+     "(株)アスコット・キャピタル",
+     "(株)キマルーム",
+     "(株)シフトライフ",
+     "Amethyst Investment, LLC.",
+     "DK Realty Management America, Inc.",
+     "SPR2号投資事業有限責任組合",
+     "小郡開発特定目的会社",
+     "(株)シマ"
+    ],
+    "events": 0,
+    "news": 48
+   }
+  },
+  {
+   "corp_no": "5120901024972",
+   "short": "パナソニックホームズ",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "||||2024-03-01",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": null,
+    "jinji": "2024-03-01",
+    "affiliates_new": [],
+    "events": 550,
+    "news": 75
+   }
+  },
+  {
+   "corp_no": "9180001052824",
+   "short": "トヨタホーム",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "||||2026-06-18",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": null,
+    "jinji": "2026-03-02",
+    "affiliates_new": [],
+    "events": 313,
+    "news": 53
+   }
+  },
+  {
+   "corp_no": "2011101020537",
+   "short": "三井ホーム",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "|||2018-03|2026-02-27",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": null,
+    "jinji": "2026-02-27",
+    "affiliates_new": [
+     "MHA Building Systems LLC",
+     "Mitsui Home Canada Inc.",
+     "デザイン ラボラトリー(株)",
+     "MHAC Inc."
+    ],
+    "events": 404,
+    "news": 46
+   }
+  },
+  {
+   "corp_no": "5011101035813",
+   "short": "ミサワホーム",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": null,
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 72
+   }
+  },
+  {
+   "corp_no": "6400001001397",
+   "short": "日本ハウスHD",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-12-14|2026-10-31|2026-12-04|2026-04|",
+   "facts": {
+    "fy": "2026-04-30",
+    "revenue": 29618000000.0,
+    "op": 2380000000.0,
+    "fc_end": "2027-04-30",
+    "fc_ann": "2026-12-04",
+    "fc_op": 1910000000.0,
+    "fc_ni": 3610000000.0,
+    "q": "2026-10-31 P6",
+    "q_op": 312000000.0,
+    "president": "高橋康一",
+    "jinji": null,
+    "affiliates_new": [
+     "(株)日本ハウス・ホテル&リゾート"
+    ],
+    "events": 0,
+    "news": 10
+   }
+  },
+  {
+   "corp_no": "1180001054828",
+   "short": "東建コーポレーション",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-07-24|2026-07-31|2026-09-11|2026-04|",
+   "facts": {
+    "fy": "2026-04-30",
+    "revenue": 386537000000.0,
+    "op": 22373000000.0,
+    "fc_end": "2027-04-30",
+    "fc_ann": "2026-09-11",
+    "fc_op": 20175000000.0,
+    "fc_ni": 14568000000.0,
+    "q": "2026-07-31 P3",
+    "q_op": 4574000000.0,
+    "president": "左右田善猛",
+    "jinji": null,
+    "affiliates_new": [
+     "(株)光通信",
+     "(株)東通エステート"
+    ],
+    "events": 1,
+    "news": 21
+   }
+  },
+  {
+   "corp_no": "3120001039510",
+   "short": "サンヨーホームズ",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-13|2026-09-30|2026-05-11|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 50502579000.0,
+    "op": 2179294000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-05-11",
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": -870418000.0,
+    "president": "松岡久志",
+    "jinji": null,
+    "affiliates_new": [
+     "サンヨーアーキテック(株)",
+     "(株)LIXILグループ .3"
+    ],
+    "events": 0,
+    "news": 6
+   }
+  },
+  {
+   "corp_no": "7430001010659",
+   "short": "土屋HD",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-12-14|2026-07-31|2026-12-14|2025-10|",
+   "facts": {
+    "fy": "2026-10-31",
+    "revenue": 31433000000.0,
+    "op": -627000000.0,
+    "fc_end": "2027-10-31",
+    "fc_ann": "2026-12-14",
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-07-31 P9",
+    "q_op": -1707000000.0,
+    "president": "土屋昌三",
+    "jinji": null,
+    "affiliates_new": [
+     "株式会社土屋ホーム",
+     "株式会社土屋ホーム.7",
+     "株式会社土屋ホーム不動産販売",
+     "株式会社土屋ホーム.5",
+     "株式会社土屋ホーム不動産",
+     "株式会社新土屋ホーム"
+    ],
+    "events": 0,
+    "news": 3
+   }
+  },
+  {
+   "corp_no": "3030001060211",
+   "short": "ケイアイスター不動産",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-13|2026-09-30|2026-05-14||",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 393905000000.0,
+    "op": 26995000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-05-14",
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": 18375000000.0,
+    "president": null,
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 40
+   }
+  },
+  {
+   "corp_no": "2012701004557",
+   "short": "アーネストワン",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": null,
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 2
+   }
+  },
+  {
+   "corp_no": "1012401010815",
+   "short": "飯田産業",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": null,
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 1
+   }
+  },
+  {
+   "corp_no": "9010401006818",
+   "short": "関電工",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-12|2026-09-30||2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 742022000000.0,
+    "op": 83140000000.0,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": 43920000000.0,
+    "president": "田母神博文",
+    "jinji": null,
+    "affiliates_new": [
+     "(株)タワーライン・ソリューション",
+     "前橋バイオマス発電(株)",
+     "(株)千葉パワーテクノ",
+     "(株)栃木パワーテクノ",
+     "(株)群馬パワーテクノ",
+     "(株)茨城パワーテクノ",
+     "(株)西関東パワーテクノ",
+     "(株)静岡パワーテクノ"
+    ],
+    "events": 0,
+    "news": 22
+   }
+  },
+  {
+   "corp_no": "1120001063033",
+   "short": "きんでん",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-12|2026-09-30||2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 750742000000.0,
+    "op": 90256000000.0,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": 41970000000.0,
+    "president": "吉増憲二",
+    "jinji": null,
+    "affiliates_new": [
+     "(株)K2-BatOM",
+     "しらたきやまグリーンエナジー(株)",
+     "しらまグリーンエナジー(株)",
+     "インターナショナル・エレクトロ-メカニカル・サービス・カンパニー",
+     "(株)北弘電社",
+     "アンテレック・プライベート・リミテッド",
+     "(株)FEN",
+     "(株)きんでんスピネット",
+     "インターナショナル・エレクトロ-メカニカル・サービス",
+     "ダイトウ電気工事(株)",
+     "アンテレック・リミテッド"
+    ],
+    "events": 0,
+    "news": 25
+   }
+  },
+  {
+   "corp_no": "6290001001120",
+   "short": "クラフティア",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-12|2026-09-30|2026-10-29|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 476123000000.0,
+    "op": 54600000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-10-29",
+    "fc_op": 61000000000.0,
+    "fc_ni": 42500000000.0,
+    "q": "2026-09-30 P6",
+    "q_op": 28652000000.0,
+    "president": "石橋和幸",
+    "jinji": null,
+    "affiliates_new": [
+     "(株)九電工ホーム",
+     "セントラル総合開発(株)",
+     "中央理化工業(株)",
+     "(株)Q-mast",
+     "エルゴテック(株)"
+    ],
+    "events": 2,
+    "news": 12
+   }
+  },
+  {
+   "corp_no": "9240001006971",
+   "short": "中電工",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-10|2026-09-30|2026-10-30|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 227850000000.0,
+    "op": 26180000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-10-30",
+    "fc_op": 31000000000.0,
+    "fc_ni": 22800000000.0,
+    "q": "2026-09-30 P6",
+    "q_op": 13197000000.0,
+    "president": "重藤隆文",
+    "jinji": null,
+    "affiliates_new": [
+     "R&L ENGINEERING SDN. BHD.",
+     "IAQ TECHNOLOGY INTERNATIONAL SDN. BHD.",
+     "RYBE ENGINEERING(M) SDN. BHD.",
+     "SHOWA TECH VIETNAM CO.,LTD",
+     "ELEVATE ENGINEERING SOLUTION PTE. LTD.",
+     "SHOWA VIETNAM CO., LTD.",
+     "(株)中電工エレテック 山口",
+     "(株)中電工エレテック 広島・島根",
+     "(株)中電工エレテック岡山・鳥取",
+     "(株)昭和コーポレーション",
+     "C&Cインベストメント(株)",
+     "CHUDENKO ASIA Pte.Ltd.",
+     "RYB Corporation Pte.Ltd.",
+     "RYB Engineering Pte.Ltd."
+    ],
+    "events": 300,
+    "news": 1
+   }
+  },
+  {
+   "corp_no": "4370001006286",
+   "short": "ユアテック",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-12|2026-09-30|2026-10-28|2026-03|2026-06-26",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 252262000000.0,
+    "op": 18038000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-10-28",
+    "fc_op": 22100000000.0,
+    "fc_ni": 14300000000.0,
+    "q": "2026-09-30 P6",
+    "q_op": 8685000000.0,
+    "president": "小林郁見",
+    "jinji": "2026-06-26",
+    "affiliates_new": [
+     "SIGMA ENGINEERING JSC",
+     "YURTEC VIETNAM CO.,LTD.",
+     "空調企業(株)",
+     "(株)ユアテック宮城 サービス",
+     "(株)ユアソーラー蔵王",
+     "(株)ユアテック関東サービス"
+    ],
+    "events": 22,
+    "news": 16
+   }
+  },
+  {
+   "corp_no": "8180001038758",
+   "short": "トーエネック",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-09|2026-09-30|2022-10-28|2026-03|2026-04-28",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 272468000000.0,
+    "op": 21421000000.0,
+    "fc_end": "2023-03-31",
+    "fc_ann": "2022-10-28",
+    "fc_op": 14100000000.0,
+    "fc_ni": -1000000000.0,
+    "q": "2026-09-30 P6",
+    "q_op": 10178000000.0,
+    "president": "滝本嗣久",
+    "jinji": "2026-04-28",
+    "affiliates_new": [
+     "合同会社たてしなサンサンファーム",
+     "FUHBIC TOENEC Corporation",
+     "HAWEE MECHANICAL AND ELECTRICAL JOINT STOCK COMPANY",
+     "Tri-En TOENEC Co.,Ltd."
+    ],
+    "events": 947,
+    "news": 23
+   }
+  },
+  {
+   "corp_no": "6010501016240",
+   "short": "日本電設工業",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-06|2026-09-30|2026-10-30|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 229207000000.0,
+    "op": 23560000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-10-30",
+    "fc_op": 23890000000.0,
+    "fc_ni": 18470000000.0,
+    "q": "2026-09-30 P6",
+    "q_op": 7480000000.0,
+    "president": "安田一成",
+    "jinji": null,
+    "affiliates_new": [
+     "JCroc(株)",
+     "(株)石田工業所"
+    ],
+    "events": 0,
+    "news": 8
+   }
+  },
+  {
+   "corp_no": "3010001008749",
+   "short": "高砂熱学",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-13|2026-09-30|2026-06-12|2026-03|2026-02-13",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 423923000000.0,
+    "op": 47745000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-06-12",
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": 18101000000.0,
+    "president": "小島和人",
+    "jinji": "2026-02-13",
+    "affiliates_new": [
+     "THSイノベーションズ Co.,Ltd",
+     "プロンプト・テクノ・サービス Co.,Ltd",
+     "THSデベロップメント Co.,Ltd",
+     "ヒューコス(株)",
+     "TMES(株)",
+     "タイタカサゴホールディングスCo.,Ltd.",
+     "(株)清田工業",
+     "高砂建築工程(中国) 有限公司",
+     "インテグレーテッド・クリーンルーム・テクノロジーズ Pvt.Ltd.",
+     "(株)丸誠サービス"
+    ],
+    "events": 59,
+    "news": 20
+   }
+  },
+  {
+   "corp_no": "7011101011812",
+   "short": "大氣社",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-13|2026-09-30|2026-11-10|2026-03|2026-12-15",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 286127000000.0,
+    "op": 23320000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-11-10",
+    "fc_op": 23800000000.0,
+    "fc_ni": 18000000000.0,
+    "q": "2026-09-30 P6",
+    "q_op": 8949000000.0,
+    "president": "長田雅士",
+    "jinji": "2026-04-01",
+    "affiliates_new": [
+     "Taikisha Deutschland GmbH",
+     "Taikisha USA, Inc.",
+     "Taikisha Hungary Kft.",
+     "(株)フレデリッシュ",
+     "(株)ベジ・ファクトリー",
+     "Geico Taikisha Controls d.o.o.",
+     "Geico Taikisha GmbH",
+     "Nicomac Taikisha Clean Rooms Private Limited",
+     "Process Solution Partner GmbH",
+     "Process Solution Partner Rus LLC",
+     "Taikisha Lao Co., Ltd.",
+     "BTE Co., Ltd.",
+     "J-PM Systems GmbH"
+    ],
+    "events": 66,
+    "news": 7
+   }
+  },
+  {
+   "corp_no": "2010001008683",
+   "short": "三機工業",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-13|2026-09-30|2026-11-13|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 254674000000.0,
+    "op": 27991000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-11-13",
+    "fc_op": 36000000000.0,
+    "fc_ni": 32300000000.0,
+    "q": "2026-09-30 P6",
+    "q_op": 12803000000.0,
+    "president": "名古屋和宏",
+    "jinji": null,
+    "affiliates_new": [
+     "三機アクアテック(株)",
+     "三機グリーンテック(株)",
+     "三机建筑工程(上海) 有限公司",
+     "三機パートナーズ(株)"
+    ],
+    "events": 18,
+    "news": 32
+   }
+  },
+  {
+   "corp_no": "6120001045084",
+   "short": "ダイダン",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-11|2026-09-30|2026-05-13|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 256228000000.0,
+    "op": 34479000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-05-13",
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": 23958000000.0,
+    "president": "山中康宏",
+    "jinji": null,
+    "affiliates_new": [
+     "セラボヘルスケアサービス(株)",
+     "Presico Engineering Pte.Ltd.",
+     "DAI-DAN INTERNATIONAL ASIA PTE.LTD."
+    ],
+    "events": 9,
+    "news": 14
+   }
+  },
+  {
+   "corp_no": "2010001062912",
+   "short": "新日本空調",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-12|2026-09-30|2026-11-12|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 154884000000.0,
+    "op": 15128000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-11-12",
+    "fc_op": 16000000000.0,
+    "fc_ni": 12800000000.0,
+    "q": "2026-09-30 P6",
+    "q_op": 4464000000.0,
+    "president": "廣島雅則",
+    "jinji": null,
+    "affiliates_new": [
+     "SNK ASIA PACIFIC VN CO., LTD",
+     "新日空 ( 香港 ) 建設有限公司",
+     "新日空(中国)建設 有限公司",
+     "新日空工貿(上海) 有限公司",
+     "新日空建築労務 (上海)有限公司",
+     "福建新日空投資諮詢 有限公司"
+    ],
+    "events": 27,
+    "news": 10
+   }
+  },
+  {
+   "corp_no": "5010401000023",
+   "short": "朝日工業社",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-06-24|2026-06-30|2026-05-14|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 104823000000.0,
+    "op": 11682000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-05-14",
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-06-30 P3",
+    "q_op": 2205000000.0,
+    "president": "髙須康有",
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 16
+   }
+  },
+  {
+   "corp_no": "9010401025405",
+   "short": "日比谷総合設備",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-11|2026-09-30|2026-05-13|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 94080000000.0,
+    "op": 10670000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-05-13",
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": 4807000000.0,
+    "president": "中北英孝",
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 32,
+    "news": 5
+   }
+  },
+  {
+   "corp_no": "7470001004244",
+   "short": "四電工",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-05|2026-09-30|2026-10-30|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 99448000000.0,
+    "op": 8822000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-10-30",
+    "fc_op": 11000000000.0,
+    "fc_ni": 7900000000.0,
+    "q": "2026-09-30 P6",
+    "q_op": 6323000000.0,
+    "president": "関谷幸男",
+    "jinji": null,
+    "affiliates_new": [
+     "(株)ベルテック",
+     "横山工業(株)",
+     "(株)仁尾太陽光発電",
+     "(株)桑野太陽光発電",
+     "(株)関西設備",
+     "アイ電気通信(株)",
+     "菱栄設備工業(株)",
+     "有元温調(株)"
+    ],
+    "events": 0,
+    "news": 1
+   }
+  },
+  {
+   "corp_no": "6230001003007",
+   "short": "北陸電気工事",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-13|2026-09-30|2026-10-28|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 61028000000.0,
+    "op": 5121000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-10-28",
+    "fc_op": 6000000000.0,
+    "fc_ni": 4100000000.0,
+    "q": "2026-09-30 P6",
+    "q_op": 3108000000.0,
+    "president": "山崎勇志",
+    "jinji": null,
+    "affiliates_new": [
+     "株式会社日建",
+     "株式会社スカルト",
+     "株式会社蒲原設備工業"
+    ],
+    "events": 0,
+    "news": 1
+   }
+  },
+  {
+   "corp_no": "7430001021532",
+   "short": "北海電工",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-12|2026-09-30||2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 72445000000.0,
+    "op": 4974000000.0,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": 2055000000.0,
+    "president": "藪下裕己",
+    "jinji": null,
+    "affiliates_new": [
+     "北海道電力ネットワーク 株式会社"
+    ],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "6010401020680",
+   "short": "東京エネシス",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-12|2026-09-30|2026-05-12|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 83083000000.0,
+    "op": 4737000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-05-12",
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": 2447000000.0,
+    "president": "眞島俊昭",
+    "jinji": null,
+    "affiliates_new": [
+     "Tokyo Enesys Vietnam Co.,Ltd.",
+     "合同会社北アルプスエネルギーパワー",
+     "合同会社熊本エネルギーパワー",
+     "Tokyo Enesys(Thailand)Co.,Ltd.",
+     "Admiration Co.,Ltd.",
+     "PT. HASHIMOTO GEMILANG INDONESIA",
+     "TES Practicum Co.,Ltd.",
+     "合同会社境港エネルギーパワー"
+    ],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "3010401018661",
+   "short": "テクノ菱和",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-11|2026-09-30|2026-11-09|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 98681000000.0,
+    "op": 15760000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-11-09",
+    "fc_op": 16000000000.0,
+    "fc_ni": 11800000000.0,
+    "q": "2026-09-30 P6",
+    "q_op": 4918000000.0,
+    "president": "加藤雅也",
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 4
+   }
+  },
+  {
+   "corp_no": "3010701005946",
+   "short": "大成温調",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-12|2026-09-30|2026-05-13|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 61719065000.0,
+    "op": 3980629000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-05-13",
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": 836236000.0,
+    "president": "水谷憲一",
+    "jinji": null,
+    "affiliates_new": [
+     "大成温調建築工程(上海)有限公司",
+     "ウッドテック(株)",
+     "ホライズン5(株)",
+     "SEAREFICO CORPORATION",
+     "ぺんぎんアソシエイツ(株)"
+    ],
+    "events": 0,
+    "news": 7
+   }
+  },
+  {
+   "corp_no": "5011501002891",
+   "short": "日本リーテック",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-11|2026-09-30|2026-11-09|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 74044898000.0,
+    "op": 7113901000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-11-09",
+    "fc_op": 8000000000.0,
+    "fc_ni": 6980000000.0,
+    "q": "2026-09-30 P6",
+    "q_op": 2628189000.0,
+    "president": "久保公人",
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 3
+   }
+  },
+  {
+   "corp_no": "5011001006550",
+   "short": "協和日成",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-13|2026-09-30|2026-11-12|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 39384999000.0,
+    "op": 1369547000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-11-12",
+    "fc_op": 1480000000.0,
+    "fc_ni": 1208000000.0,
+    "q": "2026-09-30 P6",
+    "q_op": 595975000.0,
+    "president": "川野茂",
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "2180001035307",
+   "short": "川崎設備工業",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-06|2026-09-30||2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 37652000000.0,
+    "op": 4904000000.0,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": 2982000000.0,
+    "president": "廣江勝志",
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "1010601021483",
+   "short": "日本電技",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-13|2026-09-30|2026-05-07|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 46371000000.0,
+    "op": 11821000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-05-07",
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": 4549000000.0,
+    "president": "島田良介",
+    "jinji": null,
+    "affiliates_new": [
+     "ジュピターアドバンス システムズ株式会社"
+    ],
+    "events": 0,
+    "news": 1
+   }
+  },
+  {
+   "corp_no": "1010001024087",
+   "short": "東光電気工事",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "|||2026-03|",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": "山本隆洋",
+    "jinji": null,
+    "affiliates_new": [
+     "ホクシン設備株式会社",
+     "信夫山・東光グリーン発電株式会社",
+     "株式会社 TAリフト",
+     "株式会社 サン・エナジー川内",
+     "いいたてまでいな再エネ発電株式会社"
+    ],
+    "events": 0,
+    "news": 6
+   }
+  },
+  {
+   "corp_no": "5290001037925",
+   "short": "西部電気工業",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "|||2018-03|",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": "熊本敏彦",
+    "jinji": null,
+    "affiliates_new": [
+     "公栄設備工業(株)"
+    ],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "1010501032696",
+   "short": "須賀工業",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": null,
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 1
+   }
+  },
+  {
+   "corp_no": "3011001031955",
+   "short": "エクシオ",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-06|2026-09-30|2026-05-13|2026-03|2026-07-01",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 787715000000.0,
+    "op": 52016000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-05-13",
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": 24707000000.0,
+    "president": "梶村啓吾",
+    "jinji": "2026-06-12",
+    "affiliates_new": [
+     "(株) Olivier",
+     "(株) プライム・アイ",
+     "(株)エスエーティ",
+     "SANKOU(株)",
+     "(株)インタラクティブ・コミュニケーション・デザイン",
+     "(株)エクシード関西",
+     "(株)コアテクノ",
+     "(株)シーキューブフィールド",
+     "Aeqon TJ Pte. Ltd.",
+     "EXEO Global Asset Holdings Pte. Ltd.",
+     "EXEO Global Ventures Pte. Ltd.",
+     "EXEO INNOVATION FUND LP",
+     "ICD VIETNAM LIMITED LIABILITY COMPANY",
+     "dhost Global(株)",
+     "エクシオ・エンジニアリング(株)"
+    ],
+    "events": 1124,
+    "news": 4
+   }
+  },
+  {
+   "corp_no": "3010701014889",
+   "short": "コムシス",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-13|2026-09-30|2026-05-12|2026-03|2026-05-12",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 630658000000.0,
+    "op": 50904000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-05-12",
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": 23002000000.0,
+    "president": "田辺博",
+    "jinji": "2026-05-12",
+    "affiliates_new": [
+     "(株)Can-TEC",
+     "(株)SYSKENテクノ",
+     "朝日設備工業(株)",
+     "舞鶴設備工業(株)",
+     "藤木鉄工(株)",
+     "北有建設(株)",
+     "北話エンジニアリング(株)",
+     "炭平コンピューターシステム(株)",
+     "琉球通信工事(株)",
+     "(株)Denzai",
+     "(株)NDSネットワーク",
+     "(株)SYSKEN",
+     "(株)アイレックス",
+     "(株)エヌサイト",
+     "(株)エヌディエスリース"
+    ],
+    "events": 267,
+    "news": 1
+   }
+  },
+  {
+   "corp_no": "6010601040090",
+   "short": "ミライト・ワン",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-09|2026-09-30|2026-11-09|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 602377000000.0,
+    "op": 34267000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-11-09",
+    "fc_op": 40000000000.0,
+    "fc_ni": 25500000000.0,
+    "q": "2026-09-30 P6",
+    "q_op": 12295000000.0,
+    "president": "菅原英宗",
+    "jinji": null,
+    "affiliates_new": [
+     "(株)Y2S",
+     "(株)ソルコム (2026年4月1日付でKKCソルコム(株)へ社名変更)",
+     "(株)ミライト・ワン・ビジネスパートナーズ",
+     "(株)ノキシタ",
+     "(株)ミライト・ワン・ネクスト",
+     "(株)北杜設計",
+     "LANTRO NE Pte Ltd",
+     "光陽エンジニアリング(株)",
+     "光陽ホールディングス(株)",
+     "光陽送電サービス(株)",
+     "(株)AiNest",
+     "(株)RTi-cast",
+     "(株)TDS",
+     "(株)ミッドマップ東京",
+     "(株)三郷ひまわりエナジー"
+    ],
+    "events": 14,
+    "news": 14
+   }
+  },
+  {
+   "corp_no": "3010001008732",
+   "short": "日揮HD",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-11|2026-09-30|2026-11-11|2026-03|2026-10-30",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 745280000000.0,
+    "op": 35399000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-11-11",
+    "fc_op": 44000000000.0,
+    "fc_ni": 50000000000.0,
+    "q": "2026-09-30 P6",
+    "q_op": 24598000000.0,
+    "president": "佐藤雅之",
+    "jinji": "2026-10-30",
+    "affiliates_new": [
+     "Al Asilah Desalination Company S.A.O.C.",
+     "JGC France SAS",
+     "JGC INDIA EPC PRIVATE LIMITED",
+     "Sunrise Healthcare Service Co., Ltd.",
+     "JGC Corporation Oceania Pty Ltd",
+     "(株)高田工業所",
+     "(同)SAFFAIRE SKY ENERGY",
+     "JFCマテリアルズ(株)",
+     "JGC ASIA PACIFIC (M)Sdn.Bhd.",
+     "JGC ASIA PACIFIC PTE. LTD.",
+     "Japan NuScale Innovation, LLC",
+     "Japan Sankofa Offshore Production Pte.Ltd.",
+     "ASH SHARQIYAH OPERATION AND MAINTENANCE COMPANY LLC",
+     "Al Asilah Desalination Company S.A.O.C.",
+     "JGC SP (Malaysia)Sdn.Bhd."
+    ],
+    "events": 744,
+    "news": 7
+   }
+  },
+  {
+   "corp_no": "3020001018029",
+   "short": "千代田化工建設",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-11|2026-09-30|2019-05-09|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 493942000000.0,
+    "op": 82102000000.0,
+    "fc_end": "2020-03-31",
+    "fc_ann": "2019-05-09",
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": 16126000000.0,
+    "president": "太田光治",
+    "jinji": null,
+    "affiliates_new": [
+     "PT. Chiyoda International Indonesia",
+     "Chiyoda Almana Engineering LLC",
+     "Chiyoda France S.A.S",
+     "Chiyoda International Corporation",
+     "Chiyoda Malaysia Sdn. Bhd.",
+     "Chiyoda Oceania Pty.Ltd",
+     "Chiyoda Petrostar Co. Ltd.",
+     "Chiyoda Philippines Corporation",
+     "Chiyoda Sarawak Sdn. Bhd.",
+     "CHIYODA ENERGIES PTY LTD",
+     "千代田エクスワンエンジニアリング株式会社",
+     "Chiyoda & Public Works Co.,Ltd.",
+     "千代田フランス・ エス・エー・エス",
+     "TIS千代田システムズ株式会社",
+     "株式会社PlantStream"
+    ],
+    "events": 115,
+    "news": 2
+   }
+  },
+  {
+   "corp_no": "9010001024113",
+   "short": "東洋エンジ",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-12|2026-09-30|2026-11-12|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 182941000000.0,
+    "op": -19003000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-11-12",
+    "fc_op": 3000000000.0,
+    "fc_ni": 6000000000.0,
+    "q": "2026-09-30 P6",
+    "q_op": 2492000000.0,
+    "president": "細井栄治",
+    "jinji": null,
+    "affiliates_new": [
+     "Offshore Frontier Solutions Pte. Ltd.",
+     "TS Participações e Investimentos S.A.",
+     "PT. Inti Karya Persada Tehnik",
+     "Toyo Engineering & Construction Sdn. Bhd.",
+     "Toyo Engineering India Private Limited",
+     "Toyo Engineering Korea Limited",
+     "Toyo U.S.A., Inc.",
+     "トーヨー・エンジニアリング・アンド・コンストラクション・エスディーエヌ・ビーエイチディー",
+     "トーヨー・ユー・エス・エー・インコーポレーテッド"
+    ],
+    "events": 207,
+    "news": 1
+   }
+  },
+  {
+   "corp_no": "2120001049015",
+   "short": "中外炉工業",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-13|2026-09-30|2026-10-30|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 37332000000.0,
+    "op": 2879000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-10-30",
+    "fc_op": 3620000000.0,
+    "fc_ni": 2787000000.0,
+    "q": "2026-09-30 P6",
+    "q_op": 637000000.0,
+    "president": "阪田守",
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "4010001008748",
+   "short": "太平電業",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-13|2026-09-30|2026-11-13|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 141657000000.0,
+    "op": 14839000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-11-13",
+    "fc_op": 17400000000.0,
+    "fc_ni": 12000000000.0,
+    "q": "2026-09-30 P6",
+    "q_op": 7486000000.0,
+    "president": "伊藤浩明",
+    "jinji": null,
+    "affiliates_new": [
+     "PT.Taihei Dengyo Indonesia",
+     "TAIHEI ALLTECH CONSTRUCTION (PHIL.),INC.",
+     "(株)日本機械製作所"
+    ],
+    "events": 0,
+    "news": 1
+   }
+  },
+  {
+   "corp_no": "4290801010231",
+   "short": "高田工業所",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-13|2026-09-30||2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 53693589000.0,
+    "op": 1778990000.0,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": 938378000.0,
+    "president": "髙田寿一郎",
+    "jinji": null,
+    "affiliates_new": [
+     "日揮株式会社",
+     "渡部工業(株)",
+     "キクチ・インダストリー(タイランド)・カンパニー・リミ テッド",
+     "タカダ・コーポレーション・アジア・リミテッド"
+    ],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "1120001049032",
+   "short": "明星工業",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-12|2026-09-30||2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 60299000000.0,
+    "op": 7675000000.0,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": 2652000000.0,
+    "president": "栁瀬徹次",
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "7010701022491",
+   "short": "日鉄エンジニアリング",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": null,
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 5
+   }
+  },
+  {
+   "corp_no": "8010001008843",
+   "short": "JFEエンジニアリング",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": null,
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 13
+   }
+  },
+  {
+   "corp_no": "7010601040057",
+   "short": "オリエンタル白石",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-09|2026-09-30|2026-11-09|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 68866000000.0,
+    "op": 5334000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-11-09",
+    "fc_op": 4000000000.0,
+    "fc_ni": 2750000000.0,
+    "q": "2026-09-30 P6",
+    "q_op": 1732000000.0,
+    "president": "照井満",
+    "jinji": null,
+    "affiliates_new": [
+     "株式会社デンカリノテック",
+     "株式会社榮開発",
+     "株式会社菊政",
+     "株式会社菊政工務店",
+     "日本橋梁株式会社",
+     "株式会社クリエイティブ・ラボ"
+    ],
+    "events": 0,
+    "news": 14
+   }
+  },
+  {
+   "corp_no": "1010001008742",
+   "short": "ピーエス・コンストラクション",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-11|2026-09-30|2026-05-14|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 149370000000.0,
+    "op": 12932000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-05-14",
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": 6934000000.0,
+    "president": "櫻林美津雄",
+    "jinji": null,
+    "affiliates_new": [
+     "大成建設株式会社",
+     "UBE三菱セメント株式会社"
+    ],
+    "events": 0,
+    "news": 3
+   }
+  },
+  {
+   "corp_no": "6290001010204",
+   "short": "富士ピー・エス",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-11|2026-09-30|2026-05-15|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 32230000000.0,
+    "op": 1588000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-05-15",
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": 951000000.0,
+    "president": "堤忠彦",
+    "jinji": null,
+    "affiliates_new": [
+     "駿河技建(株)"
+    ],
+    "events": 0,
+    "news": 5
+   }
+  },
+  {
+   "corp_no": "2120001028927",
+   "short": "駒井ハルテック",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-13|2026-09-30|2026-11-13||",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 34414000000.0,
+    "op": 470000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-11-13",
+    "fc_op": 170000000.0,
+    "fc_ni": 150000000.0,
+    "q": "2026-09-30 P6",
+    "q_op": -74000000.0,
+    "president": null,
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 1
+   }
+  },
+  {
+   "corp_no": "1180001089667",
+   "short": "瀧上工業",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-13|2026-09-30|||",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 23434000000.0,
+    "op": 482000000.0,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": 2304000000.0,
+    "president": null,
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 1
+   }
+  },
+  {
+   "corp_no": "8120001038994",
+   "short": "高田機工",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-13|2026-09-30|||",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 14306842000.0,
+    "op": -440953000.0,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": -552947000.0,
+    "president": null,
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 2
+   }
+  },
+  {
+   "corp_no": "7010001084761",
+   "short": "宮地エンジニアリンググループ",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-12|2026-09-30|||",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 56659000000.0,
+    "op": 4525000000.0,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": 1360000000.0,
+    "president": null,
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 1
+   }
+  },
+  {
+   "corp_no": "6040001022645",
+   "short": "横河ブリッジ",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": null,
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 4
+   }
+  },
+  {
+   "corp_no": "7010001008811",
+   "short": "ライト工業",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-11|2026-09-30||2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 139216000000.0,
+    "op": 17201000000.0,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": 9373000000.0,
+    "president": "阿久津和浩",
+    "jinji": null,
+    "affiliates_new": [
+     "Fecon Corporation",
+     "Fecon Raito Underground Construction Joint Stock Company",
+     "Fecon Underground Construction Joint Stock Company",
+     "(株)山口リアライズ",
+     "(株)新潟リアライズ",
+     "(株)福島リアライズ",
+     "サンヨー緑化産業(株)"
+    ],
+    "events": 0,
+    "news": 10
+   }
+  },
+  {
+   "corp_no": "7010001053304",
+   "short": "日特建設",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-10|2026-09-30||2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 83797000000.0,
+    "op": 5827000000.0,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": 2497000000.0,
+    "president": "上直人",
+    "jinji": null,
+    "affiliates_new": [
+     "麻生フオームクリート(株)",
+     "福井アースエンジニアリング(株)",
+     "愛媛アースエンジニアリング(株)"
+    ],
+    "events": 0,
+    "news": 5
+   }
+  },
+  {
+   "corp_no": "9120001072753",
+   "short": "日本基礎技術",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-13|2026-09-30||2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 27353000000.0,
+    "op": 1455798000.0,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": 1504453000.0,
+    "president": "中原巖",
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 2
+   }
+  },
+  {
+   "corp_no": "7010401018815",
+   "short": "テノックス",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-09|2026-09-30|2026-05-14|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 21093483000.0,
+    "op": 1289470000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-05-14",
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": -216209000.0,
+    "president": "若尾直",
+    "jinji": null,
+    "affiliates_new": [
+     "ジャパンホームシールド(株)",
+     "(株)広島組",
+     "TENOX ASIA COMPANY LIMITED"
+    ],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "7180001019940",
+   "short": "太洋基礎工業",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-09-10|2026-10-31|2026-12-10||",
+   "facts": {
+    "fy": "2026-01-31",
+    "revenue": 14511488000.0,
+    "op": 551290000.0,
+    "fc_end": "2027-01-31",
+    "fc_ann": "2026-12-10",
+    "fc_op": 1000000000.0,
+    "fc_ni": 800000000.0,
+    "q": "2026-10-31 P9",
+    "q_op": 933000000.0,
+    "president": "六鹿敏也",
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "5021001007060",
+   "short": "第一カッター興業",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-09-28|2026-09-30|2026-11-13|2026-06|",
+   "facts": {
+    "fy": "2026-06-30",
+    "revenue": 20089845000.0,
+    "op": 1645657000.0,
+    "fc_end": "2027-06-30",
+    "fc_ann": "2026-11-13",
+    "fc_op": 1950000000.0,
+    "fc_ni": 1460000000.0,
+    "q": "2026-09-30 P3",
+    "q_op": 186000000.0,
+    "president": "安達昌史",
+    "jinji": null,
+    "affiliates_new": [
+     "株式会社MTN",
+     "株式会社 ムーバブルトレードネットワークス .",
+     "株式会社ユニペック",
+     "株式会社 ムーバブルトレードネットワークス.3.",
+     "株式会社TRY",
+     "株式会社アシレ"
+    ],
+    "events": 0,
+    "news": 1
+   }
+  },
+  {
+   "corp_no": "7260001001493",
+   "short": "大本組",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-11|2026-09-30|2026-11-10|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 87448000000.0,
+    "op": 2362000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-11-10",
+    "fc_op": 4200000000.0,
+    "fc_ni": 2700000000.0,
+    "q": "2026-09-30 P6",
+    "q_op": 2346000000.0,
+    "president": "三宅啓一",
+    "jinji": null,
+    "affiliates_new": [
+     "(株)OHMOTOホール ディングス"
+    ],
+    "events": 0,
+    "news": 6
+   }
+  },
+  {
+   "corp_no": "7010001034956",
+   "short": "松井建設",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-12|2026-09-30|2026-11-11|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 96037000000.0,
+    "op": 5659000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-11-11",
+    "fc_op": 7200000000.0,
+    "fc_ni": 5400000000.0,
+    "q": "2026-09-30 P6",
+    "q_op": 3418000000.0,
+    "president": "松井角平",
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 3
+   }
+  },
+  {
+   "corp_no": "5120001083408",
+   "short": "大末建設",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-05|2026-09-30||2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 105554000000.0,
+    "op": 6579000000.0,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": 4611000000.0,
+    "president": "村尾和則",
+    "jinji": null,
+    "affiliates_new": [
+     "(株)神島組",
+     "ミサワホーム(株)",
+     "やすらぎ(株)",
+     "大末テクノサービス(株)"
+    ],
+    "events": 0,
+    "news": 6
+   }
+  },
+  {
+   "corp_no": "9070001001420",
+   "short": "佐田建設",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-11|2026-09-30|2026-11-06|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 36769000000.0,
+    "op": 1772000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-11-06",
+    "fc_op": 1500000000.0,
+    "fc_ni": 910000000.0,
+    "q": "2026-09-30 P6",
+    "q_op": 1104000000.0,
+    "president": "星野克行",
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "3120001039386",
+   "short": "南海辰村建設",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-06|2026-09-30|2026-10-30|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 45797000000.0,
+    "op": 2842000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-10-30",
+    "fc_op": 2500000000.0,
+    "fc_ni": 1640000000.0,
+    "q": "2026-09-30 P6",
+    "q_op": 1162000000.0,
+    "president": "浦地紅陽",
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 1
+   }
+  },
+  {
+   "corp_no": "4120001077567",
+   "short": "森組",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-16|2026-09-30|2026-05-14|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 28040000000.0,
+    "op": 1335000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-05-14",
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": 627000000.0,
+    "president": "内山浩二",
+    "jinji": null,
+    "affiliates_new": [
+     "旭化成(株) .2"
+    ],
+    "events": 0,
+    "news": 2
+   }
+  },
+  {
+   "corp_no": "7100001000742",
+   "short": "北野建設",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-10|2026-09-30|2026-05-12|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 78791000000.0,
+    "op": 4640000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-05-12",
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": 4416000000.0,
+    "president": "北野貴裕",
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 4
+   }
+  },
+  {
+   "corp_no": "8110001017149",
+   "short": "植木組",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-10|2026-09-30|2026-05-13|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 63290000000.0,
+    "op": 3721103000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-05-13",
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": 1748523000.0,
+    "president": "日下部久夫",
+    "jinji": null,
+    "affiliates_new": [
+     "株式会社佐藤建設",
+     "有限会社佐藤建設",
+     "株式会社ワールドスイコー"
+    ],
+    "events": 0,
+    "news": 7
+   }
+  },
+  {
+   "corp_no": "1180001027354",
+   "short": "名工建設",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-12|2026-09-30||2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 96953000000.0,
+    "op": 7574000000.0,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": 3088000000.0,
+    "president": "鈴木広士",
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 6
+   }
+  },
+  {
+   "corp_no": "6180001018506",
+   "short": "矢作建設工業",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-11|2026-09-30||2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 169399000000.0,
+    "op": 13742000000.0,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": 3474000000.0,
+    "president": "竹下英司",
+    "jinji": null,
+    "affiliates_new": [
+     "北和建設株式会社",
+     "スタイルリンク株式会社",
+     "矢作ビル&ライフ株式会社"
+    ],
+    "events": 1,
+    "news": 18
+   }
+  },
+  {
+   "corp_no": "2040001003186",
+   "short": "新日本建設",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-12|2026-09-30|2026-05-12|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 138428000000.0,
+    "op": 20405000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-05-12",
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": 9899000000.0,
+    "president": "髙見克司",
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 8
+   }
+  },
+  {
+   "corp_no": "5180001038835",
+   "short": "徳倉建設",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-13|2026-09-30||2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 68177000000.0,
+    "op": 2905000000.0,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": 1895000000.0,
+    "president": "徳倉克己",
+    "jinji": null,
+    "affiliates_new": [
+     "TOKURA(THAILAND)CO., LTD.",
+     "九州建設(株)"
+    ],
+    "events": 0,
+    "news": 1
+   }
+  },
+  {
+   "corp_no": "8130001040495",
+   "short": "金下建設",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-08-10|2026-09-30|2026-02-06|2025-12|",
+   "facts": {
+    "fy": "2025-12-31",
+    "revenue": 8837000000.0,
+    "op": 99000000.0,
+    "fc_end": "2026-12-31",
+    "fc_ann": "2026-02-06",
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P9",
+    "q_op": 198000000.0,
+    "president": "金下昌司",
+    "jinji": null,
+    "affiliates_new": [
+     "丹後太陽光発電(同)"
+    ],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "9110001004880",
+   "short": "福田組",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-08-06|2026-09-30|2026-11-06|2025-12|",
+   "facts": {
+    "fy": "2025-12-31",
+    "revenue": 167960000000.0,
+    "op": 7769000000.0,
+    "fc_end": "2026-12-31",
+    "fc_ann": "2026-11-06",
+    "fc_op": 9300000000.0,
+    "fc_ni": 6400000000.0,
+    "q": "2026-09-30 P9",
+    "q_op": 9101000000.0,
+    "president": "荒明正紀",
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 6
+   }
+  },
+  {
+   "corp_no": "7100001003530",
+   "short": "守谷商会",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-09|2026-09-30|2026-05-12|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 50855693000.0,
+    "op": 3861469000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-05-12",
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": 1318836000.0,
+    "president": "伊藤由郁紀",
+    "jinji": null,
+    "affiliates_new": [
+     "未来ネットワーク(株)"
+    ],
+    "events": 0,
+    "news": 1
+   }
+  },
+  {
+   "corp_no": "6100001021418",
+   "short": "ヤマウラ",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-10|2026-09-30|2026-11-10|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 40526520000.0,
+    "op": 4259049000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-11-10",
+    "fc_op": 4400000000.0,
+    "fc_ni": 3000000000.0,
+    "q": "2026-09-30 P6",
+    "q_op": 1951297000.0,
+    "president": "山浦正貴",
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "4110001002922",
+   "short": "第一建設工業",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-10|2026-09-30||2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 60003444000.0,
+    "op": 6911842000.0,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": 3628388000.0,
+    "president": "下山貴史",
+    "jinji": null,
+    "affiliates_new": [
+     "東日本旅客鉄道(株)"
+    ],
+    "events": 0,
+    "news": 1
+   }
+  },
+  {
+   "corp_no": "5020001011279",
+   "short": "工藤建設",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-09-28|2026-09-30|2026-11-13|2026-06|",
+   "facts": {
+    "fy": "2026-06-30",
+    "revenue": 24619798000.0,
+    "op": 944501000.0,
+    "fc_end": "2027-06-30",
+    "fc_ann": "2026-11-13",
+    "fc_op": 634000000.0,
+    "fc_ni": 305000000.0,
+    "q": "2026-09-30 P3",
+    "q_op": 127000000.0,
+    "president": "藤井研児",
+    "jinji": null,
+    "affiliates_new": [
+     "(株)松下工商"
+    ],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "8010401075293",
+   "short": "メタウォーター",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-12|2026-09-30|2026-10-29||",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 209844000000.0,
+    "op": 12879000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-10-29",
+    "fc_op": 17500000000.0,
+    "fc_ni": 12000000000.0,
+    "q": "2026-09-30 P6",
+    "q_op": 771000000.0,
+    "president": null,
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 1,
+    "news": 7
+   }
+  },
+  {
+   "corp_no": "3020001017402",
+   "short": "レイズネクスト",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-16|2026-09-30|2026-11-13|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 174531000000.0,
+    "op": 14713000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-11-13",
+    "fc_op": 13000000000.0,
+    "fc_ni": 9000000000.0,
+    "q": "2026-09-30 P6",
+    "q_op": 6470000000.0,
+    "president": "毛利照彦",
+    "jinji": null,
+    "affiliates_new": [
+     "レイズアクト 株式会社",
+     "SMS株式会社",
+     "ENEOS ホールディングス 株式会社",
+     "レイズネクスト 総合サービス 株式会社",
+     "株式会社光通信",
+     "SHINKO PLANTECH (THAILAND) CO.,LTD.",
+     "京浜化工株式会社",
+     "鹿島エンジニアリング株式会社",
+     "港南通商株式会社",
+     "田坂鉄工建設株式会社"
+    ],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "4010401023652",
+   "short": "乃村工藝社",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-10-08|2026-08-31|2026-04-14||",
+   "facts": {
+    "fy": "2026-02-28",
+    "revenue": 162679000000.0,
+    "op": 12818000000.0,
+    "fc_end": "2027-02-28",
+    "fc_ann": "2026-04-14",
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-08-31 P6",
+    "q_op": 5261000000.0,
+    "president": null,
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 4
+   }
+  },
+  {
+   "corp_no": "5010001008739",
+   "short": "能美防災",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-12|2026-09-30|||",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 139657000000.0,
+    "op": 18349000000.0,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": 6997000000.0,
+    "president": null,
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "3010401185502",
+   "short": "飛島ホールディングス",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-12|2026-09-30|2026-11-11|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 139255000000.0,
+    "op": 6910000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-11-11",
+    "fc_op": 8000000000.0,
+    "fc_ni": 4800000000.0,
+    "q": "2026-09-30 P6",
+    "q_op": 3411000000.0,
+    "president": "髙橋光彦",
+    "jinji": null,
+    "affiliates_new": [
+     "(株)サンテクノ",
+     "(株)タイヨー生コン",
+     "(株)ヤスダ",
+     "たち建設(株)",
+     "共和成産(株)",
+     "安田産業(株)",
+     "(株)タイヨー"
+    ],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "3010501007440",
+   "short": "丹青社",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-09-14|2026-10-31|||",
+   "facts": {
+    "fy": "2026-01-31",
+    "revenue": 107222000000.0,
+    "op": 8358000000.0,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-10-31 P9",
+    "q_op": 4809000000.0,
+    "president": null,
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "7010501028268",
+   "short": "イチケン",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-13|2026-09-30|2026-05-18|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 106176000000.0,
+    "op": 9033000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-05-18",
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": 7598000000.0,
+    "president": "政清弘晃",
+    "jinji": null,
+    "affiliates_new": [
+     "片岡工業(株)"
+    ],
+    "events": 0,
+    "news": 7
+   }
+  },
+  {
+   "corp_no": "3120901006634",
+   "short": "三精テクノロジーズ",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-12|2026-09-30|2026-05-13||",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 73070133000.0,
+    "op": 6570323000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-05-13",
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": 2125002000.0,
+    "president": null,
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "7010001047784",
+   "short": "スペース",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-08-06|2026-09-30|2026-11-12||",
+   "facts": {
+    "fy": "2025-12-31",
+    "revenue": 71511000000.0,
+    "op": 4830872000.0,
+    "fc_end": "2026-12-31",
+    "fc_ann": "2026-11-12",
+    "fc_op": 5040000000.0,
+    "fc_ni": 3300000000.0,
+    "q": "2026-09-30 P9",
+    "q_op": 4129000000.0,
+    "president": null,
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 13
+   }
+  },
+  {
+   "corp_no": "4010001008681",
+   "short": "サンテック",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-12|2026-09-30||2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 61077000000.0,
+    "op": 3014000000.0,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": 2378000000.0,
+    "president": "八幡信孝",
+    "jinji": null,
+    "affiliates_new": [
+     "SEAREFICO CORPORATION",
+     "SEAPRODEX REFRIGERATION INDUSTRY CORPORATION",
+     "三喜産業(株)",
+     "PT SECM TECH INDONESIA"
+    ],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "9240001016913",
+   "short": "ウエストホールディングス",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-24|2026-05-31|2026-10-15|2026-08|",
+   "facts": {
+    "fy": "2026-08-31",
+    "revenue": 56649000000.0,
+    "op": 12992000000.0,
+    "fc_end": "2027-08-31",
+    "fc_ann": "2026-10-15",
+    "fc_op": 15600000000.0,
+    "fc_ni": 9379000000.0,
+    "q": "2026-05-31 P9",
+    "q_op": 4614000000.0,
+    "president": "江頭栄一郎",
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "5070001001977",
+   "short": "ヤマト",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-04|2026-09-20|2026-11-04|2026-03|",
+   "facts": {
+    "fy": "2026-03-20",
+    "revenue": 54327010000.0,
+    "op": 5401134000.0,
+    "fc_end": "2027-03-20",
+    "fc_ann": "2026-11-04",
+    "fc_op": 5300000000.0,
+    "fc_ni": 5000000000.0,
+    "q": "2026-09-20 P7",
+    "q_op": 2644818000.0,
+    "president": "町田豊",
+    "jinji": null,
+    "affiliates_new": [
+     "上毛建設 (株)",
+     "(株)スズデン",
+     "日新設計(株)",
+     "(株)テンダー",
+     "(株)ロードステーション前橋上武",
+     "(株)大塚製作所"
+    ],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "2060001002178",
+   "short": "グランディハウス",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-12|2026-09-30|2026-05-14||",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 52980933000.0,
+    "op": 1892909000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-05-14",
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": 1289777000.0,
+    "president": null,
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 1,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "5110001019890",
+   "short": "田辺工業",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-11|2026-09-30|2026-05-13|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 52366140000.0,
+    "op": 4769159000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-05-13",
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": 2267345000.0,
+    "president": "水澤文雄",
+    "jinji": null,
+    "affiliates_new": [
+     "タナベエンジニアリングアジア社",
+     "タナベテクニカルサービスマレーシア社",
+     "田工実業(上海)有限公司"
+    ],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "7120001138936",
+   "short": "テスホールディングス",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-09-25|2026-09-30|2026-08-14|2026-06|",
+   "facts": {
+    "fy": "2026-06-30",
+    "revenue": 51217000000.0,
+    "op": 5326000000.0,
+    "fc_end": "2027-06-30",
+    "fc_ann": "2026-08-14",
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P3",
+    "q_op": -98000000.0,
+    "president": "山本一樹",
+    "jinji": null,
+    "affiliates_new": [
+     "テスロジスティクス合同会社",
+     "合同会社福岡みやこソーラーパワーを営業者とする匿名組合",
+     "合同会社T&Mソーラー",
+     "合同会社ソーラーエナジー・クリエイト",
+     "合同会社群馬谷川岳ハイドロパワー",
+     "株式会社伊万里グリーンパワー",
+     "TOLLCUX INVESTMENTS LIMITED",
+     "合同会社熊本錦グリーンパワー"
+    ],
+    "events": 2,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "4430001081892",
+   "short": "ロゴスホールディングス",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-08-26|2026-08-31|2026-10-15|2026-05|",
+   "facts": {
+    "fy": "2026-05-31",
+    "revenue": 49502925000.0,
+    "op": 1449416000.0,
+    "fc_end": "2027-05-31",
+    "fc_ann": "2026-10-15",
+    "fc_op": 2113000000.0,
+    "fc_ni": 1160000000.0,
+    "q": "2026-08-31 P3",
+    "q_op": -1019000000.0,
+    "president": "池田雄一",
+    "jinji": null,
+    "affiliates_new": [
+     "坂井建設株式会社"
+    ],
+    "events": 0,
+    "news": 3
+   }
+  },
+  {
+   "corp_no": "8180001060415",
+   "short": "アールプランナー",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-09-10|2026-10-31|2026-12-14||",
+   "facts": {
+    "fy": "2026-01-31",
+    "revenue": 48623906000.0,
+    "op": 3747022000.0,
+    "fc_end": "2027-01-31",
+    "fc_ann": "2026-12-14",
+    "fc_op": 5000000000.0,
+    "fc_ni": 3250000000.0,
+    "q": "2026-10-31 P9",
+    "q_op": 3508000000.0,
+    "president": null,
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 4
+   }
+  },
+  {
+   "corp_no": "4500001005530",
+   "short": "ダイキアクシス",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-08-10|2026-09-30|2026-11-13||",
+   "facts": {
+    "fy": "2025-12-31",
+    "revenue": 48321000000.0,
+    "op": 1272000000.0,
+    "fc_end": "2026-12-31",
+    "fc_ann": "2026-11-13",
+    "fc_op": 1600000000.0,
+    "fc_ni": 800000000.0,
+    "q": "2026-09-30 P9",
+    "q_op": 1430000000.0,
+    "president": null,
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 1
+   }
+  },
+  {
+   "corp_no": "9010401038472",
+   "short": "三晃金属工業",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-13|2026-09-30|2026-10-30|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 47058000000.0,
+    "op": 3778000000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-10-30",
+    "fc_op": 3570000000.0,
+    "fc_ni": 2490000000.0,
+    "q": "2026-09-30 P6",
+    "q_op": 1570000000.0,
+    "president": "青木栄一",
+    "jinji": null,
+    "affiliates_new": [
+     "日本製鉄(株)",
+     "日鉄日新製鋼(株)"
+    ],
+    "events": 0,
+    "news": 1
+   }
+  },
+  {
+   "corp_no": "5010001039024",
+   "short": "荏原実業",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-08-07|2026-09-30|2026-02-09||",
+   "facts": {
+    "fy": "2025-12-31",
+    "revenue": 41211000000.0,
+    "op": 6121000000.0,
+    "fc_end": "2026-12-31",
+    "fc_ann": "2026-02-09",
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P9",
+    "q_op": 4287000000.0,
+    "president": null,
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "2012701011066",
+   "short": "ファーストコーポレーション",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-08-24|2026-08-31|2026-10-15|2026-05|",
+   "facts": {
+    "fy": "2026-05-31",
+    "revenue": 36417480000.0,
+    "op": 2896009000.0,
+    "fc_end": "2027-05-31",
+    "fc_ann": "2026-10-15",
+    "fc_op": 3500000000.0,
+    "fc_ni": 2070000000.0,
+    "q": "2026-08-31 P3",
+    "q_op": 470000000.0,
+    "president": "中村利秋",
+    "jinji": null,
+    "affiliates_new": [
+     "ファーストエボリューション(株)"
+    ],
+    "events": 0,
+    "news": 1
+   }
+  },
+  {
+   "corp_no": "8140001061763",
+   "short": "美樹工業",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-08-07|2026-09-30||2025-12|",
+   "facts": {
+    "fy": "2025-12-31",
+    "revenue": 36151700000.0,
+    "op": 2583279000.0,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P9",
+    "q_op": 1458000000.0,
+    "president": "岡田尚一郎",
+    "jinji": null,
+    "affiliates_new": [
+     "株式会社ヒョウ工務店"
+    ],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "4140001058111",
+   "short": "ノバック",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-12-15|2026-10-31|2026-12-15|2026-04|",
+   "facts": {
+    "fy": "2026-04-30",
+    "revenue": 35363237000.0,
+    "op": 1878096000.0,
+    "fc_end": "2027-04-30",
+    "fc_ann": "2026-12-15",
+    "fc_op": 1300000000.0,
+    "fc_ni": 770000000.0,
+    "q": "2026-10-31 P6",
+    "q_op": 403003000.0,
+    "president": "大谷敏博",
+    "jinji": null,
+    "affiliates_new": [
+     "株式会社TOMTEN"
+    ],
+    "events": 0,
+    "news": 4
+   }
+  },
+  {
+   "corp_no": "9010001034839",
+   "short": "巴コーポレーション",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-13|2026-09-30||2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 34951000000.0,
+    "op": 4759438000.0,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": 2066230000.0,
+    "president": "深沢隆",
+    "jinji": null,
+    "affiliates_new": [
+     "(株)札幌巴コーポレーション .3",
+     "(株)泉興産 .3",
+     "令和建設(株)"
+    ],
+    "events": 0,
+    "news": 1
+   }
+  },
+  {
+   "corp_no": "8010601001272",
+   "short": "オーテック",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-10|2026-09-30|2026-05-14|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 33722262000.0,
+    "op": 5084440000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-05-14",
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": 1524582000.0,
+    "president": "市原伸一",
+    "jinji": null,
+    "affiliates_new": [
+     "日本継手株式会社",
+     "株式会社インターセントラル",
+     "株式会社インターセントラル (.3)"
+    ],
+    "events": 0,
+    "news": 1
+   }
+  },
+  {
+   "corp_no": "4020001061696",
+   "short": "日本アクア",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-08-07|2026-09-30|2026-11-06|2025-12|",
+   "facts": {
+    "fy": "2025-12-31",
+    "revenue": 33670846000.0,
+    "op": 2774429000.0,
+    "fc_end": "2026-12-31",
+    "fc_ann": "2026-11-06",
+    "fc_op": 2900000000.0,
+    "fc_ni": 1972000000.0,
+    "q": "2026-09-30 P9",
+    "q_op": 1954000000.0,
+    "president": "中村文隆",
+    "jinji": null,
+    "affiliates_new": [
+     "(株)ヤマダホールディングス .",
+     "(株)ヒノキヤグループ ."
+    ],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "4010501032297",
+   "short": "船場",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-08-12|2026-09-30|2026-11-12||",
+   "facts": {
+    "fy": "2025-12-31",
+    "revenue": 32831820000.0,
+    "op": 2305369000.0,
+    "fc_end": "2026-12-31",
+    "fc_ann": "2026-11-12",
+    "fc_op": 2350000000.0,
+    "fc_ni": 1600000000.0,
+    "q": "2026-09-30 P9",
+    "q_op": 865000000.0,
+    "president": null,
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "6070001008237",
+   "short": "藤田エンジニアリング",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-10|2026-09-30|2026-05-12|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 29769440000.0,
+    "op": 2618576000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-05-12",
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": 1459665000.0,
+    "president": "藤田実",
+    "jinji": null,
+    "affiliates_new": [
+     "(株)群工",
+     "FUJITA TECHNO MALAYSIA SDN.BHD."
+    ],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "6010001195295",
+   "short": "ＳＡＡＦホールディングス",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-13|2026-09-30|2026-05-11|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 29580675000.0,
+    "op": 1093865000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-05-11",
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": 431471000.0,
+    "president": null,
+    "jinji": null,
+    "affiliates_new": [
+     "SOMETHING VIETNAM CO.,LTD.",
+     "(株)ユーシン",
+     "NXTech(株)",
+     "信栄保険サービス(株)",
+     "(株)kiipl&nap",
+     "(株)三愛ホーム",
+     "(株)東名",
+     "ITbook XCloud(株)",
+     "クリードパフォーマンス(株)",
+     "B&W株式会社",
+     "(株)アースプライム",
+     "(株)三鈴",
+     "ITbook,H.L(株)",
+     "ITbookテクノロジー(株)",
+     "ITloan(株)"
+    ],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "3120001063188",
+   "short": "ケー・エフ・シー",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-12|2026-09-30|||",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 25548024000.0,
+    "op": 1080270000.0,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": 574997000.0,
+    "president": null,
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "6140001044324",
+   "short": "ソネック",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-10|2026-09-30||2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 22753788000.0,
+    "op": 1875447000.0,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": 617049000.0,
+    "president": "山本貴弘",
+    "jinji": null,
+    "affiliates_new": [
+     "(株)SUKOYAKA"
+    ],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "5010401048987",
+   "short": "セレコーポレーション",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-10-15|2026-08-31|2026-10-15||",
+   "facts": {
+    "fy": "2026-02-28",
+    "revenue": 20190480000.0,
+    "op": 1692216000.0,
+    "fc_end": "2027-02-28",
+    "fc_ann": "2026-10-15",
+    "fc_op": 2016000000.0,
+    "fc_ni": 1342000000.0,
+    "q": "2026-08-31 P6",
+    "q_op": 764597000.0,
+    "president": null,
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 1,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "1290001028382",
+   "short": "日本乾溜工業",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-12-17|2026-03-31||2026-09|",
+   "facts": {
+    "fy": "2026-09-30",
+    "revenue": 19416892000.0,
+    "op": 740996000.0,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-03-31 P6",
+    "q_op": 784378000.0,
+    "president": "光石昌弘",
+    "jinji": null,
+    "affiliates_new": [
+     "(株)麻生",
+     "西部保安ホールディングス(株)",
+     "(株)西部保安",
+     "(株)開発工業",
+     "光栄産業(株)",
+     "大正工業(株)",
+     "(株)ニチボー",
+     "(株)大邦興産"
+    ],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "5010001200089",
+   "short": "ＵＮＩＣＯＮホールディングス",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-09-28|2026-09-30|2026-08-12|2026-06|",
+   "facts": {
+    "fy": "2026-06-30",
+    "revenue": 18808443000.0,
+    "op": 1504257000.0,
+    "fc_end": "2027-06-30",
+    "fc_ann": "2026-08-12",
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P3",
+    "q_op": 157000000.0,
+    "president": "小山剛",
+    "jinji": null,
+    "affiliates_new": [
+     "(株)南会西部建設コーポレーション .6.",
+     "(株)小野中村 .5.",
+     "南総建(株) .7.",
+     "大和生コン(株)白川工場 .8.",
+     "山和建設(株) .4."
+    ],
+    "events": 0,
+    "news": 1
+   }
+  },
+  {
+   "corp_no": "6480001006042",
+   "short": "グリーンエナジー＆カンパニー",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-12-08|2026-10-31|2026-12-08|2026-04|",
+   "facts": {
+    "fy": "2026-04-30",
+    "revenue": 18358123000.0,
+    "op": 1191710000.0,
+    "fc_end": "2027-04-30",
+    "fc_ann": "2026-12-08",
+    "fc_op": 1800000000.0,
+    "fc_ni": 1000000000.0,
+    "q": "2026-10-31 P6",
+    "q_op": 823992000.0,
+    "president": "鈴江崇文",
+    "jinji": null,
+    "affiliates_new": [
+     "サングロー株式会社",
+     "合同会社グリーンエナジー・アセット",
+     "株式会社Fanta Investment Advisors",
+     "株式会社いえとち不動産",
+     "株式会社GREEN ACTION",
+     "合同会社下小原蓄電所",
+     "Fanメズ・ワン合同会社",
+     "株式会社グリーンエナジー・ネックス",
+     "株式会社グリーンエナジー・ファシリティーズ",
+     "株式会社グリーンエナジー・プラス",
+     "株式会社グリーンエナジー・ライフ",
+     "ケイセブン・ヘルスケア合同会社を運営者とする匿名組合",
+     "株式会社ビットスタイルリノベーション",
+     "株式会社フィットスマートホーム分割準備会社",
+     "株式会社フィットファシリティ分割準備会社"
+    ],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "1011101008616",
+   "short": "ＪＥＳＣＯホールディングス",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-25|2026-05-31|2026-10-14|2026-08|",
+   "facts": {
+    "fy": "2026-08-31",
+    "revenue": 18063594000.0,
+    "op": 1927482000.0,
+    "fc_end": "2027-08-31",
+    "fc_ann": "2026-10-14",
+    "fc_op": 2300000000.0,
+    "fc_ni": 1350000000.0,
+    "q": "2026-05-31 P9",
+    "q_op": 1736000000.0,
+    "president": "唐澤光子",
+    "jinji": null,
+    "affiliates_new": [
+     "JESCO HOA BINH ENGINEERING CO.,LTD.",
+     "JESCO MAGNA株式会社",
+     "JESCOネットワークシステム株式会社",
+     "JESCO AKUZAWA株式会社",
+     "JESCOエコシステム株式会社",
+     "マグナ通信工業株式会社",
+     "JESCO CRE株式会社",
+     "JESCO HOLDINGS SINGAPORE PTE.LTD.",
+     "JESCO PEICO ENGINEERING JOINT STOCK COMPANY",
+     "JESCO株式会社",
+     "JESCO SUGAYA株式会社",
+     "JESCO CNS VIETNAM COMPANY LIMITED",
+     "菅谷電気工事株式会社"
+    ],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "4011501016216",
+   "short": "インターライフホールディングス",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-10-15|2026-08-31|2026-10-15|2026-02|",
+   "facts": {
+    "fy": "2026-02-28",
+    "revenue": 16336273000.0,
+    "op": 1166863000.0,
+    "fc_end": "2027-02-28",
+    "fc_ann": "2026-10-15",
+    "fc_op": 1350000000.0,
+    "fc_ni": 1100000000.0,
+    "q": "2026-08-31 P6",
+    "q_op": 1216608000.0,
+    "president": "貴田晃司",
+    "jinji": null,
+    "affiliates_new": [
+     "(株)サンケンシステム",
+     "(株)辰巳",
+     "株式会社ラルゴ・コーポレーション"
+    ],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "7330001010363",
+   "short": "Ｌｉｂ　Ｗｏｒｋ",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-09-25|2026-09-30|2026-11-12|2026-06|",
+   "facts": {
+    "fy": "2026-06-30",
+    "revenue": 15679974000.0,
+    "op": 527980000.0,
+    "fc_end": "2027-06-30",
+    "fc_ann": "2026-11-12",
+    "fc_op": 580000000.0,
+    "fc_ni": 280000000.0,
+    "q": "2026-09-30 P3",
+    "q_op": -387000000.0,
+    "president": "瀬口力",
+    "jinji": null,
+    "affiliates_new": [
+     "その他3社",
+     "その他2社",
+     "幸の国木材工業株式会社",
+     "タクエーホーム株式会社"
+    ],
+    "events": 1,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "5013101000994",
+   "short": "成友興業",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-05-13|2026-03-31|||",
+   "facts": {
+    "fy": "2025-09-30",
+    "revenue": 15308721000.0,
+    "op": 1141234000.0,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-03-31 P6",
+    "q_op": 857972000.0,
+    "president": null,
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "7010001053015",
+   "short": "ナカボーテック",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-05|2026-09-30|2026-11-04|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 14903189000.0,
+    "op": 1311659000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-11-04",
+    "fc_op": 1307000000.0,
+    "fc_ni": 923000000.0,
+    "q": "2026-09-30 P6",
+    "q_op": -401483000.0,
+    "president": "宮地誠",
+    "jinji": null,
+    "affiliates_new": [
+     "三井金属株式会社"
+    ],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "7010401017288",
+   "short": "ＴＡＮＡＫＥＮ",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-06|2026-09-30|2026-11-06||",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 14820418000.0,
+    "op": 2185894000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-11-06",
+    "fc_op": 2100000000.0,
+    "fc_ni": 1400000000.0,
+    "q": "2026-09-30 P6",
+    "q_op": 1132223000.0,
+    "president": "中尾安志",
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 3
+   }
+  },
+  {
+   "corp_no": "6010001162361",
+   "short": "キャンディル",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-12|2026-06-30|2026-11-12|2025-09|",
+   "facts": {
+    "fy": "2026-09-30",
+    "revenue": 14777000000.0,
+    "op": 485000000.0,
+    "fc_end": "2027-09-30",
+    "fc_ann": "2026-11-12",
+    "fc_op": 487000000.0,
+    "fc_ni": 191000000.0,
+    "q": "2026-06-30 P9",
+    "q_op": 406000000.0,
+    "president": "林晃生",
+    "jinji": null,
+    "affiliates_new": [
+     "株式会社サカイ引越センター",
+     "株式会社キャンディルパートナーズ"
+    ],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "3430001013822",
+   "short": "フルテック",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-08-10|2026-09-30|2026-11-09||",
+   "facts": {
+    "fy": "2025-12-31",
+    "revenue": 13566729000.0,
+    "op": 456085000.0,
+    "fc_end": "2026-12-31",
+    "fc_ann": "2026-11-09",
+    "fc_op": 190000000.0,
+    "fc_ni": 190000000.0,
+    "q": "2026-09-30 P9",
+    "q_op": 127000000.0,
+    "president": null,
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "4013301053182",
+   "short": "ＥＴＳグループ",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-13|2026-06-30|2026-11-13|2025-09|",
+   "facts": {
+    "fy": "2026-09-30",
+    "revenue": 12384000000.0,
+    "op": 1213000000.0,
+    "fc_end": "2027-09-30",
+    "fc_ann": "2026-11-13",
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-06-30 P9",
+    "q_op": 949000000.0,
+    "president": "上江洲剛",
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "7010601021305",
+   "short": "ベステラ",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-09-11|2026-10-31|2026-12-10|2026-01|",
+   "facts": {
+    "fy": "2026-01-31",
+    "revenue": 11140386000.0,
+    "op": 741091000.0,
+    "fc_end": "2027-01-31",
+    "fc_ann": "2026-12-10",
+    "fc_op": 1000000000.0,
+    "fc_ni": 530000000.0,
+    "q": "2026-10-31 P9",
+    "q_op": 701000000.0,
+    "president": "本田豊",
+    "jinji": null,
+    "affiliates_new": [
+     "(株)TOKEN",
+     "オダコーポレーション(株)",
+     "(株)矢澤",
+     "リバーホールディングス(株) .2",
+     "3Dビジュアル(株)",
+     "(株)ヒロ・エンジニアリング"
+    ],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "8120001083116",
+   "short": "ダイサン",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-12-03|2026-10-20|2026-06-02||",
+   "facts": {
+    "fy": "2026-04-20",
+    "revenue": 11139339000.0,
+    "op": 268934000.0,
+    "fc_end": "2027-04-20",
+    "fc_ann": "2026-06-02",
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-10-20 P7",
+    "q_op": 9422000.0,
+    "president": null,
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "1180001013107",
+   "short": "ニットー",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-12|2026-09-30||2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 11113847000.0,
+    "op": 433518000.0,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": 173556000.0,
+    "president": "中野英樹",
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "3180001033524",
+   "short": "シンクレイヤ",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-08-12|2026-09-30|2026-11-12|2025-12|",
+   "facts": {
+    "fy": "2025-12-31",
+    "revenue": 10488000000.0,
+    "op": 351000000.0,
+    "fc_end": "2026-12-31",
+    "fc_ann": "2026-11-12",
+    "fc_op": 500000000.0,
+    "fc_ni": 360000000.0,
+    "q": "2026-09-30 P9",
+    "q_op": 427000000.0,
+    "president": "山口倫正",
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "7160001005521",
+   "short": "三東工業社",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-09-28|2026-09-30||2026-06|",
+   "facts": {
+    "fy": "2026-06-30",
+    "revenue": 10380733000.0,
+    "op": 445375000.0,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P3",
+    "q_op": 171000000.0,
+    "president": "杉本修啓",
+    "jinji": null,
+    "affiliates_new": [
+     "株式会社アンビエンタ",
+     "株式会社古澤建設"
+    ],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "7050001000351",
+   "short": "暁飯島工業",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-18|2026-05-31|2026-10-09|2026-08|",
+   "facts": {
+    "fy": "2026-08-31",
+    "revenue": 10129270000.0,
+    "op": 1437099000.0,
+    "fc_end": "2027-08-31",
+    "fc_ann": "2026-10-09",
+    "fc_op": 1200000000.0,
+    "fc_ni": 850000000.0,
+    "q": "2026-05-31 P9",
+    "q_op": 1079000000.0,
+    "president": "白石学",
+    "jinji": null,
+    "affiliates_new": [
+     "株式会社光通信"
+    ],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "5380001016457",
+   "short": "ビーエイブル",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-10-30|2026-10-31|2026-12-15|2026-07|",
+   "facts": {
+    "fy": "2026-07-31",
+    "revenue": 9908530000.0,
+    "op": 1009688000.0,
+    "fc_end": "2027-07-31",
+    "fc_ann": "2026-12-15",
+    "fc_op": 1418000000.0,
+    "fc_ni": 956000000.0,
+    "q": "2026-10-31 P3",
+    "q_op": 56000000.0,
+    "president": "佐藤順英",
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "7010601006280",
+   "short": "マサル",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-13|2026-06-30||2026-09|",
+   "facts": {
+    "fy": "2026-09-30",
+    "revenue": 9815000000.0,
+    "op": 542000000.0,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-06-30 P9",
+    "q_op": 353000000.0,
+    "president": "勝又健",
+    "jinji": null,
+    "affiliates_new": [
+     "空気設備工業株式会社",
+     "株式会社マサルファシリティーズ"
+    ],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "6010001141308",
+   "short": "フィル・カンパニー",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-07-14|2026-08-31|2026-10-13|2025-11|",
+   "facts": {
+    "fy": "2025-11-30",
+    "revenue": 8233505000.0,
+    "op": 588705000.0,
+    "fc_end": "2026-11-30",
+    "fc_ann": "2026-10-13",
+    "fc_op": 380000000.0,
+    "fc_ni": 270000000.0,
+    "q": "2026-08-31 P9",
+    "q_op": 270000000.0,
+    "president": "外山晋吾",
+    "jinji": null,
+    "affiliates_new": [
+     "(株)フィル・イノベーション・ラボ",
+     "(株)Hokkaido Food Innovators",
+     "(株)ストラボ",
+     "(株)プクプク亭",
+     "(株)フィル事業承継・地域活性化プロジェクト",
+     "(株)玉栄",
+     "(株)フィルまちづくりファンディング",
+     "(株)プレミアムガレージハウス",
+     "(株)Trophy"
+    ],
+    "events": 1,
+    "news": 1
+   }
+  },
+  {
+   "corp_no": "9011801002605",
+   "short": "大盛工業",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-10-27|2026-10-31||2026-07|",
+   "facts": {
+    "fy": "2026-07-31",
+    "revenue": 8075297000.0,
+    "op": 801049000.0,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-10-31 P3",
+    "q_op": 171000000.0,
+    "president": "栗城幹雄",
+    "jinji": null,
+    "affiliates_new": [
+     "港シビル株式会社",
+     "井口建設株式会社",
+     "株式会社山栄テクノ"
+    ],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "1010001049480",
+   "short": "高橋カーテンウォール工業",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-08-13|2026-09-30|2026-11-10|2025-12|",
+   "facts": {
+    "fy": "2025-12-31",
+    "revenue": 7338120000.0,
+    "op": 112686000.0,
+    "fc_end": "2026-12-31",
+    "fc_ann": "2026-11-10",
+    "fc_op": 730000000.0,
+    "fc_ni": 550000000.0,
+    "q": "2026-09-30 P9",
+    "q_op": 675000000.0,
+    "president": "高橋武治",
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "5290001044368",
+   "short": "サイタホールディングス",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-09-28|2025-12-31||2026-06|",
+   "facts": {
+    "fy": "2026-06-30",
+    "revenue": 7035800000.0,
+    "op": 595203000.0,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2025-12-31 P6",
+    "q_op": 281162000.0,
+    "president": "才田善之",
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "6010001013597",
+   "short": "神田通信機",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-13|2026-09-30|2026-11-09|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 6777857000.0,
+    "op": 438483000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-11-09",
+    "fc_op": 400000000.0,
+    "fc_ni": 300000000.0,
+    "q": "2026-09-30 P6",
+    "q_op": 185311000.0,
+    "president": null,
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "4200001001361",
+   "short": "岐阜造園",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-13|2026-06-30||2025-09|",
+   "facts": {
+    "fy": "2026-09-30",
+    "revenue": 6520000000.0,
+    "op": 632000000.0,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-06-30 P9",
+    "q_op": 562000000.0,
+    "president": "山田準",
+    "jinji": null,
+    "affiliates_new": [
+     "積水ハウス株式会社",
+     "株式会社晃連"
+    ],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "7010001072436",
+   "short": "明豊ファシリティワークス",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-09|2026-09-30|2023-08-04||",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 6114681000.0,
+    "op": 1269359000.0,
+    "fc_end": "2024-03-31",
+    "fc_ann": "2023-08-04",
+    "fc_op": 970000000.0,
+    "fc_ni": 670000000.0,
+    "q": "2026-09-30 P6",
+    "q_op": 854352000.0,
+    "president": "大貫美",
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 2
+   }
+  },
+  {
+   "corp_no": "9250001001352",
+   "short": "カドス・コーポレーション",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-10-14|2026-10-31|2026-12-11||",
+   "facts": {
+    "fy": "2026-07-31",
+    "revenue": 5883646000.0,
+    "op": 457726000.0,
+    "fc_end": "2027-07-31",
+    "fc_ann": "2026-12-11",
+    "fc_op": 690000000.0,
+    "fc_ni": 330000000.0,
+    "q": "2026-10-31 P3",
+    "q_op": 109000000.0,
+    "president": "工藤博丈",
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "3010901009251",
+   "short": "ニッソウ",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-10-28|2026-10-31||2026-07|",
+   "facts": {
+    "fy": "2026-07-31",
+    "revenue": 5376559000.0,
+    "op": -42135000.0,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-10-31 P3",
+    "q_op": 32000000.0,
+    "president": "前田浩",
+    "jinji": null,
+    "affiliates_new": [
+     "株式会社第一技研",
+     "株式会社平成ハウジング",
+     "株式会社ささき",
+     "(株)ヤナ・コーポレーション",
+     "(株)安江工務店",
+     "日本リゾートバンク(株)"
+    ],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "2010401082989",
+   "short": "ＳＤＳホールディングス",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-13|2026-09-30|2026-11-13|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 5251516000.0,
+    "op": 114644000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-11-13",
+    "fc_op": 120000000.0,
+    "fc_ni": 6000000.0,
+    "q": "2026-09-30 P6",
+    "q_op": 41006000.0,
+    "president": "吉野勝秀",
+    "jinji": null,
+    "affiliates_new": [
+     "株式会社HARUMI TRUST",
+     "株式会社ONE EXE",
+     "株式会社イエローキャピタルオーケストラ",
+     "株式会社省電舎"
+    ],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "9250001004074",
+   "short": "エムビーエス",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-08-26|2026-08-31|2026-04-13|2025-05|",
+   "facts": {
+    "fy": "2026-05-31",
+    "revenue": 5029712000.0,
+    "op": 721863000.0,
+    "fc_end": "2026-05-31",
+    "fc_ann": "2026-04-13",
+    "fc_op": 700000000.0,
+    "fc_ni": 500000000.0,
+    "q": "2026-08-31 P3",
+    "q_op": 140000000.0,
+    "president": "山本貴士",
+    "jinji": null,
+    "affiliates_new": [
+     "(株)リグノマテリア"
+    ],
+    "events": 0,
+    "news": 1
+   }
+  },
+  {
+   "corp_no": "2011301023802",
+   "short": "技研ホールディングス",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-16|2026-09-30|2026-05-20|2026-03|",
+   "facts": {
+    "fy": "2026-03-31",
+    "revenue": 4675110000.0,
+    "op": 701695000.0,
+    "fc_end": "2027-03-31",
+    "fc_ann": "2026-05-20",
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-09-30 P6",
+    "q_op": 344650000.0,
+    "president": "佐々木ベジ",
+    "jinji": null,
+    "affiliates_new": [
+     "AZ株式会社(旧株式会社アゼモトメディカル(清算手続中))",
+     "FSK人材育成株式会社",
+     "有限会社筑波工業",
+     "株式会社アゼモトメディカル",
+     "川崎建鉄式会社"
+    ],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "7010401066847",
+   "short": "ｆａｎｔａｓｉｓｔａ",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-11-13|2026-06-30|2026-11-13|2026-09|",
+   "facts": {
+    "fy": "2026-09-30",
+    "revenue": 4640000000.0,
+    "op": 361000000.0,
+    "fc_end": "2027-09-30",
+    "fc_ann": "2026-11-13",
+    "fc_op": 500000000.0,
+    "fc_ni": 125000000.0,
+    "q": "2026-06-30 P9",
+    "q_op": 214000000.0,
+    "president": "田野大地",
+    "jinji": null,
+    "affiliates_new": [
+     "株式会社アモティ",
+     "(同)fantasista battery1",
+     "NC MAX WORLD株式会社",
+     "株式会社FAIRY FOREST",
+     "株式会社ハンドレッドイヤーズ",
+     "株式会社SPACE HOSTEL",
+     "(株)A.Cインターナショナル ・5",
+     "株式会社NSアセット マネジメント",
+     "株式会社NSインシュアランス",
+     "株式会社SPACE HOSTEL ・7",
+     "Allied Crown Investment Limited",
+     "Goldsino Investments Limited",
+     "普済堂(株)",
+     "(株)A.Cインターナショナル ・6"
+    ],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "5120101044359",
+   "short": "ハンワホームズ",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-05-20|2026-08-20|||",
+   "facts": {
+    "fy": "2026-02-20",
+    "revenue": 2377473000.0,
+    "op": 115082000.0,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-08-20 P7",
+    "q_op": -19877000.0,
+    "president": "鶴厚志",
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "4020001076372",
+   "short": "アップコン",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-09-14|2026-07-31|||",
+   "facts": {
+    "fy": "2026-01-31",
+    "revenue": 1387514000.0,
+    "op": 420606000.0,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-07-31 P6",
+    "q_op": 172386000.0,
+    "president": "松藤展和",
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "9430001030028",
+   "short": "ＦＵＪＩジャパン",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "2026-08-10|2026-06-30|||",
+   "facts": {
+    "fy": "2025-12-31",
+    "revenue": 989140000.0,
+    "op": -67590000.0,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": "2026-06-30 P6",
+    "q_op": -24776000.0,
+    "president": null,
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "3330001003635",
+   "short": "ＳＹＳＫＥＮ",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "|||2018-03|",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": "福元秀典",
+    "jinji": null,
+    "affiliates_new": [
+     "河崎冷熱電機(株)"
+    ],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "4010401010452",
+   "short": "青木あすなろ建設",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "|||2019-03|",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": "辻井靖",
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 7
+   }
+  },
+  {
+   "corp_no": "6020001077096",
+   "short": "富士電機Ｅ＆Ｃ",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "|||2024-03|",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": "日下高",
+    "jinji": null,
+    "affiliates_new": [
+     "FFJMP SDN.BHD.",
+     "(株)エフトリア",
+     "株式会社町田電機商会",
+     "篠原電機工業(株)"
+    ],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "1011101036179",
+   "short": "アルソシア道路",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "|||2025-03|",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": "蓮井肇",
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 1
+   }
+  },
+  {
+   "corp_no": "7010401063241",
+   "short": "創建エース",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "|||2025-03|",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": "西山由之",
+    "jinji": null,
+    "affiliates_new": [
+     "(株)メディカルサポート",
+     "(株)創建メガ",
+     "(株)創建鉱山",
+     "(株)のら猫バンク",
+     "V BLOCK販売(株)",
+     "巧栄ビルド(株)",
+     "不動産リーシングプロジェクト匿名組合",
+     "(株)クリエーション",
+     "トラロックエンターテインメント(株)",
+     "CVL(株)",
+     "アルトルイズム(株)"
+    ],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "3011101040583",
+   "short": "ＥＴＳライン",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "|||2023-09|",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": "加藤慎章",
+    "jinji": null,
+    "affiliates_new": [
+     "ユウキ産業株式会社",
+     "中央電氣建設株式会社",
+     "株式会社電友社",
+     "株式会社岩井工業所"
+    ],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "7140001034712",
+   "short": "ＫＨＣ",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "|||2024-03|",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": "渡辺喜夫",
+    "jinji": null,
+    "affiliates_new": [
+     "いい不動産プラザ株式会社",
+     "株式会社SOLABLE",
+     "グリーンプロジェクト 株式会社",
+     "株式会社JAG"
+    ],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "6011301006506",
+   "short": "細田工務店",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "|||2019-03|",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": "阿部憲一",
+    "jinji": null,
+    "affiliates_new": [
+     "(株)細田カスタマーサポート",
+     "(株)細田ライフクリエイション"
+    ],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "6300001000905",
+   "short": "松尾建設",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "|||2026-03|",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": "松尾哲吾",
+    "jinji": null,
+    "affiliates_new": [
+     "(株)タニグチ産業"
+    ],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "7120001061675",
+   "short": "ヤマダホームズ",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "|||2018-02|",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": "宮原年明",
+    "jinji": null,
+    "affiliates_new": [
+     "ハウジングワークス株式会社"
+    ],
+    "events": 0,
+    "news": 16
+   }
+  },
+  {
+   "corp_no": "2020001086464",
+   "short": "東芝プラントシステム",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "|||2019-03|",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": "原園浩一",
+    "jinji": null,
+    "affiliates_new": [
+     "PT. TPSC ENGINEERING INDONESIA"
+    ],
+    "events": 0,
+    "news": 3
+   }
+  },
+  {
+   "corp_no": "7011301012899",
+   "short": "技研興業",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "|||2017-03|",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": "関一郎",
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "6050001023270",
+   "short": "鈴縫工業",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "|||2017-03|",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": "鈴木一良",
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 1
+   }
+  },
+  {
+   "corp_no": "8120001077539",
+   "short": "藤木工務店",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": "藤木玄三",
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "9010601015759",
+   "short": "三井金属エンジニアリング",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "|||2021-03|",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": "青木一彦",
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "4430001015751",
+   "short": "北弘電社",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "|||2023-03|",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": "髙橋龍夫",
+    "jinji": null,
+    "affiliates_new": [
+     "合同会社フォーエバーエナジー",
+     "とかちソーラーファーム合同会社",
+     "大樹ソーラーファーム合同会社"
+    ],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "9010801004850",
+   "short": "サンユー建設",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "|||2025-03|",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": "馬場宏二郎",
+    "jinji": null,
+    "affiliates_new": [
+     "行方建設(株)"
+    ],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "2010001131477",
+   "short": "アルソシア建設",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "|||2025-03|",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": "柴田敏雄",
+    "jinji": null,
+    "affiliates_new": [
+     "AKM Sdn Bhd",
+     "Antara Koh Private Limited",
+     "Antara Koh(Malaysia) Sdn Bhd",
+     "Antara Koh(Myanmar)Ltd",
+     "(株)SMCR",
+     "ドーピー建設工業(株)",
+     "三井住友建設鉄構エンジニアリング(株)",
+     "台灣三住建股份有限公司",
+     "(株)免制震ディバイス",
+     "(株)西和工務店",
+     "SMCCオーバーシーズ シンガポール",
+     "SMCCマレーシア",
+     "SMCプレコンクリート(株)"
+    ],
+    "events": 0,
+    "news": 14
+   }
+  },
+  {
+   "corp_no": "5180001024430",
+   "short": "サーラリフォーム",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "|||2023-12|",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": "山本賢治",
+    "jinji": null,
+    "affiliates_new": [
+     "株式会社 ニッソウ",
+     "アプリコット 株式会社",
+     "株式会社 MIMA",
+     "株式会社 トーヤハウス",
+     "株式会社 N-Basic"
+    ],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "5180001044387",
+   "short": "ダイセキ環境ソリューション",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "|||2025-02|",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": "山本浩也",
+    "jinji": null,
+    "affiliates_new": [
+     "有限会社杉本紙業",
+     "株式会社杉本商事"
+    ],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "7120001044515",
+   "short": "セムリンクス",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "|||2025-03|",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": "谷信",
+    "jinji": null,
+    "affiliates_new": [
+     "スミセツ ベトナム CO.,LTD",
+     "ティーエスシー テックアジア CO.,LTD.",
+     "韓国住電電業(株)"
+    ],
+    "events": 0,
+    "news": 2
+   }
+  },
+  {
+   "corp_no": "3010001034778",
+   "short": "弘電社",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "|||2026-03|",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": "梶川裕司",
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "1011001067646",
+   "short": "ドラフト",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "|||2024-12|",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": null,
+    "jinji": null,
+    "affiliates_new": [
+     "D-RAWRITE d.o.o. Beograd"
+    ],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "7010401013114",
+   "short": "新生テクノス",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "|||2026-03|",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": "森厚人",
+    "jinji": null,
+    "affiliates_new": [
+     "(株)東海電業"
+    ],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "5011001015568",
+   "short": "東邦電気工業",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "|||2026-03|",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": "小保方剛",
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "5370001004355",
+   "short": "ＴＴＫ",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": "土肥幹夫",
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "6010501029787",
+   "short": "三信建設工業",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "|||2018-03|",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": "山﨑淳一",
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "2220001004983",
+   "short": "日成ビルド工業",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "|||2018-03|",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": "森岡篤弘",
+    "jinji": null,
+    "affiliates_new": [
+     "NBNS投資事業有限責任組合",
+     "P-PARKING INTERNATIONAL PTE LTD"
+    ],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "6220001006423",
+   "short": "ホクワネックス",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "|||2018-03|",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": "森泰夫",
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "1011101035809",
+   "short": "ルーデン・ホールディングス",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "|||2023-12|",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": "百田哲史",
+    "jinji": null,
+    "affiliates_new": [
+     "株式会社ルーデン・プロパティ",
+     "株式会社イーストアンドウエスト",
+     "株式会社ランドネットワーク",
+     "株式会社P2P BANK",
+     "株式会社R・T・Sリンケージ"
+    ],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "8340001001600",
+   "short": "コーアツ工業",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "|||2024-09|",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": "出口稔",
+    "jinji": null,
+    "affiliates_new": [],
+    "events": 0,
+    "news": 0
+   }
+  },
+  {
+   "corp_no": "5380001012984",
+   "short": "常磐開発",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "|||2020-03|",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": null,
+    "jinji": null,
+    "affiliates_new": [
+     "(株)地質基礎"
+    ],
+    "events": 0,
+    "news": 1
+   }
+  },
+  {
+   "corp_no": "7020001068771",
+   "short": "麻生フオームクリート",
+   "built": [
+    "2026-12-23"
+   ],
+   "signature": "|||2024-03|",
+   "facts": {
+    "fy": null,
+    "revenue": null,
+    "op": null,
+    "fc_end": null,
+    "fc_ann": null,
+    "fc_op": null,
+    "fc_ni": null,
+    "q": null,
+    "q_op": null,
+    "president": "花岡浩一",
+    "jinji": null,
+    "affiliates_new": [
+     "広東冠生土木工事技術株式有限公司"
+    ],
+    "events": 0,
+    "news": 0
+   }
   }
  ]
 }
