@@ -74,9 +74,12 @@ export default async function (el, s, { core, groupOf, alive }) {
   if (N.length) chapters.push(['c-paper', `<h2>いちばん新しい動き</h2><p class="hot"><a href="${link(N[0].u)}" target="_blank" rel="noopener">${esc(N[0].t)}</a><span>${ymd(N[0].d)}　${esc(N[0].p)}</span></p>`,
     `<ul class="list">${N.slice(1, 7).map(n => `<li><time>${ymd(n.d)}</time><a href="${link(n.u)}" target="_blank" rel="noopener">${esc(n.t)}</a><span>${esc(n.p)}</span></li>`).join('')}</ul>`])
 
+  // 会社の深掘りレポート（scripts/company_deep.py。public/reports/company-<法人番号>.md）があれば、最後に入口を置く
+  const reps = await fetch('reports/index.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null); if (!alive()) return
+  const rep = reps?.reports?.find(r => r.id === `company-${s.co}`)
   const rev = c => { const r = race[c] || {}; return r[Math.max(...Object.keys(r).filter(y => r[y].revenue))]?.revenue }
   const mine = rev(s.co), rival = g && mine && g.m.filter(c => c !== s.co && rev(c)).sort((a, b) => Math.abs(Math.log(rev(a) / mine)) - Math.abs(Math.log(rev(b) / mine)))[0]
-  chapters.push(['c-orange end', `<h2>次は、どこから見る？</h2>`, `<div class="next">${rival ? `<button type="button" data-q="${esc(name)}と${esc(core.co[rival])}">売上がいちばん近い<b>${esc(core.co[rival])}と対戦</b></button>` : ''}${g ? `<button type="button" data-q="${esc(name)} 比較">同じ業界で<b>${esc(g.n)}の順位</b></button>` : ''}<button type="button" data-q="${esc(name)} ニュース">週ごとの紙面で<b>${esc(name)}の動き</b></button></div>${detail('決算の表・役員・子会社・許可・関係図を見る')}`])
+  chapters.push(['c-orange end', `<h2>次は、どこから見る？</h2>`, `<div class="next">${rival ? `<button type="button" data-q="${esc(name)}と${esc(core.co[rival])}">売上がいちばん近い<b>${esc(core.co[rival])}と対戦</b></button>` : ''}${g ? `<button type="button" data-q="${esc(name)} 比較">同じ業界で<b>${esc(g.n)}の順位</b></button>` : ''}<button type="button" data-q="${esc(name)} ニュース">週ごとの紙面で<b>${esc(name)}の動き</b></button>${rep ? `<a class="deep" href="#report=${encodeURIComponent(rep.id)}">${esc(rep.date)}の深掘りで<b>${esc(name)}を全部読む</b></a>` : ''}</div>${detail('決算の表・役員・子会社・許可・関係図を見る')}`])
 
   el.innerHTML = `<div class="story">${chapters.map(([c, a, b]) => `<section class="${c}"><div class="in"><div class="txt">${a}</div>${b ? `<div class="pic">${b}</div>` : ''}</div></section>`).join('')}</div><div class="dots" aria-hidden="true">${chapters.map(() => '<i></i>').join('')}</div>`
   const bars = $('#bars')

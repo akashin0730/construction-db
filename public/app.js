@@ -2193,7 +2193,7 @@ async function showReport(id) {
   const text = res.ok ? await res.text() : '見つかりませんでした。'
   resultsEl.innerHTML = `<article class="answer ai-body"><p class="meta">${esc(r.date || '')}</p>${md(text)}</article>`
 }
-window.addEventListener('hashchange', () => { const m = location.hash.match(/^#report=(.+)$/); if (m) showReport(decodeURIComponent(m[1])) })
+window.addEventListener('hashchange', () => { const m = location.hash.match(/^#report=(.+)$/); if (m) { views?.close(); showReport(decodeURIComponent(m[1])) } })
 
 async function runAsk(el, q, context) {
   const body = el.querySelector('.ai-body'), actions = el.querySelector('.ai-actions')
@@ -2246,6 +2246,8 @@ async function runAsk(el, q, context) {
 function md(src) {
   const inline = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+    .replace(/\[([^\]]+)\]\((#report=[\w-]+)\)/g, '<a href="$2">$1</a>')   // 深掘りの一覧から各社のレポートへ
+    .replace(/&lt;sub&gt;(.+?)&lt;\/sub&gt;/g, '<small class="meta">$1</small>')
   const out = [], lines = src.split('\n')
   for (let i = 0; i < lines.length; i++) {
     const l = lines[i]
