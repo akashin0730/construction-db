@@ -32,7 +32,7 @@ const DETAIL_SOURCES = [
   { id: 'history', tab: '沿革', file: 'history_construction.parquet', title: '沿革（最新の有報）', render: renderHistory },
   { id: 'license', tab: '建設業許可', file: 'license_construction.parquet', title: '建設業許可', render: renderLicense },
   // 経審（経営事項審査）の点数: 国の地方整備局・自治体の有資格業者名簿から。scripts/keishin.py
-  { id: 'keishin', tab: '経審', file: 'keishin_construction.parquet', title: '経審（経営事項審査）の点数と格付（公共工事の有資格業者名簿）', render: renderKeishin },
+  { id: 'keishin', tab: '経審', file: 'keishin_list_construction.parquet', title: '経審（経営事項審査）の点数と格付（公共工事の有資格業者名簿）', render: renderKeishin },
   { id: 'press', tab: 'プレスリリース', file: 'event_construction.parquet', title: 'プレスリリース（各社サイト・PR TIMES）', render: renderDated },
   { id: 'news', tab: 'ニュース', file: 'news_construction.parquet', title: 'ニュース（業界紙・官公庁ほか。見出しとリンク）', render: renderDated },
   // 国交省ネガティブ情報（監督処分・指名停止）: scripts/nega.py。有報の大株主・政策保有株式: scripts/holders.py
@@ -1443,35 +1443,39 @@ function renderLicense(list) {
 
 // ---------- 経審（経営事項審査）の点数 ----------
 // 1行 = 名簿 × 会社 × 工事の種類。score は名簿に載る経審の点数、kind はその呼び方
-//（国の名簿は「経営事項評価点数」、自治体は「総合評定値」）。tech / total は発注者が足す技術の点と合計
+//（国の名簿は「経営事項評価点数」、福岡県は「客観点数」）。tech / total は発注者が足す技術の点と合計
+// 比較・順位は会社×工事の種類で1行にした表、企業カードは名簿ごとの全部の行（keishin_list_construction.parquet）
 const KEISHIN = 'keishin_construction.parquet'
-const KEISHIN_NOTE = '「経審の点数」は公共工事の名簿に載っている客観的な点数です。国の地方整備局の名簿は「経営事項評価点数」、自治体の名簿は「総合評定値（P）」で、国の点数は国の工事の区分ごとに計算されるため、経審の通知書のP点と一致しないことがあります。名簿は原則2年ごとの申請で作られ、点数は申請したときの審査の結果です。名簿に申請していない会社は出ません。出典: 国土交通省 各地方整備局・自治体の有資格業者名簿を加工して作成。'
-// 1社ぶんの行 → 工事の種類ごとに、いちばん新しい名簿の行（同じ日なら国の名簿）
+const KEISHIN_NOTE = '「経審の点数」は公共工事の名簿に載っている客観的な点数です。国の地方整備局の名簿は「経営事項評価点数」、福岡県の名簿は「客観点数」で、国の点数は国の工事の区分ごとに計算されるため、経審の通知書のP点と一致しないことがあります。北海道開発局は点数の出し方がほかの局と違うため、ほかの局の点数があればそちらを使います。点数は会社が名簿に申請したときの審査の結果で、最新の経審と違うことがあります。等級は発注者ごとに決まります。名簿に申請していない会社は出ません。点数や等級は発注者が入札参加の資格を決めるためのもので、会社の社会的な評価を示すものではありません。出典: 国土交通省（各地方整備局・北海道開発局・官庁営繕部）と福岡県の有資格業者名簿を加工して作成。'
+// 1社ぶんの行 → 工事の種類ごとの代表の1行。名簿の行は代表にする順（scripts/keishin.py の first）に並んでいるので、工事ごとに最初の1行を使う
 function keishinBest(list) {
   const best = new Map()
   for (const x of list) {
     if (x.score == null) continue
-    const b = best.get(x.trade)
-    const newer = !b || fmtDate(x.asof) > fmtDate(b.asof) || (fmtDate(x.asof) === fmtDate(b.asof) && x.kind === '経営事項評価点数' && b.kind !== x.kind)
-    if (newer) best.set(x.trade, x)
+    if (!best.has(x.trade)) best.set(x.trade, x)
   }
   return best
 }
-// 会社ごとの best の並びから、載っている会社の多い順の工事の種類
-function keishinTrades(bests) {
+// 会社ごとの best の並びから、載っている会社の多い順の工事の種類。全国で比べられる国の名簿の区分を先に（福岡県だけの質問は除く）
+const KEISHIN_LOCAL = /（福岡県）$/
+function keishinTrades(bests, localFirst = false) {
   const n = new Map()
   for (const b of bests) for (const t of b.keys()) n.set(t, (n.get(t) || 0) + 1)
-  return [...n].sort((a, b) => b[1] - a[1]).map((x) => x[0])
+  return [...n].sort((a, b) => (localFirst ? 0 : KEISHIN_LOCAL.test(a[0]) - KEISHIN_LOCAL.test(b[0])) || b[1] - a[1]).map((x) => x[0])
 }
 
 function renderKeishin(list) {
-  const best = [...keishinBest(list).values()].sort((a, b) => b.score - a.score)
-  const xs = list.slice().sort((a, b) => a.trade.localeCompare(b.trade, 'ja') || fmtDate(b.asof).localeCompare(fmtDate(a.asof)) || a.list_name.localeCompare(b.list_name, 'ja'))
   const n = (v) => v == null ? '' : v.toLocaleString()
-  return `${barChart(best.map((x) => ({ label: x.trade, value: x.score, text: `${n(x.score)}点${x.grade ? `（${x.grade}等級）` : ''}` })), { title: '工事の種類ごとの経審の点数', note: 'いちばん新しい名簿' })}
-    <div class="table-wrap"><table class="text"><thead><tr><th>工事の種類</th><th>名簿</th><th>経審の点数</th><th>技術の点数</th><th>合計</th><th>等級</th><th>順位</th></tr></thead><tbody>
-    ${xs.map((x) => `<tr><td>${esc(x.trade)}</td><td><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.list_name)}</a><br><span class="meta">${esc(fmtDate(x.asof))}時点</span></td><td>${n(x.score)}</td><td>${n(x.tech)}</td><td>${n(x.total)}</td><td>${esc(x.grade || '')}</td><td>${x.rank ? n(x.rank) + '位' : ''}</td></tr>`).join('')}
-    </tbody></table></div><p class="meta">${KEISHIN_NOTE}</p>`
+  const best = [...keishinBest(list).values()].sort((a, b) => KEISHIN_LOCAL.test(a.trade) - KEISHIN_LOCAL.test(b.trade) || b.score - a.score)
+  const lists = [...new Map(list.map((x) => [x.list_name, x])).values()]
+  // 発注者ごとの等級・順位。点数が代表の行と違うとき（名簿の時点が古いなど）はその点数も
+  const at = (b) => list.filter((x) => x.trade === b.trade).map((x) =>
+    `<span class="kei-at"><b>${esc(x.list_name.replace(/地方整備局$|^国土交通省 /, ''))}</b> ${[x.grade ? `${esc(x.grade)}等級` : '', x.rank ? `${n(x.rank)}位` : '', x.tech ? `${x.kind === '客観点数' ? '主観' : '技術'} ${n(x.tech)}点` : '', x.score !== b.score ? `経審 ${n(x.score)}点` : ''].filter(Boolean).join('・') || '等級なし'}</span>`).join('')
+  return `${barChart(best.slice(0, 10).map((x) => ({ label: x.trade.replace(/（.*/, ''), value: x.score, text: `${n(x.score)}点` })), { title: '工事の種類ごとの経審の点数', note: best.length > 10 ? `${best.length}種類のうち10種類` : '' })}
+    <div class="table-wrap kei-table"><table class="text"><thead><tr><th>工事の種類</th><th>経審の点数</th><th>発注者ごとの等級・順位・発注者が足す点（技術など）</th></tr></thead><tbody>
+    ${best.map((x) => `<tr><td>${esc(x.trade)}</td><td><b>${n(x.score)}</b></td><td class="kei-lists">${at(x)}</td></tr>`).join('')}
+    </tbody></table></div>
+    <p class="meta">載っている名簿: ${lists.map((x) => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.list_name)}</a>（${esc(fmtDate(x.as_of))}時点）`).join('、')}</p><p class="meta">${KEISHIN_NOTE}</p>`
 }
 
 // 経審の点数の順位。業界区分・会社・地域（本社）・業種で絞る。工事の種類はボタンで切り替える
@@ -1492,11 +1496,13 @@ async function showKeishin(P) {
     pool.push({ r: rows[i], best: keishinBest(list) })
   }
   const abbrs = new Set(P.trades.map((t) => t.abbr))
-  let trades = keishinTrades(pool.map((x) => x.best))
+  let trades = keishinTrades(pool.map((x) => x.best), P.prefSet?.size === 1 && P.prefSet.has('福岡県'))
   if (abbrs.size) {
     const ok = new Set(); for (const x of pool) for (const b of x.best.values()) if (abbrs.has(b.trade_abbr)) ok.add(b.trade)
     trades = trades.filter((t) => ok.has(t))
   }
+  // 福岡県だけの区分は、福岡県を含む質問か、国の名簿に無い業種のときだけ並べる
+  if (!P.prefSet?.has('福岡県') && trades.some((t) => !KEISHIN_LOCAL.test(t))) trades = trades.filter((t) => !KEISHIN_LOCAL.test(t))
   const who = [...P.regions.map((r) => r.name), ...P.prefs.map((p) => p.name), ...P.categories.map((c) => c.name), ...P.companies.map((c) => c.short)].join('・')
   const title = `${who ? who + 'の' : ''}経審の点数`
   let trade = trades[0], n = 30
@@ -1508,7 +1514,7 @@ async function showKeishin(P) {
       <p class="eyebrow">経審</p>
       <h2>${esc(title)} <span class="meta">${trades.length ? `${esc(trade)}・点数の高い順` : ''}</span></h2>
       <p class="meta understood">こう読みました: ${esc(describe(onto, P))}</p>
-      ${trades.length ? `<p class="pills kei-trades">${trades.slice(0, 30).map((t) => `<button type="button" class="chip${t === trade ? ' strong' : ''}" aria-pressed="${t === trade}" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</p>
+      ${trades.length ? `<p class="pills kei-trades">${trades.map((t) => `<button type="button" class="chip${t === trade ? ' strong' : ''}" aria-pressed="${t === trade}" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</p>
       <div class="kpi-row"><div class="kpi"><span>対象</span><b>${list.length.toLocaleString()}<small>社</small></b><em>名簿に載っている会社</em></div>
         <div class="kpi"><span>1位</span><b class="small">${esc(qName(list[0].r))}</b><em>${list[0].x.score.toLocaleString()}点</em></div>
         <div class="kpi"><span>中央値</span><b>${median.toLocaleString()}<small>点</small></b></div></div>

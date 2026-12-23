@@ -1,0 +1,53 @@
+name: 経審の点数の更新
+
+# 国の地方整備局など・福岡県の有資格業者名簿から、経審（経営事項審査）の点数・等級を会社ごとに取る（scripts/keishin.py）。
+# - 毎週土曜 3:10 JST: 名簿が差し替わったかを見て、変わったものだけ取る（ページに分かれた名簿は28日に1回まで）
+# - 点数・等級が変わったら新しい行を足す。蓄積は Releases の keishin.parquet（前の値も残る）
+on:
+  schedule:
+    - cron: "10 18 * * 5"      # 土曜 3:10 JST
+  workflow_dispatch:
+    inputs:
+      refetch:
+        description: "名簿を全部取り直す（読み方を直したとき。true/false）"
+        required: false
+        default: "false"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-keishin
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+      LATEST_TAG: data-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet "duckdb>=1.1" openpyxl pymupdf pyyaml
+      - name: 前回までの記録（Releases）
+        run: |
+          mkdir -p build
+          gh release download "$LATEST_TAG" --dir build --pattern 'keishin*' --clobber || echo "初回"
+          gh release download "$LATEST_TAG" --dir build --pattern 'company.parquet' --clobber || echo "企業マスタなし"
+      - name: 名簿を取る
+        run: |
+          ARGS=""
+          [ "${{ github.event.inputs.refetch }}" = "true" ] && ARGS="--refetch"
+          python scripts/keishin.py fetch --minutes 75 $ARGS
+      - name: 点数を読み、法人番号に結ぶ
+        run: |
+          python scripts/keishin.py parse
+          python scripts/keishin.py publish
+      - name: 記録を Releases に置く
+        run: scripts/release_upload.sh "$LATEST_TAG" build/keishin.parquet build/keishin_known.parquet build/keishin_state.json build/keishin_source_log.jsonl
+      - name: 画面用ファイルをコミット
+        run: scripts/commit_data.sh "経審の点数 更新" public/data/keishin_construction.parquet public/data/keishin_list_construction.parquet public/data/keishin_stats.json

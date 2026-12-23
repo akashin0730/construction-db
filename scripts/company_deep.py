@@ -256,15 +256,15 @@ def build_one(db: DB, corp: str, short: str, today: dt.date, last_report: dict |
     # 同業
     gname, members = peers(corp)
     # 経審の点数（有資格業者名簿。工事の種類ごとに、いちばん新しい名簿。scripts/keishin.py）
-    kei = db.q("keishin_construction.parquet", "select trade, score, grade, kind, list_name, asof from {f} where corp_no = ? "
-               "qualify row_number() over (partition by trade order by asof desc, (kind = '経営事項評価点数') desc) = 1 "
+    kei = db.q("keishin_construction.parquet", "select trade, score, grade, kind, list_name, as_of from {f} where corp_no = ? "
+               "qualify row_number() over (partition by trade order by as_of desc, kind desc) = 1 "
                "order by score desc", [corp])
     peer_kei = []
     if kei and gname:
         ph = ",".join("?" * len(members))
         peer_kei = db.q("keishin_construction.parquet", "select corp_no, score from {f} where trade = ? and "
-                        f"corp_no in ({ph}) qualify row_number() over (partition by corp_no order by asof desc, "
-                        "(kind = '経営事項評価点数') desc) = 1 order by score desc", [kei[0][0], *(m["corp_no"] for m in members)])
+                        f"corp_no in ({ph}) qualify row_number() over (partition by corp_no order by as_of desc, "
+                        "kind desc) = 1 order by score desc", [kei[0][0], *(m["corp_no"] for m in members)])
     peer_rows = []
     for m in members:
         r = db.q("financials_construction.parquet", "select period_end, metric, value from {f} where corp_no = ? and "
@@ -498,7 +498,7 @@ def build_one(db: DB, corp: str, short: str, today: dt.date, last_report: dict |
         pos = next((i for i, r in enumerate(peer_kei) if r[0] == corp), None)
         if pos is not None and len(peer_kei) > 1:
             L += [f"{kei[0][0]}の点数は、{gname}で名簿に載っている{len(peer_kei)}社の中で{pos + 1}位。", ""]
-        L += ["国の名簿の「経営事項評価点数」は国の工事の区分ごとの点数で、経審の通知書の総合評定値（P）と一致しないことがある。", ""]
+        L += ["出典: 国土交通省 地方整備局など・福岡県の有資格業者名簿。国の「経営事項評価点数」は国の工事の区分ごとの点数で、経審の通知書の総合評定値（P）と一致しないことがある。点数は申請したときのもの。", ""]
 
     if sanc:
         L += ["## 行政処分・指名停止", "", table(["日付", "種類", "処分者", "内容", "期間", "理由（抜粋）"],

@@ -66,6 +66,10 @@ export default async function (el, s, { core, groupOf, alive }) {
       pick.length > 1 ? `<ol class="path">${pick.map(k => `<li><b>${k[0]}</b><span>${esc(k[1].slice(0, 60))}</span></li>`).join('')}</ol>` : ''])
   }
 
+  const K = x.kei || []
+  if (K.length) chapters.push(['c-sky', `<h2>経審の点数は<br>${esc(K[0].t)}で${K[0].s.toLocaleString()}点</h2><p>経審（経営事項審査）は、公共工事を受ける会社の規模・経営・技術などを点数にしたものです。国の業者名簿に載っている点数を、高い工事から並べました（${esc(K[0].l)}ほか、${ymd(K[0].d)}時点）。</p><p><button type="button" class="detail-link" data-q="${esc(name)}の経審">名簿ごとの点数と等級を見る</button></p>`,
+    `<div class="steps">${K.map((k, i) => `<div class="${i ? '' : 'cur'}"><span>${esc(k.t)}${k.g ? `　${esc(k.g)}等級` : ''}</span><i style="width:${k.s / K[0].s * 100}%"></i><b>${k.s.toLocaleString()}点</b></div>`).join('')}</div>`])
+
   const lim = `${+asof.slice(0, 4) - 3}${asof.slice(4)}`, san = x.san.filter(k => k.d >= lim)
   if (san.length) chapters.push(['c-ink', `<h2>直近3年の処分・<br>指名停止は${san.length}件</h2><p>国土交通省ネガティブ情報等検索サイトの公表内容です。同じ件で複数の役所が出したものも、1件ずつ数えています。</p>`,
     `<ul class="list">${san.slice(0, 5).map(k => `<li><time>${ymd(k.d)}</time><a href="${link(k.u)}" target="_blank" rel="noopener">${esc(k.action)}</a><span>${esc(k.agency)}　${esc(flat(k.cause).slice(0, 90))}${flat(k.cause).length > 90 ? '…' : ''}</span></li>`).join('')}</ul>`])

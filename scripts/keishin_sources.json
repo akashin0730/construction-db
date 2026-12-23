@@ -1,0 +1,19 @@
+{
+  "_about": "経審（経営事項審査）の点数が載っている、公共工事の有資格業者名簿の置き場所。scripts/keishin.py が読む。経審の点数そのものの公表サイト（建設業情報管理センター）は使わず、国と自治体が自分のサイトに出している名簿のうち、利用規約で加工・再配布が認められているものだけを入れる。numbered: true は法人番号が載っている名簿。type: pdf = 有資格業者索引名簿（工事）の PDF / html = 同じ名簿を工事区分・等級・五十音で分けたページ（index のページの「更新日付」が変わったときだけ取り直す） / fukuoka = 福岡県の Excel（1行 = 会社×業種）。",
+  "_skipped": {
+    "建設業情報管理センター（CIIC）の経審結果の公表": "点数を集めて配ることを控えるよう案内されているとの解説があり、公開DBには使わない（2026-12 時点でサイト本体の案内文は確認できていない）",
+    "東北地方整備局": "工事区分ごとのページに外から直接つながらない（2026-12 は 404）",
+    "中国地方整備局": "名簿のあるページが 403 を返すので取らない"
+  },
+  "sources": [
+    {"id": "ktr", "name": "関東地方整備局", "type": "pdf", "url": "https://www.ktr.mlit.go.jp/ktr_content/content/000888931.pdf", "page": "https://www.ktr.mlit.go.jp/nyuusatu/nyuusatu00000038.html", "license": "PDL1.0（国土交通省）"},
+    {"id": "cbr", "name": "中部地方整備局", "type": "pdf", "url": "https://www.cbr.mlit.go.jp/contract/kyousou/pdf/sakuin-kouji.pdf", "page": "https://www.cbr.mlit.go.jp/contract/kyousou/", "license": "PDL1.0（国土交通省）"},
+    {"id": "skr", "numbered": true, "name": "四国地方整備局", "type": "pdf", "url": "https://www.skr.mlit.go.jp/send/meibo/sakuinkouzi.pdf", "page": "https://www.skr.mlit.go.jp/send/meibo/sakuinkouzi.pdf", "license": "PDL1.0（国土交通省）"},
+    {"id": "eizen", "name": "国土交通省 官庁営繕部", "type": "pdf", "url": "https://www.mlit.go.jp/gobuild/content/001759290.pdf", "page": "https://www.mlit.go.jp/gobuild/gobuild_tk1_000001.html", "license": "PDL1.0（国土交通省）"},
+    {"id": "kkr", "numbered": true, "name": "近畿地方整備局", "type": "html", "index": "https://www.kkr.mlit.go.jp/n_info/register2324/index.html", "license": "PDL1.0（国土交通省）"},
+    {"id": "hrr", "name": "北陸地方整備局", "type": "html", "index": "https://www.hrr.mlit.go.jp/keiyaku/shinsa/yuusikakumeibo_sakuin/index.html", "license": "PDL1.0（国土交通省）"},
+    {"id": "qsr", "numbered": true, "name": "九州地方整備局", "type": "html", "index": "https://www.qsr.mlit.go.jp/nyusatu_joho/r78yuusikakumeibo/", "license": "PDL1.0（国土交通省）"},
+    {"id": "hkd", "name": "北海道開発局", "type": "html", "index": "https://www.hkd.mlit.go.jp/ky/jg/koujikanri/index0708.html", "license": "PDL1.0（国土交通省）"},
+    {"id": "fukuoka", "name": "福岡県", "type": "fukuoka", "page": "https://www.pref.fukuoka.lg.jp/contents/kensetunyuusatumeibo.html", "license": "商用を含む二次利用可（名簿のページに明記）"}
+  ]
+}
