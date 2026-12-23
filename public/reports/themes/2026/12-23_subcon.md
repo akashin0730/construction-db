@@ -31,11 +31,11 @@
 - 11-18 [Morgan Sindall completes £2.8m HVAC upgrade at Worthing Hospital’s MRI suite](https://www.pbctoday.co.uk/news/energy-news/morgan-sindall-completes-2-8m-hvac-upgrade-worthing-hospitals-mri-suite/167791/)（PBC Today (UK)）
 
 **各社の発表**
-- 12-22 三機工業: [年末年始休業日のお知らせ](https://www.sanki.co.jp/news/release/article793.html)
+- 12-23 エクシオ: [埼玉県内の高校生を対象に「第2回 ICTネットワーク学生技能競技会 ~ つなげる力、ひらく未来 ~」を開催](https://www.exeo.co.jp/news/8273.html)
+- 12-22 大氣社: [代表取締役の異動(退任)に関するお知らせ](https://www.taikisha.co.jp/common/mtimg/20261222.pdf)
 - 12-22 ミライト・ワン: [年末年始の当サイトでのお問い合わせ対応について](https://www.mirait-one.com/info/002059.html)
-- 12-21 エクシオ: [有限会社富綜の株式取得に関するお知らせ](https://www.exeo.co.jp/news/8271.html)
+- 12-22 三機工業: [年末年始休業日のお知らせ](https://www.sanki.co.jp/news/release/article793.html)
 - 12-21 高砂熱学: [当社「技術とサービス」サイトが第14回Webグランプリで「企業BtoBサイト賞 優秀賞」を受賞](https://www.tte-net.com/article_source/data/news/detail/2026/842.html)
-- 12-21 ミライト・ワン: [ワクワクする未来を創るテクノロジー情報サイト『未来図』 更新のお知らせ](https://www.mirait-one.com/info/002060.html)
 
 **直近の決算**（営業利益が増えた会社 22/27社）
 | 会社 | 期末 | 売上高 | 前年比 | 営業利益 | 前年比 |
