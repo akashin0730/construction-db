@@ -60,7 +60,7 @@ function card(c,s){const v=n=>s>=n?'':'off';
  if(c.type=='number')return `<div class="nu"><div class="l"><p>${c.label}</p><div class="n">${c.num}<small>${c.unit}</small></div></div><div class="rr"><div class="${v(1)}">${c.caption}<div class="dots">${Array.from({length:c.dots},(_,i)=>`<svg viewBox="0 0 52 40" fill="${s>1&&i<c.compare?'#ff9f8a':'#ffe58a'}" stroke="none">${helm}<rect y="32" width="52" height="6" rx="3"/></svg>`).join('')}</div>${c.sub}</div><div class="${v(2)}" style="color:#ff9f8a;margin-top:14px">${c.compare_label}は ${c.compare}${c.unit}</div></div></div>`;
  return `<div class="cl"><h2>${c.title}</h2><p class="${v(1)}">${c.body}</p></div>`}
 let P;const NAME={beaver:'ダン',tsubame:'スミ'};
-function base(p,i,s){P=p;clear();const g=p.segments[i];E(sky()+`<div id="bar"><b>けんせつ朝礼ラジオ</b><span class="d">${p.date_label}</span><div id="nav">${p.segments.map((x,j)=>`<span class="${i==j?'on':''}">${x.nav}</span>`).join('')}</div></div><div id="board"><div id="in">${card(g.card,s)}</div></div>${g.sources?`<div id="src"><span>出典　${g.sources.join('　／　')}</span></div>`:''}`)}
+function base(p,i,s){P=p;clear();const g=p.segments[i];E(sky()+`<div id="sub" style="border-top:8px solid #51626b"></div><div id="bar"><b>けんせつ朝礼ラジオ</b><span class="d">${p.date_label}</span><div id="nav">${p.segments.map((x,j)=>`<span class="${i==j?'on':''}">${x.nav}</span>`).join('')}</div></div><div id="board"><div id="in">${card(g.card,s)}</div></div>${g.sources?`<div id="src"><span>出典　${g.sources.join('　／　')}</span></div>`:''}`)}
 function sub(who,t){clear();E(`<div id="sub" class="${who}">${NAME[who]?`<i>${NAME[who]}</i>`:''}<div>${t}</div></div>`)}
 /* キャラクター。mouth 0閉 1半 2開、blink 0/1 */
 function sprite(who,m,b){clear();
