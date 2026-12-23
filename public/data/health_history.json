@@ -237,7 +237,7 @@
 "alerts": [
 "press:press:site:adhzm"
 ],
-"checked_at": "2026-12-23T10:45:34+09:00",
+"checked_at": "2026-12-23T11:43:54+09:00",
 "counts": {
 "bids": 19712,
 "closures": 64289,
@@ -248,7 +248,7 @@
 "license": 483777,
 "master": 5869209,
 "nega": 1985,
-"news": 40993,
+"news": 43456,
 "people": 6110,
 "press": 12823,
 "projects": 1583,
