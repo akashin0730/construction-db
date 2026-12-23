@@ -11,7 +11,7 @@ on:
     - cron: "50 23 * * *"     # 8:50 JST（ニュース・リリースの朝の更新のあと）
   workflow_dispatch:
   push:
-    branches: [claude/project-thread-ae95hx]
+    branches: [main]   # 読み取りを直したら、翌朝を待たずに作り直す
     paths: [scripts/projects.py, scripts/project_sources.json, .github/workflows/update-projects.yml]
 
 permissions:
@@ -34,6 +34,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install --quiet "duckdb>=1.1" pdfplumber
+      - name: 高さ・延べ面積・階数の読み取りの答え合わせ（tests/test_projects_measure.py）
+        run: python tests/test_projects_measure.py
       - name: 前回取った届出の一覧と位置（Releases）
         run: |
           mkdir -p build
