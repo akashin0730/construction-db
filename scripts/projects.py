@@ -200,6 +200,31 @@ def num(s) -> float | None:
     return float(m[0]) if m else None
 
 
+# これを超える値は書き間違いか読み違いとみて「分からない」にする（国内でいちばん高いビルが約330m、1棟の延べ面積は大きくても約46万㎡）
+LIMITS = {"height": 400, "area": 500_000, "floors": 80}
+CIRCLED = re.compile(r"[\u2460-\u2473]")   # ①〜⑳
+
+
+def measure(s, kind: str) -> float | None:
+    """届出の表の 高さ・延べ面積・階数。1つの欄に何棟分も書いてあることがある（「①65②37.95」「B棟：24.161、C棟：21.361」）。
+    高さと階数はいちばん高い棟、延べ面積は全棟の合計にする。読み切れない・ありえない値は None。
+    丸数字は NFKC でふつうの数字になり、となりの値とくっつく（①65②37.95 → 165237.95）ので、先に区切りに替える。"""
+    t = nfkc(CIRCLED.sub("|", str(s or "")).replace("㎡", " ").replace("m²", " "))
+    t = re.sub(r"\d+(?=\s*(?:号|棟|期|街区|工区))", "", t)            # 棟の番号（「1号棟：24.1」）
+    t = re.sub(r"B\d+(?:階|F)?", " ", t)                             # 地下の階数（「B1・21」は地上21階）
+    t = re.sub(r"(?<![\d.])(\d{1,3})、(?=\d{3}(?!\d))", r"\1,", t)   # 桁区切りが読点（16、120.54）
+    vals = []
+    for x in re.findall(r"\d[\d,.]*", t):
+        x = re.sub(r",(\d{2})$", r".\1", x.rstrip(",."))             # 小数点がコンマ（17,800,00）
+        if not re.fullmatch(r"\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?", x):
+            return None
+        vals.append(float(x.replace(",", "")))
+    if not vals or (kind == "area" and len(vals) > 1 and re.search(r"[~〜]", t)):
+        return None
+    v = round(sum(vals), 3) if kind == "area" else max(vals)
+    return v if 0 < v <= LIMITS[kind] else None
+
+
 def find_col(header: list[str], *names: str) -> int | None:
     h = [nfkc(x).replace(" ", "").replace("　", "") for x in header]
     for n in names:   # 同じ名前の列を先に（「用途」と「用途地域」）
@@ -239,7 +264,7 @@ def parse_csv(text: str, s: dict, meta: dict) -> list[dict]:
         src_name = s["name"] if s["kind"] == "ckan_package" else f"{nfkc(g(r, 'lg')) or org}「標識設置届」（東京都オープンデータカタログ）"
         out.append({
             "name": name, "date": wareki(g(r, "received")) or wareki(g(r, "posted")), "address": addr, "use": nfkc(g(r, "use")) or None,
-            "work": nfkc(g(r, "work")) or None, "height": num(g(r, "height")), "floors": num(g(r, "floors")), "area": num(g(r, "area")),
+            "work": nfkc(g(r, "work")) or None, "height": measure(g(r, "height"), "height"), "floors": measure(g(r, "floors"), "floors"), "area": measure(g(r, "area"), "area"),
             "start_plan": wareki(g(r, "start")), "end_plan": wareki(g(r, "end")),
             "lat": num(g(r, "lat")), "lon": num(g(r, "lon")),
             "parties": [(role, nfkc(g(r, k)), None) for role, k in (("施主", "owner"), ("設計", "designer"), ("施工", "contractor")) if nfkc(g(r, k))],
@@ -314,8 +339,8 @@ def parse_yokohama(path: Path, s: dict, meta: dict) -> list[dict]:
             out.append({
                 "name": f"{site.split('番')[0].split(' ')[0]}の{nfkc(g('用途')).replace(chr(10), '')}（{nfkc(g('工種'))}）", "date": wareki(g("設置届")),
                 "address": "神奈川県横浜市" + site if site else None, "use": nfkc(g("用途").replace("\n", "")) or None, "work": nfkc(g("工種")) or None,
-                "structure": nfkc(g("構造").replace("\n", "")) or None, "floors": num(g("階数")), "height": num(g("高さ")), "units": num(g("住戸")),
-                "area": num(g("延べ面積")), "start_plan": None, "end_plan": None,
+                "structure": nfkc(g("構造").replace("\n", "")) or None, "floors": measure(g("階数"), "floors"), "height": measure(g("高さ"), "height"), "units": num(g("住戸")),
+                "area": measure(g("延べ面積"), "area"), "start_plan": None, "end_plan": None,
                 "parties": [("施主", n, addrs[i] if i < len(addrs) else None) for i, n in enumerate(names)],
                 "source": s["id"], "source_name": s["name"], "source_url": meta["url"], "license": s["license"], "no": row[0],
             })
@@ -345,7 +370,7 @@ def parse_chiba(path: Path, s: dict, meta: dict) -> list[dict]:
                 date = f"{year + 1}-{int(md[1]):02d}-{int(md[2]):02d}"
             site = nfkc(r1[6].replace("\n", " "))
             use = next((nfkc(cell(x, 13).replace("\n", "")) for x in rest if nfkc(cell(x, 13)) and not re.search(r"階|棟", cell(x, 13))), "")
-            areas = [num(v) for x in rest[:1] for v in cell(x, 11).split("\n") if num(v)]
+            areas = [measure(v, "area") for x in rest[:1] for v in cell(x, 11).split("\n") if num(v)]
             floors = next((num(cell(x, 12)) for x in rest if re.search(r"\d+階", cell(x, 12))), None)
             units = next((num(cell(x, 14)) for x in rest if re.search(r"\d+戸", cell(x, 14))), None)
             end = next((wareki(cell(x, 16)) for x in rest if wareki(cell(x, 16))), None)
@@ -358,7 +383,7 @@ def parse_chiba(path: Path, s: dict, meta: dict) -> list[dict]:
             out.append({
                 "name": f"千葉市{city}{site.split(' ')[1] if ' ' in site else ''}の{use or '建物'}（{nfkc(r1[13]) or '新築'}）".replace("１", "1"),
                 "date": date, "address": "千葉県千葉市" + site.replace(" ", ""), "use": use or None, "work": nfkc(r1[13]) or None,
-                "structure": nfkc(r1[15]) or None, "height": num(r1[12]), "floors": floors, "units": units,
+                "structure": nfkc(r1[15]) or None, "height": measure(r1[12], "height"), "floors": floors, "units": units,
                 "area": areas[1] if len(areas) > 1 else (areas[0] if areas else None), "start_plan": wareki(r1[16]), "end_plan": end,
                 "public": public, "parties": parties,
                 "source": s["id"], "source_name": s["name"], "source_url": meta["url"], "license": s["license"], "no": r1[0],
