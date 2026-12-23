@@ -114,11 +114,18 @@ def main():
     con = duckdb.connect()
     companies(con)
     sharded = shards(con)
-    files = [p for p in [*DATA.glob("*.parquet"), *DATA.glob("*.json"), *PACK.glob("*.gz")]]
+    files = [*DATA.glob("*.parquet"), *DATA.glob("*.json"), *(DATA / "views").glob("*.json"), *PACK.glob("*.gz")]
     hashes = {p.relative_to(DATA).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()[:20] for p in sorted(files)}
+    # 県・会社ごとに分けたもの（views_export.py・views_geo.py）は数が多いので、フォルダごとに1つの版にする
+    dirs = {}
+    for name in ("views", "geo"):
+        h = hashlib.sha256()
+        for p in sorted((DATA / name).rglob("*.json")):
+            h.update(p.relative_to(DATA).as_posix().encode() + p.read_bytes())
+        dirs[name] = h.hexdigest()[:12]
     index = PUBLIC / "index.html"
     html = index.read_text(encoding="utf-8")
-    body = json.dumps({"hash": hashes, "sharded": sharded}, separators=(",", ":"))
+    body = json.dumps({"hash": hashes, "sharded": sharded, "dirs": dirs}, separators=(",", ":"))
     new, k = re.subn(r'(<script type="application/json" id="files">).*?(</script>)', lambda m: m[1] + body + m[2], html, flags=re.S)
     assert k == 1, "index.html に <script id=files> が無い"
     index.write_text(new, encoding="utf-8")
