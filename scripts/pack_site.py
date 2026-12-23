@@ -22,7 +22,7 @@ import duckdb
 PUBLIC = Path(__file__).resolve().parent.parent / "public"
 DATA = PUBLIC / "data"
 PACK = DATA / "pack"
-SHARDED = ["license_construction", "gbiz_profile_construction", "gbiz_patent_construction", "gbiz_procurement_construction"]
+SHARDED = ["license_construction", "gbiz_profile_construction", "gbiz_patent_construction", "gbiz_procurement_construction", "keishin_list_construction"]
 
 
 def text_col(values):

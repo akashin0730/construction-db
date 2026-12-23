@@ -255,6 +255,16 @@ def build_one(db: DB, corp: str, short: str, today: dt.date, last_report: dict |
 
     # 同業
     gname, members = peers(corp)
+    # 経審の点数（有資格業者名簿。工事の種類ごとに、いちばん新しい名簿。scripts/keishin.py）
+    kei = db.q("keishin_construction.parquet", "select trade, score, grade, kind, list_name, as_of from {f} where corp_no = ? "
+               "qualify row_number() over (partition by trade order by as_of desc, kind desc) = 1 "
+               "order by score desc", [corp])
+    peer_kei = []
+    if kei and gname:
+        ph = ",".join("?" * len(members))
+        peer_kei = db.q("keishin_construction.parquet", "select corp_no, score from {f} where trade = ? and "
+                        f"corp_no in ({ph}) qualify row_number() over (partition by corp_no order by as_of desc, "
+                        "kind desc) = 1 order by score desc", [kei[0][0], *(m["corp_no"] for m in members)])
     peer_rows = []
     for m in members:
         r = db.q("financials_construction.parquet", "select period_end, metric, value from {f} where corp_no = ? and "
@@ -482,6 +492,14 @@ def build_one(db: DB, corp: str, short: str, today: dt.date, last_report: dict |
         if rivals:
             L += ["よく同じ工事で競う相手: " + "、".join(f"{n}（{k}回）" for n, k, _ in rivals), ""]
 
+    if kei:
+        L += ["## 経審（経営事項審査）の点数", "",
+              table(["工事の種類", "経審の点数", "等級", "点数の種類", "名簿", "時点"], [[t, f"{sc:,}", g or "", k, ln, d] for t, sc, g, k, ln, d in kei[:12]]), ""]
+        pos = next((i for i, r in enumerate(peer_kei) if r[0] == corp), None)
+        if pos is not None and len(peer_kei) > 1:
+            L += [f"{kei[0][0]}の点数は、{gname}で名簿に載っている{len(peer_kei)}社の中で{pos + 1}位。", ""]
+        L += ["出典: 国土交通省 地方整備局など・福岡県の有資格業者名簿。国の「経営事項評価点数」は国の工事の区分ごとの点数で、経審の通知書の総合評定値（P）と一致しないことがある。点数は申請したときのもの。", ""]
+
     if sanc:
         L += ["## 行政処分・指名停止", "", table(["日付", "種類", "処分者", "内容", "期間", "理由（抜粋）"],
                                              [[d, k, a, ac, f"{f1}〜{f2}" if f1 else "", c] for d, k, a, ac, f1, f2, c in sanc[:10]]), ""]
@@ -521,7 +539,7 @@ def build_one(db: DB, corp: str, short: str, today: dt.date, last_report: dict |
                         [[n, c, t or "—", f"{cap / 1e5:,.1f}億円" if cap else "—"] for n, c, t, cap in grp[:15]]), ""]
 
     L += ["---", f"<sub>出典: EDINET（有報）・東証（決算短信）・各社サイトの発表・業界紙/海外誌の見出し・Gビズインフォ・国税庁法人番号・"
-                 f"国交省の建設業許可・入札結果。画面: [{short}を検索]({SITE}#q={short})</sub>", ""]
+                 f"国交省の建設業許可・入札結果・有資格業者名簿。画面: [{short}を検索]({SITE}#q={short})</sub>", ""]
     meta = {"id": f"company-{corp}", "title": f"{short}の深掘り", "date": str(today),
             "keywords": [short, *aliases_of(corp), "深掘り"], "corp_no": corp, "kind": "company"}
     return "\n".join(L), meta, facts
@@ -580,6 +598,8 @@ def qa(v: dict) -> list[tuple[str, str]]:
     bl = v["bids_l"][0] if v["bids_l"] else (0, 0)
     if b[0] or bl[0]:
         out.append(("公共工事は？", f"国の入札 参加 {b[0]}・落札 {b[1]}、自治体 参加 {bl[0]}・落札 {bl[1]}（DBにある分）"))
+    if v["kei"]:
+        out.append(("経審の点数は？", "、".join(f"{t} {sc:,}点" + (f"（{g}等級）" if g else "") for t, sc, g, *_ in v["kei"][:3])))
     out.append(("処分歴は？", f"{len(v['sanc'])}件（最新 {v['sanc'][0][0]} {v['sanc'][0][2]}の{v['sanc'][0][3]}）" if v["sanc"] else "DBには無し"))
     if v["pat"] or last.get("rnd"):
         out.append(("技術・研究開発は？", "、".join(x for x in [f"研究開発費 {oku(last['rnd'])}" if last.get("rnd") else "",
