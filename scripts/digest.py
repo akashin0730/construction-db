@@ -366,7 +366,7 @@ def render(D: brief.Data, items: list[dict], since: str, at: dt.datetime, extra:
         w(extra["deep"])
         w("")
 
-    w(f"[検索画面で見る]({SITE}) ・ 画面の NEW 印は前回見たときから増えたもの")
+    w(f"[検索画面で見る]({site_q('今日の建設業')}) ・ 画面の NEW 印は前回見たときから増えたもの")
     w("")
     w("<sub>このお知らせは毎朝 7:50 ごろ自動で届きます（.github/workflows/daily-digest.yml）。出典は各リンク先。前日分の Issue は自動で閉じます。</sub>")
     title = f"毎朝の変化 {at.month}/{at.day}（{WD[at.weekday()]}）" + ("　" + "・".join(f"{KIND_NAME[k]}{n}" for k, n in counts[:4]) if counts else "")

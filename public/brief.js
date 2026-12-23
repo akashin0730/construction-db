@@ -1,4 +1,4 @@
-// トップページの「今日の建設業」。data/brief.json（scripts/brief.py が公開のたびに作る）を描く。
+// 「今日の建設業」（質問「今日の建設業」「つながりから探る」で開く。トップには出さない）。data/brief.json（scripts/brief.py が公開のたびに作る）を描く。
 // 押せるところはすべて検索窓への質問（ask）か、出典へのリンク。brief.json が無いときは何も出さない。
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
@@ -52,7 +52,7 @@ const EXAMPLES = ['大成建設のつながり', 'スーパーゼネコンの営
 const man = (n) => n >= 10000 ? `${(n / 10000).toFixed(n >= 1e6 ? 0 : 1).replace(/\.0$/, '')}<small>万</small>` : n.toLocaleString()
 const hm = (iso) => { const m = String(iso || '').match(/T(\d{2}):(\d{2})/); return m ? `${Number(m[1])}:${m[2]}` : '' }
 
-// 収録件数と更新のタイミング（検索窓のすぐ下）
+// 収録件数と更新のタイミング
 function renderStrip(el, root, ask) {
   if (!el) return
   const k = root.kpis || []

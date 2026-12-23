@@ -34,7 +34,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: トップの「今日の建設業」を作る（public/data/brief.json。失敗してもトップに出ないだけ）
+      - name: トップの収録件数と「今日の建設業」を作る（public/data/counts.json・brief.json。失敗しても出ないだけ）
         continue-on-error: true
         run: |
           pip install --quiet "duckdb>=1.1"

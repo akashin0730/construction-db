@@ -133,12 +133,13 @@ SELECT * FROM 'https://github.com/akashin0730/construction-db/releases/download/
 
 - 毎朝 7:50 JST に `.github/workflows/daily-digest.yml` が、前回から**このDBに新しく入ったもの**（決算・国の工事の落札・行政処分・人事・トップ交代・各社の発表・ニュース・物件・海外・許可を持っていた会社の廃業）と、伸びている話題（`brief.py` と同じ計算）をまとめた Issue を1件作る（ラベル「毎朝の変化」、前日分は閉じる）。本文に `@akashin0730` を入れるので、GitHub アプリの通知とメールで届く。収集の見張り（`public/data/health.json`）に異常があれば冒頭に1行、ウォッチリスト（`scripts/watch.py`）があれば「ウォッチ中」を先頭に載せる
 - 「新しい」は記事の日付ではなく、DBに初めて入った時刻で決める（入札結果・処分は数週間遅れて公表されるため）。各行に鍵（URL・工事ID など）を付け、初めて見た時刻を `digest_state.json.gz` に持つ。データ更新のたびに記録だけ更新し（Issue は作らない）、直近14日の分を `changes.json` に書く。どちらも Releases の data-latest に置き、検索画面の公開時に `changes.json` を `public/data/` へ取ってくる
-- 画面: トップに「前回見てから増えたもの」（種類ごとの件数と一覧）を出し、一覧の見出しに NEW 印を付ける。前回見た時刻はブラウザの localStorage（`cdb_last_seen`）
+- 画面: 「今日の建設業」に「前回見てから増えたもの」（種類ごとの件数と一覧）を出し、一覧の見出しに NEW 印を付ける。前回見た時刻はブラウザの localStorage（`cdb_last_seen`）
 - 手動: Actions の「毎朝の変化」を Run workflow（`since` に時刻を入れるとそこからの分）。手元では `python scripts/digest.py issue` で `build/digest.md` を見られる
 
 ## 検索画面
 https://akashin0730.github.io/construction-db/
 
+- トップは検索窓と収録件数（`data/counts.json`）だけ。業界のまとめは `今日の建設業`、関係図の入口は `つながりから探る` と検索すると開く（トップの一番下にもリンク。中身は `scripts/brief.py` が作る `data/brief.json`）
 - 検索窓ひとつ。社名（ひらがな・カタカナの読みも可）、法人番号13桁、証券コード、所在地を空白区切りで組み合わせて検索できる（例: `大阪 塗装`、`(株)ノバック`、`1812`）
 - `public/` がそのままサイトになる（`.github/workflows/pages.yml`。main への push と毎日のデータ更新のあとに公開し直す）
 - データは `public/data/` の Parquet をブラウザが読み、検索はすべて手元で行う（サーバーなし。Parquet の読み込みは同梱の [hyparquet](https://github.com/hyparam/hyparquet)、MIT）
