@@ -1,6 +1,6 @@
 {
- "built_at": "2026-12-24T20:09:36+09:00",
- "articles": 45467,
+ "built_at": "2026-12-25T01:55:19+09:00",
+ "articles": 45470,
  "company_links": 7124,
  "by_media": {
   "Global Construction Review": 14843,
@@ -8,7 +8,7 @@
   "日刊建設工業新聞": 7947,
   "住宅産業新聞": 5286,
   "PBC Today (UK)": 3829,
-  "Construction Enquirer (UK)": 2884,
+  "Construction Enquirer (UK)": 2885,
   "AEC Magazine": 200,
   "ENR": 162,
   "日経クロステック": 104,
@@ -22,25 +22,25 @@
   "For Construction Pros": 17,
   "厚生労働省": 11,
   "建設ITワールド": 9,
-  "DatacenterDynamics": 7,
+  "DatacenterDynamics": 8,
   "MONOist": 6,
   "スマートジャパン": 6,
-  "JETRO ビジネス短信": 3,
+  "JETRO ビジネス短信": 4,
   "POWER Magazine": 1,
   "東京商工リサーチ": 1
  },
  "oldest": "2009-05-27",
  "by_theme": {
-  "overseas": 22608,
+  "overseas": 22611,
   "house_maker": 5480,
   "policy": 1914,
   "public_works": 1712,
   "it_dx": 1638,
-  "ai": 1303,
+  "ai": 1304,
   "environment": 1294,
   "orders_results": 1173,
   "general": 1150,
-  "plant": 928,
+  "plant": 929,
   "safety": 859,
   "super_general": 854,
   "shokunin": 781,
@@ -66,6 +66,6 @@
   "2023": 2163,
   "2024": 2650,
   "2025": 5062,
-  "2026": 18429
+  "2026": 18432
  }
 }
