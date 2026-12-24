@@ -49,6 +49,24 @@ def sha256_file(p: Path) -> str:
     return h.hexdigest()
 
 
+# 各社の発表のうち人事のお知らせ（見出しとリンクだけを使う。だれがどの職に就いたかは会社のページで見てもらう）
+JINJI_TITLE = "人事異動|役員人事|役員等?の異動|代表取締役の異動|執行役員の異動|人事のお知らせ|人事について|役員体制|機構改革"
+EDINET_PDF = "https://disclosure2dl.edinet-fsa.go.jp/searchdocument/pdf/{}.pdf"   # 有報そのもの（書類番号で開く）
+
+
+def guard_docs(n: int, stats: Path, share: float = 0.9) -> None:
+    """非公開の取得記録（キャッシュ）が消えて取り直している途中のときは、少ない件数で公開ファイルを上書きしない。
+
+    前回の件数（stats の docs）の share に届かなければ、ここで終わる（次の実行が続きを取り、そろったら公開に進む）。
+    """
+    try:
+        before = json.loads(stats.read_text(encoding="utf-8")).get("docs") or 0
+    except (OSError, ValueError):
+        return
+    if n < before * share:
+        raise SystemExit(f"取得済みの有報が {n:,} 件しかない（前回 {before:,} 件）。公開ファイルは前回のまま残す")
+
+
 def write_source_log(entry: dict, file: str = "source_log.jsonl"):
     """build/source_log.jsonl（または別ワークフロー用の file）に1行追記する。DB 構築時に source_log テーブルへ入れる。"""
     BUILD.mkdir(parents=True, exist_ok=True)

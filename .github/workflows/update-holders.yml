@@ -2,6 +2,7 @@ name: 大株主・政策保有株式の更新
 
 # 有報の「大株主の状況」と「株式の保有状況（政策保有株式）」を、会社ごとに最新の有報から取る（scripts/holders.py）。
 # 有報の一覧（yuho_state.json）は「有報（役員・関係会社…）の更新」が作る。そのあと線（edges.parquet）を作り直す。
+# - 有報の文章そのもの（個人の大株主を含む）は公開しない。暗号化して Actions のキャッシュにだけ置く（scripts/private_store.sh）
 # - 毎日 9:40 JST: 新しく出た有報の分だけ取る
 on:
   schedule:
@@ -32,20 +33,33 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install --quiet "duckdb>=1.1" lxml
-      - name: 前回の取得記録（Releases）
+      - name: 公開しない取得記録（暗号化してキャッシュに置いたもの）
+        uses: actions/cache/restore@v4
+        with:
+          path: build/private
+          key: holders-private-${{ github.run_id }}
+          restore-keys: holders-private-
+      - name: 前回の取得記録
         run: |
           mkdir -p build
-          gh release download "$LATEST_TAG" --dir build --pattern yuho_state.json --pattern holders_raw.jsonl.gz || echo "初回"
+          gh release download "$LATEST_TAG" --dir build --pattern yuho_state.json || echo "初回"
+          scripts/private_store.sh open holders_raw.jsonl.gz
+          # 移行用: キャッシュがまだ無いときだけ、以前 Releases に置いていたものを使う
+          [ -f build/holders_raw.jsonl.gz ] || gh release download "$LATEST_TAG" --dir build --pattern holders_raw.jsonl.gz || echo "取得記録なし（取り直す）"
           gh release download "$LATEST_TAG" --dir build --pattern 'company.parquet' --clobber || echo "企業マスタなし"
       - name: 集める
         run: python scripts/holders.py fetch --minutes 80
+      - name: 取得記録を暗号化する（公開しない。scripts/private_store.sh）
+        id: seal
+        if: always()
+        run: scripts/private_store.sh seal holders_raw.jsonl.gz
+      - name: 取得記録をキャッシュに置く
+        if: always() && steps.seal.outcome == 'success' && hashFiles('build/private/*.enc') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: build/private
+          key: holders-private-${{ github.run_id }}
       - name: 表にする
         run: python scripts/holders.py parse --master build/company.parquet
-      - name: 取得記録を Releases に置く
-        if: always()
-        run: |
-          cd build
-          F=""; for f in holders_raw.jsonl.gz; do [ -f "$f" ] && F="$F $f"; done
-          [ -n "$F" ] && gh release upload "$LATEST_TAG" --clobber $F || true
       - name: 画面用ファイルをコミット（線はいちばん新しいデータで作り直す）
         run: scripts/commit_data.sh "大株主・政策保有株式 更新" public/data/shareholder_construction.parquet public/data/crossholding_construction.parquet public/data/holders_stats.json

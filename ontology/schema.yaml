@@ -4,7 +4,7 @@
 
 entities:
   company:    {name: 会社, key: corp_no, table: company, note: 国税庁の法人番号（13桁）。全データの軸}
-  person:     {name: 人（役員）, key: "name + birth_ym", table: "officer → public/data/relations.json の people", note: 有報の役員欄。氏名＋生年月が同じなら同じ人（兼任がつながる）。個人事業主・代表者名は持たない}
+  person:     {name: 人（役員）, key: person_id, table: "officer → public/data/relations.json の people", note: 有報の役員欄。公開するのは役職と氏名だけ（生年月・略歴は持たない）。同じ人は兼任がつながる。同じ氏名の別の人は番号で分ける。個人事業主・代表者名は持たない}
   category:   {name: 業界区分, key: id, defined_in: ontology/companies.yaml}
   theme:      {name: テーマ, key: id, defined_in: ontology/themes.yaml}
   trade:      {name: 許可業種, key: code, defined_in: ontology/trades.yaml}
@@ -43,7 +43,7 @@ relations:
   - {name: 期,         from: financial, to: period,    via: "financials.period_end, period_type"}
   - {name: 指標,       from: financial, to: metric,    via: financials.metric}
   - {name: 役員,       from: person,    to: company,   via: "relations.json の people[].roles（役職・社外かどうか・どの期の有報か）"}
-  - {name: 経歴,       from: person,    to: company,   via: "relations.json の people[].career_corps（略歴に社名が出てくる会社）"}
+  - {name: 経歴を見る先, from: company, to: "有報の書類番号・公式サイトのURL", via: "relations.json の sources（役員の経歴は載せず、ここへのリンクで見てもらう）"}
   - {name: 言及,       from: news,      to: company,   via: news_company（見出しの社名・別名を法人番号に紐付け）}
   - {name: 話題,       from: news,      to: theme,     via: "news_articles.themes（themes.yaml の news_regex と categories）"}
   - {name: 発表,       from: press,     to: company,   via: event_press.corp_no}
@@ -66,7 +66,4 @@ relations:
   - {name: 建てる（施主）, id: orders, from: company, to: project, via: "届出の建築主（横浜市・千葉市）・業界紙の見出しの発注者 → edges.parquet。個人の建築主は載せない", confidence: "B/C"}
   - {name: 施主から受注した, id: built_for, from: company, to: company, via: "同じ物件の施工会社 → 施主（件数・最初と最後の日付）→ edges.parquet", confidence: "B/C"}
   - {name: 処分を受けた, id: sanctioned_by, from: company, to: agency, via: "国交省ネガティブ情報等検索サイト（監督処分・指名停止）→ sanction_construction.parquet → edges.parquet。画面では1件の処分を点（出来事）にする", confidence: A}
-  - {name: 略歴の勤め先・兼職, id: career_at, from: person, to: "org（org:正規化した名前）か company", via: "有報「役員の状況」の略歴を年月で区切り、組織名を読み取る（(現 ○○)・合併前の名前は今の名前に。「同社」は直前の組織）→ scripts/person_links.py → edges.parquet。evidence = 種類｜経歴か兼職（現在も）｜役職", confidence: B}
-  - {name: 団体の役職, id: assoc_role, from: person, to: org, via: "略歴の業界団体などの会長・理事・委員など → edges.parquet", confidence: B}
-  - {name: 後任になった, id: succeeded, from: person, to: person, via: "人事異動のお知らせで前の人の「前の職」と後の人の「新しい職」が同じ（B）・有報の役員で同じ期に社長などを退いた人と就いた人（C）", confidence: "B/C"}
-  - {name: 見出しに名前が出た, id: mentioned_in, from: person, to: news, via: "ニュースの見出しに氏名（3文字以上）。その人の会社も見出しにあれば B、名前だけなら C（同姓同名の可能性）", confidence: "B/C"}
+  - {name: 後任になった, id: succeeded, from: person, to: person, via: "有報の役員で同じ期に社長などを退いた人と就いた人 → scripts/person_links.py → edges.parquet", confidence: C}

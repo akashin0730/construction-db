@@ -407,10 +407,6 @@ def houjin_key(name: str) -> str:
     return "".join(chr(ord(c) + 0xFEE0) if "!" <= c <= "~" and c not in "()" else c for c in t).replace("(", "（").replace(")", "）")
 
 
-def person_id(name: str, birth_ym: str | None) -> str:
-    return re.sub(r"[\s　]+", "", unicodedata.normalize("NFKC", name or "")) + "|" + (birth_ym or "")
-
-
 def cmd_relations(master: Path | None) -> None:
     import duckdb
 
@@ -461,37 +457,26 @@ def cmd_relations(master: Path | None) -> None:
             links.append({"parent": c.get("parent"), "parent_name": c.get("parent_name"), "child": c["corp_no"],
                           "child_name": c["short"], "category": "親会社（辞書）", "method": "curated"})
 
-    # 2) 役員 → 人（氏名＋生年月で同じ人とみなす。社外取締役の兼任がつながる）。略歴に出てくる会社も結ぶ
-    names = []  # (正規化した社名, corp_no)
-    for c in o["companies"]:
-        for a in [c["short"], *c["aliases"], *c["former_names"]]:
-            if len(a) >= 2:
-                names.append((unicodedata.normalize("NFKC", a), c["corp_no"]))
-    for corp, n in listed.items():
-        k = LEGAL_WORDS.sub("", unicodedata.normalize("NFKC", n)).replace(" ", "")
-        if len(k) >= 3:
-            names.append((k, corp))
-    names.sort(key=lambda x: -len(x[0]))
+    # 2) 役員 → 人（person_id が同じなら同じ人。社外取締役の兼任がつながる）
     people: dict[str, dict] = {}
-    for corp, period, title, name, birth, outside, career in con.sql(f"""
-            SELECT corp_no, period, title, name, birth_ym, outside, career FROM '{data / "officer_construction.parquet"}'
+    for corp, period, title, name, pid, outside in con.sql(f"""
+            SELECT corp_no, period, title, name, person_id, outside FROM '{data / "officer_construction.parquet"}'
             ORDER BY corp_no, period""").fetchall():
-        pid = person_id(name, birth)
-        p = people.setdefault(pid, {"id": pid, "name": re.sub(r"[\s　]+", "", name or ""), "birth_ym": birth, "roles": [], "career_corps": []})
+        p = people.setdefault(pid, {"id": pid, "name": re.sub(r"[\s　]+", "", name or ""), "roles": []})
         p["roles"].append({"corp_no": corp, "title": title, "period": period, "outside": bool(outside)})
-        t = unicodedata.normalize("NFKC", career or "")
-        for k, c in names:
-            # 「日本興業銀行」の中の「日本興業」のように、銀行・証券などの名前の一部に当たったものは数えない
-            if k in t and c != corp and c not in p["career_corps"] and re.search(re.escape(k) + r"(?!銀行|証券|信託|生命|損保|保険|信用)", t):
-                p["career_corps"].append(c)
-                t = t.replace(k, "\0")
-    for p in people.values():  # 略歴の会社から、本人が役員をしている会社を除く
-        own = {r["corp_no"] for r in p["roles"]}
-        p["career_corps"] = [c for c in p["career_corps"] if c not in own]
+    # 3) 経歴の代わりに出すリンク: 会社 → 最新の有報の書類番号と期、公式サイト（Gビズインフォ）
+    sources = {c: {"doc": d, "period": p} for c, d, p in
+               con.sql(f"SELECT DISTINCT corp_no, doc_id, period FROM '{data / 'officer_construction.parquet'}' ORDER BY 1").fetchall()}
+    prof = data / "gbiz_profile_construction.parquet"
+    if prof.exists():
+        for c, u in con.sql(f"SELECT corp_no, url FROM '{prof}' WHERE url LIKE 'http%'").fetchall():
+            if c in sources:
+                sources[c]["site"] = u
     out = {"_about": "有報（役員・関係会社）と ontology/companies.yaml から scripts/ontology.py relations で作るファイル。直接直さない。"
                      " links: 親会社(parent)→子会社(child)。法人番号が分からない側は *_name だけ。method は名寄せの方法。"
-                     " people: 役員を氏名＋生年月で1人にまとめたもの。career_corps は略歴に名前が出てくる会社。",
-           "links": links, "people": sorted(people.values(), key=lambda p: p["id"])}
+                     " people: 役員を1人ずつにまとめたもの（役職と氏名だけ。id は同じ氏名の別の人を分ける番号つき）。"
+                     " sources: 役員の経歴を見てもらう先（有報の書類番号・公式サイト）。",
+           "links": links, "people": sorted(people.values(), key=lambda p: p["id"]), "sources": sources}
     RELATIONS.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     multi = sum(1 for p in people.values() if len({r["corp_no"] for r in p["roles"]}) > 1)
     print(f"wrote {RELATIONS.relative_to(ROOT)} ({RELATIONS.stat().st_size:,} bytes): 親子 {len(links)}件（法人番号まで結べた {matched}件）・"

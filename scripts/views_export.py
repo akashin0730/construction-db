@@ -74,12 +74,12 @@ def company_files(corps, fin):
     segment = by_corp("SELECT corp_no, period, segment n, revenue r, profit p, profit_basis b FROM {0}", "segment_construction")
     forecast = by_corp("""SELECT corp_no, fy_end::VARCHAR fy, metric, value, announced_on::VARCHAR d, pdf_url u FROM {0}
         WHERE metric IN ('operating_income', 'net_income') AND value IS NOT NULL ORDER BY announced_on""", "forecast_construction")
-    officer = by_corp("SELECT corp_no, period p, title t, name n, birth_ym b, career c FROM {0} WHERE title LIKE '%代表%'", "officer_construction")
+    officer = by_corp("SELECT corp_no, period p, title t, name n, doc_id d FROM {0} WHERE title LIKE '%代表%'", "officer_construction")
     sanction = by_corp("SELECT corp_no, date::VARCHAR d, action, cause, agency, source_url u FROM {0} ORDER BY date DESC", "sanction_construction")
     keishin = by_corp("SELECT corp_no, trade t, score s, grade g, list_name l, as_of::VARCHAR d FROM {0} WHERE kind = '経営事項評価点数' ORDER BY score DESC", "keishin_construction")
     news = by_corp("SELECT corp_no, occurred_on::VARCHAR d, title t, publisher p, url u FROM {0} ORDER BY occurred_on DESC", "news_construction")
     press = by_corp("SELECT corp_no, occurred_on::VARCHAR d, title t, publisher p, url u FROM {0} ORDER BY occurred_on DESC", "event_construction")
-    jinji = by_corp("SELECT corp_no, effective_on::VARCHAR d, name n, post_new a FROM {0} WHERE effective_on IS NOT NULL ORDER BY effective_on DESC", "jinji_construction")
+    site = {r["corp_no"]: r["url"] for r in rows("SELECT corp_no, url FROM {0} WHERE url LIKE 'http%'", "gbiz_profile_construction")}
     shards = defaultdict(dict)
     for c in corps:
         latest = max((s["period"] for s in segment[c]), default=None)
@@ -91,7 +91,7 @@ def company_files(corps, fin):
             "segp": latest, "seg": [{k: s[k] for k in "nrpb"} for s in segment[c] if s["period"] == latest],
             "segPrev": {s["n"]: s["p"] for s in segment[c] if s["period"] == before},
             "fc": [f for f in forecast[c] if f["fy"] == fy], "off": officer[c], "san": sanction[c], "kei": keishin[c][:6],
-            "news": news[c][:20], "press": press[c][:12], "jin": jinji[c][:8]}
+            "news": news[c][:20], "press": press[c][:12], "site": site.get(c)}
     for k, v in shards.items():
         write(f"co/{k}.json", v)
     return base

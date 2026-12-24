@@ -3,11 +3,10 @@
  "docs": 204,
  "docs_without_major": 1,
  "docs_without_holdings": 55,
- "shareholder_rows": 2044,
+ "shareholder_rows": 1643,
  "shareholder_by_type": {
-  "company": 812,
   "custody": 792,
-  "person": 440
+  "company": 851
  },
  "shareholder_matched": 662,
  "crossholding_rows": 2619,

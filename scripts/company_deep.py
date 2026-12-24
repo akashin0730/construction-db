@@ -27,6 +27,9 @@ from pathlib import Path
 
 import duckdb
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from common import EDINET_PDF, JINJI_TITLE  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "public" / "data"
 REPORTS = ROOT / "public" / "reports"
@@ -60,6 +63,11 @@ def pct(a, b) -> str:
 
 def cell(s) -> str:
     return str(s if s is not None else "").replace("|", "／").replace("\n", " ")
+
+
+def md_text(s: str) -> str:
+    """リンクの文字にできる形（[ ] は全角に）。"""
+    return re.sub(r"\s+", " ", s or "").replace("[", "［").replace("]", "］").strip()
 
 
 def table(head: list[str], rows: list[list]) -> str:
@@ -193,17 +201,12 @@ def build_one(db: DB, corp: str, short: str, today: dt.date, last_report: dict |
               [corp, corp])
 
     # 人
-    off = db.q("officer_construction.parquet", "select title, name, birth_ym, outside from {f} where corp_no = ? and "
+    off = db.q("officer_construction.parquet", "select title, name, outside, period, doc_id from {f} where corp_no = ? and "
                "period = (select max(period) from {f} where corp_no = ?)", [corp, corp])
-    jin = db.q("jinji_construction.parquet", "select announced_on, effective_on, name, post_new, post_old from {f} "
-               "where corp_no = ? order by announced_on desc", [corp])
-    top_words = re.compile(r"代表|(?<!支)社長|会長|専務|常務|取締役|執行役員")
-    rank = ("代表取締役", "社長", "会長", "副社長", "専務", "常務", "取締役", "執行役員")
-
-    def jrank(r):  # 発表の新しい順、同じ日は役職の重い順（子会社の役職は本体より軽く見る）
-        post = re.sub(r"^.*?\(株\)|^.*?株式会社", "子会社", (r[3] or "").replace("支社長", ""))
-        return (-r[0].toordinal(), next((i for i, w in enumerate(rank) if w in post and not post.startswith("子会社")), 99))
-    jin_top = sorted([r for r in jin if top_words.search(r[3] or "") and "退任" not in (r[3] or "")], key=jrank)[:12]
+    jin = db.q("event_construction.parquet", f"select occurred_on, title, url from {{f}} where corp_no = ? "
+               f"and occurred_on is not null and regexp_matches(title, '{JINJI_TITLE}') order by occurred_on desc", [corp])
+    prof_url = next((u for (u,) in db.q("gbiz_profile_construction.parquet", "select url from {f} where corp_no = ?", [corp])
+                     if re.match(r"https?://", u or "")), None)
 
     # 発表・ニュース
     ev = db.q("event_construction.parquet", "select occurred_on, event_type, title, url from {f} where corp_no = ? "
@@ -251,9 +254,6 @@ def build_one(db: DB, corp: str, short: str, today: dt.date, last_report: dict |
     sanc = db.q("sanction_construction.parquet", "select date, kind, agency, action, period_from, period_to, left(cause, 120) "
                 "from {f} where corp_no = ? order by date desc", [corp])
     lic = db.q("license_construction.parquet", "select permit_no, authority, trade, expires_on from {f} where corp_no = ?", [corp])
-    origins = db.q("edges.parquet", "select e2.a_name, e2.rel, coalesce(e2.b_name, e2.b), e2.evidence from {f} e1 join {f} e2 "
-                   "on e2.a = e1.a and e2.b <> ? and e2.rel in ('career_at', 'assoc_role') "
-                   "where e1.rel = 'officer_of' and e1.b = ? order by e2.a_name limit 30", [corp, corp])
     parent = db.q("edges.parquet", f"select coalesce(e.a_name, c.name, e.a) from {{f}} e left join "
                   f"'{DATA / 'companies_construction.parquet'}' c on c.corp_no = e.a where e.b = ? and e.rel = 'parent_of' limit 1", [corp])
     themes = Counter()
@@ -333,8 +333,8 @@ def build_one(db: DB, corp: str, short: str, today: dt.date, last_report: dict |
     fin_ev = [r for r in ev if fin_words.search(r[2] or "") and not re.search(r"ランキング|受賞|仲介", r[2] or "")][:8]
     if fin_ev:
         notes.append("お金・M&Aに関わる最近の開示: " + "／".join(f"{r[0]:%Y-%m-%d} {r[2][:45]}" for r in fin_ev))
-    if jin_top and (today - jin_top[0][0]).days <= 365:
-        notes.append(f"経営陣の人事（直近の発表 {jin_top[0][0]}）: " + "、".join(f"{r[2]} → {r[3][:24]}" for r in jin_top[:4]))
+    if jin and (today - jin[0][0]).days <= 365:
+        notes.append(f"直近の人事のお知らせ: {jin[0][0]} {jin[0][1][:45]}")
     if held_by:
         notes.append("株主になっている先: " + "、".join(f"{n}（{r:.1f}%）" for n, r, _ in held_by[:5]))
 
@@ -346,8 +346,8 @@ def build_one(db: DB, corp: str, short: str, today: dt.date, last_report: dict |
              "fc_end": str(fc_end) if fc_end else None, "fc_ann": str(max(fc_hist)) if fc_hist else None,
              "fc_op": fc_last.get("operating_income"), "fc_ni": fc_last.get("net_income"),
              "q": f"{cur_q[0]} {cur_q[1]}" if cur_q else None, "q_op": itv[cur_q].get("operating_income") if cur_q else None,
-             "president": next((n for t, n, _, _ in off if "社長" in t and "副社長" not in t), None),
-             "jinji": str(jin_top[0][0]) if jin_top else None,
+             "president": next((n for t, n, *_ in off if "社長" in t and "副社長" not in t), None),
+             "jinji": str(jin[0][0]) if jin else None,
              "affiliates_new": [r[2] for r in aff if r[1] == "加わった"][:15], "events": len(ev), "news": len(nw)}
     if last_report and last_report.get("facts"):
         L += [f"## 前回（{last_report['built'][-1]}）から変わったこと", ""] + [f"- {x}" for x in changes(last_report["facts"], facts)] + [""]
@@ -468,12 +468,13 @@ def build_one(db: DB, corp: str, short: str, today: dt.date, last_report: dict |
     if off or jin:
         L += ["## 経営陣と人事", ""]
         if off:
-            L += ["役員（最新の有報）", "", table(["役職", "氏名", "生年月", "社外"], [[t, n, b, "社外" if o else ""] for t, n, b, o in off]), ""]
-        if jin_top:
-            L += ["役員クラスの人事（新しい順）", "", table(["発表", "発令", "氏名", "新", "旧"], [[a, e, n, (p or "")[:40], (o or "")[:40]] for a, e, n, p, o in jin_top]), ""]
+            src = [f"[有報（{off[0][3]}期）]({EDINET_PDF.format(off[0][4])})の「役員の状況」"]
+            if prof_url:
+                src.append(f"[公式サイト]({prof_url})")
+            L += ["役員（最新の有報）", "", table(["役職", "氏名", "社外"], [[t, n, "社外" if o else ""] for t, n, o, _, _ in off]), "",
+                  "経歴は" + "・".join(src) + "で見られます。", ""]
         if jin:
-            c = Counter(str(r[0]) for r in jin)
-            L += [f"人事異動の発表 {len(jin)}人分（" + "、".join(f"{k} {v}人" for k, v in sorted(c.items(), reverse=True)[:6]) + "）", ""]
+            L += ["人事のお知らせ（新しい順）", ""] + [f"- {d:%Y-%m-%d} [{md_text(t)}]({u})" if u else f"- {d:%Y-%m-%d} {t}" for d, t, u in jin[:8]] + [""]
 
     if ev:
         c = Counter((r[1] or "").replace("カテゴリ: ", "") for r in ev)
@@ -549,11 +550,6 @@ def build_one(db: DB, corp: str, short: str, today: dt.date, last_report: dict |
             e, fr, fm, mg, tm, tf, _ = prof[0]
             L += [f"Gビズインフォ: 管理職 {mg}人のうち女性 {fm}人、平均勤続 男性 {tm}年・女性 {tf}年", ""]
 
-    if origins:
-        rel_ja = {"career_at": "経歴・兼職", "assoc_role": "団体の役職"}
-        L += ["## 役員の経歴・兼職（社外とのつながり）", "",
-              table(["役員", "つながり", "相手", "根拠"], [[n, rel_ja.get(r, r), b, (e or "")[:50]] for n, r, b, e in origins]), ""]
-
     if themes:
         L += ["## ニュースのテーマ", "", "、".join(f"{theme_ja.get(t, t)} {n}件" for t, n in themes.most_common(12)), ""]
 
@@ -617,9 +613,9 @@ def qa(v: dict) -> list[tuple[str, str]]:
         rev = "" if ff.get("operating_income") == fl.get("operating_income") else f"（期初は {oku(ff.get('operating_income'))}）"
         out.append(("今期の見通しは？", f"{fe:%Y年%m月期} 売上 {oku(fl.get('revenue'))}・営業利益 {oku(fl.get('operating_income'))}{rev}"
                     f"・純利益 {oku(fl.get('net_income'))}" + (f"・配当 {fl['dps']:.0f}円" if fl.get("dps") else "")))
-    pres = next(((t, n, b) for t, n, b, _ in v["off"] if "社長" in t and "副社長" not in t), None)
+    pres = next((n for t, n, *_ in v["off"] if "社長" in t and "副社長" not in t), None)
     if pres:
-        out.append(("社長は？", f"{pres[1]}（{pres[2][:4]}年生まれ、有報）" if pres[2] else pres[1]))
+        out.append(("社長は？", f"{pres}（最新の有報）"))
     if v["parent"]:
         out.append(("親会社は？", v["parent"][0][0]))
     holders = [n for _, _, n, _ in v["sh"] if not re.search(r"信託|カストディ|ノミニー|BNY|STATE STREET|JP ?MORGAN|持株会|ステート|バンク|トラスト|常任代理人|GOLDMAN|証券", n, re.I)]
@@ -680,7 +676,7 @@ def changes(a: dict, b: dict) -> list[str]:
     if b.get("president") and a.get("president") and a["president"] != b["president"]:
         out.append(f"社長: {a['president']} → {b['president']}（有報）")
     if b.get("jinji") and a.get("jinji") != b.get("jinji"):
-        out.append(f"役員クラスの人事の発表（{b['jinji']}）")
+        out.append(f"人事のお知らせ（{b['jinji']}）")
     new = [x for x in b.get("affiliates_new", []) if x not in a.get("affiliates_new", [])]
     if new:
         out.append("関係会社に加わった: " + "、".join(new))
@@ -719,9 +715,10 @@ def signatures(db: DB) -> dict[str, str]:
     """会社ごとの「変化の目印」: 決算・四半期・予想・関係会社・人事の最新の日付をつないだもの。変わったら深掘りし直す。"""
     got = []
     for f, col in (("financials_construction.parquet", "filed_on"), ("financials_interim_construction.parquet", "period_end"),
-                   ("forecast_construction.parquet", "announced_on"), ("affiliate_construction.parquet", "period"),
-                   ("jinji_construction.parquet", "announced_on")):
+                   ("forecast_construction.parquet", "announced_on"), ("affiliate_construction.parquet", "period")):
         got.append(dict(db.q(f, f"select corp_no, cast(max({col}) as varchar) from {{f}} group by 1")))
+    got.append(dict(db.q("event_construction.parquet", f"select corp_no, cast(max(occurred_on) as varchar) from {{f}} "
+                         f"where regexp_matches(title, '{JINJI_TITLE}') group by 1")))
     parts = {c: [g.get(c) or "" for g in got] for c in set().union(*got)}
     return {c: "|".join(v) for c, v in parts.items()}
 

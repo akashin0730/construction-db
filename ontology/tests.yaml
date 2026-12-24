@@ -89,7 +89,7 @@ cases:
     expect: {companies: [清水建設], titles: [outside]}
   - q: 大林組 社長 プロフィール
     expect: {companies: [大林組], titles: [president], rest: []}
-  # 執行役員・部長・支店長（有報の注記と人事異動。画面では「東京」などを担当の中から探す）
+  # 執行役員・部長・支店長（有報の注記。画面では「東京」などを担当の中から探す）
   - q: 大林組の東京支店長
     expect: {companies: [大林組], titles: [branch_head], prefs: [東京都], rest: []}
   - q: 鹿島の名古屋支店長は誰

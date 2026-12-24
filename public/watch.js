@@ -6,6 +6,8 @@ const KEY = 'cdb_watch'            // { version, updated, items: [...] }
 const SEEN = 'cdb_watch_seen'      // { at: ISO時刻, keys: [...] } 前回この画面を開いたときに見えていた新着のキー
 const NEWS_NOW = 'cdb_watch_new'   // sessionStorage: 今回の「新」の印（同じタブで開き直しても消さない）
 const REPO_FILE = 'https://github.com/akashin0730/construction-db/edit/main/public/watchlist.json'
+// 各社の発表のうち人事のお知らせ（scripts/common.py の JINJI_TITLE と同じ）
+const JINJI_TITLE = /人事異動|役員人事|役員等?の異動|代表取締役の異動|執行役員の異動|人事のお知らせ|人事について|役員体制|機構改革/
 export const KINDS = ['決算', '落札', '人事', '処分', '発表', 'ニュース', '物件', '廃業']
 const KIND_COLOR = { 決算: '#047857', 落札: '#b45309', 人事: '#6a4ce2', 処分: '#b91c1c', 発表: '#1d4ed8', ニュース: '#0891b2', 物件: '#f47230', 廃業: '#64748b' }
 const DAYS = [7, 30, 90]
@@ -120,15 +122,8 @@ async function companyEvents(ctx, corp, since) {
     if (!t || tDate(t) < since) continue
     out.push({ kind: '落札', date: tDate(t), title: `${t.title}（${t.office || ''}${b.amount ? '・' + oku(Number(b.amount)) : ''}）`, url: t.source_url })
   }
-  const jinji = new Map()
-  for (const r of await pick('jinji_construction.parquet', 'announced_on')) {
-    const k = d10(r.announced_on) + '|' + r.url
-    if (!jinji.has(k)) jinji.set(k, { kind: '人事', date: d10(r.announced_on), t: r.doc_title, url: r.url, n: 0 })
-    jinji.get(k).n++
-  }
-  for (const j of jinji.values()) out.push({ kind: '人事', date: j.date, title: `${j.t}（${j.n}人）`, url: j.url, ask: `${ctx.qName(corp)}の人事異動` })
   for (const r of await pick('sanction_construction.parquet', 'date')) out.push({ kind: '処分', date: d10(r.date), title: `${r.agency || ''} ${r.kind || ''}: ${r.action || ''}`, url: null, ask: `${ctx.qName(corp)}の処分` })
-  for (const r of await pick('event_construction.parquet', 'occurred_on')) out.push({ kind: '発表', date: d10(r.occurred_on), title: r.title, url: r.url })
+  for (const r of await pick('event_construction.parquet', 'occurred_on')) out.push({ kind: JINJI_TITLE.test(r.title) ? '人事' : '発表', date: d10(r.occurred_on), title: r.title, url: r.url })
   for (const r of await pick('news_construction.parquet', 'occurred_on')) out.push({ kind: 'ニュース', date: d10(r.occurred_on), title: r.title, src: r.publisher, url: r.url })
   for (const r of await pick('project_party_construction.parquet', 'date')) out.push({ kind: '物件', date: d10(r.date), title: `${r.project_name}（${r.role}・${r.stage || ''}）`, url: r.source_url })
   for (const r of await pick('closure_construction.parquet', 'date')) out.push({ kind: '廃業', date: d10(r.date), title: `登記の閉鎖: ${r.cause}${r.successor_name ? `（承継: ${r.successor_name}）` : ''}`, url: r.source_url })
@@ -140,7 +135,7 @@ async function keywordEvents(ctx, q, since) {
   if (!n) return out
   const hit = (s) => norm(s).includes(n)
   for (const r of await ctx.loadNews()) if (d10(r.date) >= since && hit(r.title)) out.push({ kind: 'ニュース', date: d10(r.date), title: r.title, src: r.media, url: r.url })
-  for (const r of (await byCorpIndex(ctx, 'event_construction.parquet')).rows) if (d10(r.occurred_on) >= since && hit(r.title)) out.push({ kind: '発表', date: d10(r.occurred_on), title: r.title, url: r.url, corp: r.corp_no })
+  for (const r of (await byCorpIndex(ctx, 'event_construction.parquet')).rows) if (d10(r.occurred_on) >= since && hit(r.title)) out.push({ kind: JINJI_TITLE.test(r.title) ? '人事' : '発表', date: d10(r.occurred_on), title: r.title, url: r.url, corp: r.corp_no })
   for (const r of await ctx.loadProjects()) if (d10(r.date) >= since && hit(r.name)) out.push({ kind: '物件', date: d10(r.date), title: `${r.name}（${r.stage || ''}）`, url: r.source_url })
   for (const t of (await tenders(ctx)).rows) if (tDate(t) >= since && hit(t.title)) out.push({ kind: '落札', date: tDate(t), title: `${t.title}（${t.winner || ''}）`, url: t.source_url, corp: t.winner_corp_no })
   return out

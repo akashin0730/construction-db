@@ -12,7 +12,7 @@
 
 名寄せの確からしさ: A = 有報を出している会社どうし（EDINET の法人番号） / B = 社名が企業マスタで1社だけ一致。
 信託銀行の信託口・カストディ口座（中身は年金や投資信託の持ち分で、銀行自身の持ち分ではない）は線にしない。
-個人の大株主は表には残すが、線（人の点）にはしない。
+個人の大株主は公開ファイルに出さない（取得記録 holders_raw.jsonl.gz も公開しない。Actions のキャッシュに暗号化して置く: scripts/private_store.sh）。
 出典: EDINET（金融庁）。API キーは環境変数 EDINET_API_KEY。
 """
 from __future__ import annotations
@@ -29,7 +29,7 @@ import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import BUILD, PUBLIC, http_get, log, now_jst  # noqa: E402
+from common import BUILD, PUBLIC, guard_docs, http_get, log, now_jst  # noqa: E402
 from ontology import houjin_key  # noqa: E402
 from yuho import grid, html_root, nfkc, slim_html  # noqa: E402
 
@@ -224,10 +224,21 @@ def norm_issuer(name: str) -> str:
     return n
 
 
+# 会社・団体の名前に出てくる語。どれも無い名前は個人とみなして公開しない（迷うものは個人の側に倒す）
+ORG_WORDS = re.compile(r"会社|銀行|金庫|生命|保険|証券|信託|組合|財団|機構|公社|法人|協会|基金|共済|\(株\)|\(有\)|㈱|㈲|株式会|持株会|"
+                       r"(?:共栄|協力|協和|互助|投資|育資|友愛|親和|従業員|社員|取引先|共和|協友|持株)会|ユニオン|ファンド|ホールディングス|"
+                       r"株会|[德徳]会$|[A-Za-z]{2,}|^(?:北海道|東京都|(?:京都|大阪)府|.{2,3}県)$")
+
+
+def is_person(name: str) -> bool:
+    return not ORG_WORDS.search(nfkc(name))
+
+
 def cmd_parse(a) -> None:
     import duckdb
 
     raw = raw_load()
+    guard_docs(len(raw), PUBLIC / "data" / "holders_stats.json")
     con = duckdb.connect()
     data = PUBLIC / "data"
     comp = data / "companies_construction.parquet"
@@ -281,15 +292,17 @@ def cmd_parse(a) -> None:
         hits = {full.get(houjin_key(c)) for c in cands if full.get(houjin_key(c))}
         return (hits.pop(), "B") if len(hits) == 1 else (None, None)
 
-    sh, ch = [], []
+    sh, ch, n_person = [], [], 0
     for r in raw.values():
         m = r["meta"]
         base = {"corp_no": m.get("corp_no"), "period": (m.get("period_end") or "")[:7], "doc_id": r["doc_id"]}
         for i, x in enumerate(major_from_html(r.get("major", ""))):
             custody = bool(CUSTODY.search(x["name"])) or bool(re.search(r"[A-Z]{3,}", x["name"]))
-            person = not custody and not re.search(r"株式会社|有限会社|合同会社|銀行|生命|保険|証券|信託|組合|財団|機構|公社|法人|協会|基金|会社|\(株\)|㈱|Co|共済", x["name"])
-            corp, conf = (None, None) if (custody or person) else match(x["name"])
-            sh.append({**base, "rank": i + 1, **x, "holder_type": "custody" if custody else ("person" if person else "company"),
+            if not custody and is_person(x["name"]):
+                n_person += 1
+                continue
+            corp, conf = (None, None) if custody else match(x["name"])
+            sh.append({**base, "rank": i + 1, **x, "holder_type": "custody" if custody else "company",
                        "holder_corp_no": corp, "confidence": conf})
         for x in holdings_from_html(r.get("holdings", "")):
             corp, conf = match(x["name"])

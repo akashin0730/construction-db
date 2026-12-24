@@ -16,10 +16,14 @@ import argparse
 import datetime as dt
 import json
 import re
+import sys
 from collections import Counter
 from pathlib import Path
 
 import duckdb
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from common import JINJI_TITLE  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "public" / "data"
@@ -103,8 +107,9 @@ class Data:
                            [last - dt.timedelta(days=30), last])
         self.projects = q("project_construction.parquet", """select date, name, stage, pref, city, use, floors, height, owner, owner_corp_no, contractor, contractor_corp_no,
                 designer, source, source_name, source_url, evidence, designer_corp_no from {f} where date <= ? and date > ? order by date desc""", [asof, d(90)])
-        self.jinji = q("jinji_construction.parquet", """select corp_no, announced_on, doc_title, url, count(*) n, min(effective_on)
-            from {f} where announced_on <= ? and announced_on > ? group by all order by announced_on desc""", [asof, d(120)])
+        self.jinji = q("event_construction.parquet", f"""select corp_no, occurred_on, title, url from {{f}}
+            where occurred_on <= ? and occurred_on > ? and corp_no is not null and regexp_matches(title, '{JINJI_TITLE}')
+            order by occurred_on desc""", [asof, d(120)])
         self.interim = q("financials_interim_construction.parquet", "select corp_no, period_end, period_type, metric, value from {f} where metric in ('operating_income','revenue') and filed_on <= ?", [asof])
         # 入札で競り合った組（直近1年。辞書の会社どうし）: (a, b, 回数, aの落札, bの落札)
         known = ",".join(f"'{c}'" for c in self.short) or "''"
@@ -381,7 +386,7 @@ def section(D: Data, seg: dict | None) -> dict:
     for r in D.jinji:
         if r[1] <= d(60 if mem is None else 120) or not inseg(r[0]):
             continue
-        jinji.append({"corp_no": r[0], "date": r[1].isoformat(), "title": r[2], "url": r[3], "people": r[4], "effective": r[5].isoformat() if r[5] else None})
+        jinji.append({"corp_no": r[0], "date": r[1].isoformat(), "title": r[2], "url": r[3]})
         corps.add(r[0])
         if len(jinji) >= 5:
             break
@@ -518,7 +523,7 @@ def build(asof: dt.date) -> dict:
     out.update(section(D, None))
     out["schedule"] = schedule()
     stats = {}
-    for f in ("stats.json", "news_stats.json", "yuho_stats.json", "bids_stats.json", "projects_stats.json", "nega_stats.json", "bids_local_stats.json", "edges_stats.json", "jinji_stats.json", "gbiz_stats.json"):
+    for f in ("stats.json", "news_stats.json", "yuho_stats.json", "bids_stats.json", "projects_stats.json", "nega_stats.json", "bids_local_stats.json", "edges_stats.json", "gbiz_stats.json"):
         try:
             stats[f.removesuffix(".json")] = json.loads((DATA / f).read_text(encoding="utf-8"))
         except (OSError, ValueError):

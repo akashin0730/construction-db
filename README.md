@@ -46,9 +46,8 @@ SELECT * FROM 'https://github.com/akashin0730/construction-db/releases/download/
 | license_match | 許可 → 法人番号の名寄せ結果と方法 | 本DBで作成（方法は下記） |
 | segment（official / mlit_kyoka） | 名寄せできた許可業者に建設業タグ | 同上 |
 | segment（inferred） | 商号のキーワードによる建設関連の推定 | 許可業者に入らない会社のための補助。誤りを含む |
-| yuho_doc / yuho_officer / yuho_officer_change | 有報の役員の状況（役職・氏名・生年月・任期・所有株式数・社外・略歴）と、前の期との差（新任・退任・役職変更） | [EDINET](https://disclosure2.edinet-fsa.go.jp/)（金融庁）の有価証券報告書 XBRL |
-| yuho_exec | 取締役を兼ねない執行役員（役位・氏名・担当）。有報「役員の状況」の注記の一覧から（注記に氏名を載せない会社は無い） | 同上 |
-| jinji_people | 人事異動（部長・支店長・執行役員・役員）: 発令日・氏名・新しい職・前の職・出典URL | 各社サイトの「人事異動」「役員人事」のお知らせ（scripts/people.py） |
+| yuho_doc / yuho_officer / yuho_officer_change | 有報の役員の状況（役職・氏名・社外だけ。生年月・略歴などは公開しない）と、前の期との差（新任・退任・役職変更） | [EDINET](https://disclosure2.edinet-fsa.go.jp/)（金融庁）の有価証券報告書 XBRL |
+| yuho_exec | 取締役を兼ねない執行役員（役位・氏名・担当。新しい2期分）。有報「役員の状況」の注記の一覧から（注記に氏名を載せない会社は無い） | 同上 |
 | yuho_affiliate / yuho_affiliate_change | 関係会社の状況（区分・名称・住所・資本金・事業・議決権割合・関係内容）と、前の期との差（加わった・外れた） | 同上 |
 | orders / orders_part | 受注高・繰越高（手持ち工事）・同じ範囲の完成高と内訳。連結（グループ全体）と単体（提出会社だけ）を必ず分けて持つ。通期と中間期 | [EDINET](https://disclosure2.edinet-fsa.go.jp/)（金融庁）の有価証券報告書・半期報告書 |
 | yuho_history / yuho_segment | 沿革（年月・出来事）、セグメント（名称・売上・利益・資産・従業員数） | 同上 |
@@ -74,12 +73,13 @@ SELECT * FROM 'https://github.com/akashin0730/construction-db/releases/download/
 - 見出しから関連企業を法人番号に紐付ける（groups.json の略称と、建設関連会社の商号。同名が複数ある会社・「東京建設」のような一般語と紛れる商号は使わない）。テーマは `scripts/news_themes.json`（スーパーゼネコン、ハウスメーカー、サブコン、プラント、工務店、職人・担い手、IT・DX、AI・ロボット、海外、倒産など16種）。
 - 1日3回（7時・13時・19時）`ニュースの更新` が動き、Releases の data-latest に `news_raw.jsonl.gz`（全記事の元）・`news_articles.parquet`・`news_company.parquet` を、画面用に `public/data/news.parquet`・`news_construction.parquet`・`news_stats.json` を置く。
 
-## 人事異動（部長・支店長まで）の取り方（scripts/people.py）
+## 個人の情報の扱い
 
-- プレスリリースの収集（press_items）の見出しから「人事異動」「役員人事」「機構改革」などのお知らせを選び、PDF/HTML（ページから添付 PDF も）を読む。robots.txt を守り、同じサイトへは4秒以上あける。403 を返すサイトは迂回しない
-- 表の見出し（新職・旧職・氏名・継続職）から列を決め、「新しい職・氏名・前の職」と発令日だけを `public/data/jinji_construction.parquet` に出す。本文の文字は Actions のキャッシュにだけ置き公開しない
-- 確認: `python scripts/people.py check 住友林業` で読み取り結果を見る。件数は `public/data/jinji_stats.json`
-- 毎日 7:40 JST に `.github/workflows/update-people.yml`
+- **公開するのは役職と氏名だけ**（有報の取締役・監査役・執行役員）。生年月・略歴・任期・所有株式数、個人の大株主、部長などの人事異動は、画面にも公開ファイル（`public/data/`・Releases）にも出さない
+- 経歴は、会社の有報（EDINET の書類）と公式サイトへのリンクで見てもらう（`relations.json` の `sources`）。人事異動は、各社のお知らせの見出しとリンクだけ
+- 同じ氏名の別の人は `person_id`（氏名＋番号）で分ける。番号を付けるときに生年月を使うが、生年月は出さない
+- 取得したままの記録（有報の文章・大株主の表・人事のお知らせの本文）は、Actions のキャッシュに暗号化して置く（`scripts/private_store.sh`。鍵は Secrets の `EDINET_API_KEY` から作る）。キャッシュが消えたら元のサイトから取り直し、件数がそろうまで公開ファイルは前回のまま残す（`common.guard_docs`）
+- `scripts/people.py fetch` は各社の人事のお知らせの本文を記録として読む。robots.txt を守り、同じサイトへは4秒以上あける。403 を返すサイトは迂回しない
 
 ## 受注高の取り方（scripts/orders.py、update-orders.yml が毎日 10:40 JST）
 - 対象は有報と同じ会社。有報の書類番号は `yuho_state.json` を使い、半期報告書（書類種別 160、2024年4月以降）は `scan` で自分で探す
@@ -91,10 +91,9 @@ SELECT * FROM 'https://github.com/akashin0730/construction-db/releases/download/
 ## 有報（役員・組織の変遷）の取り方（scripts/yuho.py）
 - 対象: EDINET コードリストで業種が「建設業」の提出者と、`public/data/groups.json` の会社（ハウスメーカーなど業種が建設業以外の会社も）。有報を出していれば非上場も含む
 - `scan`: EDINET API の書類一覧を1日ずつ見て対象の有報（書類種別 120）を `yuho_state.json` に覚える。新しい日を先に、残り時間で過去へさかのぼる。API で見られるのは約10年前まで（2016年6月は 404、2019年は可）
-- `fetch`: 有報の XBRL（zip）から、役員の状況・関係会社の状況・沿革・事業の内容・従業員の状況の文章と、役員の個別要素（氏名・役職・生年月日・略歴・任期・株数）、セグメントの数値と会社独自の日本語ラベルだけを取り、Releases の `yuho_raw.jsonl.gz` に貯める
+- `fetch`: 有報の XBRL（zip）から、役員の状況・関係会社の状況・沿革・事業の内容・従業員の状況の文章と、役員の個別要素（氏名・役職・生年月日・略歴・任期・株数）、セグメントの数値と会社独自の日本語ラベルだけを取り、`yuho_raw.jsonl.gz` に貯める（公開しない。上の「個人の情報の扱い」）
 - `parse`: `yuho_raw.jsonl.gz` から表を作る。読み方を直したときは parse だけやり直せばよい（EDINET に取りに行かない）
 - 役員: 株主総会の前に出た有報は「総会で選ぶ予定の役員（議案）」も載るので、そちら（総会後の顔ぶれ）を使う。変遷は同じ会社の1つ前の期の有報と氏名（空白・括弧を除く）で比べる
-- 個人情報: 役員の生年月日は年と月だけ持つ。有報で公表されている役員だけを扱う
 - 執行役員: 役員の表は取締役・監査役だけなので、注記の「取締役を兼務しない執行役員」の一覧（表・「氏名（役位：担当）」・「役位 氏名 担当」の並び）も読む → `public/data/exec_construction.parquet`
 - 確認: `python scripts/yuho.py check 鹿島` で取得済みの書類の読み取り結果を見る。件数と読めなかった書類の数は `public/data/yuho_stats.json`
 

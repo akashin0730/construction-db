@@ -15,12 +15,6 @@ export function change(a, b) {
   return 'は<br>ほぼ横ばい'
 }
 const flat = s => String(s || '').normalize('NFKC').replace(/\s+/g, ' ').trim()
-function career(text) {
-  const t = flat(text), re = /(\d{4})年(\d{1,2})月\s*(.*?)(?=\s*\d{4}年\d{1,2}月|$)/g, out = []
-  for (const m of t.matchAll(re)) { if (!m[3]) return []; if (!/^同上/.test(m[3])) out.push([m[1], m[3].replace(/\s*同\s*年.*$/, '').replace(/\(現(在|任)?\)/g, '')]) }
-  return out
-}
-
 export default async function (el, s, { core, groupOf, alive }) {
   const [shard, race] = await Promise.all([load(`views/co/${s.co.slice(-2)}.json`), load('views/race.json')]); if (!alive()) return
   const x = shard[s.co], name = core.co[s.co]
@@ -59,11 +53,8 @@ export default async function (el, s, { core, groupOf, alive }) {
 
   const off = x.off.filter(o => o.p >= old), boss = off.find(o => /社長/.test(o.t)) || off[0]
   if (boss) {
-    const c = career(boss.c), join = c.find(k => /当社.{0,6}入社|^入社/.test(k[1])), next = x.jin.filter(j => j.d > asof).slice(0, 4)
-    const pick = c.length > 6 ? [0, 1, 2, 3, 4, 5].map(i => c[Math.round(i * (c.length - 1) / 5)]) : c
     const role = ['社長', '会長'].find(t => boss.t.includes(t)) || '代表'
-    chapters.push(['c-white', `<h2>${role}は<br>${esc(flat(boss.n))}氏</h2><p>${join ? `${join[0]}年に入社。` : ''}${boss.b ? `${+boss.b.slice(0, 4)}年生まれ。` : ''}役職は${esc(flat(boss.t))}（${term(boss.p)}の有価証券報告書）。</p>${next.length ? `<h3>これからの人事</h3><ul class="plain">${next.map(j => `<li>${ymd(j.d)}　${esc(j.n)}氏　${esc(j.a || '')}</li>`).join('')}</ul>` : ''}`,
-      pick.length > 1 ? `<ol class="path">${pick.map(k => `<li><b>${k[0]}</b><span>${esc(k[1].slice(0, 60))}</span></li>`).join('')}</ol>` : ''])
+    chapters.push(['c-white', `<h2>${role}は<br>${esc(flat(boss.n))}氏</h2><p>役職は${esc(flat(boss.t))}（${term(boss.p)}の有価証券報告書）。</p><p>経歴は${boss.d ? `<a href="${link(`https://disclosure2dl.edinet-fsa.go.jp/searchdocument/pdf/${boss.d}.pdf`)}" target="_blank" rel="noopener">有価証券報告書の「役員の状況」</a>` : '有価証券報告書'}${x.site ? `か<a href="${link(x.site)}" target="_blank" rel="noopener">公式サイト</a>` : ''}で見られます。</p>`, ''])
   }
 
   const K = x.kei || []
