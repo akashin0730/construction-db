@@ -1,24 +1,24 @@
 {
- "built_at": "2026-12-23T12:25:11+09:00",
- "docs": 1708,
+ "built_at": "2026-12-24T12:27:31+09:00",
+ "docs": 1710,
  "companies": 198,
  "period_range": [
   "2016-09-30",
   "2026-09-30"
  ],
- "officer_rows": 21820,
+ "officer_rows": 21856,
  "docs_without_officers": 0,
  "docs_without_affiliates": 116,
  "docs_without_history": 0,
- "docs_without_segments": 316,
- "exec_rows": 14002,
- "exec_companies": 104,
- "affiliate_rows": 16842,
- "history_rows": 55945,
- "segment_rows": 4900,
+ "docs_without_segments": 317,
+ "exec_rows": 14007,
+ "exec_companies": 105,
+ "affiliate_rows": 16850,
+ "history_rows": 56007,
+ "segment_rows": 4901,
  "scan_range": [
   "2016-12-10",
-  "2026-12-22"
+  "2026-12-23"
  ],
- "known_docs": 1708
+ "known_docs": 1710
 }
