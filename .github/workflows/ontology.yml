@@ -5,9 +5,9 @@ name: オントロジーの確認
 on:
   push:
     branches: [main]
-    paths: ["ontology/**", "scripts/ontology.py", "public/ontology.js", "public/views/read.js", "scripts/views_export.py", "tests/**", "scripts/common.py", "public/data/ontology.json", "public/data/relations.json", "public/data/groups.json", "scripts/news_themes.json", ".github/workflows/ontology.yml"]
+    paths: ["ontology/**", "scripts/ontology.py", "public/ontology.js", "public/views/read.js", "scripts/views_export.py", "tests/**", "scripts/common.py", "scripts/orders.py", "public/data/ontology.json", "public/data/relations.json", "public/data/groups.json", "scripts/news_themes.json", ".github/workflows/ontology.yml"]
   pull_request:
-    paths: ["ontology/**", "scripts/ontology.py", "public/ontology.js", "public/views/read.js", "scripts/views_export.py", "tests/**", "scripts/common.py", "public/data/ontology.json", "public/data/relations.json", "public/data/groups.json", "scripts/news_themes.json", ".github/workflows/ontology.yml"]
+    paths: ["ontology/**", "scripts/ontology.py", "public/ontology.js", "public/views/read.js", "scripts/views_export.py", "tests/**", "scripts/common.py", "scripts/orders.py", "public/data/ontology.json", "public/data/relations.json", "public/data/groups.json", "scripts/news_themes.json", ".github/workflows/ontology.yml"]
   workflow_dispatch:
 
 permissions:
@@ -24,13 +24,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: pip install --quiet pyyaml "duckdb>=1.1"
+      - run: pip install --quiet pyyaml "duckdb>=1.1" lxml
       - name: 辞書の確かめ（法人番号・参照切れ・別名の衝突・作ったファイルが最新か）
         run: python scripts/ontology.py check
       - name: 質問の読み方の答え合わせ（ontology/tests.yaml）
         run: python scripts/ontology.py test
       - name: 決算期の変更で期末がずれた行の直し（tests/test_fix_shifted_fy.py）
         run: python tests/test_fix_shifted_fy.py
+      - name: 文章から受注高を拾う読み方（tests/test_orders_prose.py）
+        run: python tests/test_orders_prose.py
       - name: 質問と画面（会社・比べる・地図・動き）の答え合わせ（tests/views.test.mjs）
         run: |
           python scripts/views_export.py
