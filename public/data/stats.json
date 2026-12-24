@@ -1,19 +1,19 @@
 {
- "built_at": "2026-12-24T12:06:32+09:00",
- "companies_total": 5869851,
- "companies_active": 5068847,
+ "built_at": "2026-12-25T06:58:53+09:00",
+ "companies_total": 5870285,
+ "companies_active": 5068957,
  "construction_official": 405426,
- "construction_inferred": 344547,
- "financial_rows": 881231,
+ "construction_inferred": 344536,
+ "financial_rows": 881035,
  "licenses_current": 483777,
  "licenses_individual": 69226,
  "licenses_matched": 405577,
  "licenses_with_detail": 55325,
- "construction_total": 612352,
+ "construction_total": 612344,
  "sources": [
   {
    "source": "company-analysis",
-   "last_ok": "2026-12-24 12:05:58"
+   "last_ok": "2026-12-25 06:58:25"
   },
   {
    "source": "e-stat",
@@ -64,16 +64,20 @@
    "last_ok": "2026-12-24 11:55:57"
   },
   {
+   "source": "edinet_codelist_20261225",
+   "last_ok": "2026-12-25 06:51:07"
+  },
+  {
    "source": "edinet_documents",
-   "last_ok": "2026-12-23 12:23:30"
+   "last_ok": "2026-12-25 06:38:34"
   },
   {
    "source": "edinet_yuho_parse",
-   "last_ok": "2026-12-23 12:25:11"
+   "last_ok": "2026-12-25 06:40:09"
   },
   {
    "source": "edinet_yuho_xbrl",
-   "last_ok": "2026-12-23 12:23:33"
+   "last_ok": "2026-12-25 06:38:37"
   },
   {
    "source": "mlit_etsuran_detail",
@@ -132,12 +136,16 @@
    "last_ok": "2026-12-24 11:55:49"
   },
   {
+   "source": "nta_sabun_20261225",
+   "last_ok": "2026-12-25 06:51:01"
+  },
+  {
    "source": "nta_zenken_20261209",
    "last_ok": "2026-12-09 20:39:22"
   },
   {
    "source": "press:prtimes",
-   "last_ok": "2026-12-24 10:49:01"
+   "last_ok": "2026-12-25 01:45:59"
   },
   {
    "source": "press:site:adhzm",
@@ -293,7 +301,7 @@
   },
   {
    "source": "tse-tanshin",
-   "last_ok": "2026-12-24 01:54:54"
+   "last_ok": "2026-12-25 01:52:59"
   }
  ],
  "public_file_mb": 21.1
