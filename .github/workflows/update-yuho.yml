@@ -51,8 +51,6 @@ jobs:
           mkdir -p build
           gh release download "$LATEST_TAG" --dir build --pattern 'yuho_state.json' --pattern 'yuho_source_log.jsonl' || echo "初回"
           scripts/private_store.sh open yuho_raw.jsonl.gz
-          # 移行用: キャッシュがまだ無いときだけ、以前 Releases に置いていたものを使う
-          [ -f build/yuho_raw.jsonl.gz ] || gh release download "$LATEST_TAG" --dir build --pattern yuho_raw.jsonl.gz || echo "取得記録なし（取り直す）"
 
       - name: 書類一覧
         run: python scripts/yuho.py scan --minutes "${{ github.event.inputs.scan_minutes || '60' }}"

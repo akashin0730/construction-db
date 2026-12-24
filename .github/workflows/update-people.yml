@@ -41,12 +41,6 @@ jobs:
           path: build/private
           key: people-private-${{ github.run_id }}
           restore-keys: people-private-
-      - name: 移行用（暗号化する前のキャッシュ。新しいほうがあれば上書きされる）
-        uses: actions/cache/restore@v4
-        with:
-          path: build/jinji_text.jsonl.gz
-          key: jinji-text-${{ github.run_id }}
-          restore-keys: jinji-text-
       - name: プレスリリースの見出し（人事のお知らせを選ぶ元）
         run: |
           mkdir -p build
