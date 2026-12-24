@@ -8,11 +8,12 @@
       EDINET API の書類一覧を1日ずつ見て、対象会社の有報（書類種別 120）を build/yuho_state.json に覚える。
       前回の続き（新しい日）を先に、残り時間で過去へさかのぼる（API で見られる約10年前まで）。
   python scripts/yuho.py fetch [--minutes 120] [--refetch]
-      まだ読んでいない有報の XBRL を取り、必要な部分だけを build/yuho_raw.jsonl.gz に足す（取得そのままの記録）。
+      まだ読んでいない有報の XBRL を取り、必要な部分だけを build/yuho_raw.jsonl.gz に足す（取得そのままの記録。
+      略歴などの個人の情報を含むので公開しない。Actions のキャッシュに暗号化して置く: scripts/private_store.sh）。
   python scripts/yuho.py parse
       yuho_raw.jsonl.gz から表を作る（読み方を直したら parse だけやり直せる）:
         build/yuho_doc.parquet          1行=1書類（会社・決算期・提出日・書類ID）
-        build/yuho_officer.parquet      1行=1書類×役員（役職・氏名・生年月・任期・所有株式数・社外・略歴）
+        build/yuho_officer.parquet      1行=1書類×役員（役職・氏名・社外）
         build/yuho_officer_change.parquet  前の期の有報との差（新任・退任・役職の変更）
         build/yuho_affiliate.parquet    1行=1書類×関係会社（区分・名称・住所・資本金・事業・議決権割合・関係）
         build/yuho_affiliate_change.parquet 前の期との差（関係会社に加わった・外れた）
@@ -21,7 +22,8 @@
         public/data/officer_construction.parquet ほか画面用
 
 出典: EDINET（金融庁）。API キーは環境変数 EDINET_API_KEY。
-個人情報: 役員の生年月日は年と月だけ持つ（日は捨てる）。有報で公表されている役員の情報だけを扱う。
+個人情報: 公開する表には役職と氏名だけを出す（生年月・任期・所有株式数・略歴は出さない。経歴は会社の有報と公式サイトで見てもらう）。
+     生年月は、同じ氏名の別の人を分ける番号（person_id）を付けるときだけ使う。執行役員は新しい2期分だけ出す。
 """
 from __future__ import annotations
 
@@ -41,7 +43,7 @@ import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from common import BUILD, PUBLIC, ROOT, http_get, log, now_jst, write_source_log  # noqa: E402
+from common import BUILD, PUBLIC, ROOT, guard_docs, http_get, log, now_jst, write_source_log  # noqa: E402
 
 API = "https://api.edinet-fsa.go.jp/api/v2"
 STATE = BUILD / "yuho_state.json"
@@ -519,17 +521,6 @@ def birth_ym(s: str) -> str | None:
     return to_ym(s)
 
 
-def shares_num(s: str):
-    s = nfkc(s or "").replace(",", "")
-    m = re.search(r"\d+(?:\.\d+)?", s)
-    if not m:
-        return None
-    v = float(m.group())
-    if "千株" in s:
-        v *= 1000
-    return v
-
-
 # ---------- 執行役員（役員の状況の注記） ----------
 # 有報の役員の表は取締役・監査役だけ。多くの会社は注記に「取締役を兼務しない執行役員」を表や文で載せる。
 EXEC_TITLE = (r"(?:代表|社長|副社長|専務|常務|上席|上級|常勤|シニア|エグゼクティブ|チーフ|主席|執行役員\s*)?"
@@ -805,11 +796,28 @@ def period_end(r: dict) -> str | None:
     return m.get("period_end") or r.get("dei", {}).get("CurrentFiscalYearEndDateDEI")
 
 
+def person_ids(rows: list[dict]) -> None:
+    """役員の行に人の番号（氏名|番号）を付ける。同じ氏名でも生年月が違えば別の人（2人目から |2, |3）。生年月そのものは番号に出さない。"""
+    births: dict[str, list[str]] = {}
+    for r in rows:
+        b = births.setdefault(r["name_key"], [])
+        if r["birth_ym"] and r["birth_ym"] not in b:
+            b.append(r["birth_ym"])
+    for r in rows:
+        b = births[r["name_key"]]
+        if r["birth_ym"]:
+            n = b.index(r["birth_ym"])
+            r["person_id"] = f"{r['name_key']}|{n + 1 if n else ''}"
+        else:   # 生年月が読めない行は、ほかの行と同じ人とは決めない
+            r["person_id"] = f"{r['name_key']}|{'0' if b else ''}"
+
+
 def cmd_parse(a):
     import duckdb
 
     started = now_jst()
     raw = raw_load()
+    guard_docs(len(raw), PUBLIC / "data" / "yuho_stats.json")
     st = load_state()
     # 同じ会社・同じ決算期に有報が2通（出し直し）あれば新しいほう
     latest = {}
@@ -839,9 +847,7 @@ def cmd_parse(a):
                                               for line in notes)
             off.append({**base, "seq": i + 1, "title": title, "name": squash(NAME_PAREN.sub("", p.get("name") or "")) or squash(p.get("name")),
                         "name_key": nk, "basis": p.get("basis", "表から"), "effective": p.get("effective", True),
-                        "birth_ym": birth_ym(p.get("birth") or ""), "term": nfkc(p.get("term")),
-                        "shares": shares_num(p.get("shares")), "outside": bool(outside),
-                        "career": nfkc(p.get("career"))[:4000], "parsed_by": how})
+                        "birth_ym": birth_ym(p.get("birth") or ""), "outside": bool(outside), "parsed_by": how})
         directors = {norm_person(p.get("name")) for p in people}
         for i, x in enumerate(execs_from_html(txt.get("officers", ""))):
             nk = norm_person(x["name"])
@@ -856,6 +862,12 @@ def cmd_parse(a):
         for x in segments(r):
             seg.append({**base, **{k2: x.get(k2) for k2 in ("member", "segment", "revenue", "profit", "assets",
                                                               "employees", "profit_basis")}})
+    person_ids(off)
+    # 執行役員は、いまと1つ前の期だけ（何年も並べると、その人の経歴になるため）
+    ends: dict[str, set] = {}
+    for d in docs_rows:
+        ends.setdefault(d["edinet"], set()).add(d["period_end"] or "")
+    ex = [x for x in ex if (x["period_end"] or "") in sorted(ends[x["edinet"]], reverse=True)[:2]]
     con = duckdb.connect()
     BUILD.mkdir(parents=True, exist_ok=True)
 
@@ -870,8 +882,8 @@ def cmd_parse(a):
 
     B = "corp_no VARCHAR, edinet VARCHAR, doc_id VARCHAR, period_end DATE"
     save("doc", docs_rows, f"{B}, filer VARCHAR, sec_code VARCHAR, submitted VARCHAR, description VARCHAR")
-    save("officer", off, f"{B}, seq INTEGER, title VARCHAR, name VARCHAR, name_key VARCHAR, birth_ym VARCHAR, "
-                         "basis VARCHAR, effective BOOLEAN, term VARCHAR, shares DOUBLE, outside BOOLEAN, career VARCHAR, parsed_by VARCHAR")
+    save("officer", off, f"{B}, seq INTEGER, title VARCHAR, name VARCHAR, name_key VARCHAR, person_id VARCHAR, "
+                         "basis VARCHAR, effective BOOLEAN, outside BOOLEAN, parsed_by VARCHAR")
     save("exec", ex, f"{B}, seq INTEGER, title VARCHAR, name VARCHAR, name_key VARCHAR, duty VARCHAR, parsed_by VARCHAR")
     save("affiliate", aff, f"{B}, seq INTEGER, category VARCHAR, name VARCHAR, name_raw VARCHAR, address VARCHAR, "
                            "capital VARCHAR, business VARCHAR, ratio_text VARCHAR, ratio DOUBLE, relation VARCHAR, "
@@ -926,8 +938,7 @@ def cmd_parse(a):
     con.execute("CREATE OR REPLACE TABLE last_doc AS SELECT * FROM doc QUALIFY row_number() OVER "
                 "(PARTITION BY edinet ORDER BY period_end DESC) = 1")
     con.execute(f"""
-        COPY (SELECT o.corp_no, strftime(o.period_end, '%Y-%m') AS period, o.title, o.name, o.birth_ym,
-                     o.term, o.shares, o.outside, o.career
+        COPY (SELECT o.corp_no, strftime(o.period_end, '%Y-%m') AS period, o.title, o.name, o.person_id, o.outside, o.doc_id
               FROM officer o JOIN last_doc USING (doc_id) WHERE o.corp_no IS NOT NULL AND o.effective
               ORDER BY o.corp_no, o.seq)
         TO '{pub / "officer_construction.parquet"}' (FORMAT parquet, COMPRESSION zstd)
@@ -938,7 +949,7 @@ def cmd_parse(a):
               ORDER BY corp_no, period DESC, change, name)
         TO '{pub / "officer_change_construction.parquet"}' (FORMAT parquet, COMPRESSION zstd)
     """)
-    # 執行役員（取締役を兼ねない人。注記の一覧から）: 期ごとに全部（変遷を見るため）
+    # 執行役員（取締役を兼ねない人。注記の一覧から）: 新しい2期分
     con.execute(f"""
         COPY (SELECT corp_no, strftime(period_end, '%Y-%m') AS period, title, name, duty
               FROM exec WHERE corp_no IS NOT NULL ORDER BY corp_no, period DESC, seq)

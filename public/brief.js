@@ -133,7 +133,7 @@ function renderSince(m) {
   for (const x of m.items) (by[x.kind] ||= []).push(x)
   for (const k in by) by[k].sort((a, b) => (b.known || 0) - (a.known || 0))  // 主な会社（辞書の会社）を先に
   const kinds = ORDER.filter((k) => by[k])
-  const unit = (k) => k === 'news' || k === 'overseas' ? '本' : k === 'earnings' || k === 'jinji' || k === 'closure' ? '社' : '件'
+  const unit = (k) => k === 'news' || k === 'overseas' ? '本' : k === 'earnings' || k === 'closure' ? '社' : '件'
   const row = (x) => `<li>${x.company ? (x.q ? q(x.q, esc(x.company), 'co') : `<span class="btag">${esc(x.company)}</span>`) : ''}${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a>` : `<span>${esc(x.title)}</span>`}</li>`
   return `<details class="bsince"><summary><em class="bnew">NEW</em><span>${m.first ? 'この24時間' : `前回（${esc(md(m.prev.slice(0, 10)))} ${esc(hm(m.prev))}）見てから`}増えたもの</span>
       <span class="bs-counts">${kinds.map((k) => `<span>${esc(m.kinds[k] || k)} <b>${by[k].length.toLocaleString()}</b>${unit(k)}</span>`).join('')}</span></summary>
@@ -229,7 +229,7 @@ function renderBody(b, seg) {
       ${g.dx_new?.length ? `<p class="bnote">DX認定 ${g.dx_total}社（${esc(md(g.dx_last))}に認定: ${g.dx_new.slice(0, 4).map((c) => coBtn(c, 'のDX認定')).join('')}）</p>` : ''}`,
     `<p class="bmore">${q('優良工事表彰', '表彰をもっと見る →')} ${q('DX認定を受けた建設会社', 'DX認定 →')}</p>`))
   }
-  if (b.jinji?.length) more.push(panel('人事', '各社の人事異動のお知らせ', `<ul class="blist small">${b.jinji.slice(0, 4).map((x) => `<li><span class="bh-meta">${coBtn(x.company)}<span>${esc(md(x.date))}・${x.people}人${x.effective ? `・${esc(md(x.effective))}付` : ''}</span></span>${out(x.url, esc(x.title))}</li>`).join('')}</ul>`))
+  if (b.jinji?.length) more.push(panel('人事', '各社の人事異動のお知らせ', `<ul class="blist small">${b.jinji.slice(0, 4).map((x) => `<li><span class="bh-meta">${coBtn(x.company)}<span>${esc(md(x.date))}</span></span>${out(x.url, esc(x.title))}</li>`).join('')}</ul>`))
   if (b.overseas?.length) more.push(panel('海外', 'ENR・Construction Dive ほか', `<ul class="blist small" lang="en">${b.overseas.slice(0, 4).map((x) => `<li><span class="bh-meta">${esc(x.media)}・${esc(md(x.date))}</span>${out(x.url, esc(x.title))}</li>`).join('')}</ul>`,
     `<p class="bmore">${q('海外の建設ロボット', '海外の動きを見る →')}</p>`))
   if (more.length) parts.push(`<div class="bgrid">${more.join('')}</div>`)

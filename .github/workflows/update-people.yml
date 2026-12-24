@@ -1,9 +1,9 @@
 name: 人事異動（部長・支店長まで）の更新
 
-# 各社の「人事異動」「役員人事」「機構改革」のお知らせ（プレスリリースの収集が見つけたもの）を読み、
-# 新しい職・氏名・前の職だけを取り出す（scripts/people.py）。本文の文字は Actions のキャッシュにだけ置き、公開しない。
+# 各社の「人事異動」「役員人事」「機構改革」のお知らせ（プレスリリースの収集が見つけたもの）の本文を、記録として取っておく（scripts/people.py）。
+# だれがどの職に就いたかは画面にも公開ファイルにも出さない（画面に出すのは、お知らせの見出しと会社のページへのリンクだけ）。
+# 本文は暗号化して Actions のキャッシュにだけ置く（scripts/private_store.sh）。
 # - 毎日 7:40 JST（プレスリリースの更新 6:30 の後）: 新しく出たお知らせだけ読む
-# - 読み方を直したとき: 手動実行（取り直しは不要。parse だけでよい）
 on:
   schedule:
     - cron: "40 22 * * *"     # 7:40 JST
@@ -28,13 +28,20 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       LATEST_TAG: data-latest
+      EDINET_API_KEY: ${{ secrets.EDINET_API_KEY }}   # 取得記録を暗号化する鍵の元
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install --quiet "duckdb>=1.1" lxml pdfplumber
-      - name: 前回取った文字（キャッシュ）
+      - name: 公開しない取得記録（暗号化してキャッシュに置いたもの）
+        uses: actions/cache/restore@v4
+        with:
+          path: build/private
+          key: people-private-${{ github.run_id }}
+          restore-keys: people-private-
+      - name: 移行用（暗号化する前のキャッシュ。新しいほうがあれば上書きされる）
         uses: actions/cache/restore@v4
         with:
           path: build/jinji_text.jsonl.gz
@@ -44,30 +51,23 @@ jobs:
         run: |
           mkdir -p build
           gh release download "$LATEST_TAG" --dir build --pattern press_items.parquet --pattern 'people_source_log.jsonl' || true
+      - name: 前回の記録を戻す
+        run: scripts/private_store.sh open jinji_text.jsonl.gz
       - name: お知らせを読む
         run: |
           ARGS=""
           [ "${{ github.event.inputs.refetch }}" = "true" ] && ARGS="--refetch"
           python scripts/people.py fetch --minutes 90 $ARGS
-      - name: キャッシュに置く
+      - name: 取得記録を暗号化する（公開しない。scripts/private_store.sh）
+        id: seal
         if: always()
+        run: scripts/private_store.sh seal jinji_text.jsonl.gz
+      - name: 取得記録をキャッシュに置く
+        if: always() && steps.seal.outcome == 'success' && hashFiles('build/private/*.enc') != ''
         uses: actions/cache/save@v4
         with:
-          path: build/jinji_text.jsonl.gz
-          key: jinji-text-${{ github.run_id }}
-      - name: 新しい職・氏名・前の職を取り出す
-        run: python scripts/people.py parse
-      - name: Releases に置く
+          path: build/private
+          key: people-private-${{ github.run_id }}
+      - name: 取得の記録（件数だけ）を Releases に置く
         if: github.ref == 'refs/heads/main'
-        run: |
-          cd build
-          gh release upload "$LATEST_TAG" --clobber jinji_people.parquet people_source_log.jsonl || true
-      - name: 画面用ファイルをコミット
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/data/jinji_construction.parquet public/data/jinji_stats.json
-          if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
-          git commit -q -m "人事異動 更新 $(TZ=Asia/Tokyo date +%Y-%m-%d)"
-          for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 10; done
-          exit 1
+        run: scripts/release_upload.sh "$LATEST_TAG" build/people_source_log.jsonl

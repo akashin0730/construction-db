@@ -7,15 +7,14 @@
      「新しい職・氏名・前の職」の行だけを取り出す。本文そのものは公開ファイルに入れない。
 
   python scripts/people.py fetch [--minutes 60] [--refetch]
-      人事のお知らせを取ってきて文字にする（build/jinji_text.jsonl.gz。Actions のキャッシュに置く。公開しない）
+      人事のお知らせを取ってきて文字にする（build/jinji_text.jsonl.gz。Actions のキャッシュに暗号化して置く。公開しない）
   python scripts/people.py parse
       文字から人の行を取り出す（build/jinji_people.parquet）
-  python scripts/people.py publish
-      画面用 public/data/people_construction.parquet（有報の執行役員＋人事異動）と people_stats.json
   python scripts/people.py check <会社名かURLの一部> [-n 40]
       読み取り結果を見る（直すときの確認用）
 
-個人情報: 公表された氏名・役職・所属・日付だけを持つ（生年月日・住所・顔写真は持たない）。
+個人情報: ここで取ったものは公開しない（画面にも Releases にも出さない。parse の結果は手元で見るだけ）。
+公表された氏名・役職・所属・日付だけを持つ（生年月日・住所・顔写真は持たない）。
 robots.txt を守り、同じサイトへは間隔をあけて読む。403 などで断られたサイトは迂回しない。
 """
 from __future__ import annotations

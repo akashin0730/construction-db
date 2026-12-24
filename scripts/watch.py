@@ -17,10 +17,14 @@ import argparse
 import datetime as dt
 import json
 import re
+import sys
 import unicodedata
 from pathlib import Path
 
 import duckdb
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from common import JINJI_TITLE  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "public" / "data"
@@ -109,10 +113,6 @@ def company_events(con, corps: list[str], since: str, data: Path) -> list[dict]:
                    and coalesce(t.contract_date, t.bid_date) >= ?""", [*corps, since]):
             out.append({"corp_no": r["corp_no"], "kind": "落札", "date": _d(r["d"]),
                         "title": f"{r['title']}（{r['office'] or ''}{'・' + oku(r['amount']) if r['amount'] else ''}）", "url": r["source_url"]})
-    if (f := _f("jinji_construction.parquet", data)):
-        for r in _q(con, f"""select corp_no, announced_on, any_value(doc_title) as t, url, count(*) as n from '{f}'
-                   where corp_no in ({ph}) and announced_on >= ? group by corp_no, announced_on, url""", [*corps, since]):
-            out.append({"corp_no": r["corp_no"], "kind": "人事", "date": _d(r["announced_on"]), "title": f"{r['t']}（{r['n']}人）", "url": r["url"]})
     if (f := _f("sanction_construction.parquet", data)):
         for r in _q(con, f"select corp_no, date, kind, agency, action, cause from '{f}' where corp_no in ({ph}) and date >= ?", [*corps, since]):
             out.append({"corp_no": r["corp_no"], "kind": "処分", "date": _d(r["date"]),
@@ -120,7 +120,7 @@ def company_events(con, corps: list[str], since: str, data: Path) -> list[dict]:
     for fn, kind in (("event_construction.parquet", "発表"), ("news_construction.parquet", "ニュース")):
         if (f := _f(fn, data)):
             for r in _q(con, f"select corp_no, occurred_on, title, url, publisher from '{f}' where corp_no in ({ph}) and occurred_on >= ?", [*corps, since]):
-                out.append({"corp_no": r["corp_no"], "kind": kind, "date": _d(r["occurred_on"]),
+                out.append({"corp_no": r["corp_no"], "kind": "人事" if kind == "発表" and re.search(JINJI_TITLE, r["title"] or "") else kind, "date": _d(r["occurred_on"]),
                             "title": r["title"] + (f"（{r['publisher']}）" if kind == "ニュース" and r["publisher"] else ""), "url": r["url"]})
     if (f := _f("project_party_construction.parquet", data)):
         for r in _q(con, f"select corp_no, date, role, project_name, stage, source_url from '{f}' where corp_no in ({ph}) and date >= ?", [*corps, since]):
@@ -146,7 +146,7 @@ def keyword_events(con, q: str, since: str, data: Path) -> list[dict]:
     if (f := _f("event_construction.parquet", data)):
         for r in _q(con, f"select corp_no, occurred_on, title, url from '{f}' where occurred_on >= ?", [since]):
             if n in norm(r["title"]):
-                out.append({"kind": "発表", "date": _d(r["occurred_on"]), "title": r["title"], "url": r["url"], "corp_no": r["corp_no"]})
+                out.append({"kind": "人事" if re.search(JINJI_TITLE, r["title"] or "") else "発表", "date": _d(r["occurred_on"]), "title": r["title"], "url": r["url"], "corp_no": r["corp_no"]})
     if (f := _f("project_construction.parquet", data)):
         for r in _q(con, f"select date, name, stage, source_url from '{f}' where date >= ?", [since]):
             if n in norm(r["name"]):

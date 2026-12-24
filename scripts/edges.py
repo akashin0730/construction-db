@@ -200,7 +200,7 @@ def projects(con) -> list[dict]:
 
 
 def people(con) -> list[dict]:
-    """人のつながりを社内の外へ（scripts/person_links.py）: 略歴の勤め先・兼職・団体の役職、後任、見出しに出る人。"""
+    """役員の後任（scripts/person_links.py）。"""
     from person_links import all_edges
 
     return all_edges(con)

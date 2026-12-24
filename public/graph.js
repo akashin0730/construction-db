@@ -3,15 +3,13 @@
 //
 // つながりの出どころ（すべて public/data/ にあるもの。新しいデータは作らない）
 //   親子会社       relations.json の links（有報の関係会社を商号で法人番号に名寄せしたもの）
-//   役員・兼任     relations.json の people（氏名＋生年月で同一人物にまとめた取締役・監査役）
-//   略歴の会社     relations.json の people[].career_corps（略歴に出てくる会社）
-//   執行役員       exec_construction.parquet・jinji_construction.parquet（app.js の loadStaff）
+//   役員・兼任     relations.json の people（同じ人をまとめた取締役・監査役。役職と氏名だけ）
+//   執行役員       exec_construction.parquet（app.js の loadStaff）
 //   ニュース       news.parquet の corp_nos（同じ見出しに一緒に出た会社）と themes（テーマ）
 //   業界区分       ontology.json の categories
 //   セグメント     segment_construction.parquet（最新の期）
 //   合併・受注・JV・競合・大株主・政策保有株  edges.parquet（scripts/edges.py が出典・日付・確からしさをそろえた線。確からしさ C は「推定」と書く）
-//   人の外へのつながり  edges.parquet の career_at / assoc_role（有報の略歴の勤め先・兼職・団体の役職 → 組織の点 o:）、
-//                  succeeded（後任）、mentioned_in（見出しに氏名）。scripts/person_links.py が作る
+//   前任・後任     edges.parquet の succeeded（有報の役員の入れ替わりからの推定）。scripts/person_links.py が作る
 //   処分（監督処分・指名停止）  sanction_construction.parquet（国交省ネガティブ情報。1件の処分を1つの点にして、会社・処分した機関・同じ日の同じ処分の会社とつなぐ）
 //
 // 図のほかに「示唆」（つながりから読めること）と「次に聞くこと」（押すとその質問で検索）も作る。
@@ -30,14 +28,12 @@ export const TYPES = {
   news: { name: 'ニュース', color: '#64748b' },
   event: { name: '処分', color: '#dc2626' },
   project: { name: '物件', color: '#0891b2' },
-  org: { name: '組織（出身・兼職先）', color: '#a16207' },
 }
 // 線の種類（凡例と線の見た目）
 export const EDGES = {
   parent: { name: '親子会社', color: '#1e293b', dash: '' },
   officer: { name: '役員', color: '#f47230', dash: '' },
   exec: { name: '執行役員', color: '#f4a274', dash: '' },
-  career: { name: '略歴', color: '#f47230', dash: '3 4' },
   news: { name: 'ニュースで同時に', color: '#257de0', dash: '5 4' },
   theme: { name: 'テーマ', color: '#00a383', dash: '2 3' },
   member: { name: '業界区分', color: '#6a4ce2', dash: '' },
@@ -48,7 +44,6 @@ export const EDGES = {
   rival: { name: '同じ入札で競合', color: '#94a3b8', dash: '1 3' },
   colleague: { name: '同じ会社の役員', color: '#f4a274', dash: '2 3' },
   sameseg: { name: '同じ名前の事業', color: '#b6c2d1', dash: '3 3' },
-  peer: { name: '同じ会社の経歴・同年代（推定）', color: '#f47230', dash: '1 4' },
   headline: { name: 'ニュースの見出し', color: '#64748b', dash: '' },
   similar: { name: '似たニュース', color: '#64748b', dash: '2 3' },
   holder: { name: '大株主', color: '#0f766e', dash: '' },
@@ -58,12 +53,7 @@ export const EDGES = {
   design: { name: '設計した物件', color: '#06b6d4', dash: '4 2' },
   order: { name: '施主の物件', color: '#155e75', dash: '2 2' },
   client: { name: '施主から受注（同じ物件）', color: '#0891b2', dash: '6 3' },
-  workedat: { name: '略歴の勤め先・出身', color: '#a16207', dash: '3 4' },
-  concurrent: { name: '今の兼職', color: '#a16207', dash: '' },
-  assoc: { name: '団体の役職', color: '#ca8a04', dash: '' },
-  alumni: { name: '同じ出身の役員がいる', color: '#a16207', dash: '1 3' },
   succession: { name: '前任・後任', color: '#f47230', dash: '6 2' },
-  mention: { name: '見出しに名前', color: '#64748b', dash: '2 2' },
   award: { name: '国の表彰', color: '#ca8a04', dash: '' },
   subsidy: { name: '国の補助金', color: '#65a30d', dash: '4 3' },
   procure: { name: '国との契約', color: '#b45309', dash: '2 3' },
@@ -71,7 +61,7 @@ export const EDGES = {
 
 // 質問に合わせて最初に見せる線（レンズ）。ほかの線は図の上のボタンで足せる
 export const LENSES = {
-  people: { name: '人のつながり', kinds: ['officer', 'exec', 'career', 'colleague', 'peer', 'workedat', 'concurrent', 'assoc', 'alumni', 'succession', 'mention'] },
+  people: { name: '人のつながり', kinds: ['officer', 'exec', 'colleague', 'succession'] },
   deals: { name: '取引・入札', kinds: ['won', 'rival', 'jv'] },
   capital: { name: '資本・グループ', kinds: ['parent', 'merged', 'holder', 'xhold'] },
   risk: { name: '処分', kinds: ['sanction'] },
@@ -83,7 +73,7 @@ export const LENSES = {
 // 点の種類ごとの、最初に見せる線
 export function defaultKinds(type) {
   const L = (...ids) => new Set(ids.flatMap((i) => LENSES[i].kinds))
-  if (type === 'p' || type === 'o') return L('people')
+  if (type === 'p') return L('people')
   if (type === 'a') return L('deals', 'risk', 'gov')
   if (type === 'e') return L('risk')
   if (type === 'g') return L('business', 'topics')
@@ -130,16 +120,15 @@ export function graphIndex(ctx) {
     // 取締役・監査役: 会社ごとに、その会社の最新の期にいる人
     const latestOfCorp = new Map()
     for (const p of ctx.rel.people) for (const r of p.roles) if (!(latestOfCorp.get(r.corp_no) >= r.period)) latestOfCorp.set(r.corp_no, r.period)
-    const officersOf = new Map(), careerOf = new Map(), persons = new Map()
+    const officersOf = new Map(), persons = new Map()
     for (const p of ctx.rel.people) {
       persons.set(p.id, p)
       for (const r of p.roles) {
         if (!officersOf.has(r.corp_no)) officersOf.set(r.corp_no, [])
         officersOf.get(r.corp_no).push({ p, r, now: r.period === latestOfCorp.get(r.corp_no) })
       }
-      for (const c of p.career_corps || []) { if (!careerOf.has(c)) careerOf.set(c, []); careerOf.get(c).push(p) }
     }
-    // 執行役員・部長（取締役を兼ねない人）
+    // 執行役員（取締役を兼ねない人）
     const execsOf = new Map()
     for (const p of staff?.people || []) {
       persons.set(p.id, p)
@@ -161,28 +150,16 @@ export function graphIndex(ctx) {
       if (e.b_type === 'agency') agencyName.set(e.b, e.b_name)
       push(e.a, { e, other: e.b, dir: 1 }); push(e.b, { e, other: e.a, dir: -1 })
     }
-    // 人の外へのつながり（略歴の組織・兼職・団体・後任・見出し）。人 → 線、組織（会社の点にできたものは会社）→ 人
-    const personLines = new Map(), orgPeople = new Map(), orgInfo = new Map()
-    const urlItem = new Map(items.map((x, i) => [x.url, i]))
-    const nid = (t, k) => (t === 'org' ? 'o:' + k.slice(4) : t === 'company' ? 'c:' + k : t === 'news' ? (urlItem.has(k) ? 'n:' + urlItem.get(k) : null) : 'p:' + k)
+    // 前任・後任（人 → 人）
+    const personLines = new Map()
     for (const e of lines) {
-      if (!['career_at', 'assoc_role', 'succeeded', 'mentioned_in'].includes(e.rel)) continue
-      const [kind, now, roles] = String(e.evidence || '').split('｜')
-      const x = { e, to: nid(e.b_type, e.b), kind, now: /現在/.test(now || ''), roles: roles || '' }
-      if (!x.to) continue
-      for (const [id, nm] of [[e.a, e.a_name], ...(e.rel === 'succeeded' ? [[e.b, e.b_name]] : [])]) {
-        if (!persons.has(id)) {
-          // 人事異動だけに出る人（今は一覧にいない人など）も、点として押せるように
-          const corp = id.startsWith('s|') ? id.split('|')[1] : String(e.evidence || '').split('｜')[0]
-          persons.set(id, { id, name: nm, birth_ym: '', roles: /^\d{13}$/.test(corp) ? [{ corp_no: corp, title: '' }] : [], career_corps: [], staff: true })
-        }
-      }
-      push2(personLines, e.a, x)
-      if (e.rel === 'succeeded') push2(personLines, e.b, { e, to: 'p:' + e.a, back: true })
-      if (e.rel === 'career_at' || e.rel === 'assoc_role') {
-        push2(orgPeople, x.to, { p: e.a, x })
-        if (x.to[0] === 'o') orgInfo.set(x.to.slice(2), { name: e.b_name, kind })
-      }
+      if (e.rel !== 'succeeded') continue
+      // 今は一覧にいない人（退任した人）も、点として押せるように
+      const corp = String(e.evidence || '').split('｜')[0]
+      for (const [id, nm] of [[e.a, e.a_name], [e.b, e.b_name]])
+        if (!persons.has(id)) persons.set(id, { id, name: nm, roles: /^\d{13}$/.test(corp) ? [{ corp_no: corp, title: '' }] : [], staff: true })
+      push2(personLines, e.a, { e, to: 'p:' + e.b })
+      push2(personLines, e.b, { e, to: 'p:' + e.a, back: true })
     }
     // 処分（監督処分・指名停止）: 会社ごと・機関ごと・同じ日の同じ機関（同じ事件で複数社が処分されることが多い）
     const sanctionsOf = new Map(), sanctionsBy = new Map(), sameCase = new Map()
@@ -205,15 +182,9 @@ export function graphIndex(ctx) {
     for (const [c, list] of segs || []) {
       for (const x of latest(list, 'period')) { const k = segName(x.segment); if (k.length < 2) continue; if (!corpsBySeg.has(k)) corpsBySeg.set(k, []); corpsBySeg.get(k).push({ c, seg: x.segment, revenue: x.revenue }) }
     }
-    // 略歴・役職に出てくる会社 → その会社に関わった人（人どうしの推定のつながりに使う）
-    const peopleByCorp = new Map()
-    for (const q of ctx.rel.people) {
-      if (!q.birth_ym) continue
-      for (const c of new Set([...q.roles.map((r) => r.corp_no), ...(q.career_corps || [])])) { if (!peopleByCorp.has(c)) peopleByCorp.set(c, []); peopleByCorp.get(c).push(q) }
-    }
     const dkey = (i) => String(items[i].date instanceof Date ? items[i].date.toISOString() : items[i].date)
     for (const m of [newsOfCorp, newsOfTheme]) for (const v of m.values()) v.sort((a, b) => dkey(b).localeCompare(dkey(a)))
-    return { personLines, orgPeople, orgInfo, projName, sanctions, sanctionsOf, sanctionsBy, sameCase, items, newsOfCorp, newsOfTheme, dkey, peopleByCorp, lineOf, nameOf, agencyName, segName, corpsBySeg, coNews, coNewsHead, corpTheme, themeCorp, themeTheme, newsCount, themeCount, officersOf, careerOf, execsOf, persons, catsOf, segs, fins, total: news.length }
+    return { personLines, projName, sanctions, sanctionsOf, sanctionsBy, sameCase, items, newsOfCorp, newsOfTheme, dkey, lineOf, nameOf, agencyName, segName, corpsBySeg, coNews, coNewsHead, corpTheme, themeCorp, themeTheme, newsCount, themeCount, officersOf, execsOf, persons, catsOf, segs, fins, total: news.length }
   })()
   return IDX
 }
@@ -261,18 +232,12 @@ function neighbors(ctx, I, id, full = true) {
       for (const x of sib.slice(0, full ? 6 : 2)) add('c:' + x.child, 'company', co(x.child), 'parent', 1, `${co(l.parent)}のグループ会社`)
     }
     const offs = (I.officersOf.get(c) || []).filter((x) => x.now)
-    // 他社ともつながる人（兼任・略歴）を先に、次に役職の高い順
-    const linked = (p) => new Set([...p.roles.map((r) => r.corp_no), ...(p.career_corps || [])].filter((x) => x !== c && co(x))).size
+    // 他社ともつながる人（兼任）を先に、次に役職の高い順
+    const linked = (p) => new Set(p.roles.map((r) => r.corp_no).filter((x) => x !== c && co(x))).size
     offs.sort((a, b) => linked(b.p) - linked(a.p) || titleRank(a.r.title) - titleRank(b.r.title))
     for (const { p, r } of offs.slice(0, full ? 9 : 3)) add('p:' + p.id, 'person', p.name, 'officer', 1.4, `${r.title}${r.outside ? '（社外）' : ''}`)
     const ex = [...(I.execsOf.get(c) || [])].sort((a, b) => titleRank(a.roles[0].title) - titleRank(b.roles[0].title))
     for (const p of ex.slice(0, full ? 4 : 0)) add('p:' + p.id, 'person', p.name, 'exec', 1, p.roles[0].title)
-    for (const p of (I.careerOf.get(c) || []).slice(0, full ? 5 : 2)) add('p:' + p.id, 'person', p.name, 'career', 1, `略歴に${co(c)}`)
-    // 役員の出身・兼職先（銀行・省庁・他社など。2人以上か今の兼職を先に）
-    for (const o of corpOrigins(ctx, I, c).slice(0, full ? 6 : 2)) add(o.id, o.id[0] === 'c' ? 'company' : 'org', o.label, 'alumni', Math.min(4, 1 + o.n), o.note)
-    // 略歴にこの会社が出てくる、ほかの会社の役員（この会社の出身者・ここで兼職する人）
-    for (const m of orgMembers(I, 'c:' + c).filter((m) => !(I.persons.get(m.p)?.roles || []).some((r) => r.corp_no === c)).slice(0, full ? 5 : 2))
-      add('p:' + m.p, 'person', I.persons.get(m.p)?.name, m.kind, 1, m.note)
     for (const { e, other, dir } of lines(c, 'merged_into').slice(0, full ? 8 : 3))
       add('c:' + other, 'company', co(other), 'merged', 2, dir > 0 ? `${ym(e.valid_from)}に${co(other)}へ合併` : `${ym(e.valid_from)}に合併して承継`)
     // 大株主（信託口などを除いた会社の株主）と、政策保有株式（取引先などの株を持ち合う）
@@ -312,26 +277,18 @@ function neighbors(ctx, I, id, full = true) {
     const p = I.persons.get(key)
     if (p) {
       for (const r of p.roles) add('c:' + r.corp_no, 'company', co(r.corp_no), p.staff ? 'exec' : 'officer', 1.6, `${r.title || ''}${r.outside ? '（社外）' : ''}・${r.period || ''}`)
-      for (const h of p.history || []) add('c:' + h.corp_no, 'company', co(h.corp_no), 'exec', 1, `${h.title || ''}・${h.when || ''}`)
-      for (const c of p.career_corps || []) add('c:' + c, 'company', co(c), 'career', 1, '略歴に出てくる会社')
       // 同じ会社の役員（他社ともつながる人を先に）。人から人へたどれるように
       const mine = new Set(p.roles.map((r) => r.corp_no))
-      const linked = (q) => new Set([...q.roles.map((r) => r.corp_no), ...(q.career_corps || [])].filter((x) => !mine.has(x))).size
+      const linked = (q) => new Set(q.roles.map((r) => r.corp_no).filter((x) => !mine.has(x))).size
       for (const c of [...mine].slice(0, 3)) {
         const cols = [...(I.officersOf.get(c) || []).filter((x) => x.now && x.p.id !== key).map((x) => ({ q: x.p, t: x.r.title })),
           ...(I.execsOf.get(c) || []).filter((q) => q.id !== key).map((q) => ({ q, t: q.roles[0].title }))]
         cols.sort((a, b) => linked(b.q) - linked(a.q) || titleRank(a.t) - titleRank(b.t))
         for (const { q, t } of cols.slice(0, full ? 6 : 2)) add('p:' + q.id, 'person', q.name, 'colleague', 1, `${co(c)}の${t || '役員'}`)
       }
-      for (const x of peers(ctx, I, p).slice(0, full ? 6 : 2)) add('p:' + x.q.id, 'person', x.q.name, 'peer', x.w, x.note)
-      // 社外へ: 略歴の勤め先・出身（銀行・省庁・他社…）、今の兼職、団体の役職、前任・後任、名前が出た見出し
+      // 前任・後任
       for (const x of personOut(I, key).slice(0, full ? 14 : 4)) add(x.id, x.type, x.label, x.kind, x.w, x.note)
     }
-  } else if (type === 'o') {
-    // 組織（略歴に出てくる銀行・省庁・監査法人・他社・団体）: そこを経た人と、その人たちが今いる会社
-    const ps = orgMembers(I, id)
-    for (const m of ps.slice(0, full ? 14 : 4)) add('p:' + m.p, 'person', I.persons.get(m.p)?.name, m.kind, m.now ? 2 : 1, m.note)
-    for (const [c, n] of top(alumniCorps(I, id), full ? 10 : 3)) if (co(c)) add('c:' + c, 'company', co(c), 'alumni', Math.min(4, 1 + n), `${I.orgInfo.get(key)?.name || ''}を経た役員が${n}人`)
   } else if (type === 'g') {
     const g = catOf(ctx, key)
     if (g) {
@@ -419,75 +376,11 @@ function similarNews(I, i) {
   return out.sort((a, b) => b.score - a.score)
 }
 
-// 人から社外へ: 略歴の組織・兼職・団体、前任・後任、見出し。返り値 [{id,type,label,kind,w,note}]
+// 前任・後任。返り値 [{id,type,label,kind,w,note}]（新しい順）
 function personOut(I, key) {
-  const out = []
-  const nameOfNode = (x) => x.to[0] === 'o' ? I.orgInfo.get(x.to.slice(2))?.name : x.to[0] === 'p' ? I.persons.get(x.to.slice(2))?.name : x.e.b_name
-  for (const x of I.personLines.get(key) || []) {
-    const e = x.e
-    if (e.rel === 'career_at' || e.rel === 'assoc_role') {
-      const kind = e.rel === 'assoc_role' ? 'assoc' : x.now ? 'concurrent' : 'workedat'
-      out.push({ id: x.to, type: x.to[0] === 'c' ? 'company' : 'org', label: shortOrg(e.b_name), kind, w: x.now ? 2 : 1.2,
-        note: `${span(e)}${x.roles ? '・' + x.roles.slice(0, 40) : ''}（${x.now ? '今も兼職' : '有報の略歴'}）`, rank: x.now ? 0 : e.rel === 'assoc_role' ? 1 : 2, d: String(e.valid_from || '') })
-    } else if (e.rel === 'succeeded') {
-      const what = String(e.evidence || '').split('｜')[1] || ''
-      out.push({ id: x.to, type: 'person', label: nameOfNode(x) || (x.back ? e.a_name : e.b_name), kind: 'succession', w: 1.6,
-        note: `${x.back ? '後任' : '前任'}（${what}・${ym(e.valid_from)}）${guess(e)}`, rank: 0.5, d: String(e.valid_from || '') })
-    } else if (e.rel === 'mentioned_in') {
-      out.push({ id: x.to, type: 'news', label: short(e.b_name), kind: 'mention', w: 1, note: `${ymd(e.valid_from)} ${e.source || ''}${guess(e)}`, rank: 3, d: String(e.valid_from || '') })
-    }
-  }
-  return out.sort((a, b) => a.rank - b.rank || b.d.localeCompare(a.d))
-}
-const shortOrg = (n) => String(n || '').replace(/株式会社|有限会社|合同会社|一般社団法人|公益社団法人|一般財団法人|公益財団法人|独立行政法人|国立研究開発法人|国立大学法人|学校法人|\(株\)/g, '').trim()
-// 組織の点（o:… か c:…）を略歴に持つ人。今の兼職を先に
-function orgMembers(I, id) {
-  return (I.orgPeople.get(id) || []).map(({ p, x }) => ({ p, now: x.now, kind: x.e.rel === 'assoc_role' ? 'assoc' : x.now ? 'concurrent' : 'workedat',
-    note: `${span(x.e)}${x.roles ? '・' + x.roles.slice(0, 30) : ''}（${x.now ? '今も兼職' : '有報の略歴'}）` }))
-    .filter((m) => I.persons.get(m.p)).sort((a, b) => (b.now - a.now))
-}
-// 組織を経た人たちが今いる会社 → 人数
-function alumniCorps(I, id) {
-  const m = new Map()
-  for (const x of orgMembers(I, id)) for (const c of new Set((I.persons.get(x.p)?.roles || []).map((r) => r.corp_no))) if ('c:' + c !== id) m.set(c, (m.get(c) || 0) + 1)
-  return m
-}
-// 会社の今の役員の出身・兼職先（組織 → 人数）。ほかの会社とつながる組織（その組織を経た役員がほかの会社にもいる）を先に
-function corpOrigins(ctx, I, c) {
-  const m = new Map()
-  for (const { p } of (I.officersOf.get(c) || []).filter((x) => x.now)) {
-    for (const x of I.personLines.get(p.id) || []) {
-      if (!['career_at', 'assoc_role'].includes(x.e.rel) || x.to === 'c:' + c) continue
-      const o = m.get(x.to) || { id: x.to, label: shortOrg(x.e.b_name), n: 0, now: 0, who: [] }
-      o.n++; if (x.now) o.now++; o.who.push(p.name)
-      m.set(x.to, o)
-    }
-  }
-  return [...m.values()].map((o) => ({ ...o, reach: alumniCorps(I, o.id).size, note: `役員の${o.who.slice(0, 2).join('・')}${o.n > 2 ? `ほか${o.n - 2}人` : ''}が${o.now ? '兼職・' : ''}経歴に持つ` }))
-    .sort((a, b) => (b.reach > 1) - (a.reach > 1) || b.n - a.n || b.reach - a.reach)
-}
-
-// 人どうしの推定のつながり: 略歴・役職に同じ会社が出てきて、生まれ年が5年以内（同年代）。
-// 強さ w は 同じ会社の数 × 年の近さ。今どちらも同じ会社の役員なら「同じ会社の役員」の線があるので除く
-function peers(ctx, I, p) {
-  if (!p?.birth_ym || !p.roles) return []
-  const y = +p.birth_ym.slice(0, 4)
-  const mine = new Set([...p.roles.map((r) => r.corp_no), ...(p.career_corps || [])])
-  const nowCorps = new Set(p.roles.map((r) => r.corp_no))
-  const cand = new Map()
-  for (const c of mine) for (const q of I.peopleByCorp.get(c) || []) {
-    if (q.id === p.id) continue
-    const d = Math.abs(+q.birth_ym.slice(0, 4) - y)
-    if (d > 5) continue
-    const qNow = new Set(q.roles.map((r) => r.corp_no))
-    if (nowCorps.has(c) && qNow.has(c)) continue
-    if (!cand.has(q.id)) cand.set(q.id, { q, d, corps: [] })
-    cand.get(q.id).corps.push(c)
-  }
-  const co = (c) => ctx.corpName(c) || I.nameOf.get(c) || ''
-  return [...cand.values()].map((x) => ({ ...x, w: Math.min(3, x.corps.length * (1 - x.d / 6) * 1.5 + 0.5),
-    note: `${x.corps.map(co).filter(Boolean).slice(0, 2).join('・')}に経歴・生まれ年の差${x.d}年（推定）` }))
-    .sort((a, b) => b.w - a.w)
+  return (I.personLines.get(key) || []).map((x) => ({ id: x.to, type: 'person', label: x.back ? x.e.a_name : x.e.b_name, kind: 'succession', w: 1.6,
+    note: `${x.back ? '後任' : '前任'}（${String(x.e.evidence || '').split('｜')[1] || ''}・${ym(x.e.valid_from)}）${guess(x.e)}`, d: String(x.e.valid_from || '') }))
+    .sort((a, b) => b.d.localeCompare(a.d))
 }
 
 function latest(list, col) {
@@ -514,8 +407,7 @@ function crossEdges(ctx, I, nodes, edges) {
   for (const id of ids) if (id[0] === 'p') {
     const p = I.persons.get(id.slice(2))
     for (const r of p?.roles || []) add(id, 'c:' + r.corp_no, p.staff ? 'exec' : 'officer', 1.4, r.title || '')
-    for (const c of p?.career_corps || []) add(id, 'c:' + c, 'career', 1, '略歴に出てくる会社')
-    for (const x of personOut(I, id.slice(2))) if (x.type !== 'news') add(id, x.id, x.kind, x.w, x.note)
+    for (const x of personOut(I, id.slice(2))) add(id, x.id, x.kind, x.w, x.note)
   }
 }
 
@@ -543,9 +435,8 @@ export async function buildGraph(ctx, focus, opt = {}) {
     if (t === 't') return themeName(ctx, k)
     if (t === 's') return k.split('|')[1]
     if (t === 'b') return short(I.projName.get(k))
-    if (t === 'o') return shortOrg(I.orgInfo.get(k)?.name)
   }
-  const TYPE_OF = { c: 'company', p: 'person', g: 'category', t: 'theme', s: 'segment', a: 'agency', n: 'news', e: 'event', b: 'project', o: 'org' }
+  const TYPE_OF = { c: 'company', p: 'person', g: 'category', t: 'theme', s: 'segment', a: 'agency', n: 'news', e: 'event', b: 'project' }
   for (const f of focus) { const l = label(f); if (l) nodes.set(f, { id: f, type: TYPE_OF[f[0]], label: l, level: 0 }) }
   if (!nodes.size) return null
   const many = nodes.size > 1
@@ -562,8 +453,8 @@ export async function buildGraph(ctx, focus, opt = {}) {
     }
   }
   // 真ん中が1点で、つながりが少ないとき（人・子会社・発注者・事業など）は、その先（2段目）も出して行き止まりにしない
-  if (!many && (focus[0][0] === 'p' || focus[0][0] === 'o' || nodes.size < 14)) {
-    for (const id of [...nodes.keys()].filter((x) => x !== focus[0] && (x[0] === 'c' || x[0] === 'p' || x[0] === 'o'))) {
+  if (!many && (focus[0][0] === 'p' || nodes.size < 14)) {
+    for (const id of [...nodes.keys()].filter((x) => x !== focus[0] && (x[0] === 'c' || x[0] === 'p'))) {
       for (const n of nbrs(id, false)) {
         if (nodes.size >= 40) break
         if (n.type === 'segment' || n.kind === 'news' || n.kind === 'member') continue
@@ -614,7 +505,7 @@ export function insights(ctx, G) {
         out.push({ k: 'parent', text: `${name}の関係会社は${kids.length}社（${[...by].map(([c, n]) => `${c}${n}社`).join('・')}）。うち${named}社は法人番号で特定でき、図にたどれます。` })
         next.push({ q: `${qn(k)}の子会社`, why: `関係会社${kids.length}社の一覧と出入り` })
       }
-      // 兼任（ほかの上場会社の役員も務める人）と、役員の略歴に多い会社
+      // 兼任（ほかの上場会社の役員も務める人）
       const offs = (I.officersOf.get(k) || []).filter((x) => x.now)
       const inter = offs.filter(({ p }) => p.roles.some((r) => r.corp_no !== k))
       for (const { p, r } of inter.slice(0, 3)) {
@@ -622,14 +513,8 @@ export function insights(ctx, G) {
         out.push({ k: 'officer', text: `${p.name}（${r.title}）は${others.map(co).join('・')}の役員も務めています（兼任）。`, go: 'p:' + p.id })
         next.push({ q: p.name, why: `${name}と${co(others[0])}をつなぐ人` })
       }
-      const origin = new Map()
-      for (const { p } of offs) for (const c of p.career_corps || []) if (c !== k && co(c)) origin.set(c, (origin.get(c) || 0) + 1)
-      const [o1] = top(origin, 1)
-      if (o1) out.push({ k: 'career', text: `${name}の今の役員${offs.length}人のうち${o1[1]}人の略歴に${co(o1[0])}が出てきます。`, go: 'c:' + o1[0] })
-      const ori = corpOrigins(ctx, I, k).filter((o) => o.reach > 0)
-      if (ori.length) out.push({ k: 'alumni', text: `役員の出身・兼職先で、ほかの会社ともつながる組織: ${ori.slice(0, 4).map((o) => `${o.label}（ほかに${o.reach}社）`).join('・')}。`, go: ori[0].id })
       const execs = I.execsOf.get(k) || []
-      if (offs.length || execs.length) next.push({ q: `${qn(k)}の役員`, why: `取締役・監査役${offs.length}人${execs.length ? `、執行役員など${execs.length}人` : ''}` })
+      if (offs.length || execs.length) next.push({ q: `${qn(k)}の役員`, why: `取締役・監査役${offs.length}人${execs.length ? `、執行役員${execs.length}人` : ''}` })
       // ニュースで一緒に出る会社
       const pals = top(I.coNews.get(k), 3).filter(([c]) => co(c))
       if (pals.length) {
@@ -730,25 +615,10 @@ export function insights(ctx, G) {
     } else if (t === 'p') {
       const p = I.persons.get(k)
       if (!p) continue
-      const cs = [...new Set([...p.roles.map((r) => r.corp_no), ...(p.history || []).map((h) => h.corp_no)])].filter(co)
-      if (cs.length) out.push({ text: `${p.name}が役職を持つ会社: ${cs.map((c) => `${co(c)}（${(p.roles.find((r) => r.corp_no === c) || p.history?.find((h) => h.corp_no === c))?.title || ''}）`).join('・')}。`, go: 'c:' + cs[0] })
-      const car = (p.career_corps || []).filter(co)
-      if (car.length) out.push({ text: `略歴に出てくる会社: ${car.map(co).join('・')}。` , go: 'c:' + car[0] })
-      // 社外へのつながり: 今の兼職・団体・出身と、同じ組織を経た役員がほかの会社に何人いるか
+      const cs = [...new Set(p.roles.map((r) => r.corp_no))].filter(co)
+      if (cs.length) out.push({ text: `${p.name}が役職を持つ会社: ${cs.map((c) => `${co(c)}（${p.roles.find((r) => r.corp_no === c)?.title || ''}）`).join('・')}。`, go: 'c:' + cs[0] })
       const po = personOut(I, k)
-      const nowx = po.filter((x) => x.kind === 'concurrent'), asx = po.filter((x) => x.kind === 'assoc'), was = po.filter((x) => x.kind === 'workedat')
-      if (nowx.length) out.push({ k: 'concurrent', text: `今の兼職: ${nowx.slice(0, 4).map((x) => x.label).join('・')}${nowx.length > 4 ? ` ほか${nowx.length - 4}` : ''}（有報の略歴で「現在に至る」）。`, go: nowx[0].id })
-      if (asx.length) out.push({ k: 'assoc', text: `団体の役職: ${asx.slice(0, 3).map((x) => `${x.label}（${x.note.split('・')[1]?.replace(/（.*$/, '') || ''}）`).join('・')}。`, go: asx[0].id })
-      const ally = [...nowx, ...asx, ...was].map((x) => ({ x, n: orgMembers(I, x.id).filter((m) => m.p !== k).length, cs: alumniCorps(I, x.id) })).filter((y) => y.n > 0).sort((a, b) => b.cs.size - a.cs.size || b.n - a.n)
-      if (ally.length) {
-        const y = ally[0]
-        out.push({ k: 'workedat', text: `${y.x.label}を経た役員は、ほかに${y.n}人（${[...y.cs.keys()].filter(co).slice(0, 4).map(co).join('・')}${y.cs.size > 4 ? 'ほか' : ''}）。同じ出身・同じ兼職先で会社どうしがつながります。`, go: y.x.id })
-        next.push({ q: `${shortOrg(y.x.label)}出身の役員`, why: `${p.name}と同じ組織を経た人`, go: y.x.id })
-      } else if (was.length) out.push({ k: 'workedat', text: `略歴の勤め先・出身: ${was.slice(0, 5).map((x) => x.label).join('・')}。`, go: was[0].id })
-      const sc = po.filter((x) => x.kind === 'succession')
-      if (sc.length) out.push({ k: 'succession', text: `前任・後任: ${sc.slice(0, 3).map((x) => `${x.label}（${x.note}）`).join('・')}。`, go: sc[0].id })
-      const mn = po.filter((x) => x.kind === 'mention')
-      if (mn.length) out.push({ k: 'mention', text: `名前が出た見出し${mn.length}件。直近: 「${mn[0].label}」${mn[0].note}。`, go: mn[0].id })
+      if (po.length) out.push({ k: 'succession', text: `前任・後任: ${po.slice(0, 3).map((x) => `${x.label}（${x.note}）`).join('・')}。`, go: po[0].id })
       // 同じ会社の役員で、ほかの会社ともつながる人
       for (const c of cs.slice(0, 2)) {
         const mates = (I.officersOf.get(c) || []).filter((x) => x.now && x.p.id !== p.id && x.p.roles.some((r) => r.corp_no !== c))
@@ -756,16 +626,6 @@ export function insights(ctx, G) {
         next.push({ q: `${qn(c)}の役員`, why: `${p.name}と同じ会社の役員の一覧` })
         if (ctx.isListed(c)) next.push({ q: `${qn(c)}の決算`, why: `${p.name}の会社の業績` })
       }
-      const pe = peers(ctx, I, p)
-      if (pe.length) {
-        out.push({ text: `同じ会社の経歴を持つ同年代（推定）: ${pe.slice(0, 3).map((x) => `${x.q.name}（${x.corps.map(co).filter(Boolean)[0] || ''}・${x.d}歳差）`).join('・')}。略歴と生まれ年からの推定で、知り合いとは限りません。`, go: 'p:' + pe[0].q.id })
-        next.push({ q: pe[0].q.name, why: `${p.name}と同じ会社の経歴を持つ同年代` })
-      }
-    } else if (t === 'o') {
-      const info = I.orgInfo.get(k) || {}
-      const ms = orgMembers(I, f), cs = alumniCorps(I, f)
-      out.push({ k: 'workedat', text: `${shortOrg(info.name)}（${info.kind || '組織'}）を略歴に持つ役員は${ms.length}人${ms.filter((m) => m.now).length ? `、うち今も兼職${ms.filter((m) => m.now).length}人` : ''}。いる会社は${cs.size}社${cs.size ? `（${top(cs, 5).map(([c, n]) => `${co(c)}${n > 1 ? n + '人' : ''}`).join('・')}）` : ''}。有報の略歴から。`, go: ms[0] ? 'p:' + ms[0].p : null })
-      for (const [c] of top(cs, 2)) if (co(c)) next.push({ q: `${qn(c)}の役員`, why: `${shortOrg(info.name)}を経た役員がいる会社` })
     } else if (t === 'g') {
       const g = catOf(ctx, k)
       if (!g) continue

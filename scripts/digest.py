@@ -23,6 +23,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import brief  # noqa: E402  名前の引き方・話題の計算を共有する
+from common import JINJI_TITLE  # noqa: E402
 
 ROOT = brief.ROOT
 DATA = brief.DATA
@@ -76,7 +77,7 @@ def collect(D: brief.Data) -> list[dict]:
              "corp_no": corps[0] if corps else None, "corps": corps, "themes": [t for t in themes.split(",") if t]})
     for d, title, url, pub, corp in q("event_construction.parquet", "select occurred_on, title, url, publisher, corp_no from {f}"):
         if url:
-            add({"kind": "press", "key": url, "date": d, "title": title, "url": url, "media": pub, "corp_no": corp})
+            add({"kind": "jinji" if re.search(JINJI_TITLE, title or "") else "press", "key": url, "date": d, "title": title, "url": url, "media": pub, "corp_no": corp})
     for tid, d, title, winner, corp, amt, bureau, n, src in q("tender_construction.parquet",
                                                               "select tender_id, contract_date, title, winner, winner_corp_no, contract_amount, bureau_name, n_bidders, source_url from {f}"):
         add({"kind": "bid", "key": f"bid|{tid}", "date": d, "title": title, "url": src, "media": bureau, "corp_no": corp, "who": winner, "amount": amt, "bidders": n})
@@ -84,8 +85,6 @@ def collect(D: brief.Data) -> list[dict]:
                                                                  "select kind, no, date, agency, corp_no, name, action, cause, source_url from {f}"):
         add({"kind": "sanction", "key": f"sanc|{kind}|{no}|{d}|{name}", "date": d, "title": name, "url": src, "media": agency, "corp_no": corp,
              "action": action or kind, "cause": (cause or "")[:80]})
-    for corp, d, title, url, n in q("jinji_construction.parquet", "select corp_no, announced_on, doc_title, url, count(*) from {f} group by all"):
-        add({"kind": "jinji", "key": f"jinji|{url}", "date": d, "title": title, "url": url, "corp_no": corp, "people": n})
     for corp, period, name, before, after in q("officer_change_construction.parquet",
                                                "select corp_no, period, name, title_before, title_after from {f} where change <> '退任'"):
         top = re.compile(r"(?<![支副所店部])社長|会長")
@@ -239,7 +238,7 @@ def render(D: brief.Data, items: list[dict], since: str, at: dt.datetime, extra:
     # ひと目で
     closures_lic = [it for it in by["closure"] if it.get("trades")]
     counts = [(k, len(by[k])) for k in ("news", "press", "earnings", "bid", "sanction", "jinji", "top", "project", "overseas") if by[k]]
-    summary = "・".join(f"{KIND_NAME[k]} {n}{'社' if k in ('earnings', 'jinji') else '件' if k != 'news' else '本'}" for k, n in counts)
+    summary = "・".join(f"{KIND_NAME[k]} {n}{'社' if k == 'earnings' else '件' if k != 'news' else '本'}" for k, n in counts)
     if by["closure"]:
         summary += f"・廃業 {len(by['closure'])}社（うち許可あり{len(closures_lic)}）"
     w(f"**ひと目で** {summary or '新しいデータはありませんでした'}")
@@ -336,7 +335,7 @@ def render(D: brief.Data, items: list[dict], since: str, at: dt.datetime, extra:
         for it in sorted(by["top"], key=lambda it: it["corp_no"] in known, reverse=True)[:5]:
             w(f"- **{name(it)}** {it['title']}（有報 {it['period']}期" + (f"、前: {it['before']}" if it.get("before") else "") + "）")
         for it in sorted(by["jinji"], key=lambda it: it["date"], reverse=True)[:6]:
-            w(f"- **{name(it)}** {link(it['title'], it['url'])}（{it['people']}人・{md_date(it['date'])}）")
+            w(f"- **{name(it)}** {link(it['title'], it['url'])}（{md_date(it['date'])}）")
         w("")
 
     if by["project"]:
