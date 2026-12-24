@@ -98,12 +98,20 @@ def company_files(corps, fin):
 
 
 def race_file(corps, fin):
+    # 受注高: 連結と単体を別々に持つ（scripts/orders.py）。どちらで並べるかは画面が決める
+    orders = by_corp("SELECT corp_no, period_end::VARCHAR p, scope, value v, partial FROM {0} WHERE metric = 'orders' AND part = '' AND period_type = 'FY'",
+                     "orders_construction")
     out = {}
     for c in corps:
         years = defaultdict(dict)
         for p in sorted(fin[c]):
             if fiscal_year(p) >= RACE_FROM:
                 years[fiscal_year(p)].update({k: v for k, v in fin[c][p].items() if k in RACE})
+        for o in orders[c]:
+            if fiscal_year(o["p"]) in years:
+                years[fiscal_year(o["p"])]["orders_c" if o["scope"] == "連結" else "orders_s"] = o["v"]
+                if o["partial"]:      # 注文住宅だけなど、一部の事業の受注高しか公表していない会社
+                    years[fiscal_year(o["p"])]["orders_part"] = 1
         if years:
             out[c] = years
     write("race.json", out)

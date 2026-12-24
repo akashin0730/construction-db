@@ -177,6 +177,12 @@ cases:
     expect: {companies: [積水ハウス], intents: [workplace], rest: []}
   - q: 清水建設の国の調達
     expect: {companies: [清水建設], intents: [procurement], rest: []}
+  - q: 鹿島の受注高
+    expect: {companies: [鹿島建設], metrics: [orders], rest: []}
+  - q: スーゼネの受注高
+    expect: {categories: [super_general], metrics: [orders], rest: []}
+  - q: 奥村組の手持ち工事
+    expect: {companies: [奥村組], metrics: [backlog], rest: []}
   - q: 鹿島の経審の点数
     expect: {companies: [鹿島建設], intents: [keishin], rest: []}
   - q: スーパーゼネコンの経審

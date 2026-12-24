@@ -3,7 +3,7 @@
 // 部品のどれかが画面で答えられないとき（役員・補助金・決算期の指定など）は null を返し、今までの表と一覧で答える。
 import { otherThemes } from '../ontology.js'
 
-const METRICS = { revenue: 'revenue', operating_income: 'operating_income', net_income: 'net_income', operating_margin: 'margin', equity_ratio: 'equity_ratio', avg_salary: 'avg_salary' }
+const METRICS = { revenue: 'revenue', operating_income: 'operating_income', net_income: 'net_income', operating_margin: 'margin', equity_ratio: 'equity_ratio', avg_salary: 'avg_salary', orders: 'orders' }
 // 建物の使い道。番号は map.js の USE の並び
 const USES = [[/マンション|共同住宅|住宅/, 0], [/オフィス|事務所/, 1], [/ホテル/, 2], [/学校|病院|老人ホーム/, 3], [/倉庫|物流|データセンター|工場/, 4]]
 const BUILD = /再開発|物件|建設予定|建設計画|建つ|建物|ビル|マンション|共同住宅|オフィス|ホテル|老人ホーム|データセンター|物流施設|新築/g
