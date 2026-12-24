@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-24T11:22:50+09:00",
+ "checked_at": "2026-12-24T11:51:56+09:00",
  "status": "alert",
  "summary": "止まっている収集元: プレスリリース（安藤ハザマ）（取得エラー（8回続けて）new=0 status=502）",
  "alerts": [
@@ -43,11 +43,11 @@
     "file": "pages.yml",
     "name": "検索画面の公開",
     "last_run": {
-     "at": "2026-12-24T01:50:18Z",
+     "at": "2026-12-24T02:23:32Z",
      "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/51485987812"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/51490990019"
     },
-    "last_success": "2026-12-24T01:50:18Z",
+    "last_success": "2026-12-24T02:23:32Z",
     "fail_streak": 0,
     "state": "active",
     "period_days": 1
@@ -272,15 +272,6 @@
    "problems": [],
    "subs": [
     {
-     "key": "Construction Dive",
-     "name": "Construction Dive",
-     "latest": "2026-12-24",
-     "max_age_days": 7,
-     "problems": [],
-     "week": 17,
-     "week_avg": 8.8
-    },
-    {
      "key": "ENR",
      "name": "ENR",
      "latest": "2026-12-24",
@@ -308,22 +299,13 @@
      "week_avg": 2.0
     },
     {
-     "key": "日経クロステック",
-     "name": "日経クロステック",
+     "key": "Construction Dive",
+     "name": "Construction Dive",
      "latest": "2026-12-24",
      "max_age_days": 7,
      "problems": [],
-     "week": 63,
-     "week_avg": 10.2
-    },
-    {
-     "key": "DatacenterDynamics",
-     "name": "DatacenterDynamics",
-     "latest": "2026-12-24",
-     "max_age_days": null,
-     "problems": [],
-     "week": 6,
-     "week_avg": 0.0
+     "week": 17,
+     "week_avg": 8.8
     },
     {
      "key": "Construction Enquirer (UK)",
@@ -362,6 +344,33 @@
      "week_avg": 668.2
     },
     {
+     "key": "日経クロステック",
+     "name": "日経クロステック",
+     "latest": "2026-12-24",
+     "max_age_days": 7,
+     "problems": [],
+     "week": 63,
+     "week_avg": 10.2
+    },
+    {
+     "key": "DatacenterDynamics",
+     "name": "DatacenterDynamics",
+     "latest": "2026-12-24",
+     "max_age_days": null,
+     "problems": [],
+     "week": 6,
+     "week_avg": 0.0
+    },
+    {
+     "key": "厚生労働省",
+     "name": "厚生労働省",
+     "latest": "2026-12-23",
+     "max_age_days": 45,
+     "problems": [],
+     "week": 3,
+     "week_avg": 2.0
+    },
+    {
      "key": "Construction News (UK)",
      "name": "Construction News (UK)",
      "latest": "2026-12-23",
@@ -380,13 +389,13 @@
      "week_avg": 31.8
     },
     {
-     "key": "厚生労働省",
-     "name": "厚生労働省",
+     "key": "JETRO ビジネス短信",
+     "name": "JETRO ビジネス短信",
      "latest": "2026-12-23",
-     "max_age_days": 45,
+     "max_age_days": null,
      "problems": [],
      "week": 3,
-     "week_avg": 2.0
+     "week_avg": 0.0
     },
     {
      "key": "World Construction Network",
@@ -404,15 +413,6 @@
      "max_age_days": null,
      "problems": [],
      "week": 4,
-     "week_avg": 0.0
-    },
-    {
-     "key": "JETRO ビジネス短信",
-     "name": "JETRO ビジネス短信",
-     "latest": "2026-12-23",
-     "max_age_days": null,
-     "problems": [],
-     "week": 3,
      "week_avg": 0.0
     },
     {
@@ -434,15 +434,6 @@
      "week_avg": 0.0
     },
     {
-     "key": "AEC Magazine",
-     "name": "AEC Magazine",
-     "latest": "2026-12-18",
-     "max_age_days": 7,
-     "problems": [],
-     "week": 1,
-     "week_avg": 5.5
-    },
-    {
      "key": "Global Construction Review",
      "name": "Global Construction Review",
      "latest": "2026-12-18",
@@ -450,6 +441,15 @@
      "problems": [],
      "week": 2,
      "week_avg": 4.8
+    },
+    {
+     "key": "AEC Magazine",
+     "name": "AEC Magazine",
+     "latest": "2026-12-18",
+     "max_age_days": 7,
+     "problems": [],
+     "week": 1,
+     "week_avg": 5.5
     },
     {
      "key": "スマートジャパン",
@@ -930,15 +930,6 @@
    "problems": [],
    "subs": [
     {
-     "key": "自社サイト",
-     "name": "自社サイト",
-     "latest": "2026-12-24",
-     "max_age_days": 7,
-     "problems": [],
-     "week": 59,
-     "week_avg": 72.0
-    },
-    {
      "key": "PR TIMES",
      "name": "PR TIMES",
      "latest": "2026-12-24",
@@ -946,6 +937,15 @@
      "problems": [],
      "week": 65,
      "week_avg": 101.8
+    },
+    {
+     "key": "自社サイト",
+     "name": "自社サイト",
+     "latest": "2026-12-24",
+     "max_age_days": 7,
+     "problems": [],
+     "week": 59,
+     "week_avg": 72.0
     },
     {
      "key": "press:site:adhzm",
@@ -1544,15 +1544,15 @@
      "problems": []
     },
     {
-     "key": "thr",
-     "name": "東北地方整備局",
+     "key": "skr",
+     "name": "四国地方整備局",
      "latest": "2026-11-26",
      "max_age_days": 80,
      "problems": []
     },
     {
-     "key": "skr",
-     "name": "四国地方整備局",
+     "key": "thr",
+     "name": "東北地方整備局",
      "latest": "2026-11-26",
      "max_age_days": 80,
      "problems": []
@@ -2022,11 +2022,11 @@
     "file": "update-themes.yml",
     "name": "テーマ別の深掘り",
     "last_run": {
-     "at": "2026-12-24T01:49:25Z",
+     "at": "2026-12-24T02:50:20Z",
      "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/51485855410"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/51494992658"
     },
-    "last_success": "2026-12-24T01:49:25Z",
+    "last_success": "2026-12-24T02:50:20Z",
     "fail_streak": 0,
     "state": "active",
     "period_days": 1.0
@@ -2105,11 +2105,11 @@
     "file": "daily-digest.yml",
     "name": "毎朝の変化",
     "last_run": {
-     "at": "2026-12-24T01:49:25Z",
+     "at": "2026-12-24T02:22:32Z",
      "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/51485855277"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/51490837216"
     },
-    "last_success": "2026-12-24T01:49:25Z",
+    "last_success": "2026-12-24T02:22:32Z",
     "fail_streak": 0,
     "state": "active",
     "period_days": 1.0
