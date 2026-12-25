@@ -1,28 +1,28 @@
 {
  "kinds": {
   "subsidy": {
-   "rows": 17615,
-   "companies": 12576,
+   "rows": 17614,
+   "companies": 12575,
    "all_rows": 545821,
-   "updated": "2026-12-24T09:44:43+09:00"
+   "updated": "2026-12-25T09:39:56+09:00"
   },
   "commendation": {
    "rows": 4164,
    "companies": 2443,
    "all_rows": 17096,
-   "updated": "2026-12-24T09:44:43+09:00"
+   "updated": "2026-12-25T09:39:56+09:00"
   },
   "certification": {
    "rows": 78157,
    "companies": 35823,
    "all_rows": 149696,
-   "updated": "2026-12-24T09:44:43+09:00"
+   "updated": "2026-12-25T09:39:56+09:00"
   },
   "procurement": {
-   "rows": 119942,
-   "companies": 7894,
-   "all_rows": 316361,
-   "updated": "2026-12-24T09:44:43+09:00"
+   "rows": 120001,
+   "companies": 7897,
+   "all_rows": 316501,
+   "updated": "2026-12-25T09:39:57+09:00"
   },
   "patent": {
    "rows": 381417,
@@ -43,10 +43,10 @@
     "o",
     "pc"
    ],
-   "updated": "2026-12-24T09:44:44+09:00"
+   "updated": "2026-12-25T09:39:57+09:00"
   }
  },
- "updated": "2026-12-24T09:44:44+09:00",
+ "updated": "2026-12-25T09:39:57+09:00",
  "source": "Gビズインフォ（経済産業省）",
  "source_url": "https://info.gbiz.go.jp/",
  "license": "政府標準利用規約（第2.0版）。「Gビズインフォ」（経済産業省）のデータを加工して作成"
