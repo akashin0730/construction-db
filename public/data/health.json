@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-26T11:10:42+09:00",
+ "checked_at": "2026-12-26T11:30:37+09:00",
  "status": "alert",
  "summary": "止まっている収集元: プレスリリース（安藤ハザマ）（取得エラー（10回続けて）new=0 status=502）",
  "alerts": [
@@ -78,11 +78,11 @@
     "file": "pages.yml",
     "name": "検索画面の公開",
     "last_run": {
-     "at": "2026-12-26T01:37:35Z",
+     "at": "2026-12-26T02:11:33Z",
      "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/51878562677"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/51882196786"
     },
-    "last_success": "2026-12-26T01:37:35Z",
+    "last_success": "2026-12-26T02:11:33Z",
     "fail_streak": 0,
     "state": "active",
     "period_days": 1
@@ -380,24 +380,6 @@
    "problems": [],
    "subs": [
     {
-     "key": "日刊建設工業新聞",
-     "name": "日刊建設工業新聞",
-     "latest": "2026-12-25",
-     "max_age_days": 5,
-     "problems": [],
-     "week": 600,
-     "week_avg": 323.5
-    },
-    {
-     "key": "建設通信新聞",
-     "name": "建設通信新聞",
-     "latest": "2026-12-25",
-     "max_age_days": 5,
-     "problems": [],
-     "week": 716,
-     "week_avg": 666.0
-    },
-    {
      "key": "For Construction Pros",
      "name": "For Construction Pros",
      "latest": "2026-12-25",
@@ -434,6 +416,33 @@
      "week_avg": 28.2
     },
     {
+     "key": "国土交通省",
+     "name": "国土交通省",
+     "latest": "2026-12-25",
+     "max_age_days": 21,
+     "problems": [],
+     "week": 2,
+     "week_avg": 2.0
+    },
+    {
+     "key": "日刊建設工業新聞",
+     "name": "日刊建設工業新聞",
+     "latest": "2026-12-25",
+     "max_age_days": 5,
+     "problems": [],
+     "week": 600,
+     "week_avg": 323.5
+    },
+    {
+     "key": "建設通信新聞",
+     "name": "建設通信新聞",
+     "latest": "2026-12-25",
+     "max_age_days": 5,
+     "problems": [],
+     "week": 716,
+     "week_avg": 666.0
+    },
+    {
      "key": "MONOist",
      "name": "MONOist",
      "latest": "2026-12-25",
@@ -452,13 +461,22 @@
      "week_avg": 12.5
     },
     {
-     "key": "国土交通省",
-     "name": "国土交通省",
-     "latest": "2026-12-25",
-     "max_age_days": 21,
+     "key": "Construction News (UK)",
+     "name": "Construction News (UK)",
+     "latest": "2026-12-24",
+     "max_age_days": 7,
      "problems": [],
-     "week": 2,
-     "week_avg": 2.0
+     "week": 16,
+     "week_avg": 18.5
+    },
+    {
+     "key": "Construction Dive",
+     "name": "Construction Dive",
+     "latest": "2026-12-24",
+     "max_age_days": 7,
+     "problems": [],
+     "week": 10,
+     "week_avg": 10.5
     },
     {
      "key": "Construction Enquirer (UK)",
@@ -509,24 +527,6 @@
      "problems": [],
      "week": 7,
      "week_avg": 2.5
-    },
-    {
-     "key": "Construction News (UK)",
-     "name": "Construction News (UK)",
-     "latest": "2026-12-24",
-     "max_age_days": 7,
-     "problems": [],
-     "week": 16,
-     "week_avg": 18.5
-    },
-    {
-     "key": "Construction Dive",
-     "name": "Construction Dive",
-     "latest": "2026-12-24",
-     "max_age_days": 7,
-     "problems": [],
-     "week": 10,
-     "week_avg": 10.5
     },
     {
      "key": "PBC Today (UK)",
@@ -1676,15 +1676,15 @@
      "problems": []
     },
     {
-     "key": "skr",
-     "name": "四国地方整備局",
+     "key": "thr",
+     "name": "東北地方整備局",
      "latest": "2026-11-26",
      "max_age_days": 80,
      "problems": []
     },
     {
-     "key": "thr",
-     "name": "東北地方整備局",
+     "key": "skr",
+     "name": "四国地方整備局",
      "latest": "2026-11-26",
      "max_age_days": 80,
      "problems": []
@@ -2154,11 +2154,11 @@
     "file": "update-themes.yml",
     "name": "テーマ別の深掘り",
     "last_run": {
-     "at": "2026-12-26T01:36:20Z",
+     "at": "2026-12-26T02:28:55Z",
      "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/51878429460"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/51884084477"
     },
-    "last_success": "2026-12-26T01:36:20Z",
+    "last_success": "2026-12-26T02:28:55Z",
     "fail_streak": 0,
     "state": "active",
     "period_days": 1.0
@@ -2237,11 +2237,11 @@
     "file": "daily-digest.yml",
     "name": "毎朝の変化",
     "last_run": {
-     "at": "2026-12-26T01:36:20Z",
+     "at": "2026-12-26T02:10:25Z",
      "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/51878429586"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/51882074241"
     },
-    "last_success": "2026-12-26T01:36:20Z",
+    "last_success": "2026-12-26T02:10:25Z",
     "fail_streak": 0,
     "state": "active",
     "period_days": 1.0
