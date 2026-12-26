@@ -1,6 +1,6 @@
 {
- "built_at": "2026-12-26T19:47:43+09:00",
- "articles": 47761,
+ "built_at": "2026-12-27T00:58:16+09:00",
+ "articles": 47762,
  "company_links": 7395,
  "by_media": {
   "Global Construction Review": 14843,
@@ -16,9 +16,9 @@
   "Construction Dive": 52,
   "日刊工業新聞": 48,
   "The Robot Report": 39,
-  "TechCrunch（construction）": 20,
   "国土交通省": 20,
-  "For Construction Pros": 18,
+  "TechCrunch（construction）": 20,
+  "For Construction Pros": 19,
   "World Construction Network": 17,
   "厚生労働省": 12,
   "建設ITワールド": 9,
@@ -26,15 +26,15 @@
   "MONOist": 7,
   "スマートジャパン": 6,
   "JETRO ビジネス短信": 4,
-  "東京商工リサーチ": 1,
-  "POWER Magazine": 1
+  "POWER Magazine": 1,
+  "東京商工リサーチ": 1
  },
  "oldest": "2009-05-27",
  "by_theme": {
-  "overseas": 24264,
+  "overseas": 24265,
   "house_maker": 5969,
   "policy": 1977,
-  "it_dx": 1919,
+  "it_dx": 1920,
   "public_works": 1770,
   "environment": 1367,
   "ai": 1329,
@@ -66,6 +66,6 @@
   "2023": 2313,
   "2024": 2911,
   "2025": 5371,
-  "2026": 18847
+  "2026": 18848
  }
 }
