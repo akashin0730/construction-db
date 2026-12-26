@@ -361,24 +361,24 @@
 "alerts": [
 "press:press:site:adhzm"
 ],
-"checked_at": "2026-12-26T11:30:37+09:00",
+"checked_at": "2026-12-26T16:50:29+09:00",
 "counts": {
 "bids": 19712,
 "closures": 64329,
-"edges": 90034,
+"edges": 90041,
 "financials": 160883,
 "gbiz": 545821,
-"holders": 1643,
+"holders": 1649,
 "keishin": 248576,
 "license": 483777,
 "master": 5870285,
 "nega": 1985,
 "news": 47761,
-"orders": 2233,
+"orders": 2235,
 "press": 12920,
-"projects": 1606,
+"projects": 1611,
 "tanshin": 121093,
-"yuho": 1710
+"yuho": 1711
 },
 "latest": {
 "bids": "2026-11-30",
@@ -390,12 +390,12 @@
 "master": "2026-12-25",
 "nega": "2026-12-04",
 "news": "2026-12-25",
-"orders": "2026-12-24",
+"orders": "2026-12-25",
 "press": "2026-12-26",
-"projects": "2026-12-25",
+"projects": "2026-12-26",
 "tanshin": "2026-12-23",
 "themes": "2026-12-26",
-"yuho": "2026-12-24"
+"yuho": "2026-12-25"
 },
 "status": "alert"
 }
