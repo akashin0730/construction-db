@@ -361,11 +361,11 @@
 "alerts": [
 "press:press:site:adhzm"
 ],
-"checked_at": "2026-12-26T02:21:05+09:00",
+"checked_at": "2026-12-26T10:36:37+09:00",
 "counts": {
 "bids": 19712,
 "closures": 64329,
-"edges": 89981,
+"edges": 90034,
 "financials": 160883,
 "gbiz": 545821,
 "holders": 1643,
@@ -375,7 +375,7 @@
 "nega": 1985,
 "news": 47144,
 "orders": 2233,
-"press": 12896,
+"press": 12920,
 "projects": 1606,
 "tanshin": 121093,
 "yuho": 1710
@@ -385,7 +385,7 @@
 "closures": "2026-12-23",
 "edges": "2026-12-26",
 "financials": "2026-12-21",
-"gbiz": "2026-12-23",
+"gbiz": "2026-12-24",
 "keishin": "2026-12-21",
 "master": "2026-12-25",
 "nega": "2026-12-04",
