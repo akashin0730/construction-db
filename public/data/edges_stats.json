@@ -1,18 +1,18 @@
 {
- "updated": "2026-12-26T10:20:52+09:00",
- "edges": 90034,
+ "updated": "2026-12-26T12:30:03+09:00",
+ "edges": 90041,
  "by_rel": {
   "bid_against": 46111,
-  "builds": 671,
+  "builds": 672,
   "built_for": 60,
   "commended_by": 2695,
   "designs": 97,
   "holds_shares_of": 2477,
   "jv_with": 196,
   "merged_into": 9674,
-  "officer_of": 2169,
-  "orders": 451,
-  "parent_of": 1113,
+  "officer_of": 2171,
+  "orders": 454,
+  "parent_of": 1114,
   "procured_by": 8240,
   "sanctioned_by": 1985,
   "shareholder_of": 661,
@@ -22,7 +22,7 @@
  },
  "by_confidence": {
   "A": 33323,
-  "B": 55568,
-  "C": 1143
+  "B": 55572,
+  "C": 1146
  }
 }
