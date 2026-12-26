@@ -3,7 +3,7 @@
 建設業DB（https://akashin0730.github.io/construction-db/）に貯まったデータから毎日作る記録です。見出しは各媒体へのリンクです。
 
 ### 海外（土曜の深掘り）
-見出し 直近7日 **138件**（前の7日 222件）・直近28日 681件・DBに計 3,867件 ・ [画面で見る](https://akashin0730.github.io/construction-db/?q=%E6%B5%B7%E5%A4%96)
+見出し 直近7日 **138件**（前の7日 222件）・直近28日 681件・DBに計 3,869件 ・ [画面で見る](https://akashin0730.github.io/construction-db/?q=%E6%B5%B7%E5%A4%96)
 
 **読みどころ**
 - 見出しに急に増えた会社: 大林組（1→4件）、三菱電機ビルソリューションズ（0→3件）
@@ -18,8 +18,8 @@
 - 12-24 [中国地区１１月の公共工事／請負額５％減／西保証広島まとめ](https://www.decn.co.jp/?p=192910)（日刊建設工業新聞）
 - 12-24 [韓国、国産の戦術橋を4年で開発…米国も関心](https://xtech.nikkei.com/atcl/nxt/column/18/02407/122300112/)（日経クロステック）
 - 12-24 [防災技術の案件形成支援/インフラ海外展開戦略改定/政府](https://www.kensetsunews.com/archives/1326057)（建設通信新聞）
-- 12-24 [台湾三井不/「OMEGA」を共同開発/次世代スマート物流施設](https://www.kensetsunews.com/archives/1326120)（建設通信新聞）
 - 12-24 [デジタルインフラ実証協力で覚書/DataLabsとインドネシア革新庁](https://www.kensetsunews.com/archives/1326067)（建設通信新聞）
+- 12-24 [台湾三井不/「OMEGA」を共同開発/次世代スマート物流施設](https://www.kensetsunews.com/archives/1326120)（建設通信新聞）
 - 12-24 [地震や豪雨が列島を急襲、中東情勢も建築界を翻弄](https://xtech.nikkei.com/atcl/nxt/mag/na/18/00084/121500015/)（日経クロステック）
 
 **海外**
