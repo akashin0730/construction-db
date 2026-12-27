@@ -401,13 +401,14 @@
 },
 "2026-12-27": {
 "alerts": [
-"press:press:site:adhzm"
+"press:press:site:adhzm",
+"press:press:site:mitsuihome"
 ],
-"checked_at": "2026-12-27T01:36:55+09:00",
+"checked_at": "2026-12-27T10:46:23+09:00",
 "counts": {
 "bids": 19712,
 "closures": 64329,
-"edges": 90041,
+"edges": 90044,
 "financials": 160883,
 "gbiz": 545821,
 "holders": 1649,
@@ -417,7 +418,7 @@
 "nega": 1985,
 "news": 47762,
 "orders": 2235,
-"press": 12924,
+"press": 12925,
 "projects": 1611,
 "tanshin": 121093,
 "yuho": 1711
@@ -427,7 +428,7 @@
 "closures": "2026-12-23",
 "edges": "2026-12-27",
 "financials": "2026-12-21",
-"gbiz": "2026-12-24",
+"gbiz": "2026-12-25",
 "keishin": "2026-12-21",
 "master": "2026-12-25",
 "nega": "2026-12-04",
