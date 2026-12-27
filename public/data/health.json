@@ -1,5 +1,5 @@
 {
- "checked_at": "2026-12-27T10:46:23+09:00",
+ "checked_at": "2026-12-27T16:48:09+09:00",
  "status": "alert",
  "summary": "止まっている収集元: プレスリリース（安藤ハザマ）（取得エラー（11回続けて）new=0 status=502）、プレスリリース（三井ホーム）（取得エラー（2回続けて）new=0 status=503）",
  "alerts": [
@@ -18,6 +18,13 @@
    "reason": "取得エラー（2回続けて）new=0 status=503"
   },
   {
+   "id": "orders:edinet_orders",
+   "name": "受注高・手持ち工事（edinet_orders）",
+   "group": "有報",
+   "level": "warn",
+   "reason": "取得エラー（1回続けて）ng=6 left=0"
+  },
+  {
    "id": "news:Construction Enquirer (UK)",
    "name": "ニュース（見出し）（Construction Enquirer (UK)）",
    "group": "ニュース",
@@ -25,15 +32,15 @@
    "reason": "直近7日の新着が3件（ふだん週38件）"
   },
   {
-   "id": "news:AEC Magazine",
-   "name": "ニュース（見出し）（AEC Magazine）",
+   "id": "news:Global Construction Review",
+   "name": "ニュース（見出し）（Global Construction Review）",
    "group": "ニュース",
    "level": "warn",
    "reason": "9日間 新しいものが無い（最後 12/18）"
   },
   {
-   "id": "news:Global Construction Review",
-   "name": "ニュース（見出し）（Global Construction Review）",
+   "id": "news:AEC Magazine",
+   "name": "ニュース（見出し）（AEC Magazine）",
    "group": "ニュース",
    "level": "warn",
    "reason": "9日間 新しいものが無い（最後 12/18）"
@@ -71,11 +78,11 @@
     "file": "pages.yml",
     "name": "検索画面の公開",
     "last_run": {
-     "at": "2026-12-27T01:13:44Z",
+     "at": "2026-12-27T07:46:20Z",
      "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/52036535252"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/52077002409"
     },
-    "last_success": "2026-12-27T01:13:44Z",
+    "last_success": "2026-12-27T07:46:20Z",
     "fail_streak": 0,
     "state": "active",
     "period_days": 1
@@ -221,17 +228,17 @@
     "file": "update-yuho.yml",
     "name": "有報（役員・関係会社・沿革・セグメント）の更新",
     "last_run": {
-     "at": "2026-12-26T03:06:06Z",
+     "at": "2026-12-27T02:39:07Z",
      "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/51888047343"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/52045596929"
     },
-    "last_success": "2026-12-26T03:06:06Z",
+    "last_success": "2026-12-27T02:39:07Z",
     "fail_streak": 0,
     "state": "active",
     "period_days": 1.0
    },
    "count": 1711,
-   "latest": "2026-12-25",
+   "latest": "2026-12-26",
    "status": "ok"
   },
   {
@@ -239,31 +246,43 @@
    "name": "受注高・手持ち工事",
    "group": "有報",
    "problems": [],
-   "subs": [],
+   "subs": [
+    {
+     "key": "edinet_orders",
+     "name": "edinet_orders",
+     "latest": null,
+     "problems": [
+      {
+       "level": "warn",
+       "reason": "取得エラー（1回続けて）ng=6 left=0"
+      }
+     ]
+    }
+   ],
    "workflow": {
     "file": "update-orders.yml",
     "name": "受注高の更新",
     "last_run": {
-     "at": "2026-12-26T07:46:50Z",
+     "at": "2026-12-27T07:44:08Z",
      "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/51917477165"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/52076770961"
     },
-    "last_success": "2026-12-26T07:46:50Z",
+    "last_success": "2026-12-27T07:44:08Z",
     "fail_streak": 0,
     "state": "active",
     "period_days": 1.0
    },
    "count": 2235,
-   "latest": "2026-12-25",
+   "latest": "2026-12-26",
    "log": [
     {
      "source": "edinet_orders",
      "name": "edinet_orders",
-     "rows": 2,
-     "last_at": "2026-12-26 16:47:12+09:00",
-     "status": "ok",
+     "rows": 0,
+     "last_at": "2026-12-27 16:44:45+09:00",
+     "status": "error",
      "message": "ng=6 left=0",
-     "error_streak": 0,
+     "error_streak": 1,
      "last_ok": "2026-12-26 16:47:12+09:00",
      "stopped": false,
      "empty": false
@@ -272,28 +291,28 @@
      "source": "edinet_orders_parse",
      "name": "edinet_orders_parse",
      "rows": 6259,
-     "last_at": "2026-12-26 16:47:38+09:00",
+     "last_at": "2026-12-27 16:45:02+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2026-12-26 16:47:38+09:00",
+     "last_ok": "2026-12-27 16:45:02+09:00",
      "stopped": false,
      "empty": false
     },
     {
      "source": "edinet_orders_scan",
      "name": "edinet_orders_scan",
-     "rows": 1,
-     "last_at": "2026-12-26 16:47:07+09:00",
+     "rows": 0,
+     "last_at": "2026-12-27 16:44:43+09:00",
      "status": "ok",
      "message": "days=1",
      "error_streak": 0,
-     "last_ok": "2026-12-26 16:47:07+09:00",
+     "last_ok": "2026-12-27 16:44:43+09:00",
      "stopped": false,
      "empty": false
     }
    ],
-   "status": "ok"
+   "status": "warn"
   },
   {
    "id": "tanshin",
@@ -342,11 +361,11 @@
     "file": "update-holders.yml",
     "name": "大株主・政策保有株式の更新",
     "last_run": {
-     "at": "2026-12-26T06:33:09Z",
+     "at": "2026-12-27T06:25:59Z",
      "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/51909776907"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/52068692275"
     },
-    "last_success": "2026-12-26T06:33:09Z",
+    "last_success": "2026-12-27T06:25:59Z",
     "fail_streak": 0,
     "state": "active",
     "period_days": 1.0
@@ -368,15 +387,6 @@
      "problems": [],
      "week": 7,
      "week_avg": 3.0
-    },
-    {
-     "key": "国土交通省",
-     "name": "国土交通省",
-     "latest": "2026-12-25",
-     "max_age_days": 21,
-     "problems": [],
-     "week": 2,
-     "week_avg": 2.0
     },
     {
      "key": "厚生労働省",
@@ -406,22 +416,13 @@
      "week_avg": 29.0
     },
     {
-     "key": "日刊建設工業新聞",
-     "name": "日刊建設工業新聞",
+     "key": "国土交通省",
+     "name": "国土交通省",
      "latest": "2026-12-25",
-     "max_age_days": 5,
+     "max_age_days": 21,
      "problems": [],
-     "week": 600,
-     "week_avg": 323.5
-    },
-    {
-     "key": "建設通信新聞",
-     "name": "建設通信新聞",
-     "latest": "2026-12-25",
-     "max_age_days": 5,
-     "problems": [],
-     "week": 716,
-     "week_avg": 666.0
+     "week": 2,
+     "week_avg": 2.0
     },
     {
      "key": "MONOist",
@@ -442,6 +443,24 @@
      "week_avg": 12.5
     },
     {
+     "key": "日刊建設工業新聞",
+     "name": "日刊建設工業新聞",
+     "latest": "2026-12-25",
+     "max_age_days": 5,
+     "problems": [],
+     "week": 600,
+     "week_avg": 323.5
+    },
+    {
+     "key": "建設通信新聞",
+     "name": "建設通信新聞",
+     "latest": "2026-12-25",
+     "max_age_days": 5,
+     "problems": [],
+     "week": 716,
+     "week_avg": 666.0
+    },
+    {
      "key": "Construction News (UK)",
      "name": "Construction News (UK)",
      "latest": "2026-12-24",
@@ -458,6 +477,24 @@
      "problems": [],
      "week": 10,
      "week_avg": 10.5
+    },
+    {
+     "key": "DatacenterDynamics",
+     "name": "DatacenterDynamics",
+     "latest": "2026-12-24",
+     "max_age_days": null,
+     "problems": [],
+     "week": 8,
+     "week_avg": 0.0
+    },
+    {
+     "key": "World Construction Network",
+     "name": "World Construction Network",
+     "latest": "2026-12-24",
+     "max_age_days": 7,
+     "problems": [],
+     "week": 7,
+     "week_avg": 2.5
     },
     {
      "key": "Construction Enquirer (UK)",
@@ -492,24 +529,6 @@
      "week_avg": 13.0
     },
     {
-     "key": "DatacenterDynamics",
-     "name": "DatacenterDynamics",
-     "latest": "2026-12-24",
-     "max_age_days": null,
-     "problems": [],
-     "week": 8,
-     "week_avg": 0.0
-    },
-    {
-     "key": "World Construction Network",
-     "name": "World Construction Network",
-     "latest": "2026-12-24",
-     "max_age_days": 7,
-     "problems": [],
-     "week": 7,
-     "week_avg": 2.5
-    },
-    {
      "key": "PBC Today (UK)",
      "name": "PBC Today (UK)",
      "latest": "2026-12-23",
@@ -528,20 +547,6 @@
      "week_avg": 0.2
     },
     {
-     "key": "AEC Magazine",
-     "name": "AEC Magazine",
-     "latest": "2026-12-18",
-     "max_age_days": 7,
-     "problems": [
-      {
-       "level": "warn",
-       "reason": "9日間 新しいものが無い（最後 12/18）"
-      }
-     ],
-     "week": 0,
-     "week_avg": 5.8
-    },
-    {
      "key": "Global Construction Review",
      "name": "Global Construction Review",
      "latest": "2026-12-18",
@@ -554,6 +559,20 @@
      ],
      "week": 0,
      "week_avg": 5.0
+    },
+    {
+     "key": "AEC Magazine",
+     "name": "AEC Magazine",
+     "latest": "2026-12-18",
+     "max_age_days": 7,
+     "problems": [
+      {
+       "level": "warn",
+       "reason": "9日間 新しいものが無い（最後 12/18）"
+      }
+     ],
+     "week": 0,
+     "week_avg": 5.8
     },
     {
      "key": "スマートジャパン",
@@ -1513,11 +1532,11 @@
     "file": "update-people.yml",
     "name": "人事異動（部長・支店長まで）の更新",
     "last_run": {
-     "at": "2026-12-26T02:36:48Z",
+     "at": "2026-12-27T01:53:15Z",
      "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/51884956661"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/52040728994"
     },
-    "last_success": "2026-12-26T02:36:48Z",
+    "last_success": "2026-12-27T01:53:15Z",
     "fail_streak": 0,
     "state": "active",
     "period_days": 1.0
@@ -1527,11 +1546,11 @@
      "source": "jinji_fetch",
      "name": "jinji_fetch",
      "rows": 0,
-     "last_at": "2026-12-26 11:37:05+09:00",
+     "last_at": "2026-12-27 10:53:34+09:00",
      "status": "ok",
      "message": "ng=0 refused=[]",
      "error_streak": 0,
-     "last_ok": "2026-12-26 11:37:05+09:00",
+     "last_ok": "2026-12-27 10:53:34+09:00",
      "stopped": false,
      "empty": false
     }
@@ -1573,15 +1592,15 @@
      "problems": []
     },
     {
-     "key": "skr",
-     "name": "四国地方整備局",
+     "key": "thr",
+     "name": "東北地方整備局",
      "latest": "2026-11-26",
      "max_age_days": 80,
      "problems": []
     },
     {
-     "key": "thr",
-     "name": "東北地方整備局",
+     "key": "skr",
+     "name": "四国地方整備局",
      "latest": "2026-11-26",
      "max_age_days": 80,
      "problems": []
@@ -1849,11 +1868,11 @@
     "file": "update-projects.yml",
     "name": "民間などの建設物件の更新",
     "last_run": {
-     "at": "2026-12-26T03:25:59Z",
+     "at": "2026-12-27T02:54:29Z",
      "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/51890211943"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/52047160701"
     },
-    "last_success": "2026-12-26T03:25:59Z",
+    "last_success": "2026-12-27T02:54:29Z",
     "fail_streak": 0,
     "state": "active",
     "period_days": 1.0
@@ -2134,11 +2153,11 @@
     "file": "daily-digest.yml",
     "name": "毎朝の変化",
     "last_run": {
-     "at": "2026-12-27T01:12:46Z",
+     "at": "2026-12-27T06:37:10Z",
      "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/52036430198"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/52069860008"
     },
-    "last_success": "2026-12-27T01:12:46Z",
+    "last_success": "2026-12-27T06:37:10Z",
     "fail_streak": 0,
     "state": "active",
     "period_days": 1.0
