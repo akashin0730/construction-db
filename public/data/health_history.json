@@ -447,7 +447,7 @@
 "press:press:site:adhzm",
 "press:press:site:mitsuihome"
 ],
-"checked_at": "2026-12-28T02:04:34+09:00",
+"checked_at": "2026-12-28T10:36:07+09:00",
 "counts": {
 "bids": 19712,
 "closures": 64329,
@@ -461,7 +461,7 @@
 "nega": 1985,
 "news": 47764,
 "orders": 2235,
-"press": 12927,
+"press": 12935,
 "projects": 1611,
 "tanshin": 121093,
 "yuho": 1711
@@ -477,7 +477,7 @@
 "nega": "2026-12-04",
 "news": "2026-12-28",
 "orders": "2026-12-26",
-"press": "2026-12-27",
+"press": "2026-12-28",
 "projects": "2026-12-26",
 "tanshin": "2026-12-23",
 "themes": "2026-12-28",
