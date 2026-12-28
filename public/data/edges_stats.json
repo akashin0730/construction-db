@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-28T10:22:08+09:00",
- "edges": 90044,
+ "updated": "2026-12-28T12:30:06+09:00",
+ "edges": 90046,
  "by_rel": {
   "bid_against": 46111,
   "builds": 672,
@@ -9,7 +9,7 @@
   "designs": 97,
   "holds_shares_of": 2477,
   "jv_with": 196,
-  "merged_into": 9674,
+  "merged_into": 9676,
   "officer_of": 2171,
   "orders": 454,
   "parent_of": 1114,
@@ -21,7 +21,7 @@
   "won_from": 6407
  },
  "by_confidence": {
-  "A": 33326,
+  "A": 33328,
   "B": 55572,
   "C": 1146
  }
