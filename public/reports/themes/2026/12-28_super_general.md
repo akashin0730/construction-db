@@ -31,11 +31,11 @@
 - 06-19 [Multiplex sold to Japanese contractor Obayashi](https://www.constructionenquirer.com/2026/06/18/multiplex-sold-to-japanese-contractor-obayashi-for-490m/)（Construction Enquirer (UK)）
 
 **各社の発表**
+- 12-28 大林組: [日建連表彰2026「BCS賞」「土木賞」を受賞](https://www.obayashi.co.jp/news/detail/news20261228_1.html)
 - 12-26 大成建設: [GREEN×EXPO 2027 のランドマークである大型木製テラス「TAISEI GREEN TERRACE」の建築工事が竣工](https://prtimes.jp/main/html/rd/p/000000015.000179755.html)
 - 12-25 清水建設: [環境配慮型コンクリート「SUSMICS-C」のCO2排出削減効果をクレジット化 ~「バイオ炭使用型コンクリートの使用」でJ-クレジットを初取得~](https://www.shimz.co.jp/company/about/news-release/2026/2026061.html)
 - 12-24 大成建設: [GREEN×EXPO 2027のランドマークである大型木製テラス「TAISEI GREEN TERRACE」の建築工事が竣工](https://www.taisei.co.jp/about_us/wn/2026/261224_11283.html)
 - 12-23 大成建設: [「yui-note honmachi」がグランドオープン](https://www.taisei.co.jp/about_us/wn/assets_cms/pdf/11292.pdf)
-- 12-22 清水建設: [建材端材回収用かご台車「NRBOX」の専用吊り治具を共同開発 ~2027年1月から清水建設施工の「八千代市新庁舎建設(建築)工事」で活用~](https://www.shimz.co.jp/company/about/news-release/2026/2026059.html)
 
 **直近の決算**（営業利益が増えた会社 3/4社）
 | 会社 | 期末 | 売上高 | 前年比 | 営業利益 | 前年比 |
