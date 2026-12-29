@@ -1,10 +1,10 @@
 {
- "updated": "2026-12-28T09:15:09+09:00",
+ "updated": "2026-12-29T12:15:54+09:00",
  "tenders": 65499,
  "bid_rows": 65499,
- "matched_rows": 51111,
+ "matched_rows": 51144,
  "jv_rows": 370,
- "companies": 2732,
+ "companies": 2733,
  "by_source": {
   "aomori-city": {
    "name": "青森市",
@@ -30,7 +30,7 @@
    "name": "栃木県",
    "tenders": 13074,
    "with_winner": 13074,
-   "winner_matched": 11891,
+   "winner_matched": 11924,
    "from": "2013-04-04",
    "to": "2021-03-29",
    "license": "CC BY 2.1 JP（BODIK）",
