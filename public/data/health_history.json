@@ -489,13 +489,14 @@
 "alerts": [
 "orders:edinet_orders",
 "press:press:site:adhzm",
-"press:press:site:mitsuihome"
+"press:press:site:mitsuihome",
+"press:press:site:toyoeng"
 ],
-"checked_at": "2026-12-29T06:03:11+09:00",
+"checked_at": "2026-12-29T13:03:43+09:00",
 "counts": {
-"bids": 19712,
+"bids": 19762,
 "closures": 64356,
-"edges": 90046,
+"edges": 90058,
 "financials": 162137,
 "gbiz": 545821,
 "holders": 1649,
@@ -505,7 +506,7 @@
 "nega": 1985,
 "news": 48011,
 "orders": 2235,
-"press": 12936,
+"press": 12940,
 "projects": 1611,
 "tanshin": 121113,
 "yuho": 1711
@@ -521,7 +522,7 @@
 "nega": "2026-12-04",
 "news": "2026-12-29",
 "orders": "2026-12-27",
-"press": "2026-12-28",
+"press": "2026-12-29",
 "projects": "2026-12-26",
 "tanshin": "2026-12-28",
 "themes": "2026-12-29",
