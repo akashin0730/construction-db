@@ -1,6 +1,6 @@
 {
- "built_at": "2026-12-29T13:14:15+09:00",
- "articles": 48015,
+ "built_at": "2026-12-29T20:57:36+09:00",
+ "articles": 48018,
  "company_links": 7444,
  "by_media": {
   "Global Construction Review": 14843,
@@ -8,15 +8,15 @@
   "日刊建設工業新聞": 8174,
   "住宅産業新聞": 5774,
   "PBC Today (UK)": 4573,
-  "Construction Enquirer (UK)": 3675,
+  "Construction Enquirer (UK)": 3676,
   "AEC Magazine": 200,
-  "ENR": 166,
+  "ENR": 167,
   "日経クロステック": 112,
   "Construction News (UK)": 90,
   "日刊工業新聞": 59,
   "Construction Dive": 52,
   "The Robot Report": 40,
-  "For Construction Pros": 22,
+  "For Construction Pros": 23,
   "国土交通省": 20,
   "TechCrunch（construction）": 20,
   "World Construction Network": 18,
@@ -31,7 +31,7 @@
  },
  "oldest": "2009-05-27",
  "by_theme": {
-  "overseas": 24279,
+  "overseas": 24282,
   "house_maker": 5974,
   "policy": 2012,
   "it_dx": 1927,
@@ -66,6 +66,6 @@
   "2023": 2313,
   "2024": 2911,
   "2025": 5371,
-  "2026": 19100
+  "2026": 19103
  }
 }
