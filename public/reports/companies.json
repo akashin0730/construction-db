@@ -1,6 +1,6 @@
 {
  "_about": "会社の深掘りの記録（scripts/company_deep.py が書く）。built=作った日、signature=変化の目印、facts=前回の数字、last_plan=計画で回した最後の日",
- "last_plan": "2026-12-29",
+ "last_plan": "2026-12-30",
  "companies": [
   {
    "corp_no": "4010001090011",
@@ -2100,9 +2100,10 @@
    "corp_no": "6120001045084",
    "short": "ダイダン",
    "built": [
-    "2026-12-23"
+    "2026-12-23",
+    "2026-12-30"
    ],
-   "signature": "2026-11-11|2026-09-30|2026-05-13|2026-03|",
+   "signature": "2026-11-11|2026-09-30|2026-05-13|2026-03|2026-12-24",
    "facts": {
     "fy": "2026-03-31",
     "revenue": 256228000000.0,
@@ -2114,14 +2115,14 @@
     "q": "2026-09-30 P6",
     "q_op": 23958000000.0,
     "president": "山中康宏",
-    "jinji": null,
+    "jinji": "2026-12-24",
     "affiliates_new": [
      "セラボヘルスケアサービス(株)",
      "Presico Engineering Pte.Ltd.",
      "DAI-DAN INTERNATIONAL ASIA PTE.LTD."
     ],
-    "events": 9,
-    "news": 14
+    "events": 12,
+    "news": 17
    }
   },
   {
