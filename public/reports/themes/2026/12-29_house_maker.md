@@ -3,7 +3,7 @@
 建設業DB（https://akashin0730.github.io/construction-db/）に貯まったデータから毎日作る記録です。見出しは各媒体へのリンクです。
 
 ### ハウスメーカー・住宅（火曜の深掘り）
-見出し 直近7日 **15件**（前の7日 26件）・直近28日 99件・DBに計 964件 ・ [画面で見る](https://akashin0730.github.io/construction-db/?q=%E3%83%8F%E3%82%A6%E3%82%B9%E3%83%A1%E3%83%BC%E3%82%AB%E3%83%BC)
+見出し 直近7日 **17件**（前の7日 26件）・直近28日 101件・DBに計 966件 ・ [画面で見る](https://akashin0730.github.io/construction-db/?q=%E3%83%8F%E3%82%A6%E3%82%B9%E3%83%A1%E3%83%BC%E3%82%AB%E3%83%BC)
 
 **読みどころ**
 - 見出しに急に増えた会社: 大和ハウス（6→22件）、東建コーポレーション（2→5件）、ソフトバンク（0→3件）
@@ -14,14 +14,14 @@
 **よく出る会社（直近30日・件数／その前30日）** 大和ハウス 22／6、積水ハウス 11／7、東建コーポレーション 5／2、ソフトバンク 3／0、パナソニックホームズ 2／0、旭化成ホームズ 2／4、ミサワホーム 2／3、住友林業 2／3
 
 **最新の見出し**
+- 12-29 [国土交通省国土政策局、「地域生活圏」の取り組みと「地位経営主体」の通称を募集](https://www.housenews.jp/executive/39297)（住宅産業新聞）
+- 12-29 [維持保全・流通制度検討会、「とりまとめ」に向け論点整理=2027年度から制度内容決定作業に着手](https://www.housenews.jp/executive/39294)（住宅産業新聞）
 - 12-28 [ポラスハウジング協同組合、技能五輪で4人が入賞=志村さんは2年連続で銀賞に](https://www.housenews.jp/event/39290)（住宅産業新聞）
 - 12-28 [大和ハウス工業／埼玉県狭山市に物流施設／延べ７・９万平米、２７年１月着工](https://www.decn.co.jp/?p=193193)（日刊建設工業新聞）
 - 12-28 [ライフルホームズ2027年トレンド発表会、「ゆる都会派」などを解説=住宅価格や賃料上昇が大きく影響](https://www.housenews.jp/event/39287)（住宅産業新聞）
 - 12-24 [九大跡地事業、福岡市初の国家戦略民間都市再生事業に認定=大和ハウスなど参画](https://www.housenews.jp/house/39266)（住宅産業新聞）
 - 12-24 [積水ハウス、新社長に大村専務=仲井社長は会長へ](https://www.housenews.jp/house/39262)（住宅産業新聞）
 - 12-24 [住団連住宅景況感調査2026年度第3回、受注市況の低迷続く=7～9月受注戸数「10%超悪い」半数超に](https://www.housenews.jp/association/39257)（住宅産業新聞）
-- 12-24 [4方向に傾く屋根の集合、積雪地に立つ中川エリカ氏設計のZEH](https://xtech.nikkei.com/atcl/nxt/column/18/03853/120800004/)（日経クロステック）
-- 12-24 [DB方式で提案競技/27年度に事業者選定/福島県国見町の優良賃貸住宅](https://www.kensetsunews.com/archives/1326154)（建設通信新聞）
 
 **海外**
 - 12-09 [Embodied carbon is becoming the next major challenge for housebuilders](https://www.pbctoday.co.uk/news/mmc-news/embodied-carbon-major-challenge-housebuilding/168354/)（PBC Today (UK)）
