@@ -32,9 +32,9 @@
 **各社の発表**
 - 12-28 タマホーム: [1月9日~11日「ハッピーホーム・フェア」 開催のご案内](https://www.tamahome.jp/info/event/20271228)
 - 12-25 大和ハウス: [Business(法人向け領域)](https://www.daiwahouse.co.jp/about/release/business.html)
-- 12-25 大和ハウス: [「(仮称)DPL川越II」着工](https://www.daiwahouse.co.jp/about/release/house/20261225122327.html)
 - 12-25 住友林業: [「住友林業の家」の新TVCMを公開 ~新たなメッセージ「木感(moccan)」で、五感で感じる木の家の魅力を発信~](https://sfc.jp/information/news/2026/2026-12-25.html)
 - 12-25 大和ハウス: [物流・サプライチェーン](https://www.daiwahouse.co.jp/about/release/list.php?tag=tag10140)
+- 12-25 大和ハウス: [「(仮称)DPL川越II」着工](https://www.daiwahouse.co.jp/about/release/house/20261225122327.html)
 
 **直近の決算**（営業利益が増えた会社 5/11社）
 | 会社 | 期末 | 売上高 | 前年比 | 営業利益 | 前年比 |
