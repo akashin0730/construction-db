@@ -492,7 +492,7 @@
 "press:press:site:mitsuihome",
 "press:press:site:toyoeng"
 ],
-"checked_at": "2026-12-29T13:03:43+09:00",
+"checked_at": "2026-12-29T13:20:05+09:00",
 "counts": {
 "bids": 19762,
 "closures": 64356,
@@ -504,7 +504,7 @@
 "license": 483777,
 "master": 5870692,
 "nega": 1985,
-"news": 48011,
+"news": 48015,
 "orders": 2235,
 "press": 12940,
 "projects": 1611,
