@@ -533,11 +533,12 @@
 "2026-12-30": {
 "alerts": [
 "orders:edinet_orders",
+"tanshin",
 "press:press:site:adhzm",
 "press:press:site:mitsuihome",
 "press:press:site:toyoeng"
 ],
-"checked_at": "2026-12-30T02:30:36+09:00",
+"checked_at": "2026-12-30T02:32:23+09:00",
 "counts": {
 "bids": 19762,
 "closures": 64380,
@@ -570,7 +571,7 @@
 "press": "2026-12-30",
 "projects": "2026-12-28",
 "tanshin": "2026-12-28",
-"themes": "2026-12-29",
+"themes": "2026-12-30",
 "yuho": "2026-12-28"
 },
 "status": "alert"

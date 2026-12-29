@@ -1,7 +1,7 @@
 {
- "checked_at": "2026-12-30T02:30:36+09:00",
+ "checked_at": "2026-12-30T02:32:23+09:00",
  "status": "alert",
- "summary": "止まっている収集元: 受注高・手持ち工事（edinet_orders）（取得エラー（3回続けて）ng=6 left=0）、プレスリリース（安藤ハザマ）（取得エラー（13回続けて）new=0 status=502）、プレスリリース（三井ホーム）（取得エラー（4回続けて）new=0 status=503）、プレスリリース（東洋エンジニアリング）（取得エラー（2回続けて）new=0 status=200）",
+ "summary": "止まっている収集元: 受注高・手持ち工事（edinet_orders）（取得エラー（3回続けて）ng=6 left=0）、決算短信（四半期・業績予想）（収集の実行: 最後の実行が失敗（1回続けて））、プレスリリース（安藤ハザマ）（取得エラー（13回続けて）new=0 status=502）、プレスリリース（三井ホーム）（取得エラー（4回続けて）new=0 status=503）、プレスリリース（東洋エンジニアリング）（取得エラー（2回続けて）new=0 status=200）",
  "alerts": [
   {
    "id": "orders:edinet_orders",
@@ -9,6 +9,13 @@
    "group": "有報",
    "level": "alert",
    "reason": "取得エラー（3回続けて）ng=6 left=0"
+  },
+  {
+   "id": "tanshin",
+   "name": "決算短信（四半期・業績予想）",
+   "group": "有報",
+   "level": "alert",
+   "reason": "収集の実行: 最後の実行が失敗（1回続けて）"
   },
   {
    "id": "press:press:site:adhzm",
@@ -30,6 +37,13 @@
    "group": "ニュース",
    "level": "alert",
    "reason": "取得エラー（2回続けて）new=0 status=200"
+  },
+  {
+   "id": "tanshin:tse-tanshin",
+   "name": "決算短信（四半期・業績予想）（tse-tanshin）",
+   "group": "有報",
+   "level": "warn",
+   "reason": "取得エラー（1回続けて）companies=0 docs=0 facts=0 errors=31 requests=32"
   },
   {
    "id": "news:Construction Enquirer (UK)",
@@ -346,18 +360,35 @@
    "id": "tanshin",
    "name": "決算短信（四半期・業績予想）",
    "group": "有報",
-   "problems": [],
-   "subs": [],
+   "problems": [
+    {
+     "level": "alert",
+     "reason": "収集の実行: 最後の実行が失敗（1回続けて）"
+    }
+   ],
+   "subs": [
+    {
+     "key": "tse-tanshin",
+     "name": "tse-tanshin",
+     "latest": null,
+     "problems": [
+      {
+       "level": "warn",
+       "reason": "取得エラー（1回続けて）companies=0 docs=0 facts=0 errors=31 requests=32"
+      }
+     ]
+    }
+   ],
    "workflow": {
     "file": "update-tanshin.yml",
     "name": "決算短信（四半期）の更新",
     "last_run": {
-     "at": "2026-12-28T20:18:49Z",
-     "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/52377537245"
+     "at": "2026-12-29T17:30:50Z",
+     "conclusion": "failure",
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/52575456534"
     },
     "last_success": "2026-12-28T20:18:49Z",
-    "fail_streak": 0,
+    "fail_streak": 1,
     "state": "active",
     "period_days": 1.0
    },
@@ -367,17 +398,17 @@
     {
      "source": "tse-tanshin",
      "name": "tse-tanshin",
-     "rows": 120,
-     "last_at": "2026-12-29 05:19:36+09:00",
-     "status": "ok",
-     "message": "companies=67 docs=2 facts=120 errors=39 requests=109",
-     "error_streak": 0,
+     "rows": 0,
+     "last_at": "2026-12-30 02:31:09+09:00",
+     "status": "error",
+     "message": "companies=0 docs=0 facts=0 errors=31 requests=32",
+     "error_streak": 1,
      "last_ok": "2026-12-29 05:19:36+09:00",
      "stopped": false,
      "empty": false
     }
    ],
-   "status": "ok"
+   "status": "alert"
   },
   {
    "id": "holders",
@@ -458,6 +489,24 @@
      "week_avg": 13.8
     },
     {
+     "key": "World Construction Network",
+     "name": "World Construction Network",
+     "latest": "2026-12-28",
+     "max_age_days": 7,
+     "problems": [],
+     "week": 2,
+     "week_avg": 4.0
+    },
+    {
+     "key": "MONOist",
+     "name": "MONOist",
+     "latest": "2026-12-28",
+     "max_age_days": null,
+     "problems": [],
+     "week": 4,
+     "week_avg": 1.0
+    },
+    {
      "key": "スマートジャパン",
      "name": "スマートジャパン",
      "latest": "2026-12-28",
@@ -492,24 +541,6 @@
      "problems": [],
      "week": 2,
      "week_avg": 0.8
-    },
-    {
-     "key": "World Construction Network",
-     "name": "World Construction Network",
-     "latest": "2026-12-28",
-     "max_age_days": 7,
-     "problems": [],
-     "week": 2,
-     "week_avg": 4.0
-    },
-    {
-     "key": "MONOist",
-     "name": "MONOist",
-     "latest": "2026-12-28",
-     "max_age_days": null,
-     "problems": [],
-     "week": 4,
-     "week_avg": 1.0
     },
     {
      "key": "厚生労働省",
@@ -1666,15 +1697,15 @@
      "problems": []
     },
     {
-     "key": "thr",
-     "name": "東北地方整備局",
+     "key": "skr",
+     "name": "四国地方整備局",
      "latest": "2026-11-26",
      "max_age_days": 80,
      "problems": []
     },
     {
-     "key": "skr",
-     "name": "四国地方整備局",
+     "key": "thr",
+     "name": "東北地方整備局",
      "latest": "2026-11-26",
      "max_age_days": 80,
      "problems": []
@@ -2130,26 +2161,26 @@
     "file": "update-themes.yml",
     "name": "テーマ別の深掘り",
     "last_run": {
-     "at": "2026-12-29T11:58:20Z",
+     "at": "2026-12-29T17:30:21Z",
      "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/52515650235"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/52575363291"
     },
-    "last_success": "2026-12-29T11:58:20Z",
+    "last_success": "2026-12-29T17:30:21Z",
     "fail_streak": 0,
     "state": "active",
     "period_days": 1.0
    },
-   "latest": "2026-12-29",
+   "latest": "2026-12-30",
    "log": [
     {
      "source": "theme_stats_big50_orders",
      "name": "theme_stats_big50_orders",
      "rows": 2132,
-     "last_at": "2026-12-29 05:17:19+09:00",
+     "last_at": "2026-12-30 02:30:39+09:00",
      "status": "ok",
      "message": "建設工事受注動態統計調査 大手５０社 大手50社調査 時系列（更新 2026-12-24）",
      "error_streak": 0,
-     "last_ok": "2026-12-29 05:17:19+09:00",
+     "last_ok": "2026-12-30 02:30:39+09:00",
      "stopped": false,
      "empty": false
     },
@@ -2157,11 +2188,11 @@
      "source": "theme_stats_big50_private_by_use",
      "name": "theme_stats_big50_private_by_use",
      "rows": 2260,
-     "last_at": "2026-12-29 05:17:21+09:00",
+     "last_at": "2026-12-30 02:30:41+09:00",
      "status": "ok",
      "message": "建設工事受注動態統計調査 大手５０社 大手50社調査 結果表 受注高（更新 2026-12-25）",
      "error_streak": 0,
-     "last_ok": "2026-12-29 05:17:21+09:00",
+     "last_ok": "2026-12-30 02:30:41+09:00",
      "stopped": false,
      "empty": false
     },
@@ -2169,11 +2200,11 @@
      "source": "theme_stats_construction_output",
      "name": "theme_stats_construction_output",
      "rows": 187,
-     "last_at": "2026-12-29 05:17:24+09:00",
+     "last_at": "2026-12-30 02:30:44+09:00",
      "status": "ok",
      "message": "建設総合統計 月別 月別　《全国》出来高（更新 2026-12-17）",
      "error_streak": 0,
-     "last_ok": "2026-12-29 05:17:24+09:00",
+     "last_ok": "2026-12-30 02:30:44+09:00",
      "stopped": false,
      "empty": false
     },
@@ -2181,11 +2212,11 @@
      "source": "theme_stats_construction_output_pp",
      "name": "theme_stats_construction_output_pp",
      "rows": 374,
-     "last_at": "2026-12-29 05:17:26+09:00",
+     "last_at": "2026-12-30 02:30:46+09:00",
      "status": "ok",
      "message": "建設総合統計 月別 月別　《全国》出来高（更新 2026-12-17）",
      "error_streak": 0,
-     "last_ok": "2026-12-29 05:17:26+09:00",
+     "last_ok": "2026-12-30 02:30:46+09:00",
      "stopped": false,
      "empty": false
     },
@@ -2193,11 +2224,11 @@
      "source": "theme_stats_housing_starts",
      "name": "theme_stats_housing_starts",
      "rows": 3801,
-     "last_at": "2026-12-29 05:17:28+09:00",
+     "last_at": "2026-12-30 02:30:47+09:00",
      "status": "ok",
      "message": "住宅着工統計 時系列表 【住宅】利用関係別　戸数 戸数・前年比・分譲に占める割合（更新 2026-01-23）",
      "error_streak": 0,
-     "last_ok": "2026-12-29 05:17:28+09:00",
+     "last_ok": "2026-12-30 02:30:47+09:00",
      "stopped": false,
      "empty": false
     }
@@ -2213,11 +2244,11 @@
     "file": "daily-digest.yml",
     "name": "毎朝の変化",
     "last_run": {
-     "at": "2026-12-29T11:58:20Z",
+     "at": "2026-12-29T17:30:21Z",
      "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/52515650315"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/52575363403"
     },
-    "last_success": "2026-12-29T11:58:20Z",
+    "last_success": "2026-12-29T17:30:21Z",
     "fail_streak": 0,
     "state": "active",
     "period_days": 1.0
