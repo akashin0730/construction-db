@@ -5,9 +5,9 @@ name: オントロジーの確認
 on:
   push:
     branches: [main]
-    paths: ["ontology/**", "scripts/ontology.py", "public/ontology.js", "public/views/read.js", "scripts/views_export.py", "tests/**", "scripts/common.py", "scripts/orders.py", "public/data/ontology.json", "public/data/relations.json", "public/data/groups.json", "scripts/news_themes.json", ".github/workflows/ontology.yml"]
+    paths: ["ontology/**", "scripts/ontology.py", "public/ontology.js", "public/views/read.js", "scripts/views_export.py", "tests/**", "scripts/common.py", "scripts/orders.py", "scripts/tanshin.py", "public/data/ontology.json", "public/data/relations.json", "public/data/groups.json", "scripts/news_themes.json", ".github/workflows/ontology.yml"]
   pull_request:
-    paths: ["ontology/**", "scripts/ontology.py", "public/ontology.js", "public/views/read.js", "scripts/views_export.py", "tests/**", "scripts/common.py", "scripts/orders.py", "public/data/ontology.json", "public/data/relations.json", "public/data/groups.json", "scripts/news_themes.json", ".github/workflows/ontology.yml"]
+    paths: ["ontology/**", "scripts/ontology.py", "public/ontology.js", "public/views/read.js", "scripts/views_export.py", "tests/**", "scripts/common.py", "scripts/orders.py", "scripts/tanshin.py", "public/data/ontology.json", "public/data/relations.json", "public/data/groups.json", "scripts/news_themes.json", ".github/workflows/ontology.yml"]
   workflow_dispatch:
 
 permissions:
@@ -33,6 +33,8 @@ jobs:
         run: python tests/test_fix_shifted_fy.py
       - name: 文章から受注高を拾う読み方（tests/test_orders_prose.py）
         run: python tests/test_orders_prose.py
+      - name: 取りに行けなかったときの扱い（tests/test_fetch_failures.py）
+        run: python tests/test_fetch_failures.py
       - name: 質問と画面（会社・比べる・地図・動き）の答え合わせ（tests/views.test.mjs）
         run: |
           python scripts/views_export.py

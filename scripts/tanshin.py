@@ -79,6 +79,12 @@ PTYPE = {"Q1": "P3", "Q2": "P6", "Q3": "P9"}
 
 # ---------------------------------------------------------------- 取得
 
+def page_head(html: str) -> str:
+    """思った形でないページの題と本文の出だし（何が返ってきたかを記録に残す）。"""
+    t = re.sub(r"(?is)<(script|style).*?</\1>|<!--.*?-->", " ", html)
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", t)).strip()[:150]
+
+
 class Client:
     def __init__(self):
         self.op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(CookieJar()))
@@ -104,7 +110,7 @@ class Client:
         """会社の「決算情報」の一覧（新しい順）。1行 = {date, title, pdf, zip}。"""
         html = self._req(DETAIL, {"BaseJh": "BaseJh", "mgrCd": code4 + "0", "jjHisiFlg": "1"}).decode("utf-8", "replace")
         if 'id="body_disclosure"' not in html:
-            raise RuntimeError("詳細ページの形が違う（セッション切れ・上場廃止など）")
+            raise RuntimeError(f"詳細ページの形が違う（東証に上場していない・サイトの変更など）: {page_head(html)}")
         out = []
         for m in re.finditer(r'<tr[^>]*id="1101_\d+"[^>]*>(.*?)</tr>', html, re.S):
             row = m.group(1)
@@ -182,6 +188,10 @@ def cmd_fetch(minutes: float, only: list[str] | None = None):
             return (0, "0" if t["deep"] else "1")          # まだ一度も見ていない（さかのぼり。建設業の会社から）
         if s.get("pending"):
             return (1, s.get("checked", ""))               # 前回、読み残した zip がある
+        if s.get("error") and not s.get("done"):           # 名証・札証・福証だけの会社など。東証には無いので毎日は見ない
+            return (4, s.get("checked", "")) if s.get("checked", "")[:10] <= str(today - dt.timedelta(days=RECHECK_DAYS)) else (9, "")
+        if s.get("error"):
+            return (2, s.get("checked", ""))               # 前回は一覧を取れなかった（いつもは取れる会社）
         last = dt.date.fromisoformat(s["last_doc"]) if s.get("last_doc") else dt.date(2000, 1, 1)
         if (today - last).days >= DUE_AFTER_DAYS and s.get("checked", "")[:10] < str(today):
             return (2, s.get("checked", ""))               # 次の短信が出るころ
@@ -192,6 +202,7 @@ def cmd_fetch(minutes: float, only: list[str] | None = None):
     log(f"見に行く会社 {len(tg)} 社（全 {len(targets())} 社）")
 
     new_facts, n_docs, n_err, n_co = [], 0, 0, 0
+    before = {t["code"]: json.dumps(state[t["code"]]) for t in tg if t["code"] in state}
     try:
         cl = Client()
     except Exception as e:  # noqa: BLE001
@@ -244,6 +255,11 @@ def cmd_fetch(minutes: float, only: list[str] | None = None):
         log(f"  {t['code']} {t['name']}: 一覧 {len(tanshin)} 件・新しく読んだ {len([1 for i in todo if i['zip'] in done])} 件")
         if n_co % 20 == 0:
             STATE.write_text(json.dumps(state, ensure_ascii=False))
+
+    if n_co == 0:      # 東証側が応答していない。「見た」ことにせず、次の回でまた見に行く
+        for t in tg:
+            state.pop(t["code"], None)
+        state.update({k: json.loads(v) for k, v in before.items()})
 
     BUILD.mkdir(parents=True, exist_ok=True)
     if new_facts:
