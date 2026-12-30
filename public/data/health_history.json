@@ -532,12 +532,10 @@
 },
 "2026-12-30": {
 "alerts": [
-"tanshin",
-"tanshin:tse-tanshin",
 "press:press:site:adhzm",
 "press:press:site:mitsuihome"
 ],
-"checked_at": "2026-12-30T14:12:12+09:00",
+"checked_at": "2026-12-30T14:18:09+09:00",
 "counts": {
 "bids": 19762,
 "closures": 64380,
@@ -566,7 +564,7 @@
 "master": "2026-12-30",
 "nega": "2026-12-04",
 "news": "2026-12-30",
-"orders": "2026-12-28",
+"orders": "2026-12-29",
 "press": "2026-12-30",
 "projects": "2026-12-28",
 "tanshin": "2026-12-28",
