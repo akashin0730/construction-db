@@ -3,10 +3,10 @@
 建設業DB（https://akashin0730.github.io/construction-db/）に貯まったデータから毎日作る記録です。見出しは各媒体へのリンクです。
 
 ### プラント（水曜の深掘り）
-見出し 直近7日 **12件**（前の7日 26件）・直近28日 76件・DBに計 216件 ・ [画面で見る](https://akashin0730.github.io/construction-db/?q=%E3%83%97%E3%83%A9%E3%83%B3%E3%83%88)
+見出し 直近7日 **13件**（前の7日 26件）・直近28日 77件・DBに計 217件 ・ [画面で見る](https://akashin0730.github.io/construction-db/?q=%E3%83%97%E3%83%A9%E3%83%B3%E3%83%88)
 
 **読みどころ**
-- 直近7日の見出しは 12 件で、その前の7日（26 件）から半分以下に
+- 直近7日の見出しは 13 件で、その前の7日（26 件）から半分以下に
 - 見出しに急に増えた会社: 日揮HD（0→4件）、ヤハギ道路（0→3件）
 - 直近の決算で営業利益が前年同期より増えたのは 7 社中 5 社
 - 大手50社の受注高（2026-10・単月の前年同月比）: 合計 +40%、民間等 +53%、うち製造業 +160%
@@ -15,8 +15,8 @@
 **よく出る会社（直近30日・件数／その前30日）** JFEエンジニアリング 5／4、日揮HD 4／0、ヤハギ道路 3／0、日立プラントサービス 2／0、東急建設 2／0、ピーエス・コンストラクション 1／0、ユアテック 1／0、東芝プラントシステム 1／0
 
 **最新の見出し**
-- 12-28 [福島県双葉郡３町／下水道包括維持管理／日立プラントサービスに](https://www.decn.co.jp/?p=193257)（日刊建設工業新聞）
 - 12-28 [ＪＦＥエンジ／月島ＨＤらとアクアパイプライン事業統合協議中止](https://www.decn.co.jp/?p=193207)（日刊建設工業新聞）
+- 12-28 [福島県双葉郡３町／下水道包括維持管理／日立プラントサービスに](https://www.decn.co.jp/?p=193257)（日刊建設工業新聞）
 - 12-28 [社長パトロール・潜む危険の除去を/半導体工場現場で新日空の廣島社長](https://www.kensetsunews.com/archives/1327410)（建設通信新聞）
 - 12-24 [ＪＦＥエンジ、ピーエス・コンストラクション／国内初の鋼部材を使った橋桁架替完了](https://www.decn.co.jp/?p=192897)（日刊建設工業新聞）
 - 12-24 [広島県呉市・ごみ処理施設整備ＤＢＯ起工／ＪＦＥエンジが安全祈願祭開く](https://www.decn.co.jp/?p=192780)（日刊建設工業新聞）
@@ -25,10 +25,10 @@
 - 12-23 [JFEエンジ、国交省「インフラDX大賞」優秀賞を受賞 高力ボルト締めロボ](https://www.nikkan.co.jp/articles/view/800389)（日刊工業新聞）
 
 **海外**
+- 12-30 [New Florida Governor Expresses Conditional Support for Data Center Development](https://www.enr.com/articles/64627-new-florida-governor-expresses-conditional-support-for-data-center-development)（ENR）
 - 12-24 [Megaport in talks to supply $140m worth of AI infrastructure through Latitude.sh](https://www.datacenterdynamics.com/en/news/megaport-in-talks-to-supply-140m-worth-of-ai-infrastructure-through-latitudesh/)（DatacenterDynamics）
 - 12-24 [Sponsored: Data center safety: AI infrastructure risks](https://www.datacenterdynamics.com/en/marketwatch/data-center-safety-ai-infrastructure-risks/)（DatacenterDynamics）
 - 12-24 [2026 Global Review +: Semiconductor Plant Design Begins in Italy](https://www.enr.com/articles/64608-2026-global-review-semiconductor-plant-design-begins-in-italy)（ENR）
-- 12-24 [8 data center projects with milestones in 2027](https://www.constructiondive.com/news/8-data-center-projects-with-milestones-in-2027/886621/)（Construction Dive）
 
 **各社の発表**
 - 12-26 PR TIMES: [中古太陽光発電所の買取件数上位5道県を分析、FIT売電単価18円・21円の設備割合に最大51.1ポイントの地域差](https://prtimes.jp/main/html/rd/p/000000015.000175029.html)
