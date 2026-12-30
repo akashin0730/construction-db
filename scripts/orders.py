@@ -40,6 +40,7 @@ STATE = BUILD / "orders_state.json"
 RAW = BUILD / "orders_raw.jsonl.gz"
 SLOG = "orders_source_log.jsonl"
 HALF_SINCE = dt.date(2024, 4, 1)     # 四半期報告書が無くなり、半期報告書に変わった日
+KEEP_DAYS = 3652                     # EDINET で書類を見られるのは提出から10年。過ぎた書類はもう取れない
 EXTRACT_VERSION = 1                  # fetch で取り出す中身を変えたら上げる（全部取り直し）
 XBRLI = "http://www.xbrl.org/2003/instance"
 
@@ -100,7 +101,7 @@ def scan_missing_fy(st: dict, tg: dict, deadline: float) -> int:
     bf = st.get("missing_fy") or {}
     if bf.get("edinet") != mark:
         bf = st["missing_fy"] = {"edinet": mark, "back_to": now_jst().date().isoformat()}
-    day, oldest = dt.date.fromisoformat(bf["back_to"]) - dt.timedelta(days=1), now_jst().date() - dt.timedelta(days=3652)
+    day, oldest = dt.date.fromisoformat(bf["back_to"]) - dt.timedelta(days=1), now_jst().date() - dt.timedelta(days=KEEP_DAYS)
     found = 0
     yuho.DOC_TYPES = {"120"}
     while lack and day >= oldest and time.time() < deadline:
@@ -157,12 +158,30 @@ def raw_save(raw: dict[str, dict]):
     tmp.replace(RAW)
 
 
+def expired(doc: dict, today: dt.date) -> bool:
+    """EDINET の公開期間（10年）を過ぎた書類か。提出日が分からないものは過ぎていないとみなす"""
+    d = (doc.get("submitted") or "")[:10]
+    return bool(d) and dt.date.fromisoformat(d) < today - dt.timedelta(days=KEEP_DAYS)
+
+
+def open_zip(b: bytes) -> bytes:
+    """EDINET は書類が無いときも 200 で JSON を返す。zip でなければ、その中身を理由にして失敗させる"""
+    if b[:2] != b"PK":
+        raise ValueError(f"zip ではない応答: {b[:200].decode('utf-8', 'replace')}")
+    return b
+
+
 def cmd_fetch(a):
     started = now_jst()
     deadline = time.time() + a.minutes * 60
     raw = raw_load()
     docs = {**yuho.load_state().get("docs", {}), **load_state()["docs"]}
     todo = [k for k in docs if raw.get(k, {}).get("v") != EXTRACT_VERSION]
+    gone = [k for k in todo if expired(docs[k], started.date())]
+    if gone:
+        log(f"[fetch] 公開期間（10年）を過ぎて取れない書類 {len(gone)} 件は飛ばす: "
+            + "、".join(f"{docs[k].get('filer')} {docs[k].get('period_end')}" for k in gone))
+        todo = [k for k in todo if k not in set(gone)]
     todo.sort(key=lambda k: docs[k].get("submitted") or "", reverse=True)   # 新しい書類から
     log(f"[fetch] 未読 {len(todo):,} 件（取得済み {len(raw):,}）")
     ok = ng = 0
@@ -171,7 +190,7 @@ def cmd_fetch(a):
             log("[fetch] 時間切れ。続きは次回")
             break
         try:
-            x = extract(yuho.api(f"documents/{k}", type=1))
+            x = extract(open_zip(yuho.api(f"documents/{k}", type=1)))
         except Exception as e:  # noqa: BLE001
             ng += 1
             log(f"[fetch] {k} {docs[k].get('filer')} 失敗: {e}")
@@ -188,7 +207,7 @@ def cmd_fetch(a):
     log(f"[fetch] 取得 {ok} 件、失敗 {ng} 件、蓄積 {len(raw):,} 件")
     write_source_log({"run_id": started.isoformat(), "source": "edinet_orders", "url": f"{yuho.API}/documents",
                       "started_at": started, "finished_at": now_jst(), "rows_in": ok,
-                      "status": "ok" if ok or not ng else "error", "message": f"ng={ng} left={len(todo) - ok - ng}"}, SLOG)
+                      "status": "ok" if ok or not ng else "error", "message": f"ng={ng} left={len(todo) - ok - ng} expired={len(gone)}"}, SLOG)
 
 # ---------- parse: 表を読む ----------
 # 1つのマスは「列の見出し・行の見出し・表の前の小見出し」で意味が決まる。どこに書いてあるかは会社ごとに違うので、
