@@ -537,7 +537,7 @@
 "press:press:site:adhzm",
 "press:press:site:mitsuihome"
 ],
-"checked_at": "2026-12-30T11:10:48+09:00",
+"checked_at": "2026-12-30T11:54:02+09:00",
 "counts": {
 "bids": 19762,
 "closures": 64380,
@@ -549,7 +549,7 @@
 "license": 483777,
 "master": 5871216,
 "nega": 1985,
-"news": 48018,
+"news": 48024,
 "orders": 2235,
 "press": 12950,
 "projects": 1612,
@@ -565,7 +565,7 @@
 "keishin": "2026-12-21",
 "master": "2026-12-29",
 "nega": "2026-12-04",
-"news": "2026-12-29",
+"news": "2026-12-30",
 "orders": "2026-12-28",
 "press": "2026-12-30",
 "projects": "2026-12-28",
