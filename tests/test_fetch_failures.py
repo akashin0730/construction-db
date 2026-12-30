@@ -1,4 +1,4 @@
-"""取りに行けなかったときの扱い（scripts/orders.py・scripts/tanshin.py）の答え合わせ。通信はしない
+"""取りに行けなかったときの扱い（scripts/orders.py・tanshin.py・press.py）の答え合わせ。通信はしない
   python tests/test_fetch_failures.py
 """
 from __future__ import annotations
@@ -11,6 +11,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import orders  # noqa: E402
+import press  # noqa: E402
 import tanshin  # noqa: E402
 
 REAL = tanshin.Client
@@ -91,7 +92,15 @@ def test_tanshin():
         pass
 
 
+def test_press():
+    page = press.page_head("<title>年末年始のサイト休止のお知らせ</title><style>x</style><p>サイト休止期間 2026年12月25日（金）～</p>")
+    assert page == "年末年始のサイト休止のお知らせ サイト休止期間 2026年12月25日（金）～"
+    assert press.is_pause(503, page) and press.is_pause(502, "ただいま緊急メンテナンス中です")
+    assert not press.is_pause(503, "Service Unavailable") and not press.is_pause(403, page) and not press.is_pause(200, page)
+
+
 if __name__ == "__main__":
     test_orders()
     test_tanshin()
+    test_press()
     print("ok")
