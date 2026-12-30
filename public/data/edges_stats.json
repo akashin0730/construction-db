@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-30T10:34:08+09:00",
- "edges": 90060,
+ "updated": "2026-12-30T10:35:43+09:00",
+ "edges": 90059,
  "by_rel": {
   "bid_against": 46139,
   "builds": 673,
@@ -18,11 +18,11 @@
   "shareholder_of": 661,
   "subsidized_by": 6730,
   "succeeded": 297,
-  "won_from": 6411
+  "won_from": 6410
  },
  "by_confidence": {
   "A": 33329,
-  "B": 55604,
+  "B": 55603,
   "C": 1127
  }
 }
