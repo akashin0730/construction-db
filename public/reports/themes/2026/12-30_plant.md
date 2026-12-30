@@ -18,8 +18,8 @@
 - 12-28 [ＪＦＥエンジ／月島ＨＤらとアクアパイプライン事業統合協議中止](https://www.decn.co.jp/?p=193207)（日刊建設工業新聞）
 - 12-28 [福島県双葉郡３町／下水道包括維持管理／日立プラントサービスに](https://www.decn.co.jp/?p=193257)（日刊建設工業新聞）
 - 12-28 [社長パトロール・潜む危険の除去を/半導体工場現場で新日空の廣島社長](https://www.kensetsunews.com/archives/1327410)（建設通信新聞）
-- 12-24 [ＪＦＥエンジ、ピーエス・コンストラクション／国内初の鋼部材を使った橋桁架替完了](https://www.decn.co.jp/?p=192897)（日刊建設工業新聞）
 - 12-24 [広島県呉市・ごみ処理施設整備ＤＢＯ起工／ＪＦＥエンジが安全祈願祭開く](https://www.decn.co.jp/?p=192780)（日刊建設工業新聞）
+- 12-24 [ＪＦＥエンジ、ピーエス・コンストラクション／国内初の鋼部材を使った橋桁架替完了](https://www.decn.co.jp/?p=192897)（日刊建設工業新聞）
 - 12-24 [日立プラントサービスに/福島県双葉郡3町の下水道W-PPP](https://www.kensetsunews.com/archives/1326152)（建設通信新聞）
 - 12-23 [JERA Considers New Power Supply Hub at Former Yokkaichi Thermal Power Plant Site to Meet Semiconductor Demand](https://www.decn.co.jp/?p=192540)（日刊建設工業新聞）
 - 12-23 [JFEエンジ、国交省「インフラDX大賞」優秀賞を受賞 高力ボルト締めロボ](https://www.nikkan.co.jp/articles/view/800389)（日刊工業新聞）
