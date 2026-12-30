@@ -55,6 +55,11 @@ def main():
     with tempfile.TemporaryDirectory() as d:
         tmp = Path(d)
         make(tmp)
+        # 取得先の予定された休止は注意まで。10日を超えたら異常
+        for last, lv in (("2026-12-14", "warn"), ("2026-12-01", "alert")):
+            r = run(tmp, logs=[{"source": "press:a", "finished_at": f"{last} 09:00:00+09:00", "status": "ok"}]
+                    + [{"source": "press:a", "finished_at": f"2026-12-{x} 09:00:00+09:00", "status": "paused", "message": "メンテナンス中"} for x in (15, 16)])
+            assert ids(r, lv) == ["news:press:a"] and r["status"] == lv, r["alerts"]; ok += 1
         r = run(tmp)
         assert r["status"] == "ok", r["alerts"]; ok += 1
 

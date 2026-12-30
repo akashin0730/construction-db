@@ -37,6 +37,8 @@ HISTORY_DAYS = 120
 DROP = 0.8          # 前の7日の最大の80%を下回ったら急減
 RATE_LOW = 0.25     # 直近7日が前4週の週平均の25%を下回ったら勢いが落ちた
 
+PAUSE_DAYS = 10       # 取得先の休止が、最後に取れた日からこの日数を超えたら異常にする
+
 
 def now() -> dt.datetime:
     return dt.datetime.now(JST).replace(microsecond=0)
@@ -377,7 +379,11 @@ def run_checks(cfg: dict, d: Data, logs_dir: Path, wf: dict[str, dict], hist: di
             for e in lg:
                 if e["stopped"] or (e["status"] == "ok" and not e["empty"]):
                     continue
-                if e["empty"]:
+                if e["status"] == "paused":   # 取得先の予定された休止（年末年始のメンテナンスなど）。長引いたら異常にする
+                    ok_at = to_date(e["last_ok"])
+                    lv = "warn" if ok_at and (today - ok_at).days <= PAUSE_DAYS else "alert"
+                    msg = f"取得先が休止中（終われば自動で再開）{e['message']}"
+                elif e["empty"]:
                     lv, msg = "warn", "一覧ページから1件も読めない（サイトの作りが変わった疑い）"
                 else:
                     lv = "alert" if e["error_streak"] >= 2 else "warn"

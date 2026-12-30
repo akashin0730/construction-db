@@ -85,6 +85,10 @@ def page_head(html: str) -> str:
     return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", t)).strip()[:150]
 
 
+class Maintenance(Exception):
+    """東証側のメンテナンス（年末年始など）。どの URL でも 200 で「サーバ一時停止のお知らせ」が返る。"""
+
+
 class Client:
     def __init__(self):
         self.op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(CookieJar()))
@@ -99,7 +103,12 @@ class Client:
             self.calls += 1
             try:
                 with self.op.open(url, body, timeout=90) as r:
-                    return r.read()
+                    b = r.read()
+                if "サーバ一時停止のお知らせ".encode() in b[:20000]:
+                    raise Maintenance("東証のサイトがメンテナンス中（サーバ一時停止のお知らせ）")
+                return b
+            except Maintenance:
+                raise
             except Exception as e:  # noqa: BLE001
                 if i == tries - 1:
                     raise
@@ -202,9 +211,15 @@ def cmd_fetch(minutes: float, only: list[str] | None = None):
     log(f"見に行く会社 {len(tg)} 社（全 {len(targets())} 社）")
 
     new_facts, n_docs, n_err, n_co = [], 0, 0, 0
+    paused = None
     before = {t["code"]: json.dumps(state[t["code"]]) for t in tg if t["code"] in state}
     try:
         cl = Client()
+    except Maintenance as e:   # 予定された休止は失敗にしない。何も変えずに終わり、次の回でまた見に行く
+        log(f"{e}。次の回でまた見に行く")
+        write_source_log({"run_id": started.isoformat(), "source": "tse-tanshin", "url": INIT, "started_at": started,
+                          "finished_at": now_jst(), "rows_in": 0, "status": "paused", "message": str(e)}, SOURCE_LOG)
+        return
     except Exception as e:  # noqa: BLE001
         write_source_log({"run_id": started.isoformat(), "source": "tse-tanshin", "url": INIT, "started_at": started,
                           "finished_at": now_jst(), "rows_in": 0, "status": "error", "message": str(e)[:300]}, SOURCE_LOG)
@@ -215,6 +230,10 @@ def cmd_fetch(minutes: float, only: list[str] | None = None):
         s = state.setdefault(t["code"], {"done": []})
         try:
             items = cl.earnings(t["code"])
+        except Maintenance as e:
+            log(f"{e}。ここまでで終わる")
+            paused = str(e)
+            break
         except Exception as e:  # noqa: BLE001
             log(f"  {t['code']} {t['name']}: 一覧を取れない: {e}")
             n_err += 1
@@ -239,6 +258,10 @@ def cmd_fetch(minutes: float, only: list[str] | None = None):
             doc_id = re.sub(r"\D", "", i["pdf"].rsplit("/", 1)[-1]) if i["pdf"] else re.sub(r"\D", "", i["zip"].rsplit("/", 1)[-1])
             try:
                 html = cl.summary(i["zip"])
+            except Maintenance as e:   # 残りは次の回（次の会社の一覧でも同じになり、そこで終わる）
+                log(f"  {t['code']}: {e}")
+                s["pending"] = True
+                break
             except Exception as e:  # noqa: BLE001
                 log(f"  {t['code']} {i['date']} {i['title'][:30]}: zip を読めない: {e}")
                 n_err += 1
@@ -279,8 +302,8 @@ def cmd_fetch(minutes: float, only: list[str] | None = None):
     log(msg)
     write_source_log({"run_id": started.isoformat(), "source": "tse-tanshin", "url": DETAIL, "started_at": started,
                       "finished_at": now_jst(), "rows_in": len(new_facts),
-                      "status": "ok" if n_co or not tg else "error", "message": msg}, SOURCE_LOG)
-    if tg and n_co == 0:
+                      "status": "paused" if paused else "ok" if n_co or not tg else "error", "message": paused or msg}, SOURCE_LOG)
+    if tg and n_co == 0 and not paused:
         raise SystemExit("一社も一覧を取れませんでした")
 
 
