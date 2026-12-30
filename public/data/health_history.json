@@ -532,10 +532,9 @@
 },
 "2026-12-30": {
 "alerts": [
-"press:press:site:adhzm",
-"press:press:site:mitsuihome"
+"press:press:site:adhzm"
 ],
-"checked_at": "2026-12-30T14:18:09+09:00",
+"checked_at": "2026-12-30T14:34:22+09:00",
 "counts": {
 "bids": 19762,
 "closures": 64380,
