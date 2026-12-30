@@ -1,6 +1,6 @@
 {
- "built_at": "2026-12-30T20:30:31+09:00",
- "articles": 48026,
+ "built_at": "2026-12-31T02:22:41+09:00",
+ "articles": 48027,
  "company_links": 7444,
  "by_media": {
   "Global Construction Review": 14843,
@@ -26,12 +26,12 @@
   "DatacenterDynamics": 8,
   "スマートジャパン": 7,
   "JETRO ビジネス短信": 5,
-  "POWER Magazine": 1,
+  "POWER Magazine": 2,
   "東京商工リサーチ": 1
  },
  "oldest": "2009-05-27",
  "by_theme": {
-  "overseas": 24290,
+  "overseas": 24291,
   "house_maker": 5974,
   "policy": 2012,
   "it_dx": 1927,
@@ -40,7 +40,7 @@
   "ai": 1345,
   "orders_results": 1287,
   "general": 1173,
-  "plant": 950,
+  "plant": 951,
   "safety": 895,
   "super_general": 878,
   "shokunin": 792,
@@ -66,6 +66,6 @@
   "2023": 2313,
   "2024": 2912,
   "2025": 5373,
-  "2026": 19108
+  "2026": 19109
  }
 }
