@@ -62,6 +62,7 @@ class Fetcher:
         self.last: dict[str, float] = {}
         self.delay: dict[str, float] = {}
         self._pw = self._browser = None
+        self.error_page = ""       # 最後にエラーで返ってきたページの出だし
         self.can_render = render
 
     def _host(self, url: str) -> str:
@@ -101,6 +102,7 @@ class Fetcher:
                     b = gzip.decompress(b)
                 return r.status, r.geturl(), decode(b, r.headers.get_content_charset())
         except urllib.error.HTTPError as e:
+            self.error_page = page_head(decode(e.read(200_000), e.headers.get_content_charset()))
             return e.code, url, ""
 
     def get(self, url: str, render: bool = False) -> tuple[int | str, str, str]:
@@ -131,6 +133,8 @@ class Fetcher:
             except Exception:  # noqa: BLE001
                 pass
             st = resp.status if resp else "error"
+            if isinstance(st, int) and st >= 400:
+                self.error_page = page_head(page.content())
             return st, page.url, page.content()
         except Exception as e:  # noqa: BLE001
             return f"error: {str(e)[:80]}", url, ""
@@ -141,6 +145,17 @@ class Fetcher:
         if self._browser:
             self._browser.close()
             self._pw.stop()
+
+
+def page_head(html: str) -> str:
+    """読めなかったページの題と本文の出だし（メンテナンス・拒否・作り替えのどれかを、記録から見分けるため）。"""
+    t = re.sub(r"(?is)<(script|style).*?</\1>|<!--.*?-->", " ", html or "")
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", t)).strip()[:200]
+
+
+def is_pause(status, page: str) -> bool:
+    """相手のサイトが休止を知らせているか（年末年始の休止・メンテナンス。5xx で、その旨が書いてあるときだけ）。"""
+    return str(status).startswith("5") and bool(re.search(r"メンテナンス|休止|一時停止", page))
 
 
 def decode(b: bytes, charset: str | None) -> str:
@@ -332,6 +347,7 @@ def cmd_sites(args):
             st0 = state.setdefault("sites", {}).setdefault(s["key"], {})
             started = now_jst()
             got, used, status, html = [], None, None, ""
+            f.error_page = ""
             md = s.get("md_dates")
             for u in s["urls"]:
                 u = u.format(year=this_year)
@@ -367,6 +383,7 @@ def cmd_sites(args):
             rows = [{**r, "corp_no": s["corp_no"], "company": s["name"], "theme": s.get("theme"),
                      "publisher": "自社サイト", "match_method": "source_config", "source": f"site:{s['key']}"} for r in got]
             dates = sorted(r["occurred_on"] for r in rows)
+            why = "" if rows else (f.error_page or page_head(html))
             if args.test:
                 print(f"\n== {s['key']} {s['name']} status={status} used={used} 件数={len(rows)} "
                       f"期間={dates[0] if dates else '-'}〜{dates[-1] if dates else '-'} 年別={sorted(years)[:1] + sorted(years)[-1:]} ({len(years)}年) 読んだ年={[y for y, _ in todo]}")
@@ -380,9 +397,9 @@ def cmd_sites(args):
             summary.append((s["key"], status, len(rows), new, ""))
             write_source_log({"run_id": RUN_ID, "source": f"press:site:{s['key']}", "url": used or s["urls"][0],
                               "started_at": started, "finished_at": now_jst(), "rows_in": len(rows),
-                              "sha256": None, "status": "ok" if rows else "error",
-                              "message": f"new={new} status={status}"}, file=SLOG)
-            log(f"{s['key']}: {status} {len(rows)}件（新規 {new}）")
+                              "sha256": None, "status": "ok" if rows else "paused" if is_pause(status, why) else "error",
+                              "message": f"new={new} status={status}" + (f" {why}" if why else "")}, file=SLOG)
+            log(f"{s['key']}: {status} {len(rows)}件（新規 {new}）" + (f" 返ってきたページ: {why}" if why else ""))
     finally:
         f.close()
     if not args.test:
@@ -397,13 +414,13 @@ def cmd_sites(args):
             st = str(st)
             if st == "robots":
                 robots.append(k)
-            elif st in ("401", "403", "429", "503"):
+            elif st in ("401", "403", "429", "500", "502", "503", "504"):
                 refused.append(f"{k}({st})")
             else:
                 zero.append(k)
         if refused:
             print(f"::warning::サイトがアクセスを断った・止まっていた取り先: {', '.join(refused)}"
-                  "（403=収集サーバーからのアクセス拒否、503=メンテナンスや混雑。読み方の問題ではない）")
+                  "（403=収集サーバーからのアクセス拒否、502・503=相手のサーバーの不調・メンテナンス・混雑。読み方の問題ではない）")
         if robots:
             print(f"::warning::robots.txt で読むことが禁止された取り先: {', '.join(robots)}")
         if zero:
