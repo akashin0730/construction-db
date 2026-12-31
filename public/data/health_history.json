@@ -574,10 +574,9 @@
 },
 "2026-12-31": {
 "alerts": [
-"press:press:site:adhzm",
-"wf:daily-digest.yml"
+"press:press:site:adhzm"
 ],
-"checked_at": "2026-12-31T11:55:14+09:00",
+"checked_at": "2026-12-31T12:04:15+09:00",
 "counts": {
 "bids": 19762,
 "closures": 64380,

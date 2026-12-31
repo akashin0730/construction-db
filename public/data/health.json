@@ -1,7 +1,7 @@
 {
- "checked_at": "2026-12-31T11:55:14+09:00",
+ "checked_at": "2026-12-31T12:04:15+09:00",
  "status": "alert",
- "summary": "止まっている収集元: プレスリリース（安藤ハザマ）（取得先が休止中（終われば自動で再開）new=0 status=502 緊急メンテナンス中 ただいま緊急メンテナンス中です 現在、サーバーの緊急メンテナンスのため、 サイトを一時停止しております。 お急ぎのところご不便をおかけし、大変申し訳ございません。 復旧まで今しばらくお待）、毎朝の変化（収集の実行: 最後の実行が失敗（1回続けて））",
+ "summary": "止まっている収集元: プレスリリース（安藤ハザマ）（取得先が休止中（終われば自動で再開）new=0 status=502 緊急メンテナンス中 ただいま緊急メンテナンス中です 現在、サーバーの緊急メンテナンスのため、 サイトを一時停止しております。 お急ぎのところご不便をおかけし、大変申し訳ございません。 復旧まで今しばらくお待）",
  "alerts": [
   {
    "id": "press:press:site:adhzm",
@@ -9,13 +9,6 @@
    "group": "ニュース",
    "level": "alert",
    "reason": "取得先が休止中（終われば自動で再開）new=0 status=502 緊急メンテナンス中 ただいま緊急メンテナンス中です 現在、サーバーの緊急メンテナンスのため、 サイトを一時停止しております。 お急ぎのところご不便をおかけし、大変申し訳ございません。 復旧まで今しばらくお待"
-  },
-  {
-   "id": "wf:daily-digest.yml",
-   "name": "毎朝の変化",
-   "group": "その他",
-   "level": "alert",
-   "reason": "収集の実行: 最後の実行が失敗（1回続けて）"
   },
   {
    "id": "tanshin:tse-tanshin",
@@ -470,15 +463,6 @@
      "week_avg": 11.0
     },
     {
-     "key": "World Construction Network",
-     "name": "World Construction Network",
-     "latest": "2026-12-29",
-     "max_age_days": 7,
-     "problems": [],
-     "week": 2,
-     "week_avg": 4.2
-    },
-    {
      "key": "Construction Enquirer (UK)",
      "name": "Construction Enquirer (UK)",
      "latest": "2026-12-29",
@@ -502,13 +486,13 @@
      "week_avg": 14.0
     },
     {
-     "key": "MONOist",
-     "name": "MONOist",
-     "latest": "2026-12-28",
-     "max_age_days": null,
+     "key": "World Construction Network",
+     "name": "World Construction Network",
+     "latest": "2026-12-29",
+     "max_age_days": 7,
      "problems": [],
      "week": 2,
-     "week_avg": 1.5
+     "week_avg": 4.2
     },
     {
      "key": "スマートジャパン",
@@ -545,6 +529,15 @@
      "problems": [],
      "week": 1,
      "week_avg": 1.0
+    },
+    {
+     "key": "MONOist",
+     "name": "MONOist",
+     "latest": "2026-12-28",
+     "max_age_days": null,
+     "problems": [],
+     "week": 2,
+     "week_avg": 1.5
     },
     {
      "key": "厚生労働省",
@@ -1706,11 +1699,11 @@
     "file": "update-people.yml",
     "name": "人事異動（部長・支店長まで）の更新",
     "last_run": {
-     "at": "2026-12-30T02:59:10Z",
+     "at": "2026-12-31T03:02:54Z",
      "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/52667188240"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/52890842993"
     },
-    "last_success": "2026-12-30T02:59:10Z",
+    "last_success": "2026-12-31T03:02:54Z",
     "fail_streak": 0,
     "state": "active",
     "period_days": 1.0
@@ -1720,11 +1713,11 @@
      "source": "jinji_fetch",
      "name": "jinji_fetch",
      "rows": 0,
-     "last_at": "2026-12-30 11:59:30+09:00",
+     "last_at": "2026-12-31 12:03:15+09:00",
      "status": "ok",
      "message": "ng=0 refused=[]",
      "error_streak": 0,
-     "last_ok": "2026-12-30 11:59:30+09:00",
+     "last_ok": "2026-12-31 12:03:15+09:00",
      "stopped": false,
      "empty": false
     }
@@ -1737,13 +1730,6 @@
    "group": "入札・処分",
    "problems": [],
    "subs": [
-    {
-     "key": "hkd",
-     "name": "北海道開発局",
-     "latest": "2026-11-30",
-     "max_age_days": 80,
-     "problems": []
-    },
     {
      "key": "qsr",
      "name": "九州地方整備局",
@@ -1768,6 +1754,13 @@
     {
      "key": "ktr",
      "name": "関東地方整備局",
+     "latest": "2026-11-30",
+     "max_age_days": 80,
+     "problems": []
+    },
+    {
+     "key": "hkd",
+     "name": "北海道開発局",
      "latest": "2026-11-30",
      "max_age_days": 80,
      "problems": []
@@ -2327,22 +2320,17 @@
     "file": "daily-digest.yml",
     "name": "毎朝の変化",
     "last_run": {
-     "at": "2026-12-31T02:16:20Z",
-     "conclusion": "failure",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/52884973099"
+     "at": "2026-12-31T03:03:22Z",
+     "conclusion": "success",
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/52890904265"
     },
-    "last_success": "2026-12-31T01:58:49Z",
-    "fail_streak": 1,
+    "last_success": "2026-12-31T03:03:22Z",
+    "fail_streak": 0,
     "state": "active",
     "period_days": 1.0
    },
-   "problems": [
-    {
-     "level": "alert",
-     "reason": "収集の実行: 最後の実行が失敗（1回続けて）"
-    }
-   ],
-   "status": "alert"
+   "problems": [],
+   "status": "ok"
   },
   {
    "id": "wf:update-bids-local.yml",
