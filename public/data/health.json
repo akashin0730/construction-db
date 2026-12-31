@@ -1,5 +1,5 @@
 {
- "checked_at": "2027-01-01T02:36:38+09:00",
+ "checked_at": "2027-01-01T03:02:58+09:00",
  "status": "alert",
  "summary": "止まっている収集元: ニュース（見出し）（直近7日の新着が266件（ふだん週1381件））、プレスリリース（直近7日の新着が47件（ふだん週201件））、プレスリリース（安藤ハザマ）（取得先が休止中（終われば自動で再開）new=0 status=502 緊急メンテナンス中 ただいま緊急メンテナンス中です 現在、サーバーの緊急メンテナンスのため、 サイトを一時停止しております。 お急ぎのところご不便をおかけし、大変申し訳ございません。 復旧まで今しばらくお待）",
  "alerts": [
@@ -102,15 +102,15 @@
    "reason": "直近7日の新着が0件（ふだん週25件）"
   },
   {
-   "id": "news:AEC Magazine",
-   "name": "ニュース（見出し）（AEC Magazine）",
+   "id": "news:Global Construction Review",
+   "name": "ニュース（見出し）（Global Construction Review）",
    "group": "ニュース",
    "level": "warn",
    "reason": "14日間 新しいものが無い（最後 12/18）"
   },
   {
-   "id": "news:Global Construction Review",
-   "name": "ニュース（見出し）（Global Construction Review）",
+   "id": "news:AEC Magazine",
+   "name": "ニュース（見出し）（AEC Magazine）",
    "group": "ニュース",
    "level": "warn",
    "reason": "14日間 新しいものが無い（最後 12/18）"
@@ -176,11 +176,11 @@
     "file": "pages.yml",
     "name": "検索画面の公開",
     "last_run": {
-     "at": "2026-12-31T17:29:50Z",
+     "at": "2026-12-31T17:37:15Z",
      "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/53008683943"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/53009786775"
     },
-    "last_success": "2026-12-31T17:29:50Z",
+    "last_success": "2026-12-31T17:37:15Z",
     "fail_streak": 0,
     "state": "active",
     "period_days": 1
@@ -506,15 +506,6 @@
      "week_avg": 4.5
     },
     {
-     "key": "POWER Magazine",
-     "name": "POWER Magazine",
-     "latest": "2026-12-30",
-     "max_age_days": null,
-     "problems": [],
-     "week": 1,
-     "week_avg": 0.2
-    },
-    {
      "key": "World Construction Network",
      "name": "World Construction Network",
      "latest": "2026-12-30",
@@ -522,6 +513,15 @@
      "problems": [],
      "week": 3,
      "week_avg": 4.2
+    },
+    {
+     "key": "POWER Magazine",
+     "name": "POWER Magazine",
+     "latest": "2026-12-30",
+     "max_age_days": null,
+     "problems": [],
+     "week": 1,
+     "week_avg": 0.2
     },
     {
      "key": "日刊工業新聞",
@@ -554,6 +554,15 @@
      "problems": [],
      "week": 4,
      "week_avg": 14.0
+    },
+    {
+     "key": "MONOist",
+     "name": "MONOist",
+     "latest": "2026-12-28",
+     "max_age_days": null,
+     "problems": [],
+     "week": 1,
+     "week_avg": 1.8
     },
     {
      "key": "スマートジャパン",
@@ -602,24 +611,6 @@
      "week_avg": 1.0
     },
     {
-     "key": "MONOist",
-     "name": "MONOist",
-     "latest": "2026-12-28",
-     "max_age_days": null,
-     "problems": [],
-     "week": 1,
-     "week_avg": 1.8
-    },
-    {
-     "key": "国土交通省",
-     "name": "国土交通省",
-     "latest": "2026-12-25",
-     "max_age_days": 21,
-     "problems": [],
-     "week": 0,
-     "week_avg": 2.0
-    },
-    {
      "key": "厚生労働省",
      "name": "厚生労働省",
      "latest": "2026-12-25",
@@ -641,6 +632,24 @@
      ],
      "week": 0,
      "week_avg": 28.0
+    },
+    {
+     "key": "国土交通省",
+     "name": "国土交通省",
+     "latest": "2026-12-25",
+     "max_age_days": 21,
+     "problems": [],
+     "week": 0,
+     "week_avg": 2.0
+    },
+    {
+     "key": "DatacenterDynamics",
+     "name": "DatacenterDynamics",
+     "latest": "2026-12-24",
+     "max_age_days": null,
+     "problems": [],
+     "week": 0,
+     "week_avg": 2.0
     },
     {
      "key": "Construction News (UK)",
@@ -675,15 +684,6 @@
      "week_avg": 13.0
     },
     {
-     "key": "DatacenterDynamics",
-     "name": "DatacenterDynamics",
-     "latest": "2026-12-24",
-     "max_age_days": null,
-     "problems": [],
-     "week": 0,
-     "week_avg": 2.0
-    },
-    {
      "key": "PBC Today (UK)",
      "name": "PBC Today (UK)",
      "latest": "2026-12-23",
@@ -702,20 +702,6 @@
      "week_avg": 25.2
     },
     {
-     "key": "AEC Magazine",
-     "name": "AEC Magazine",
-     "latest": "2026-12-18",
-     "max_age_days": 7,
-     "problems": [
-      {
-       "level": "warn",
-       "reason": "14日間 新しいものが無い（最後 12/18）"
-      }
-     ],
-     "week": 0,
-     "week_avg": 5.0
-    },
-    {
      "key": "Global Construction Review",
      "name": "Global Construction Review",
      "latest": "2026-12-18",
@@ -728,6 +714,20 @@
      ],
      "week": 0,
      "week_avg": 4.2
+    },
+    {
+     "key": "AEC Magazine",
+     "name": "AEC Magazine",
+     "latest": "2026-12-18",
+     "max_age_days": 7,
+     "problems": [
+      {
+       "level": "warn",
+       "reason": "14日間 新しいものが無い（最後 12/18）"
+      }
+     ],
+     "week": 0,
+     "week_avg": 5.0
     },
     {
      "key": "The Robot Report",
@@ -2248,11 +2248,11 @@
     "file": "update-themes.yml",
     "name": "テーマ別の深掘り",
     "last_run": {
-     "at": "2026-12-31T17:28:40Z",
+     "at": "2026-12-31T17:36:23Z",
      "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/53008522310"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/53009662921"
     },
-    "last_success": "2026-12-31T17:28:40Z",
+    "last_success": "2026-12-31T17:36:23Z",
     "fail_streak": 0,
     "state": "active",
     "period_days": 1.0
@@ -2331,11 +2331,11 @@
     "file": "daily-digest.yml",
     "name": "毎朝の変化",
     "last_run": {
-     "at": "2026-12-31T17:28:40Z",
+     "at": "2026-12-31T17:36:23Z",
      "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/53008522329"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/53009662854"
     },
-    "last_success": "2026-12-31T17:28:40Z",
+    "last_success": "2026-12-31T17:36:23Z",
     "fail_streak": 0,
     "state": "active",
     "period_days": 1.0
