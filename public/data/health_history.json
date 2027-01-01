@@ -618,9 +618,12 @@
 "alerts": [
 "news",
 "press",
-"press:press:site:adhzm"
+"press:press:site:adhzm",
+"press:press:site:jgc",
+"press:press:site:tekken",
+"press:press:site:toyoeng"
 ],
-"checked_at": "2027-01-01T03:02:58+09:00",
+"checked_at": "2027-01-01T11:08:49+09:00",
 "counts": {
 "bids": 19762,
 "closures": 64380,
@@ -634,7 +637,7 @@
 "nega": 1985,
 "news": 48041,
 "orders": 2235,
-"press": 12953,
+"press": 12954,
 "projects": 1612,
 "tanshin": 121113,
 "yuho": 1711
@@ -650,7 +653,7 @@
 "nega": "2026-12-04",
 "news": "2027-01-01",
 "orders": "2026-12-30",
-"press": "2026-12-31",
+"press": "2027-01-01",
 "projects": "2026-12-28",
 "tanshin": "2026-12-28",
 "themes": "2027-01-01",
