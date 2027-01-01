@@ -8,6 +8,9 @@
 
 状態ファイル（build/digest_state.json.gz）は Releases の data-latest に置く（.github/workflows/daily-digest.yml）。
 初回（状態が無いとき）は、日付が直近2日のものだけを「新しい」とみなす。
+
+  python scripts/digest.py rebuild --last-issue 2027-01-01T01:31:25Z
+                                            # 状態ファイルが失われたとき、public/data の git の履歴から作り直す
 """
 from __future__ import annotations
 
@@ -17,7 +20,9 @@ import gzip
 import hashlib
 import json
 import re
+import subprocess
 import sys
+import tempfile
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -36,6 +41,10 @@ MENTION = "@akashin0730"
 KEEP_DAYS = 14          # changes.json に残す日数（画面の NEW 印はこの範囲で付く）
 KIND_NAME = {"news": "ニュース", "overseas": "海外", "press": "各社の発表", "earnings": "決算", "bid": "国の工事の落札",
              "sanction": "行政処分", "jinji": "人事", "top": "トップ交代", "project": "物件", "closure": "廃業"}
+# collect() が読むデータ（rebuild はこのファイルの履歴をたどる）
+SOURCES = ["news.parquet", "event_construction.parquet", "tender_construction.parquet",
+           "sanction_construction.parquet", "officer_change_construction.parquet", "project_construction.parquet",
+           "closure_construction.parquet", "financials_construction.parquet", "financials_interim_construction.parquet"]
 WD = "月火水木金土日"
 # 各社の発表のうち、朝に読んでも得るものがない定型のお知らせ（brief.BORING に加えて）
 DULL = re.compile(r"IRカレンダー|決算発表日程|決算説明会|マスコミ報道について|サイトをリニューアル|お問い合わせ窓口")
@@ -58,14 +67,14 @@ def site_q(q: str) -> str:
     return f"{SITE}?q={quote(q)}"
 
 
-def collect(D: brief.Data) -> list[dict]:
-    """今あるデータ全部を、鍵付きの項目にする（新旧の判定はあとで）。D は brief.Data（名前の引き方を借りる）"""
+def collect(D: brief.Data, data: Path = DATA) -> list[dict]:
+    """今あるデータ全部を、鍵付きの項目にする（新旧の判定はあとで）。D は brief.Data（名前の引き方を借りる）。data は Parquet の置き場"""
     con = D.con
 
     def q(f, sql):
-        if not (DATA / f).exists():
+        if not (data / f).exists():
             return []
-        return con.execute(sql.replace("{f}", f"'{DATA / f}'")).fetchall()
+        return con.execute(sql.replace("{f}", f"'{data / f}'")).fetchall()
 
     items: list[dict] = []
     add = items.append
@@ -123,6 +132,12 @@ def collect(D: brief.Data) -> list[dict]:
 def track(D: brief.Data, state: dict, at: dt.datetime) -> list[dict]:
     """各項目に first_seen（このDBに初めて入った時刻）を付ける。状態を更新して項目を返す"""
     items = collect(D)
+    mark(items, state, at)
+    return items
+
+
+def mark(items: list[dict], state: dict, at: dt.datetime) -> None:
+    """at の時点のデータ items で状態を更新する"""
     seen: dict = state.setdefault("seen", {})
     boot = not seen
     stamp = at.isoformat()
@@ -144,7 +159,41 @@ def track(D: brief.Data, state: dict, at: dt.datetime) -> list[dict]:
     state["updated_at"] = stamp
     if boot:
         state.setdefault("last_issue_at", f"{edge.isoformat()}T00:00:00+09:00")
-    return items
+
+
+def rebuild(D: brief.Data, at: dt.datetime, last_issue: str | None) -> dict:
+    """失われた状態を、public/data の git の履歴から作り直す（コミットの時刻＝DBに入った時刻とみなす）。
+    履歴は KEEP_DAYS より1日長く要る（浅い clone なら先に git fetch --shallow-since する）"""
+    def git(*a):
+        return subprocess.run(["git", "-C", str(ROOT), *a], check=True, capture_output=True).stdout
+
+    since = (at - dt.timedelta(days=KEEP_DAYS + 1)).isoformat()
+    paths = [f"public/data/{f}" for f in SOURCES]
+    log = git("log", "--first-parent", "--reverse", f"--since={since}", "--format=%H %cI", "--", *paths).decode().split("\n")
+    commits = [x.split() for x in log if x]
+    if not commits:
+        raise SystemExit("git の履歴に public/data の更新が見つかりません（浅い clone のままではないか）")
+    state: dict = {}
+    blobs: dict[str, str] = {}
+    with tempfile.TemporaryDirectory() as tmp:
+        for sha, when in commits:
+            now = {}
+            for line in git("ls-tree", sha, "--", *paths).decode().splitlines():
+                meta, path = line.split("\t")
+                now[Path(path).name] = meta.split()[2]
+            for f in SOURCES:
+                if now.get(f) == blobs.get(f):
+                    continue
+                if f in now:
+                    (Path(tmp) / f).write_bytes(git("cat-file", "blob", now[f]))
+                else:
+                    (Path(tmp) / f).unlink(missing_ok=True)
+            blobs = now
+            mark(collect(D, Path(tmp)), state, dt.datetime.fromisoformat(when).astimezone(JST))
+    if last_issue:
+        state["last_issue_at"] = dt.datetime.fromisoformat(last_issue).astimezone(JST).isoformat()
+    print(f"履歴 {len(commits)}回分（{commits[0][1]} から）で記録を作り直しました: 鍵 {len(state['seen']):,}件・前回の Issue {state['last_issue_at']}")
+    return state
 
 
 def write_changes(D: brief.Data, items: list[dict], at: dt.datetime):
@@ -382,16 +431,20 @@ def load_state(p: Path) -> dict:
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["track", "issue"])
+    ap.add_argument("mode", choices=["track", "issue", "rebuild"])
     ap.add_argument("--state", default=str(STATE))
     ap.add_argument("--asof", help="この日までのデータで（既定: 今日 JST）")
     ap.add_argument("--since", help="この時刻より後に入ったものを Issue に（既定: 前回の Issue の時刻）")
+    ap.add_argument("--last-issue", help="rebuild: 前回の Issue を作った時刻")
     a = ap.parse_args()
     at = now_jst()
     asof = dt.date.fromisoformat(a.asof) if a.asof else at.date()
     D = brief.Data(asof)
     sp = Path(a.state)
-    state = load_state(sp)
+    if a.mode == "rebuild":
+        state = rebuild(D, at, a.last_issue)
+    else:
+        state = load_state(sp)
     items = track(D, state, at)
     doc = write_changes(D, items, at)
     print(f"digest track: 鍵 {len(state['seen']):,}件・直近{KEEP_DAYS}日の新着 {len(doc['items'])}件 " + json.dumps(next(iter(doc["by_day"].items()), None), ensure_ascii=False))
