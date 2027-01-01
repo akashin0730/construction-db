@@ -1,5 +1,5 @@
 {
- "checked_at": "2027-01-01T11:44:29+09:00",
+ "checked_at": "2027-01-01T12:01:08+09:00",
  "status": "alert",
  "summary": "止まっている収集元: ニュース（見出し）（直近7日の新着が342件（ふだん週1381件））、プレスリリース（直近7日の新着が48件（ふだん週201件））、プレスリリース（安藤ハザマ）（取得先が休止中（終われば自動で再開）new=0 status=502 緊急メンテナンス中 ただいま緊急メンテナンス中です 現在、サーバーの緊急メンテナンスのため、 サイトを一時停止しております。 お急ぎのところご不便をおかけし、大変申し訳ございません。 復旧まで今しばらくお待）、プレスリリース（日揮ホールディングス）（取得エラー（2回続けて）new=0 status=error: <urlopen error timed out>）、プレスリリース（鉄建建設）（取得エラー（2回続けて）new=0 status=error: Page.goto: Timeout 45000ms exceeded.\nCall log:\n  - navigating to \"https://www.te） ほか1件",
  "alerts": [
@@ -183,11 +183,11 @@
     "file": "pages.yml",
     "name": "検索画面の公開",
     "last_run": {
-     "at": "2027-01-01T02:09:30Z",
+     "at": "2027-01-01T02:59:46Z",
      "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/53073846084"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/53079248360"
     },
-    "last_success": "2027-01-01T02:09:30Z",
+    "last_success": "2027-01-01T02:59:46Z",
     "fail_streak": 0,
     "state": "active",
     "period_days": 1
@@ -581,15 +581,6 @@
      "week_avg": 14.0
     },
     {
-     "key": "MONOist",
-     "name": "MONOist",
-     "latest": "2026-12-28",
-     "max_age_days": null,
-     "problems": [],
-     "week": 1,
-     "week_avg": 1.8
-    },
-    {
      "key": "スマートジャパン",
      "name": "スマートジャパン",
      "latest": "2026-12-28",
@@ -606,6 +597,15 @@
      "problems": [],
      "week": 1,
      "week_avg": 1.0
+    },
+    {
+     "key": "MONOist",
+     "name": "MONOist",
+     "latest": "2026-12-28",
+     "max_age_days": null,
+     "problems": [],
+     "week": 1,
+     "week_avg": 1.8
     },
     {
      "key": "厚生労働省",
@@ -1898,15 +1898,15 @@
      "problems": []
     },
     {
-     "key": "skr",
-     "name": "四国地方整備局",
+     "key": "thr",
+     "name": "東北地方整備局",
      "latest": "2026-11-26",
      "max_age_days": 80,
      "problems": []
     },
     {
-     "key": "thr",
-     "name": "東北地方整備局",
+     "key": "skr",
+     "name": "四国地方整備局",
      "latest": "2026-11-26",
      "max_age_days": 80,
      "problems": []
@@ -2362,11 +2362,11 @@
     "file": "update-themes.yml",
     "name": "テーマ別の深掘り",
     "last_run": {
-     "at": "2027-01-01T02:08:38Z",
+     "at": "2027-01-01T02:59:02Z",
      "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/53073748574"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/53079178483"
     },
-    "last_success": "2027-01-01T02:08:38Z",
+    "last_success": "2027-01-01T02:59:02Z",
     "fail_streak": 0,
     "state": "active",
     "period_days": 1.0
@@ -2445,11 +2445,11 @@
     "file": "daily-digest.yml",
     "name": "毎朝の変化",
     "last_run": {
-     "at": "2027-01-01T02:08:38Z",
+     "at": "2027-01-01T02:44:14Z",
      "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/53073748576"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/53077653270"
     },
-    "last_success": "2027-01-01T02:08:38Z",
+    "last_success": "2027-01-01T02:44:14Z",
     "fail_streak": 0,
     "state": "active",
     "period_days": 1.0
