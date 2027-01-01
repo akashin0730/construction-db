@@ -623,7 +623,7 @@
 "press:press:site:tekken",
 "press:press:site:toyoeng"
 ],
-"checked_at": "2027-01-01T12:24:50+09:00",
+"checked_at": "2027-01-01T21:06:41+09:00",
 "counts": {
 "bids": 19762,
 "closures": 64380,
@@ -635,7 +635,7 @@
 "license": 483777,
 "master": 5871216,
 "nega": 1985,
-"news": 48172,
+"news": 48175,
 "orders": 2235,
 "press": 12954,
 "projects": 1612,
@@ -652,12 +652,12 @@
 "master": "2027-01-01",
 "nega": "2026-12-04",
 "news": "2027-01-01",
-"orders": "2026-12-30",
+"orders": "2026-12-31",
 "press": "2027-01-01",
 "projects": "2026-12-28",
 "tanshin": "2026-12-28",
 "themes": "2027-01-01",
-"yuho": "2026-12-30"
+"yuho": "2026-12-31"
 },
 "status": "alert"
 }
