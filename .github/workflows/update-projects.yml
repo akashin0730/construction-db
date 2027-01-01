@@ -39,9 +39,9 @@ jobs:
       - name: 前回取った届出の一覧と位置（Releases）
         run: |
           mkdir -p build
-          gh release download "$LATEST_TAG" --dir build --pattern projects_raw.tar.gz --pattern geocode_cache.json || echo "初回"
+          scripts/release_download.sh "$LATEST_TAG" build projects_raw.tar.gz geocode_cache.json
           python scripts/projects.py unpack
-          gh release download "$LATEST_TAG" --dir build --pattern 'company.parquet' --clobber || echo "企業マスタなし（建設業以外の建築主は名寄せしない）"
+          scripts/release_download.sh --optional "$LATEST_TAG" build company.parquet   # 無いとき: 企業マスタなし（建設業以外の建築主は名寄せしない）
       - name: 届出の一覧を集める
         run: |
           python scripts/projects.py fetch
@@ -52,6 +52,6 @@ jobs:
         if: github.ref == 'refs/heads/main'
         run: |
           cd build
-          gh release upload "$LATEST_TAG" --clobber projects_raw.tar.gz geocode_cache.json || true
+          ../scripts/release_upload.sh "$LATEST_TAG" projects_raw.tar.gz geocode_cache.json
       - name: 画面用ファイルをコミット（線はいちばん新しいデータで作り直す）
         run: scripts/commit_data.sh "民間などの建設物件 更新" public/data/project_construction.parquet public/data/project_party_construction.parquet public/data/projects_stats.json

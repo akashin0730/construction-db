@@ -47,7 +47,7 @@ jobs:
       - name: 画面の NEW 印のもと（changes.json。毎朝の変化 daily-digest.yml が Releases に置く。無ければ印が出ないだけ）
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release download data-latest --dir public/data --pattern changes.json --clobber || echo "changes.json なし"
+        run: scripts/release_download.sh --optional data-latest public/data changes.json
       - name: 会社・比べる・地図・動きの画面が読むファイル（public/data/views/。失敗しても今までの表と一覧で答えるだけ）
         continue-on-error: true
         run: |

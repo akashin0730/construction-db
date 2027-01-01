@@ -43,7 +43,7 @@ jobs:
       - name: 収集元ごとの取得記録（Releases）
         run: |
           mkdir -p build
-          gh release download "$LATEST_TAG" --dir build --pattern '*source_log.jsonl' || echo "取得記録なし"
+          scripts/release_download.sh --optional "$LATEST_TAG" build '*source_log.jsonl'
       - name: 見張る（異常があれば Issue）
         run: |
           git show HEAD:public/data/health.json > build/prev_health.json 2>/dev/null || echo '{}' > build/prev_health.json

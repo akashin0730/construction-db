@@ -44,13 +44,10 @@ jobs:
       - name: 前回のデータを取ってくる
         run: |
           mkdir -p build
-          gh release download "$LATEST_TAG" --dir build \
-            --pattern company_history.parquet --pattern company_master.parquet --pattern source_log.jsonl || echo "初回"
-          gh release download "$LATEST_TAG" --dir build --pattern 'kyoka_*' || echo "建設業許可はまだ無い"
-          gh release download "$LATEST_TAG" --dir build --pattern event_press.parquet --pattern press_source_log.jsonl || echo "プレスリリースはまだ無い"
-          gh release download "$LATEST_TAG" --dir build --pattern 'yuho_*.parquet' --pattern yuho_source_log.jsonl || echo "有報はまだ無い"
-          gh release download "$LATEST_TAG" --dir build --pattern estat_values.parquet --pattern estat_source_log.jsonl || echo "政府統計はまだ無い"
-          gh release download "$LATEST_TAG" --dir build --pattern financials_tanshin.parquet --pattern tanshin_source_log.jsonl || echo "決算短信はまだ無い"
+          # どれも DB の材料。取れないまま作ると、その分が抜けた DB で上書きしてしまうので止まる
+          scripts/release_download.sh "$LATEST_TAG" build \
+            company_history.parquet company_master.parquet source_log.jsonl 'kyoka_*' event_press.parquet press_source_log.jsonl \
+            'yuho_*.parquet' yuho_source_log.jsonl estat_values.parquet estat_source_log.jsonl financials_tanshin.parquet tanshin_source_log.jsonl
 
       - name: 法人番号
         run: |
@@ -85,13 +82,13 @@ jobs:
           cd build
           gh release view "$LATEST_TAG" >/dev/null 2>&1 || \
             gh release create "$LATEST_TAG" --title "最新データ" --notes "毎日更新。古い版は data-YYYYMM を見てください。" --latest=false
-          gh release upload "$LATEST_TAG" --clobber construction.duckdb company_history.parquet company_master.parquet \
+          ../scripts/release_upload.sh "$LATEST_TAG" construction.duckdb company_history.parquet company_master.parquet \
             source_log.jsonl verify.json release/*.parquet
           if [ "$MODE" = "full" ]; then
             TAG="data-$(date -u +%Y%m)"
             gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "$TAG 月次スナップショット" \
               --notes "法人番号 全件 $(date -u +%Y-%m-%d) 取得時点" --latest=false
-            gh release upload "$TAG" --clobber construction.duckdb release/*.parquet
+            ../scripts/release_upload.sh "$TAG" construction.duckdb release/*.parquet
           fi
 
       - name: 画面用ファイルをコミット

@@ -63,7 +63,9 @@ jobs:
           python radio/build.py "radio/scripts/$D.json" --check
           # 同じ日を2回投稿しない
           mkdir -p build
-          gh release download data-latest --dir build --pattern radio_log.jsonl 2>/dev/null || touch build/radio_log.jsonl
+          # 取れないだけのときは、同じ日を2回投稿しないよう止まる
+          scripts/release_download.sh --new-ok data-latest build radio_log.jsonl
+          touch build/radio_log.jsonl
           if grep -q "\"date\": \"$D\"" build/radio_log.jsonl; then echo "$D は投稿済み"; UP=done; fi
           if [ "$UP" = true ] && [ -z "$YT_REFRESH_TOKEN" ]; then echo "::notice::YouTube の鍵が無いので、動画を作るだけにします"; UP=false; fi
           echo "D=$D" >> "$GITHUB_ENV"; echo "UP=$UP" >> "$GITHUB_ENV"

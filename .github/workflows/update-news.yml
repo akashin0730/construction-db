@@ -49,7 +49,7 @@ jobs:
       - name: 前回までの記事を取ってくる
         run: |
           mkdir -p build
-          gh release download "$LATEST_TAG" --dir build --pattern news_raw.jsonl.gz || echo "ニュースは初回"
+          scripts/release_download.sh "$LATEST_TAG" build news_raw.jsonl.gz
 
       - name: 過去分
         if: github.event.inputs.backfill == 'true' || hashFiles('build/news_raw.jsonl.gz') == ''
@@ -76,7 +76,7 @@ jobs:
           cd build
           gh release view "$LATEST_TAG" >/dev/null 2>&1 || \
             gh release create "$LATEST_TAG" --title "最新データ" --notes "毎日更新。古い版は data-YYYYMM を見てください。" --latest=false
-          gh release upload "$LATEST_TAG" --clobber news_raw.jsonl.gz news_articles.parquet news_company.parquet news_source_log.jsonl
+          ../scripts/release_upload.sh "$LATEST_TAG" news_raw.jsonl.gz news_articles.parquet news_company.parquet news_source_log.jsonl
 
       - name: 画面用ファイルをコミット
         if: github.ref == 'refs/heads/main'

@@ -38,7 +38,7 @@ jobs:
       - name: ダウンロード
         run: |
           mkdir -p build
-          gh release download "$LATEST_TAG" --dir build --pattern gbiz_source_log.jsonl || echo "取得記録: 初回"
+          scripts/release_download.sh "$LATEST_TAG" build gbiz_source_log.jsonl
           gh release view "$LATEST_TAG" --json assets --jq '.assets[].name' > build/release_assets.txt || true
           python scripts/gbiz.py fetch --kinds "$KINDS"
       - name: 前回の履歴（Releases）
@@ -46,9 +46,9 @@ jobs:
           mkdir -p build
           for z in build/gbiz_raw/*.zip; do
             k=$(basename "$z" .zip)
-            gh release download "$LATEST_TAG" --dir build --pattern "gbiz_$k.parquet" --clobber || echo "$k: 初回"
+            scripts/release_download.sh --new-ok "$LATEST_TAG" build "gbiz_$k.parquet"
           done
-          gh release download "$LATEST_TAG" --dir build --pattern 'company.parquet' --clobber || echo "企業マスタなし（合併の線は前回のもの）"
+          scripts/release_download.sh --optional "$LATEST_TAG" build company.parquet   # 無いとき: 企業マスタなし（合併の線は前回のもの）
       - name: 履歴に重ねる
         run: python scripts/gbiz.py merge
       - name: 建設関連の会社の分を画面用に
@@ -57,7 +57,6 @@ jobs:
         if: github.ref == 'refs/heads/main'
         run: |
           cd build
-          for f in gbiz_*.parquet; do gh release upload "$LATEST_TAG" --clobber "$f"; done
-          [ -f gbiz_source_log.jsonl ] && gh release upload "$LATEST_TAG" --clobber gbiz_source_log.jsonl || true
+          ../scripts/release_upload.sh "$LATEST_TAG" gbiz_*.parquet gbiz_source_log.jsonl
       - name: 画面用ファイルをコミット（線も作り直す）
         run: scripts/commit_data.sh "Gビズインフォ 更新" public/data/gbiz_*_construction.parquet public/data/gbiz_stats.json

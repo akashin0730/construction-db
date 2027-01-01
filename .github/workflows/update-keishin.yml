@@ -36,8 +36,8 @@ jobs:
       - name: 前回までの記録（Releases）
         run: |
           mkdir -p build
-          gh release download "$LATEST_TAG" --dir build --pattern 'keishin*' --clobber || echo "初回"
-          gh release download "$LATEST_TAG" --dir build --pattern 'company.parquet' --clobber || echo "企業マスタなし"
+          scripts/release_download.sh "$LATEST_TAG" build 'keishin*'
+          scripts/release_download.sh --optional "$LATEST_TAG" build company.parquet   # 無いとき: 企業マスタなし
       - name: 名簿を取る
         run: |
           ARGS=""

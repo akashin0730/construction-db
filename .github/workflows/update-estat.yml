@@ -40,7 +40,7 @@ jobs:
         run: |
           cd build
           ls estat_values.parquet >/dev/null 2>&1 || exit 0
-          gh release upload "$LATEST_TAG" --clobber estat_values.parquet estat_source_log.jsonl
+          ../scripts/release_upload.sh "$LATEST_TAG" estat_values.parquet estat_source_log.jsonl
 
       - name: 画面用のファイルをコミット
         if: always()

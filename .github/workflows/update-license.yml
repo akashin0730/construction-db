@@ -43,8 +43,7 @@ jobs:
       - name: 前回のデータを取ってくる
         run: |
           mkdir -p build
-          gh release download "$LATEST_TAG" --dir build --pattern company_master.parquet
-          gh release download "$LATEST_TAG" --dir build --pattern 'kyoka_*' || echo "許可データは初回"
+          scripts/release_download.sh "$LATEST_TAG" build company_master.parquet 'kyoka_*'
 
       - name: 一覧と業種（全件）
         run: |
@@ -73,12 +72,12 @@ jobs:
           ls kyoka_* >/dev/null 2>&1 || exit 0
           gh release view "$LATEST_TAG" >/dev/null 2>&1 || \
             gh release create "$LATEST_TAG" --title "最新データ" --notes "毎日更新。古い版は data-YYYYMM を見てください。" --latest=false
-          gh release upload "$LATEST_TAG" --clobber kyoka_*.parquet kyoka_source_log.jsonl
+          ../scripts/release_upload.sh "$LATEST_TAG" kyoka_*.parquet kyoka_source_log.jsonl
           if ls kyoka_raw/* >/dev/null 2>&1; then
             TAG="kyoka-raw-$(TZ=Asia/Tokyo date +%Y%m)"
             gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "$TAG 建設業許可 取得記録" \
               --notes "国交省 建設業者・宅建業者等企業情報検索システムから取得したそのままの記録（一覧のスナップショット、詳細ページ本文。代表者名は除去）。出典:「建設業者・宅建業者等企業情報検索システム」（国土交通省）を加工して作成" --latest=false
-            gh release upload "$TAG" --clobber kyoka_raw/*
+            ../scripts/release_upload.sh "$TAG" kyoka_raw/*
           fi
 
       - name: 一覧を取り直した日は DB を作り直す

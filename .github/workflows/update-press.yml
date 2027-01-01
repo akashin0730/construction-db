@@ -53,8 +53,7 @@ jobs:
       - name: 前回のデータを取ってくる
         run: |
           mkdir -p build
-          gh release download "$LATEST_TAG" --dir build --pattern company_master.parquet
-          gh release download "$LATEST_TAG" --dir build --pattern 'press_*' || echo "プレスリリースは初回"
+          scripts/release_download.sh "$LATEST_TAG" build company_master.parquet 'press_*'
 
       - name: 各社サイト
         if: env.SITES == 'true'
@@ -78,8 +77,7 @@ jobs:
           gh release view "$LATEST_TAG" >/dev/null 2>&1 || \
             gh release create "$LATEST_TAG" --title "最新データ" --notes "毎日更新。古い版は data-YYYYMM を見てください。" --latest=false
           ls press_items.parquet >/dev/null 2>&1 || exit 0
-          gh release upload "$LATEST_TAG" --clobber press_items.parquet press_state.json press_source_log.jsonl
-          [ -f release/event_press.parquet ] && gh release upload "$LATEST_TAG" --clobber release/event_press.parquet || true
+          ../scripts/release_upload.sh "$LATEST_TAG" press_items.parquet press_state.json press_source_log.jsonl release/event_press.parquet
 
       - name: 画面用ファイルをコミット
         if: github.ref == 'refs/heads/main'
