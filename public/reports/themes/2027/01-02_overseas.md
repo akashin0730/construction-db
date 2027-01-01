@@ -3,10 +3,10 @@
 建設業DB（https://akashin0730.github.io/construction-db/）に貯まったデータから毎日作る記録です。見出しは各媒体へのリンクです。
 
 ### 海外（土曜の深掘り）
-見出し 直近7日 **31件**（前の7日 139件）・直近28日 622件・DBに計 3,870件 ・ [画面で見る](https://akashin0730.github.io/construction-db/?q=%E6%B5%B7%E5%A4%96)
+見出し 直近7日 **32件**（前の7日 139件）・直近28日 623件・DBに計 3,871件 ・ [画面で見る](https://akashin0730.github.io/construction-db/?q=%E6%B5%B7%E5%A4%96)
 
 **読みどころ**
-- 直近7日の見出しは 31 件で、その前の7日（139 件）から半分以下に
+- 直近7日の見出しは 32 件で、その前の7日（139 件）から半分以下に
 - 見出しに急に増えた会社: 大林組（1→4件）、三菱電機ビルソリューションズ（0→3件）
 
 **よく出る会社（直近30日・件数／その前30日）** 大林組 4／1、三菱電機ビルソリューションズ 3／0、清水建設 2／1、中国ネオ 1／0、日本企業 1／0、三菱地所 1／0、旭化成建材 1／0、消防設備 1／0
@@ -24,10 +24,10 @@
 - 12-24 [インフラ整備の迅速化に向けた「カナダ強靭化法」が成立](https://www.jetro.go.jp/biznews/2026/12/95f2e44fea9533a3.html)（JETRO ビジネス短信）
 
 **海外**
+- 01-02 [New Year honours for Skanska and D-Drill bosses](https://www.constructionenquirer.com/2027/01/01/new-year-honours-for-skanska-and-d-drill-bosses/)（Construction Enquirer (UK)）
 - 01-01 [New For Rental - Skyjack Launches New Articulating Booms and Scissor Lifts](https://www.forconstructionpros.com/rental/lifting-equipment/article/22980404/skyjack-skyjack-launches-new-electric-booms-and-scissor-lifts)（For Construction Pros）
 - 01-01 [8 Construction Dispute Trends Contractors Should Watch in 2027](https://www.forconstructionpros.com/business/business-services/legal-services/article/22980230/resolution-management-consultants-inc-8-construction-disputes-to-watch-in-2027)（For Construction Pros）
 - 01-01 [AI Can Do the Reps, Who's Training the Next Senior Quality Manager?](https://www.enr.com/articles/64632-ai-can-do-the-reps-whos-training-the-next-senior-quality-manager)（ENR）
-- 01-01 [Kiewit, GE to Build NRG's $3.2B Texas Power Plant for Undisclosed AI Hyperscaler](https://www.enr.com/articles/64631-kiewit-ge-to-build-nrgs-32b-texas-power-plant-for-undisclosed-ai-hyperscaler)（ENR）
 
 **各社の発表**
 - 12-26 PR TIMES: [九地良、タイ専門の調査・リスクアドバイザリー「TRRA」を開始 タイで重要な判断をする前に、まず事実を確認](https://prtimes.jp/main/html/rd/p/000000029.000058489.html)
