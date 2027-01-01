@@ -1,7 +1,7 @@
 {
- "checked_at": "2027-01-01T12:01:08+09:00",
+ "checked_at": "2027-01-01T12:19:05+09:00",
  "status": "alert",
- "summary": "止まっている収集元: ニュース（見出し）（直近7日の新着が342件（ふだん週1381件））、プレスリリース（直近7日の新着が48件（ふだん週201件））、プレスリリース（安藤ハザマ）（取得先が休止中（終われば自動で再開）new=0 status=502 緊急メンテナンス中 ただいま緊急メンテナンス中です 現在、サーバーの緊急メンテナンスのため、 サイトを一時停止しております。 お急ぎのところご不便をおかけし、大変申し訳ございません。 復旧まで今しばらくお待）、プレスリリース（日揮ホールディングス）（取得エラー（2回続けて）new=0 status=error: <urlopen error timed out>）、プレスリリース（鉄建建設）（取得エラー（2回続けて）new=0 status=error: Page.goto: Timeout 45000ms exceeded.\nCall log:\n  - navigating to \"https://www.te） ほか1件",
+ "summary": "止まっている収集元: ニュース（見出し）（直近7日の新着が342件（ふだん週1381件））、プレスリリース（直近7日の新着が48件（ふだん週201件））、プレスリリース（安藤ハザマ）（取得先が休止中（終われば自動で再開）new=0 status=502 緊急メンテナンス中 ただいま緊急メンテナンス中です 現在、サーバーの緊急メンテナンスのため、 サイトを一時停止しております。 お急ぎのところご不便をおかけし、大変申し訳ございません。 復旧まで今しばらくお待）、プレスリリース（日揮ホールディングス）（取得エラー（2回続けて）new=0 status=error: <urlopen error timed out>）、プレスリリース（鉄建建設）（取得エラー（2回続けて）new=0 status=error: Page.goto: Timeout 45000ms exceeded.\nCall log:\n  - navigating to \"https://www.te） ほか2件",
  "alerts": [
   {
    "id": "news",
@@ -44,6 +44,13 @@
    "group": "ニュース",
    "level": "alert",
    "reason": "取得エラー（2回続けて）new=0 status=200 少々お待ちください… Loader リクエストが確認されるまでお待ちください…"
+  },
+  {
+   "id": "wf:daily-digest.yml",
+   "name": "毎朝の変化",
+   "group": "その他",
+   "level": "alert",
+   "reason": "収集の実行: 最後の実行が失敗（1回続けて）"
   },
   {
    "id": "tanshin:tse-tanshin",
@@ -109,15 +116,15 @@
    "reason": "直近7日の新着が0件（ふだん週25件）"
   },
   {
-   "id": "news:Global Construction Review",
-   "name": "ニュース（見出し）（Global Construction Review）",
+   "id": "news:AEC Magazine",
+   "name": "ニュース（見出し）（AEC Magazine）",
    "group": "ニュース",
    "level": "warn",
    "reason": "14日間 新しいものが無い（最後 12/18）"
   },
   {
-   "id": "news:AEC Magazine",
-   "name": "ニュース（見出し）（AEC Magazine）",
+   "id": "news:Global Construction Review",
+   "name": "ニュース（見出し）（Global Construction Review）",
    "group": "ニュース",
    "level": "warn",
    "reason": "14日間 新しいものが無い（最後 12/18）"
@@ -183,11 +190,11 @@
     "file": "pages.yml",
     "name": "検索画面の公開",
     "last_run": {
-     "at": "2027-01-01T02:59:46Z",
+     "at": "2027-01-01T03:13:38Z",
      "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/53079248360"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/53080727031"
     },
-    "last_success": "2027-01-01T02:59:46Z",
+    "last_success": "2027-01-01T03:13:38Z",
     "fail_streak": 0,
     "state": "active",
     "period_days": 1
@@ -608,15 +615,6 @@
      "week_avg": 1.8
     },
     {
-     "key": "厚生労働省",
-     "name": "厚生労働省",
-     "latest": "2026-12-25",
-     "max_age_days": 45,
-     "problems": [],
-     "week": 0,
-     "week_avg": 2.8
-    },
-    {
      "key": "国土交通省",
      "name": "国土交通省",
      "latest": "2026-12-25",
@@ -624,6 +622,15 @@
      "problems": [],
      "week": 0,
      "week_avg": 2.0
+    },
+    {
+     "key": "厚生労働省",
+     "name": "厚生労働省",
+     "latest": "2026-12-25",
+     "max_age_days": 45,
+     "problems": [],
+     "week": 0,
+     "week_avg": 2.8
     },
     {
      "key": "日経クロステック",
@@ -699,20 +706,6 @@
      "week_avg": 25.2
     },
     {
-     "key": "Global Construction Review",
-     "name": "Global Construction Review",
-     "latest": "2026-12-18",
-     "max_age_days": 7,
-     "problems": [
-      {
-       "level": "warn",
-       "reason": "14日間 新しいものが無い（最後 12/18）"
-      }
-     ],
-     "week": 0,
-     "week_avg": 4.2
-    },
-    {
      "key": "AEC Magazine",
      "name": "AEC Magazine",
      "latest": "2026-12-18",
@@ -725,6 +718,20 @@
      ],
      "week": 0,
      "week_avg": 5.0
+    },
+    {
+     "key": "Global Construction Review",
+     "name": "Global Construction Review",
+     "latest": "2026-12-18",
+     "max_age_days": 7,
+     "problems": [
+      {
+       "level": "warn",
+       "reason": "14日間 新しいものが無い（最後 12/18）"
+      }
+     ],
+     "week": 0,
+     "week_avg": 4.2
     },
     {
      "key": "The Robot Report",
@@ -1824,11 +1831,11 @@
     "file": "update-people.yml",
     "name": "人事異動（部長・支店長まで）の更新",
     "last_run": {
-     "at": "2026-12-31T03:02:54Z",
+     "at": "2027-01-01T03:12:24Z",
      "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/52890842993"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/53080597600"
     },
-    "last_success": "2026-12-31T03:02:54Z",
+    "last_success": "2027-01-01T03:12:24Z",
     "fail_streak": 0,
     "state": "active",
     "period_days": 1.0
@@ -1838,11 +1845,11 @@
      "source": "jinji_fetch",
      "name": "jinji_fetch",
      "rows": 0,
-     "last_at": "2026-12-31 12:03:15+09:00",
+     "last_at": "2027-01-01 12:13:05+09:00",
      "status": "ok",
      "message": "ng=0 refused=[]",
      "error_streak": 0,
-     "last_ok": "2026-12-31 12:03:15+09:00",
+     "last_ok": "2027-01-01 12:13:05+09:00",
      "stopped": false,
      "empty": false
     }
@@ -2445,17 +2452,22 @@
     "file": "daily-digest.yml",
     "name": "毎朝の変化",
     "last_run": {
-     "at": "2027-01-01T02:44:14Z",
-     "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/53077653270"
+     "at": "2027-01-01T03:18:28Z",
+     "conclusion": "failure",
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/53081247535"
     },
-    "last_success": "2027-01-01T02:44:14Z",
-    "fail_streak": 0,
+    "last_success": "2027-01-01T03:13:14Z",
+    "fail_streak": 1,
     "state": "active",
     "period_days": 1.0
    },
-   "problems": [],
-   "status": "ok"
+   "problems": [
+    {
+     "level": "alert",
+     "reason": "収集の実行: 最後の実行が失敗（1回続けて）"
+    }
+   ],
+   "status": "alert"
   },
   {
    "id": "wf:update-bids-local.yml",
