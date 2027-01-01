@@ -25,6 +25,10 @@ on:
         description: "この時刻より後に入ったものを載せる（例 2026-12-16T07:50:00+09:00。空なら前回の Issue から）"
         required: false
         default: ""
+      rebuild:
+        description: "記録（digest_state）を git の履歴から作り直す（true/false）"
+        required: false
+        default: "false"
 
 permissions:
   contents: write   # 記録と changes.json を Releases（data-latest）に置くため
@@ -72,10 +76,29 @@ jobs:
           echo "MODE=$MODE"
           echo "MODE=$MODE" >> "$GITHUB_ENV"
 
+      # 記録が「無い」のか「取れなかった」のかを分ける。取れなかっただけなのに初回として作り直すと、いつ入ったかの記録が消える。
+      # 本当に無いとき（置き換えの途中で GitHub が 500 を返して消えたとき）は、git の履歴から作り直す
       - name: 前回までの記録を取ってくる
         run: |
           mkdir -p build
-          gh release download "$LATEST_TAG" --dir build --pattern digest_state.json.gz || echo "初回（直近2日の分だけを新しいとみなす）"
+          FOUND=""
+          for i in 1 2 3; do
+            if NAMES=$(gh release view "$LATEST_TAG" --json assets --jq '.assets[].name'); then
+              if ! grep -qx digest_state.json.gz <<< "$NAMES"; then FOUND=no; break; fi
+              if gh release download "$LATEST_TAG" --dir build --pattern digest_state.json.gz --clobber \
+                && gzip -t build/digest_state.json.gz; then FOUND=yes; break; fi
+            fi
+            echo "::warning::記録を取れませんでした（${i}回目）。待ってやり直します"
+            sleep $((i * 20))
+          done
+          [ -n "$FOUND" ] || { echo "::error::記録を取れませんでした。上書きを避けるため止めます"; exit 1; }
+          if [ "$FOUND" = no ] || [ "${{ github.event.inputs.rebuild }}" = "true" ]; then
+            echo "::warning::記録を git の履歴から作り直します"
+            git fetch --quiet --shallow-since="$(date -d '16 days ago' +%F)" origin main
+            Q=$(python -c 'import urllib.parse,os;print(urllib.parse.quote(os.environ["LABEL"]))')
+            LAST=$(gh api "repos/${{ github.repository }}/issues?labels=$Q&state=all&sort=created&direction=desc&per_page=1" --jq '.[0].created_at // ""')
+            python scripts/digest.py rebuild --last-issue "$LAST"
+          fi
 
       - name: 増えたものを数える
         run: |
@@ -85,9 +108,7 @@ jobs:
 
       - name: 記録を Releases に置く
         run: |
-          gh release view "$LATEST_TAG" >/dev/null 2>&1 || \
-            gh release create "$LATEST_TAG" --title "最新データ" --notes "毎日更新。古い版は data-YYYYMM を見てください。" --latest=false
-          gh release upload "$LATEST_TAG" --clobber build/digest_state.json.gz public/data/changes.json
+          scripts/release_upload.sh "$LATEST_TAG" build/digest_state.json.gz public/data/changes.json
 
       - name: Issue で届ける（前日分は閉じる）
         if: env.MODE == 'issue'
