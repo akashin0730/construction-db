@@ -42,9 +42,9 @@ jobs:
       - name: 前回の取得記録
         run: |
           mkdir -p build
-          gh release download "$LATEST_TAG" --dir build --pattern yuho_state.json || echo "初回"
+          scripts/release_download.sh "$LATEST_TAG" build yuho_state.json
           scripts/private_store.sh open holders_raw.jsonl.gz
-          gh release download "$LATEST_TAG" --dir build --pattern 'company.parquet' --clobber || echo "企業マスタなし"
+          scripts/release_download.sh --optional "$LATEST_TAG" build company.parquet   # 無いとき: 企業マスタなし
       - name: 集める
         run: python scripts/holders.py fetch --minutes 80
       - name: 取得記録を暗号化する（公開しない。scripts/private_store.sh）

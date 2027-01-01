@@ -42,7 +42,7 @@ jobs:
       - name: 前回までの記録を取ってくる
         run: |
           mkdir -p build
-          gh release download "$LATEST_TAG" --dir build --pattern theme_history.jsonl.gz || echo "記録は初回"
+          scripts/release_download.sh "$LATEST_TAG" build theme_history.jsonl.gz
 
       - name: 政府統計（1日1回。失敗しても前回の値で続ける）
         continue-on-error: true
@@ -62,7 +62,7 @@ jobs:
         run: |
           gh release view "$LATEST_TAG" >/dev/null 2>&1 || \
             gh release create "$LATEST_TAG" --title "最新データ" --notes "毎日更新。古い版は data-YYYYMM を見てください。" --latest=false
-          gh release upload "$LATEST_TAG" --clobber build/theme_history.jsonl.gz $(ls build/theme_stats.parquet build/theme_source_log.jsonl 2>/dev/null)
+          scripts/release_upload.sh "$LATEST_TAG" build/theme_history.jsonl.gz $(ls build/theme_stats.parquet build/theme_source_log.jsonl 2>/dev/null)
 
       - name: 画面用ファイルをコミット
         run: |

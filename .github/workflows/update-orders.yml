@@ -43,8 +43,7 @@ jobs:
       - name: 前回のデータを取ってくる
         run: |
           mkdir -p build
-          gh release download "$LATEST_TAG" --dir build --pattern 'yuho_state.json' --pattern 'orders_state.json' \
-            --pattern 'orders_raw.jsonl.gz' --pattern 'orders_source_log.jsonl'
+          scripts/release_download.sh "$LATEST_TAG" build yuho_state.json orders_state.json orders_raw.jsonl.gz orders_source_log.jsonl
           test -s build/orders_state.json && test -s build/orders_raw.jsonl.gz
 
       - name: 書類一覧

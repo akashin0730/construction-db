@@ -80,19 +80,10 @@ jobs:
       # 本当に無いとき（置き換えの途中で GitHub が 500 を返して消えたとき）は、git の履歴から作り直す
       - name: 前回までの記録を取ってくる
         run: |
-          mkdir -p build
-          FOUND=""
-          for i in 1 2 3; do
-            if NAMES=$(gh release view "$LATEST_TAG" --json assets --jq '.assets[].name'); then
-              if ! grep -qx digest_state.json.gz <<< "$NAMES"; then FOUND=no; break; fi
-              if gh release download "$LATEST_TAG" --dir build --pattern digest_state.json.gz --clobber \
-                && gzip -t build/digest_state.json.gz; then FOUND=yes; break; fi
-            fi
-            echo "::warning::記録を取れませんでした（${i}回目）。待ってやり直します"
-            sleep $((i * 20))
-          done
-          [ -n "$FOUND" ] || { echo "::error::記録を取れませんでした。上書きを避けるため止めます"; exit 1; }
-          if [ "$FOUND" = no ] || [ "${{ github.event.inputs.rebuild }}" = "true" ]; then
+          rc=0
+          scripts/release_download.sh "$LATEST_TAG" build digest_state.json.gz || rc=$?
+          [ "$rc" = 0 ] || [ "$rc" = 3 ] || exit 1
+          if [ "$rc" = 3 ] || [ "${{ github.event.inputs.rebuild }}" = "true" ]; then
             echo "::warning::記録を git の履歴から作り直します"
             git fetch --quiet --shallow-since="$(date -d '16 days ago' +%F)" origin main
             Q=$(python -c 'import urllib.parse,os;print(urllib.parse.quote(os.environ["LABEL"]))')

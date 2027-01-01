@@ -44,7 +44,7 @@ jobs:
       - name: プレスリリースの見出し（人事のお知らせを選ぶ元）
         run: |
           mkdir -p build
-          gh release download "$LATEST_TAG" --dir build --pattern press_items.parquet --pattern 'people_source_log.jsonl' || true
+          scripts/release_download.sh "$LATEST_TAG" build press_items.parquet people_source_log.jsonl
       - name: 前回の記録を戻す
         run: scripts/private_store.sh open jinji_text.jsonl.gz
       - name: お知らせを読む

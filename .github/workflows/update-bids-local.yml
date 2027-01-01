@@ -40,7 +40,7 @@ jobs:
       - name: 前回取ったファイル（Releases）
         run: |
           mkdir -p build
-          gh release download "$LATEST_TAG" --dir build --pattern bids_local_raw.tar.gz || echo "初回"
+          scripts/release_download.sh "$LATEST_TAG" build bids_local_raw.tar.gz
           python scripts/bids_local.py unpack
       - name: ファイルを集める
         run: |
@@ -55,8 +55,8 @@ jobs:
       - name: Releases に置く
         run: |
           gh release view "$LATEST_TAG" >/dev/null 2>&1 || gh release create "$LATEST_TAG" --prerelease --title "作業用（自治体の入札結果の試運転）" --notes "ブランチでの試運転用。main のデータは data-latest"
-          gh release upload "$LATEST_TAG" --clobber build/bids_local_raw.tar.gz build/bids_local.parquet
+          scripts/release_upload.sh "$LATEST_TAG" build/bids_local_raw.tar.gz build/bids_local.parquet
       - name: 企業マスタ（合併の線のため）
-        run: gh release download data-latest --dir build --pattern 'company.parquet' --clobber || echo "企業マスタなし"
+        run: scripts/release_download.sh --optional data-latest build company.parquet
       - name: 画面用ファイルをコミット（線はいちばん新しいデータで作り直す）
         run: scripts/commit_data.sh "自治体の入札結果・つながり 更新" public/data/tender_local.parquet public/data/bidder_local.parquet public/data/jv_member_local.parquet public/data/bids_local_stats.json
