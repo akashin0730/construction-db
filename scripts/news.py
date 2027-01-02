@@ -280,14 +280,14 @@ def cmd_deep(theme: str | None, max_pages: int, interval: float) -> None:
                               "status": "ok", "rows": n, "theme": plan["theme"], "words": len(ws)}, "news_source_log.jsonl")
 
 
-def cmd_gaps(interval: float) -> None:
+def cmd_gaps(interval: float, limit: int) -> None:
     """取れていない情報の穴埋め: 見出しがほとんど無い会社・語（scripts/coverage.py）を、公開APIがある媒体で検索する。
     検索は本文にも当たるので、見出しにその名前が出ている記事だけを足す。1語あたり1ページ（新しい順に100件）。"""
     import coverage
     restore_raw()
     cfg = load_sources()
-    terms = coverage.search_terms()
-    found = {x["term"]: 0 for x in terms}
+    terms = coverage.search_terms(limit=limit)
+    found = {x["term"]: [0, 0, 0] for x in terms}   # 検索で出た数・見出しに名前があった数・新しく足した数
     for src in cfg["sources"]:
         bf = src.get("backfill") or {}
         if bf.get("type") != "wp_rest":
@@ -297,16 +297,17 @@ def cmd_gaps(interval: float) -> None:
         for x in ts:
             try:
                 got, _ = wp_page(src, bf["url"], 1, cfg["filters"], search=x["term"], via="gaps")
-                add = append_raw([a for a in got if re.search(x["regex"], unicodedata.normalize("NFKC", a["title"]))])
+                hit = [a for a in got if re.search(x["regex"], unicodedata.normalize("NFKC", a["title"]))]
+                add = append_raw(hit)
                 n += add
-                found[x["term"]] += add
+                found[x["term"]] = [p + q for p, q in zip(found[x["term"]], (len(got), len(hit), add))]
             except Exception as e:  # noqa: BLE001  1語の失敗で全体を止めない
                 errors, msg = errors + 1, str(e)[:300]
                 log(f"::warning::{src['id']} 「{x['term']}」: {e}")
             time.sleep(interval)
         write_source_log({"source": f"news_{src['id']}_gaps", "url": bf["url"], "started_at": t0, "finished_at": now_jst(),
                           "status": "error" if ts and errors == len(ts) else "ok", "message": msg, "rows": n, "words": len(ts)}, "news_source_log.jsonl")
-    log("穴埋めの検索: " + "、".join(f"{k} {v}件" for k, v in found.items()))
+    log("穴埋めの検索（検索で出た数→見出しに名前→新しく足した）: " + "、".join(f"{k} {a}→{b}→{c}" for k, (a, b, c) in found.items()))
 
 
 # ---------------------------------------------------------------- 名寄せとテーマ
@@ -497,6 +498,7 @@ def main(argv=None):
     d.add_argument("--interval", type=float, default=2.0)
     g = sub.add_parser("gaps")
     g.add_argument("--interval", type=float, default=2.0)
+    g.add_argument("--limit", type=int, default=12, help="探す名前の数")
     sub.add_parser("build")
     a = ap.parse_args(argv)
     if a.cmd == "daily":
@@ -506,7 +508,7 @@ def main(argv=None):
     elif a.cmd == "deep":
         cmd_deep(a.theme, a.max_pages, a.interval)
     elif a.cmd == "gaps":
-        cmd_gaps(a.interval)
+        cmd_gaps(a.interval, a.limit)
     else:
         cmd_build()
 
