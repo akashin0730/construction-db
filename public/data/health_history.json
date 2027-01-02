@@ -668,10 +668,9 @@
 "press",
 "press:press:site:adhzm",
 "press:press:site:penta",
-"press:press:site:takenaka",
-"papers"
+"press:press:site:takenaka"
 ],
-"checked_at": "2027-01-02T17:03:46+09:00",
+"checked_at": "2027-01-02T17:07:59+09:00",
 "counts": {
 "bids": 19762,
 "closures": 64380,
@@ -683,8 +682,9 @@
 "license": 483777,
 "master": 5871216,
 "nega": 1985,
-"news": 49255,
+"news": 49257,
 "orders": 2235,
+"papers": 1910,
 "physical_ai_members": 200,
 "press": 12962,
 "projects": 1612,
@@ -702,6 +702,7 @@
 "nega": "2026-12-04",
 "news": "2027-01-02",
 "orders": "2026-12-31",
+"papers": "2026-12-30",
 "press": "2027-01-02",
 "projects": "2026-12-28",
 "tanshin": "2026-12-28",

@@ -1,7 +1,7 @@
 {
- "checked_at": "2027-01-02T17:03:46+09:00",
+ "checked_at": "2027-01-02T17:07:59+09:00",
  "status": "alert",
- "summary": "止まっている収集元: 廃業・倒産（いちばん新しいデータが8日前（12/25））、ニュース（見出し）（直近7日の新着が345件（ふだん週1381件））、プレスリリース（直近7日の新着が40件（ふだん週205件））、プレスリリース（安藤ハザマ）（取得先が休止中（終われば自動で再開）new=0 status=502 緊急メンテナンス中 ただいま緊急メンテナンス中です 現在、サーバーの緊急メンテナンスのため、 サイトを一時停止しております。 お急ぎのところご不便をおかけし、大変申し訳ございません。 復旧まで今しばらくお待）、プレスリリース（五洋建設）（取得エラー（2回続けて）new=0 status=404 ページが見つかりませんでした - 五洋建設 ページの先頭です ページ内移動用のリンクです サイト内共通メニューへ移動します ヘッダーメニューへ移動します 本文へ移動します サイトの使い方 ページを印刷する） ほか2件",
+ "summary": "止まっている収集元: 廃業・倒産（いちばん新しいデータが8日前（12/25））、ニュース（見出し）（直近7日の新着が345件（ふだん週1381件））、プレスリリース（直近7日の新着が40件（ふだん週205件））、プレスリリース（安藤ハザマ）（取得先が休止中（終われば自動で再開）new=0 status=502 緊急メンテナンス中 ただいま緊急メンテナンス中です 現在、サーバーの緊急メンテナンスのため、 サイトを一時停止しております。 お急ぎのところご不便をおかけし、大変申し訳ございません。 復旧まで今しばらくお待）、プレスリリース（五洋建設）（取得エラー（2回続けて）new=0 status=404 ページが見つかりませんでした - 五洋建設 ページの先頭です ページ内移動用のリンクです サイト内共通メニューへ移動します ヘッダーメニューへ移動します 本文へ移動します サイトの使い方 ページを印刷する） ほか1件",
  "alerts": [
   {
    "id": "closures",
@@ -44,13 +44,6 @@
    "group": "ニュース",
    "level": "alert",
    "reason": "取得エラー（2回続けて）new=0 status=404 お探しのページが見つかりませんでした｜竹中工務店 建築作品 ソリューション ソリューション Close ソリューション 課題ニーズから探す 建物種別から探す ステークホルダーとの取り組み 特許開放 竹中技術"
-  },
-  {
-   "id": "papers",
-   "name": "建設ロボットの論文（Crossref）",
-   "group": "ニュース",
-   "level": "alert",
-   "reason": "データのファイルが無い"
   },
   {
    "id": "tanshin:tse-tanshin",
@@ -116,15 +109,15 @@
    "reason": "直近7日の新着が0件（ふだん週25件）"
   },
   {
-   "id": "news:AEC Magazine",
-   "name": "ニュース（見出し）（AEC Magazine）",
+   "id": "news:Global Construction Review",
+   "name": "ニュース（見出し）（Global Construction Review）",
    "group": "ニュース",
    "level": "warn",
    "reason": "15日間 新しいものが無い（最後 12/18）"
   },
   {
-   "id": "news:Global Construction Review",
-   "name": "ニュース（見出し）（Global Construction Review）",
+   "id": "news:AEC Magazine",
+   "name": "ニュース（見出し）（AEC Magazine）",
    "group": "ニュース",
    "level": "warn",
    "reason": "15日間 新しいものが無い（最後 12/18）"
@@ -540,15 +533,6 @@
      "week_avg": 40.8
     },
     {
-     "key": "POWER Magazine",
-     "name": "POWER Magazine",
-     "latest": "2026-12-30",
-     "max_age_days": null,
-     "problems": [],
-     "week": 1,
-     "week_avg": 0.2
-    },
-    {
      "key": "World Construction Network",
      "name": "World Construction Network",
      "latest": "2026-12-30",
@@ -556,6 +540,15 @@
      "problems": [],
      "week": 3,
      "week_avg": 4.2
+    },
+    {
+     "key": "POWER Magazine",
+     "name": "POWER Magazine",
+     "latest": "2026-12-30",
+     "max_age_days": null,
+     "problems": [],
+     "week": 1,
+     "week_avg": 0.2
     },
     {
      "key": "住宅産業新聞",
@@ -594,13 +587,13 @@
      "week_avg": 1.8
     },
     {
-     "key": "国土交通省",
-     "name": "国土交通省",
+     "key": "厚生労働省",
+     "name": "厚生労働省",
      "latest": "2026-12-25",
-     "max_age_days": 21,
+     "max_age_days": 45,
      "problems": [],
      "week": 0,
-     "week_avg": 2.0
+     "week_avg": 2.8
     },
     {
      "key": "日経クロステック",
@@ -621,13 +614,22 @@
      "week_avg": 28.0
     },
     {
-     "key": "厚生労働省",
-     "name": "厚生労働省",
+     "key": "国土交通省",
+     "name": "国土交通省",
      "latest": "2026-12-25",
-     "max_age_days": 45,
+     "max_age_days": 21,
      "problems": [],
      "week": 0,
-     "week_avg": 2.8
+     "week_avg": 2.0
+    },
+    {
+     "key": "DatacenterDynamics",
+     "name": "DatacenterDynamics",
+     "latest": "2026-12-24",
+     "max_age_days": null,
+     "problems": [],
+     "week": 0,
+     "week_avg": 2.0
     },
     {
      "key": "Construction News (UK)",
@@ -662,15 +664,6 @@
      "week_avg": 13.0
     },
     {
-     "key": "DatacenterDynamics",
-     "name": "DatacenterDynamics",
-     "latest": "2026-12-24",
-     "max_age_days": null,
-     "problems": [],
-     "week": 0,
-     "week_avg": 2.0
-    },
-    {
      "key": "PBC Today (UK)",
      "name": "PBC Today (UK)",
      "latest": "2026-12-23",
@@ -689,20 +682,6 @@
      "week_avg": 25.0
     },
     {
-     "key": "AEC Magazine",
-     "name": "AEC Magazine",
-     "latest": "2026-12-18",
-     "max_age_days": 7,
-     "problems": [
-      {
-       "level": "warn",
-       "reason": "15日間 新しいものが無い（最後 12/18）"
-      }
-     ],
-     "week": 0,
-     "week_avg": 5.0
-    },
-    {
      "key": "Global Construction Review",
      "name": "Global Construction Review",
      "latest": "2026-12-18",
@@ -715,6 +694,20 @@
      ],
      "week": 0,
      "week_avg": 4.2
+    },
+    {
+     "key": "AEC Magazine",
+     "name": "AEC Magazine",
+     "latest": "2026-12-18",
+     "max_age_days": 7,
+     "problems": [
+      {
+       "level": "warn",
+       "reason": "15日間 新しいものが無い（最後 12/18）"
+      }
+     ],
+     "week": 0,
+     "week_avg": 5.0
     },
     {
      "key": "The Robot Report",
@@ -767,16 +760,16 @@
     "file": "update-news.yml",
     "name": "ニュースの更新",
     "last_run": {
-     "at": "2027-01-02T07:43:12Z",
+     "at": "2027-01-02T07:54:18Z",
      "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/53267735326"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/53268827359"
     },
-    "last_success": "2027-01-02T07:43:12Z",
+    "last_success": "2027-01-02T07:54:18Z",
     "fail_streak": 0,
     "state": "active",
     "period_days": 1.0
    },
-   "count": 49255,
+   "count": 49257,
    "latest": "2027-01-02",
    "week": 345,
    "week_avg": 1381.2,
@@ -785,11 +778,11 @@
      "source": "news_aecmag",
      "name": "AEC Magazine",
      "rows": 0,
-     "last_at": "2027-01-02 16:43:58+09:00",
+     "last_at": "2027-01-02 16:55:05+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2027-01-02 16:43:58+09:00",
+     "last_ok": "2027-01-02 16:55:05+09:00",
      "stopped": false,
      "empty": false
     },
@@ -797,11 +790,11 @@
      "source": "news_constructiondive",
      "name": "Construction Dive",
      "rows": 0,
-     "last_at": "2027-01-02 16:43:36+09:00",
+     "last_at": "2027-01-02 16:54:43+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2027-01-02 16:43:36+09:00",
+     "last_ok": "2027-01-02 16:54:43+09:00",
      "stopped": false,
      "empty": false
     },
@@ -809,23 +802,23 @@
      "source": "news_constructionenquirer",
      "name": "Construction Enquirer (UK)",
      "rows": 0,
-     "last_at": "2027-01-02 16:43:51+09:00",
+     "last_at": "2027-01-02 16:54:58+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2027-01-02 16:43:51+09:00",
+     "last_ok": "2027-01-02 16:54:58+09:00",
      "stopped": false,
      "empty": false
     },
     {
      "source": "news_constructionenquirer_gaps",
      "name": "news_constructionenquirer_gaps",
-     "rows": 0,
-     "last_at": "2027-01-02 16:46:19+09:00",
+     "rows": 1,
+     "last_at": "2027-01-02 17:02:32+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2027-01-02 16:46:19+09:00",
+     "last_ok": "2027-01-02 17:02:32+09:00",
      "stopped": false,
      "empty": false
     },
@@ -833,11 +826,11 @@
      "source": "news_constructionnews",
      "name": "Construction News (UK)",
      "rows": 0,
-     "last_at": "2027-01-02 16:43:39+09:00",
+     "last_at": "2027-01-02 16:54:46+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2027-01-02 16:43:39+09:00",
+     "last_ok": "2027-01-02 16:54:46+09:00",
      "stopped": false,
      "empty": false
     },
@@ -845,11 +838,11 @@
      "source": "news_dcd",
      "name": "DatacenterDynamics",
      "rows": 0,
-     "last_at": "2027-01-02 16:44:06+09:00",
+     "last_at": "2027-01-02 16:55:11+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2027-01-02 16:44:06+09:00",
+     "last_ok": "2027-01-02 16:55:11+09:00",
      "stopped": false,
      "empty": false
     },
@@ -857,11 +850,11 @@
      "source": "news_decn",
      "name": "日刊建設工業新聞",
      "rows": 0,
-     "last_at": "2027-01-02 16:43:24+09:00",
+     "last_at": "2027-01-02 16:54:31+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2027-01-02 16:43:24+09:00",
+     "last_ok": "2027-01-02 16:54:31+09:00",
      "stopped": false,
      "empty": false
     },
@@ -869,11 +862,11 @@
      "source": "news_decn_gaps",
      "name": "news_decn_gaps",
      "rows": 0,
-     "last_at": "2027-01-02 16:44:10+09:00",
+     "last_at": "2027-01-02 16:55:16+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2027-01-02 16:44:10+09:00",
+     "last_ok": "2027-01-02 16:55:16+09:00",
      "stopped": false,
      "empty": false
     },
@@ -881,11 +874,11 @@
      "source": "news_enr",
      "name": "ENR",
      "rows": 0,
-     "last_at": "2027-01-02 16:43:35+09:00",
+     "last_at": "2027-01-02 16:54:42+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2027-01-02 16:43:35+09:00",
+     "last_ok": "2027-01-02 16:54:42+09:00",
      "stopped": false,
      "empty": false
     },
@@ -893,11 +886,11 @@
      "source": "news_forconstructionpros",
      "name": "For Construction Pros",
      "rows": 0,
-     "last_at": "2027-01-02 16:43:57+09:00",
+     "last_at": "2027-01-02 16:55:03+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2027-01-02 16:43:57+09:00",
+     "last_ok": "2027-01-02 16:55:03+09:00",
      "stopped": false,
      "empty": false
     },
@@ -905,11 +898,11 @@
      "source": "news_gcr",
      "name": "Global Construction Review",
      "rows": 0,
-     "last_at": "2027-01-02 16:43:37+09:00",
+     "last_at": "2027-01-02 16:54:44+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2027-01-02 16:43:37+09:00",
+     "last_ok": "2027-01-02 16:54:44+09:00",
      "stopped": false,
      "empty": false
     },
@@ -917,11 +910,11 @@
      "source": "news_gcr_gaps",
      "name": "news_gcr_gaps",
      "rows": 0,
-     "last_at": "2027-01-02 16:45:27+09:00",
+     "last_at": "2027-01-02 16:59:30+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2027-01-02 16:45:27+09:00",
+     "last_ok": "2027-01-02 16:59:30+09:00",
      "stopped": false,
      "empty": false
     },
@@ -929,11 +922,11 @@
      "source": "news_housenews",
      "name": "住宅産業新聞",
      "rows": 0,
-     "last_at": "2027-01-02 16:43:40+09:00",
+     "last_at": "2027-01-02 16:54:48+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2027-01-02 16:43:40+09:00",
+     "last_ok": "2027-01-02 16:54:48+09:00",
      "stopped": false,
      "empty": false
     },
@@ -941,11 +934,11 @@
      "source": "news_housenews_gaps",
      "name": "news_housenews_gaps",
      "rows": 0,
-     "last_at": "2027-01-02 16:45:44+09:00",
+     "last_at": "2027-01-02 17:00:39+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2027-01-02 16:45:44+09:00",
+     "last_ok": "2027-01-02 17:00:39+09:00",
      "stopped": false,
      "empty": false
     },
@@ -953,11 +946,11 @@
      "source": "news_jetro",
      "name": "JETRO ビジネス短信",
      "rows": 0,
-     "last_at": "2027-01-02 16:43:50+09:00",
+     "last_at": "2027-01-02 16:54:57+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2027-01-02 16:43:50+09:00",
+     "last_ok": "2027-01-02 16:54:57+09:00",
      "stopped": false,
      "empty": false
     },
@@ -965,11 +958,11 @@
      "source": "news_kenit",
      "name": "建設ITワールド",
      "rows": 0,
-     "last_at": "2027-01-02 16:43:42+09:00",
+     "last_at": "2027-01-02 16:54:50+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2027-01-02 16:43:42+09:00",
+     "last_ok": "2027-01-02 16:54:50+09:00",
      "stopped": false,
      "empty": false
     },
@@ -977,11 +970,11 @@
      "source": "news_kensetsunews",
      "name": "建設通信新聞",
      "rows": 0,
-     "last_at": "2027-01-02 16:43:26+09:00",
+     "last_at": "2027-01-02 16:54:33+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2027-01-02 16:43:26+09:00",
+     "last_ok": "2027-01-02 16:54:33+09:00",
      "stopped": false,
      "empty": false
     },
@@ -989,11 +982,11 @@
      "source": "news_kensetsunews_gaps",
      "name": "news_kensetsunews_gaps",
      "rows": 0,
-     "last_at": "2027-01-02 16:44:51+09:00",
+     "last_at": "2027-01-02 16:57:35+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2027-01-02 16:44:51+09:00",
+     "last_ok": "2027-01-02 16:57:35+09:00",
      "stopped": false,
      "empty": false
     },
@@ -1001,11 +994,11 @@
      "source": "news_mhlw",
      "name": "厚生労働省",
      "rows": 0,
-     "last_at": "2027-01-02 16:43:32+09:00",
+     "last_at": "2027-01-02 16:54:39+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2027-01-02 16:43:32+09:00",
+     "last_ok": "2027-01-02 16:54:39+09:00",
      "stopped": false,
      "empty": false
     },
@@ -1013,11 +1006,11 @@
      "source": "news_mlit",
      "name": "国土交通省",
      "rows": 0,
-     "last_at": "2027-01-02 16:43:30+09:00",
+     "last_at": "2027-01-02 16:54:37+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2027-01-02 16:43:30+09:00",
+     "last_ok": "2027-01-02 16:54:37+09:00",
      "stopped": false,
      "empty": false
     },
@@ -1025,11 +1018,11 @@
      "source": "news_monoist",
      "name": "MONOist",
      "rows": 0,
-     "last_at": "2027-01-02 16:43:47+09:00",
+     "last_at": "2027-01-02 16:54:53+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2027-01-02 16:43:47+09:00",
+     "last_ok": "2027-01-02 16:54:53+09:00",
      "stopped": false,
      "empty": false
     },
@@ -1037,11 +1030,11 @@
      "source": "news_nikkan",
      "name": "日刊工業新聞",
      "rows": 0,
-     "last_at": "2027-01-02 16:43:45+09:00",
+     "last_at": "2027-01-02 16:54:52+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2027-01-02 16:43:45+09:00",
+     "last_ok": "2027-01-02 16:54:52+09:00",
      "stopped": false,
      "empty": false
     },
@@ -1049,23 +1042,23 @@
      "source": "news_pbctoday",
      "name": "PBC Today (UK)",
      "rows": 0,
-     "last_at": "2027-01-02 16:43:53+09:00",
+     "last_at": "2027-01-02 16:55:00+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2027-01-02 16:43:53+09:00",
+     "last_ok": "2027-01-02 16:55:00+09:00",
      "stopped": false,
      "empty": false
     },
     {
      "source": "news_pbctoday_gaps",
      "name": "news_pbctoday_gaps",
-     "rows": 0,
-     "last_at": "2027-01-02 16:46:34+09:00",
+     "rows": 1,
+     "last_at": "2027-01-02 17:03:34+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2027-01-02 16:46:34+09:00",
+     "last_ok": "2027-01-02 17:03:34+09:00",
      "stopped": false,
      "empty": false
     },
@@ -1073,11 +1066,11 @@
      "source": "news_powermag",
      "name": "POWER Magazine",
      "rows": 0,
-     "last_at": "2027-01-02 16:44:07+09:00",
+     "last_at": "2027-01-02 16:55:12+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2027-01-02 16:44:07+09:00",
+     "last_ok": "2027-01-02 16:55:12+09:00",
      "stopped": false,
      "empty": false
     },
@@ -1085,11 +1078,11 @@
      "source": "news_smartjapan",
      "name": "スマートジャパン",
      "rows": 0,
-     "last_at": "2027-01-02 16:43:48+09:00",
+     "last_at": "2027-01-02 16:54:55+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2027-01-02 16:43:48+09:00",
+     "last_ok": "2027-01-02 16:54:55+09:00",
      "stopped": false,
      "empty": false
     },
@@ -1097,11 +1090,11 @@
      "source": "news_techcrunch_construction",
      "name": "TechCrunch（construction）",
      "rows": 0,
-     "last_at": "2027-01-02 16:44:01+09:00",
+     "last_at": "2027-01-02 16:55:09+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2027-01-02 16:44:01+09:00",
+     "last_ok": "2027-01-02 16:55:09+09:00",
      "stopped": false,
      "empty": false
     },
@@ -1109,11 +1102,11 @@
      "source": "news_therobotreport",
      "name": "The Robot Report",
      "rows": 0,
-     "last_at": "2027-01-02 16:44:02+09:00",
+     "last_at": "2027-01-02 16:55:10+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2027-01-02 16:44:02+09:00",
+     "last_ok": "2027-01-02 16:55:10+09:00",
      "stopped": false,
      "empty": false
     },
@@ -1121,11 +1114,11 @@
      "source": "news_therobotreport_gaps",
      "name": "news_therobotreport_gaps",
      "rows": 0,
-     "last_at": "2027-01-02 16:46:56+09:00",
+     "last_at": "2027-01-02 17:05:06+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2027-01-02 16:46:56+09:00",
+     "last_ok": "2027-01-02 17:05:06+09:00",
      "stopped": false,
      "empty": false
     },
@@ -1133,11 +1126,11 @@
      "source": "news_tsr",
      "name": "東京商工リサーチ",
      "rows": 0,
-     "last_at": "2027-01-02 16:43:33+09:00",
+     "last_at": "2027-01-02 16:54:40+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2027-01-02 16:43:33+09:00",
+     "last_ok": "2027-01-02 16:54:40+09:00",
      "stopped": false,
      "empty": false
     },
@@ -1145,11 +1138,11 @@
      "source": "news_wcn",
      "name": "World Construction Network",
      "rows": 0,
-     "last_at": "2027-01-02 16:43:55+09:00",
+     "last_at": "2027-01-02 16:55:02+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2027-01-02 16:43:55+09:00",
+     "last_ok": "2027-01-02 16:55:02+09:00",
      "stopped": false,
      "empty": false
     },
@@ -1157,11 +1150,11 @@
      "source": "news_xtech",
      "name": "日経クロステック",
      "rows": 0,
-     "last_at": "2027-01-02 16:43:28+09:00",
+     "last_at": "2027-01-02 16:54:34+09:00",
      "status": "ok",
      "message": "",
      "error_streak": 0,
-     "last_ok": "2027-01-02 16:43:28+09:00",
+     "last_ok": "2027-01-02 16:54:34+09:00",
      "stopped": false,
      "empty": false
     }
@@ -2303,26 +2296,230 @@
    "id": "papers",
    "name": "建設ロボットの論文（Crossref）",
    "group": "ニュース",
-   "problems": [
-    {
-     "level": "alert",
-     "reason": "データのファイルが無い"
-    }
-   ],
+   "problems": [],
    "subs": [],
    "workflow": {
     "file": "update-papers.yml",
     "name": "建設ロボットの論文の更新",
-    "last_run": null,
-    "last_success": null,
-    "fail_streak": null,
+    "last_run": {
+     "at": "2027-01-02T08:02:08Z",
+     "conclusion": "success",
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/53269603929"
+    },
+    "last_success": "2027-01-02T08:02:08Z",
+    "fail_streak": 0,
     "state": "active",
     "period_days": 7.0
    },
-   "count": null,
-   "latest": null,
-   "log": [],
-   "status": "alert"
+   "count": 1910,
+   "latest": "2026-12-30",
+   "log": [
+    {
+     "source": "papers_query:autonomous construction equipment",
+     "name": "papers_query:autonomous construction equipment",
+     "rows": 15,
+     "last_at": "2027-01-02 17:04:06+09:00",
+     "status": "ok",
+     "message": "",
+     "error_streak": 0,
+     "last_ok": "2027-01-02 17:04:06+09:00",
+     "stopped": false,
+     "empty": false
+    },
+    {
+     "source": "papers_query:autonomous excavator",
+     "name": "papers_query:autonomous excavator",
+     "rows": 60,
+     "last_at": "2027-01-02 17:04:03+09:00",
+     "status": "ok",
+     "message": "",
+     "error_streak": 0,
+     "last_ok": "2027-01-02 17:04:03+09:00",
+     "stopped": false,
+     "empty": false
+    },
+    {
+     "source": "papers_query:bridge inspection robot",
+     "name": "papers_query:bridge inspection robot",
+     "rows": 55,
+     "last_at": "2027-01-02 17:04:44+09:00",
+     "status": "ok",
+     "message": "",
+     "error_streak": 0,
+     "last_ok": "2027-01-02 17:04:44+09:00",
+     "stopped": false,
+     "empty": false
+    },
+    {
+     "source": "papers_query:construction 3D printing concrete",
+     "name": "papers_query:construction 3D printing concrete",
+     "rows": 85,
+     "last_at": "2027-01-02 17:04:09+09:00",
+     "status": "ok",
+     "message": "",
+     "error_streak": 0,
+     "last_ok": "2027-01-02 17:04:09+09:00",
+     "stopped": false,
+     "empty": false
+    },
+    {
+     "source": "papers_query:construction robot",
+     "name": "papers_query:construction robot",
+     "rows": 83,
+     "last_at": "2027-01-02 17:03:53+09:00",
+     "status": "ok",
+     "message": "",
+     "error_streak": 0,
+     "last_ok": "2027-01-02 17:03:53+09:00",
+     "stopped": false,
+     "empty": false
+    },
+    {
+     "source": "papers_query:construction site robotics",
+     "name": "papers_query:construction site robotics",
+     "rows": 62,
+     "last_at": "2027-01-02 17:03:58+09:00",
+     "status": "ok",
+     "message": "",
+     "error_streak": 0,
+     "last_ok": "2027-01-02 17:03:58+09:00",
+     "stopped": false,
+     "empty": false
+    },
+    {
+     "source": "papers_query:construction worker exoskeleton",
+     "name": "papers_query:construction worker exoskeleton",
+     "rows": 35,
+     "last_at": "2027-01-02 17:04:41+09:00",
+     "status": "ok",
+     "message": "",
+     "error_streak": 0,
+     "last_ok": "2027-01-02 17:04:41+09:00",
+     "stopped": false,
+     "empty": false
+    },
+    {
+     "source": "papers_query:drone UAV construction site monitoring",
+     "name": "papers_query:drone UAV construction site monitoring",
+     "rows": 64,
+     "last_at": "2027-01-02 17:04:19+09:00",
+     "status": "ok",
+     "message": "",
+     "error_streak": 0,
+     "last_ok": "2027-01-02 17:04:19+09:00",
+     "stopped": false,
+     "empty": false
+    },
+    {
+     "source": "papers_query:drywall finishing robot",
+     "name": "papers_query:drywall finishing robot",
+     "rows": 7,
+     "last_at": "2027-01-02 17:04:27+09:00",
+     "status": "ok",
+     "message": "",
+     "error_streak": 0,
+     "last_ok": "2027-01-02 17:04:27+09:00",
+     "stopped": false,
+     "empty": false
+    },
+    {
+     "source": "papers_query:embodied AI construction",
+     "name": "papers_query:embodied AI construction",
+     "rows": 6,
+     "last_at": "2027-01-02 17:04:50+09:00",
+     "status": "ok",
+     "message": "",
+     "error_streak": 0,
+     "last_ok": "2027-01-02 17:04:50+09:00",
+     "stopped": false,
+     "empty": false
+    },
+    {
+     "source": "papers_query:humanoid robot construction site",
+     "name": "papers_query:humanoid robot construction site",
+     "rows": 4,
+     "last_at": "2027-01-02 17:04:14+09:00",
+     "status": "ok",
+     "message": "",
+     "error_streak": 0,
+     "last_ok": "2027-01-02 17:04:14+09:00",
+     "stopped": false,
+     "empty": false
+    },
+    {
+     "source": "papers_query:quadruped robot construction inspection",
+     "name": "papers_query:quadruped robot construction inspection",
+     "rows": 10,
+     "last_at": "2027-01-02 17:04:36+09:00",
+     "status": "ok",
+     "message": "",
+     "error_streak": 0,
+     "last_ok": "2027-01-02 17:04:36+09:00",
+     "stopped": false,
+     "empty": false
+    },
+    {
+     "source": "papers_query:rebar tying robot",
+     "name": "papers_query:rebar tying robot",
+     "rows": 29,
+     "last_at": "2027-01-02 17:04:24+09:00",
+     "status": "ok",
+     "message": "",
+     "error_streak": 0,
+     "last_ok": "2027-01-02 17:04:24+09:00",
+     "stopped": false,
+     "empty": false
+    },
+    {
+     "source": "papers_query:teleoperation construction machinery",
+     "name": "papers_query:teleoperation construction machinery",
+     "rows": 36,
+     "last_at": "2027-01-02 17:04:32+09:00",
+     "status": "ok",
+     "message": "",
+     "error_streak": 0,
+     "last_ok": "2027-01-02 17:04:32+09:00",
+     "stopped": false,
+     "empty": false
+    },
+    {
+     "source": "papers_series:autcon",
+     "name": "papers_series:autcon",
+     "rows": 647,
+     "last_at": "2027-01-02 17:02:36+09:00",
+     "status": "ok",
+     "message": "",
+     "error_streak": 0,
+     "last_ok": "2027-01-02 17:02:36+09:00",
+     "stopped": false,
+     "empty": false
+    },
+    {
+     "source": "papers_series:conrob",
+     "name": "papers_series:conrob",
+     "rows": 216,
+     "last_at": "2027-01-02 17:03:29+09:00",
+     "status": "ok",
+     "message": "",
+     "error_streak": 0,
+     "last_ok": "2027-01-02 17:03:29+09:00",
+     "stopped": false,
+     "empty": false
+    },
+    {
+     "source": "papers_series:isarc",
+     "name": "papers_series:isarc",
+     "rows": 496,
+     "last_at": "2027-01-02 17:03:33+09:00",
+     "status": "ok",
+     "message": "",
+     "error_streak": 0,
+     "last_ok": "2027-01-02 17:03:33+09:00",
+     "stopped": false,
+     "empty": false
+    }
+   ],
+   "status": "ok"
   },
   {
    "id": "estat",
@@ -2369,11 +2566,11 @@
     "file": "update-themes.yml",
     "name": "テーマ別の深掘り",
     "last_run": {
-     "at": "2027-01-02T07:48:33Z",
+     "at": "2027-01-02T08:07:25Z",
      "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/53268263369"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/53270144570"
     },
-    "last_success": "2027-01-02T07:48:33Z",
+    "last_success": "2027-01-02T08:07:25Z",
     "fail_streak": 0,
     "state": "active",
     "period_days": 1.0
@@ -2469,11 +2666,11 @@
     "file": "daily-digest.yml",
     "name": "毎朝の変化",
     "last_run": {
-     "at": "2027-01-02T07:48:33Z",
+     "at": "2027-01-02T08:07:25Z",
      "conclusion": "success",
-     "url": "https://github.com/akashin0730/construction-db/actions/runs/53268263374"
+     "url": "https://github.com/akashin0730/construction-db/actions/runs/53270144645"
     },
-    "last_success": "2027-01-02T07:48:33Z",
+    "last_success": "2027-01-02T08:07:25Z",
     "fail_streak": 0,
     "state": "active",
     "period_days": 1.0
