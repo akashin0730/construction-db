@@ -6,6 +6,7 @@
   python scripts/news.py backfill [--source decn] [--max-pages N]   # 過去分（WordPress 公開API がある媒体）
   python scripts/news.py deep [--theme ai]     # テーマの深掘り: 公開APIの検索で、そのテーマの過去の見出しを掘り起こす
                                                （--theme を省くと今日の曜日のテーマ。ontology/deep.yaml）
+  python scripts/news.py gaps                  # 見出しがほとんど無い会社・語を検索して埋める（scripts/coverage.py が選ぶ）
   python scripts/news.py build                 # 名寄せ・テーマ付けして Parquet を作る
 
 置き場所:
@@ -279,6 +280,35 @@ def cmd_deep(theme: str | None, max_pages: int, interval: float) -> None:
                               "status": "ok", "rows": n, "theme": plan["theme"], "words": len(ws)}, "news_source_log.jsonl")
 
 
+def cmd_gaps(interval: float) -> None:
+    """取れていない情報の穴埋め: 見出しがほとんど無い会社・語（scripts/coverage.py）を、公開APIがある媒体で検索する。
+    検索は本文にも当たるので、見出しにその名前が出ている記事だけを足す。1語あたり1ページ（新しい順に100件）。"""
+    import coverage
+    restore_raw()
+    cfg = load_sources()
+    terms = coverage.search_terms()
+    found = {x["term"]: 0 for x in terms}
+    for src in cfg["sources"]:
+        bf = src.get("backfill") or {}
+        if bf.get("type") != "wp_rest":
+            continue
+        t0, n, errors, msg = now_jst(), 0, 0, ""
+        ts = terms if src["lang"] == "ja" else [x for x in terms if x["term"].isascii()]
+        for x in ts:
+            try:
+                got, _ = wp_page(src, bf["url"], 1, cfg["filters"], search=x["term"], via="gaps")
+                add = append_raw([a for a in got if re.search(x["regex"], unicodedata.normalize("NFKC", a["title"]))])
+                n += add
+                found[x["term"]] += add
+            except Exception as e:  # noqa: BLE001  1語の失敗で全体を止めない
+                errors, msg = errors + 1, str(e)[:300]
+                log(f"::warning::{src['id']} 「{x['term']}」: {e}")
+            time.sleep(interval)
+        write_source_log({"source": f"news_{src['id']}_gaps", "url": bf["url"], "started_at": t0, "finished_at": now_jst(),
+                          "status": "error" if ts and errors == len(ts) else "ok", "message": msg, "rows": n, "words": len(ts)}, "news_source_log.jsonl")
+    log("穴埋めの検索: " + "、".join(f"{k} {v}件" for k, v in found.items()))
+
+
 # ---------------------------------------------------------------- 名寄せとテーマ
 
 CORP_WORDS = re.compile(r"株式会社|有限会社|合同会社|合資会社|合名会社|一般社団法人|一般財団法人|\(株\)|\(有\)|㈱|㈲")
@@ -298,6 +328,12 @@ PREFS = "北海道 青森 岩手 宮城 秋田 山形 福島 茨城 栃木 群�
 # 登記の商号でも、ふつうの言葉と同じもの（英単語だけ・短いカタカナ語だけ）は、上場会社（LIXIL・アズビルなど）でなければ
 # 見出しの会社と見なさない（「Best」「Center」「オフィス」「センター」「ショベル」などが記事の中の一般語に当たっていた）
 COMMON_WORD = re.compile(r"[A-Za-z][A-Za-z.&'\-]*|[ァ-ヶー]{2,5}")
+# 実在する商号だが、見出しではふつうの言葉・役所・催し・別の会社の一部として出るもの（見出しを見て確かめたもの。
+# 怪しい名前は scripts/coverage.py の「見出しに多いのに業界区分に無い名前」に毎日出る）
+NOT_COMPANY = set("""まちづくり リニューアル ハウスメーカー モデルハウス ガイドライン レジリエンス 住宅企業 スマートハウス プロポーザル スポーツ施設
+ふれあい 道路整備 プライムライフ シンクタンク ワンストップ まちなみ ハイウェイテクノ 省エネ住宅 あんしん 高齢者住宅 住宅販売 ユナイテッド
+建築研究所 タスクフォース リフォーム市場 ウェルビーイング 住宅ポイント DC建設 建築文化 テクノストラクチャー 産業振興 グッドデザイン ならでは
+土地活用 優良建設 ふるさと ライブネット アップデート リアルタイム おかざき スペース""".split())
 SHORT_BOUND = "、。・／/「」『』（）()〔〕【】 　,:：ら が は の と や も へ に を で JV"
 
 
@@ -320,7 +356,7 @@ def build_matcher():
     by_name: dict[str, list[tuple[str, bool, bool]]] = {}
     for corp, name, official, listed in rows:
         k = CORP_WORDS.sub("", unicodedata.normalize("NFKC", name or "")).replace(" ", "").strip()
-        if len(k) >= 4 and not GENERIC.match(k) and not any(GENERIC.match(k[len(p):]) for p in PREFS if k.startswith(p)) \
+        if len(k) >= 4 and k not in NOT_COMPANY and not GENERIC.match(k) and not any(GENERIC.match(k[len(p):]) for p in PREFS if k.startswith(p)) \
                 and (listed or not COMMON_WORD.fullmatch(k)):
             by_name.setdefault(k, []).append((corp, official, listed))
     A = ahocorasick.Automaton()
@@ -363,7 +399,7 @@ def match_companies(A, title: str, dict_only: bool = False) -> list[tuple[str, s
             after = t[end + 1] if end + 1 < len(t) else " "
             if before not in SHORT_BOUND or after not in SHORT_BOUND + "社":
                 continue
-        if end + 1 < len(t) and t[end + 1] in "業協":  # 「東京建設業協会」の「東京建設」など
+        if end + 1 < len(t) and t[end + 1] in "業協局":  # 「東京建設業協会」の「東京建設」、「関東整備局」の「関東整備」など
             continue
         if start > 0 and script(t[start - 1]) and script(t[start - 1]) == script(t[start]):
             continue  # 語の途中（「スタジアム建設」の「アム建設」、「エムオーテック」の「オーテック」）
@@ -459,6 +495,8 @@ def main(argv=None):
     d.add_argument("--theme")
     d.add_argument("--max-pages", type=int, default=5)
     d.add_argument("--interval", type=float, default=2.0)
+    g = sub.add_parser("gaps")
+    g.add_argument("--interval", type=float, default=2.0)
     sub.add_parser("build")
     a = ap.parse_args(argv)
     if a.cmd == "daily":
@@ -467,6 +505,8 @@ def main(argv=None):
         cmd_backfill(a.source, a.max_pages, a.interval)
     elif a.cmd == "deep":
         cmd_deep(a.theme, a.max_pages, a.interval)
+    elif a.cmd == "gaps":
+        cmd_gaps(a.interval)
     else:
         cmd_build()
 

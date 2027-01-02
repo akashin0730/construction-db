@@ -1,0 +1,39 @@
+name: 取れていない情報の点検
+
+# DB の中身を毎朝見て「あるはずなのに無いもの」を数える（scripts/coverage.py、まだ無い種類の一覧は scripts/coverage_plan.json）。
+# - 収集の停止や失敗は「収集の見張り」（health.yml）が見る。ここは中身の抜けを見る
+# - 結果は public/data/coverage.json（毎朝の通知と、検索窓の「取れていない情報」が読む）と coverage_history.json（日ごとの件数）
+on:
+  schedule:
+    - cron: "40 22 * * *"   # 7:40 JST（ニュース 7:00 の穴埋めのあと、毎朝の通知 7:50 の前）
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: coverage
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install --quiet "duckdb>=1.1"
+      - run: python scripts/coverage.py
+      - name: 結果をコミット
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/coverage.json public/data/coverage_history.json
+          if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
+          git commit -q -m "取れていない情報の点検 $(TZ=Asia/Tokyo date +%F)"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 10; done
+          exit 1

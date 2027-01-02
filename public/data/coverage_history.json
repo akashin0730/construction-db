@@ -1,0 +1,33 @@
+{
+"days": {
+"2027-01-02": {
+"co-fin": 0,
+"co-news": 13,
+"co-orders": 0,
+"co-press": 85,
+"co-press-refused": 7,
+"co-quarter": 0,
+"deep-words": 13,
+"kind:bankruptcy-firms": 1,
+"kind:cost-deflator": 1,
+"kind:design-wage": 1,
+"kind:designers": 1,
+"kind:housing-monthly": 1,
+"kind:keishin-tohoku-chugoku": 1,
+"kind:labor-demand": 1,
+"kind:labor-violation": 1,
+"kind:netis": 1,
+"kind:patent-detail": 1,
+"kind:reviews-jobs": 1,
+"kind:robot-media-papers": 1,
+"kind:untagged-public-works": 1,
+"names": 15,
+"pai-players": 40,
+"pref-bids": 41,
+"pref-bids-old": 2,
+"pref-keishin": 12,
+"pref-projects": 21,
+"untagged": 11173
+}
+}
+}
