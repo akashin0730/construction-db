@@ -1,0 +1,14 @@
+name: 一時調査 フィジカルAIの収集元
+on:
+  push:
+    branches: [claude/project-thread-yo7wes]
+    paths: [".github/probe/**"]
+permissions:
+  contents: read
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: python .github/probe/p.py .github/probe/u.txt
