@@ -268,7 +268,7 @@ def dossier(db: DB, plan: dict) -> dict:
         for k, s in db.stats.items():
             if k == sid or s.get("parent") == sid:
                 out["stats"].append({"id": k, "name": s["name"], "unit": s["unit"], "source": s["source"], "url": s["url"],
-                                     "latest": s["latest"], "lines": [{"label": ln["label"], "last": ln["last"], "yoy": ln["yoy"],
+                                     "latest": s["latest"], "lines": [{"label": ln["label"], "last": ln["last"], "yoy": ln["yoy"], **({"diff": ln["diff"]} if "diff" in ln else {}),
                                                                        "points": ln["points"][-37:]} for ln in s["lines"]]})
     out["insights"] = insights(out)
     return out
@@ -541,8 +541,15 @@ def amount(v: float, unit: str) -> str:
     """統計の値を読みやすく（百万円・億円 → 億円／兆円）"""
     yen = v * 1e6 if unit == "百万円" else v * 1e8 if unit == "億円" else None
     if yen is None:
-        return f"{v:,.0f}{unit}"
+        return f"{v:,.1f}{unit}" if unit == "％" or "=100" in unit else f"{v:,.0f}{unit}"
     return f"{yen / 1e12:,.2f}兆円" if yen >= 1e12 else f"{yen / 1e8:,.0f}億円"
+
+
+def vs_last_year(ln: dict) -> str:
+    """前年同月との比べ方。割合の統計（diff がある）は差をポイントで"""
+    if "diff" in ln:
+        return "前年同月の値なし" if ln["diff"] is None else f"前年同月から {ln['diff']:+.1f}ポイント"
+    return f"前年同月比 {pct(ln['yoy'])}"
 
 
 def md(d: dict, short: bool = False) -> str:
@@ -610,8 +617,9 @@ def md(d: dict, short: bool = False) -> str:
     for s in d["stats"]:
         if s["lines"]:
             m = s["lines"][0]
-            L += ["", f"**{s['name']}** {m['last'][0]} {m['label']} {amount(m['last'][1], s['unit'])}（前年同月比 {pct(m['yoy'])}）"
-                  + ("・" + "、".join(f"{ln['label']} {pct(ln['yoy'])}" for ln in s["lines"][1:6] if ln.get("yoy") is not None) if len(s["lines"]) > 1 else "")
+            L += ["", f"**{s['name']}** {m['last'][0]} {m['label']} {amount(m['last'][1], s['unit'])}（{vs_last_year(m)}）"
+                  + ("・" + "、".join(f"{ln['label']} " + (amount(ln["last"][1], s["unit"]) if "diff" in ln else pct(ln["yoy"])) for ln in s["lines"][1:9]
+                                     if "diff" in ln or ln.get("yoy") is not None) if len(s["lines"]) > 1 else "")
                   + f"　[出典]({s['url']})"]
     return "\n".join(L)
 

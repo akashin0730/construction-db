@@ -6,7 +6,7 @@ const q = (text, label, cls = '') => `<button type="button" class="bq ${cls}" da
 const pct = (x) => x == null ? '' : `${x >= 0 ? '+' : ''}${Math.round(x * 100)}%`
 const md = (iso) => { if (!iso) return ''; const [, m, d] = iso.split('-').map(Number); return `${m}/${d}` }
 const yen = (v) => v == null ? '-' : Math.abs(v) >= 1e12 ? `${(v / 1e12).toFixed(2)}兆円` : Math.abs(v) >= 1e8 ? `${Math.round(v / 1e8).toLocaleString()}億円` : `${Math.round(v / 1e4).toLocaleString()}万円`
-const statAmt = (v, unit) => unit === '百万円' ? yen(v * 1e6) : unit === '億円' ? yen(v * 1e8) : `${Math.round(v).toLocaleString()}${unit}`
+const statAmt = (v, unit) => unit === '百万円' ? yen(v * 1e6) : unit === '億円' ? yen(v * 1e8) : unit === '％' || unit.includes('=100') ? `${v.toFixed(1)}${unit}` : `${Math.round(v).toLocaleString()}${unit}`
 const PT = { P3: '1Q', P6: '中間', P9: '3Q', FY: '通期' }
 
 let cache = null
@@ -109,7 +109,7 @@ export function deepPanel(d, ask, site = './') {
     const main = s.lines[0]
     if (!main) continue
     mid.push(box(esc(s.name), `${esc(s.latest || '')}・<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.source)}</a>`, bars(main.points.map((p) => p[1]), main.points.map((p) => `${p[0]} ${statAmt(p[1], s.unit)}`), 'short') +
-      `<table class="ttab">${s.lines.slice(0, 8).map((ln) => `<tr><td>${esc(ln.label)}</td><td>${statAmt(ln.last[1], s.unit)}</td><td class="${(ln.yoy ?? 0) >= 0 ? 'up' : 'down'}">${pct(ln.yoy)}</td></tr>`).join('')}</table><p class="meta">${esc(main.label)}の直近3年（月ごと）。表は最新月と前年同月比</p>`))
+      `<table class="ttab">${s.lines.slice(0, 9).map((ln) => `<tr><td>${esc(ln.label)}</td><td>${statAmt(ln.last[1], s.unit)}</td><td class="${(ln.diff ?? ln.yoy ?? 0) >= 0 ? 'up' : 'down'}">${'diff' in ln ? (ln.diff == null ? '' : `${ln.diff >= 0 ? '+' : ''}${ln.diff.toFixed(1)}pt`) : pct(ln.yoy)}</td></tr>`).join('')}</table><p class="meta">${esc(main.label)}の直近3年（月ごと）。表は最新月と${'diff' in main ? '前年同月との差（ポイント）' : '前年同月比'}</p>`))
   }
   if (mid.length) parts.push(`<div class="bgrid">${mid.join('')}</div>`)
   const heads = [...(d.headlines || []).slice(0, 6), ...(d.overseas || []).slice(0, 3)]

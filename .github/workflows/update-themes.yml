@@ -1,7 +1,7 @@
 name: テーマ別の深掘り
 
 # 曜日ごとのテーマ（ontology/deep.yaml）を、DB に貯まったデータから1枚にまとめて記録する。
-# - scripts/theme_stats.py: テーマで見る政府統計（大手50社の受注・建設工事の出来高・住宅着工。e-Stat）
+# - scripts/theme_stats.py: テーマで見る政府統計（大手50社の受注・建設工事の出来高は e-Stat、住宅着工・職人の過不足率・工事費デフレーターは国交省の Excel）
 # - scripts/theme_deep.py: テーマごとのまとめ public/data/themes.json と、今日のテーマの Markdown（public/reports/themes/）
 #   毎日の数字は Releases の data-latest に theme_history.jsonl.gz として1日1行ずつ貯める（消さない）
 # - scripts/company_deep.py plan: 主要企業の深掘り。曜日の業界から数社（変化があった会社が先）。
@@ -37,7 +37,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install --quiet "duckdb>=1.1" pyyaml
+      - run: pip install --quiet "duckdb>=1.1" pyyaml xlrd openpyxl
 
       - name: 前回までの記録を取ってくる
         run: |

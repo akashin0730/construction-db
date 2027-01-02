@@ -775,6 +775,11 @@ textarea.w-url { height: 120px; }
 .hhead { display: flex; gap: 10px; align-items: flex-start; }
 .hhead .hdot { width: 12px; height: 12px; margin-top: 7px; }
 .hhead h2 { margin: 0 0 4px; font-size: 18px; color: var(--ink); }
+.hgapbox { margin: 12px 0 18px; }
+.hgapbox > summary { cursor: pointer; font-size: 16px; font-weight: 700; color: var(--ink); }
+.hgapbox h3 { margin: 14px 0 4px; font-size: 14px; color: var(--ink); }
+.hgaps { list-style: none; margin: 0; padding: 0; }
+.hgaps li { padding: 8px 0; border-top: 1px solid var(--tint); font-size: 14px; }
 .halerts { margin: 10px 0 4px; padding: 10px 14px 10px 30px; background: #fef2f2; border: 1px solid #fecaca; border-radius: 10px; font-size: 13.5px; color: var(--down); }
 .htable { font-size: 13px; }
 .htable th, .htable td { vertical-align: top; }

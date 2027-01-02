@@ -29,7 +29,7 @@ deep:
     day: 月
     search: [スーパーゼネコン, 大手ゼネコン, 鹿島, 大林組, 大成建設, 清水建設, 竹中工務店, 受注, 中期経営計画]
     gnews: [スーパーゼネコン 決算, スーパーゼネコン 受注, 鹿島 大林組 大成建設 清水建設, 竹中工務店, 大手ゼネコン 戦略, ゼネコン 再編 M&A, 大手ゼネコン 海外, 大手ゼネコン 建築単価]
-    stats: [big50_orders, construction_output]
+    stats: [big50_orders, construction_output, cost_deflator]
     extras: [earnings, bids, sanctions, projects]
 
   - theme: general
@@ -43,14 +43,14 @@ deep:
     day: 火
     search: [ハウスメーカー, 住宅メーカー, 注文住宅, 戸建, 分譲住宅, 賃貸住宅, ZEH, 住宅着工, 積水ハウス, 大和ハウス]
     gnews: [ハウスメーカー, 住宅メーカー 受注, 注文住宅 受注, 戸建 分譲 パワービルダー, 住宅着工, ZEH 住宅, 賃貸住宅 建設, 住宅 価格 高騰]
-    stats: [housing_starts, big50_orders]
+    stats: [housing_starts, big50_orders, cost_deflator]
     extras: [earnings, projects]
 
   - theme: koumuten
     day: 火
     search: [工務店, 地域建設業, 地場ゼネコン, リフォーム, リノベーション, 建設業協会]
     gnews: [工務店, 工務店 倒産, 地場ゼネコン, 地域建設業, リフォーム 市場, 中小建設業 経営]
-    stats: [housing_starts, construction_output]
+    stats: [housing_starts, construction_output, cost_deflator]
     extras: [closures, sanctions, bids]
 
   - theme: subcon
@@ -71,7 +71,7 @@ deep:
     day: 木
     search: [職人, 技能者, 担い手, 人手不足, 一人親方, 外国人材, 特定技能, 技能実習, CCUS, 労務単価, 週休2日, 時間外労働, 熱中症, labour shortage, workforce]
     gnews: [建設 職人 不足, 建設業 人手不足, 一人親方, 大工 不足, 建設 外国人材, 特定技能 建設, CCUS キャリアアップシステム, 公共工事設計労務単価, 建設業 週休2日, 建設 時間外労働 上限, 建設 若手 入職]
-    stats: [construction_output]
+    stats: [labor_shortage, construction_output]
     extras: [workforce, closures, sanctions]
 
   - theme: physical_ai

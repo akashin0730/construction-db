@@ -345,7 +345,7 @@ function classic(raw, plain = false) {
   moreBtn.hidden = true
   newsIsMain = false
   // 「収集の状況」「データの鮮度」: 収集元ごとの最新の取得日・件数の推移・異常（scripts/health.py）
-  if (q && HEALTH_Q.test(raw)) { statusEl.textContent = ''; showHealth(resultsEl); return }
+  if (q && HEALTH_Q.test(raw)) { statusEl.textContent = ''; showHealth(resultsEl, raw); return }
   if (!plain && CAREER_Q.test(raw.trim())) { showNews(''); showGraphFor('', ''); return showCareerNotice() }
   const newsP = showNews(raw)
   const graphShown = showGraphFor(raw, q)

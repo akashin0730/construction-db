@@ -284,6 +284,9 @@ def render(D: brief.Data, items: list[dict], since: str, at: dt.datetime, extra:
     if hl.get("status") in ("warn", "alert") and hl.get("summary"):
         w(f"> ⚠️ {hl['summary']}")
         w("")
+    if (extra.get("coverage") or {}).get("summary"):  # 取れていない情報の点検（scripts/coverage.py）
+        w(f"> 🔍 [{extra['coverage']['summary']}]({site_q('取れていない情報')})")
+        w("")
     # ひと目で
     closures_lic = [it for it in by["closure"] if it.get("trades")]
     counts = [(k, len(by[k])) for k in ("news", "press", "earnings", "bid", "sanction", "jinji", "top", "project", "overseas") if by[k]]
@@ -457,6 +460,10 @@ def main():
             print("::warning::話題の計算に失敗", e)
         try:
             extra["health"] = json.loads((DATA / "health.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            pass
+        try:
+            extra["coverage"] = json.loads((DATA / "coverage.json").read_text(encoding="utf-8"))
         except (OSError, ValueError):
             pass
         try:
