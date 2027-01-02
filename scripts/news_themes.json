@@ -81,9 +81,18 @@
   },
   {
    "id": "ai",
-   "name": "AI・ロボット・フィジカルAI",
+   "name": "AI（生成AI・ロボットなど全般）",
    "groups": [],
    "keywords": "(?<![A-Za-z])AI(?![A-Za-z])|人工知能|生成AI|フィジカルAI|ロボット|自律|自動運転|自動化施工|無人化|ドローン|画像認識|機械学習|LLM|ChatGPT|(?i:robot|autonom|drone|machine learning|artificial intelligence)",
+   "sources": [
+    "therobotreport"
+   ]
+  },
+  {
+   "id": "physical_ai",
+   "name": "フィジカルAI・ロボット",
+   "groups": [],
+   "keywords": "(?:フィジカル|物理)AI|ロボット|ロボティクス|ロボ(?=[がをのとで・/、\\d活]|$)|ヒューマノイド|人型|[四4]足歩行|自律(?=施工|走行|飛行|運転|型(?!AI)|化|移動|制御|ロボ|建機|搬送|稼働|歩行)|自動運転|自動(?:化)?施工|施工(?:の)?(?:自動化|オートメーション)|建機(?:の)?(?:自動|自律|遠隔|無人)|無人(?:化施工|施工|建機|ダンプ|運転|掘削|搬送)|(?:トンネル|切羽|吹き?付け|建て?込み|装填|掘削|積載|溶接|配筋|打設).{0,14}(?:自動化|無人化)|遠隔(?:施工|操作|操縦|運転|制御)|ドローン|(?<![A-Za-z])UAV(?![A-Za-z])|3Dプリン|アシストスーツ|パワーアシスト|自動(?:搬送|墨出し|溶接|打設|掘削|締固め|散水|運搬|走行)|(?<![A-Za-z])AGV(?![A-Za-z])|(?i:physical ai|robot|humanoid|exoskelet|3d[- ]?print|self-driving|driverless|unmanned|autonomous(?! (?:region|republic|province|communit|administ))|\\bautonomy\\b|remote[- ]control|\\bdrones?\\b(?! (?:attack|strike|hit|war)))",
    "sources": [
     "therobotreport"
    ]

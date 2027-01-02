@@ -5,9 +5,9 @@ name: オントロジーの確認
 on:
   push:
     branches: [main]
-    paths: ["ontology/**", "scripts/ontology.py", "public/ontology.js", "public/views/read.js", "scripts/views_export.py", "tests/**", "scripts/common.py", "scripts/orders.py", "scripts/tanshin.py", "scripts/press.py", "public/data/ontology.json", "public/data/relations.json", "public/data/groups.json", "scripts/news_themes.json", "scripts/release_*.sh", ".github/workflows/**"]
+    paths: ["ontology/**", "scripts/ontology.py", "public/ontology.js", "public/views/read.js", "scripts/views_export.py", "tests/**", "scripts/common.py", "scripts/orders.py", "scripts/tanshin.py", "scripts/press.py", "public/data/ontology.json", "public/data/relations.json", "public/data/groups.json", "scripts/news_themes.json", "scripts/physical_ai.py", "scripts/physical_ai.json", "scripts/theme_deep.py", "scripts/release_*.sh", ".github/workflows/**"]
   pull_request:
-    paths: ["ontology/**", "scripts/ontology.py", "public/ontology.js", "public/views/read.js", "scripts/views_export.py", "tests/**", "scripts/common.py", "scripts/orders.py", "scripts/tanshin.py", "scripts/press.py", "public/data/ontology.json", "public/data/relations.json", "public/data/groups.json", "scripts/news_themes.json", "scripts/release_*.sh", ".github/workflows/**"]
+    paths: ["ontology/**", "scripts/ontology.py", "public/ontology.js", "public/views/read.js", "scripts/views_export.py", "tests/**", "scripts/common.py", "scripts/orders.py", "scripts/tanshin.py", "scripts/press.py", "public/data/ontology.json", "public/data/relations.json", "public/data/groups.json", "scripts/news_themes.json", "scripts/physical_ai.py", "scripts/physical_ai.json", "scripts/theme_deep.py", "scripts/release_*.sh", ".github/workflows/**"]
   workflow_dispatch:
 
 permissions:
@@ -37,6 +37,8 @@ jobs:
         run: python tests/test_fetch_failures.py
       - name: ためた記録が GitHub の一時的なエラーで失われないこと（tests/test_release_store.py）
         run: python tests/test_release_store.py
+      - name: フィジカルAIのテーマの範囲と会員名簿の読み取り（tests/test_physical_ai.py）
+        run: python tests/test_physical_ai.py
       - name: 質問と画面（会社・比べる・地図・動き）の答え合わせ（tests/views.test.mjs）
         run: |
           python scripts/views_export.py

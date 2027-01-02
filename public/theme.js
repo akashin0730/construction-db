@@ -24,6 +24,36 @@ function box(title, sub, body) {
   return `<section class="bpanel"><header><h3>${title}</h3>${sub ? `<span>${sub}</span>` : ''}</header>${body}</section>`
 }
 
+// フィジカルAIだけの部分（ontology/physical_ai.yaml の分野・段階・会社と、国交省のコンソーシアムの会員）
+function physicalAI(p) {
+  const a = (h) => `<a href="${esc(h.url)}" target="_blank" rel="noopener">${esc(h.title)}</a>`
+  const li = (h) => `<li><span class="bh-meta">${esc(h.media)}・${esc(h.date.replaceAll('-', '/'))}</span>${a(h)}</li>`
+  const out = []
+  const fs = [...p.fields].sort((x, y) => y.y1 - x.y1)
+  out.push(box('どの作業で進んでいるか', '直近1年の見出しと発表の件数（その前の1年）。◎は国交省の重点8分野', `<table class="ttab">${fs.map((f) =>
+    `<tr><td>${f.mlit ? '◎ ' : ''}${esc(f.name)}</td><td>${f.y1}</td><td>（${f.y2}）</td></tr>`).join('')}</table><p class="meta"><a href="${esc(p.strategy.url)}" target="_blank" rel="noopener">国交省「${esc(p.strategy.name)}」</a></p>`))
+  out.push(box('どの段階か', '直近1年。見出しの言葉から分けたもの', p.stages.filter((s) => s.y1).map((s) =>
+    `<details><summary>${esc(s.name)} <b>${s.y1}</b>件</summary><ul class="blist small">${s.latest.map(li).join('')}</ul></details>`).join('')))
+  const who = (jp) => p.players.filter((x) => (x.country === '日本') === jp && x.total)
+  const table = (L) => `<table class="ttab">${L.map((x) => `<tr><td>${x.latest ? `<a href="${esc(x.latest.url)}" target="_blank" rel="noopener" title="${esc(x.latest.title)}">${esc(x.name)}</a>` : esc(x.name)}<br><small>${x.country === '日本' ? '' : esc(x.country) + '・'}${esc(x.does)}</small></td><td>${x.y1}</td><td>（計 ${x.total}）</td></tr>`).join('')}</table>`
+  const part = (L) => table(L.slice(0, 8)) + (L.length > 8 ? `<details><summary>ほか ${L.length - 8}社</summary>${table(L.slice(8))}</details>` : '')
+  const none = p.players.filter((x) => !x.total).map((x) => x.name)
+  out.push(box('ロボット・建機の会社（国内）', '直近1年の件数（全期間）。名前から最新の記事へ', part(who(true))))
+  out.push(box('ロボット・建機の会社（海外）', '直近1年の件数（全期間）。名前から最新の記事へ', part(who(false)) + (none.length ? `<p class="meta">追いかけているが、まだ見出しに出ていない会社: ${none.map(esc).join('、')}</p>` : '')))
+  const m = p.members
+  if (m) {
+    const name = (x) => x[1] ? q(x[0].replace(/^(株式会社|一般社団法人|一般財団法人)|株式会社$/g, ''), esc(x[0]), 'co') : esc(x[0])
+    const row = (L) => `<p class="tmem">${L.map(name).join('、')}</p>`
+    const g = [['建設機械チーム', m.list.filter((x) => x[2])], ['人力作業の支援チーム', m.list.filter((x) => x[3])], ['一般会員', m.list.filter((x) => !x[2] && !x[3])]]
+    out.push(box('国のコンソーシアムの会員', `国交省・${esc(m.asof.replaceAll('-', '/'))}時点 ${m.total}者（公表 ${m.listed}者）`, (m.new.length ? `<p class="bnote">新しく入った: ${m.new.map(esc).join('、')}</p>` : '') +
+      g.map(([t, L]) => `<details><summary>${t} <b>${L.length}</b>者</summary>${row(L)}</details>`).join('') + `<p class="meta">出典: <a href="${esc(m.url)}" target="_blank" rel="noopener">国土交通省の会員名簿</a>を加工</p>`))
+  }
+  const c = p.cases
+  out.push(box('国の現場での活用事例', `国交省のまとめ ${c.items.length}件（${esc(c.date.replaceAll('-', '/'))}）`, `<ul class="blist small">${c.items.slice(0, 5).map((x) => `<li><span class="bh-meta">${esc(x[0])}・${esc(x[2])}</span><span class="btitle">${esc(x[3])}</span></li>`).join('')}</ul>
+    <details><summary>ほか ${c.items.length - 5}件</summary><ul class="blist small">${c.items.slice(5).map((x) => `<li><span class="bh-meta">${esc(x[0])}・${esc(x[2])}</span><span class="btitle">${esc(x[3])}</span></li>`).join('')}</ul></details><p class="meta">出典: <a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.source)}</a></p>`))
+  return out
+}
+
 export function deepPanel(d, ask, site = './') {
   const n = d.news
   const el = document.createElement('article')
@@ -44,6 +74,7 @@ export function deepPanel(d, ask, site = './') {
   }
   if (d.words?.length) mid.push(box('増えた言葉', '直近14日の見出しで、その前の半年より目立つ言葉', `<div class="bchips">${d.words.map((w) => q(w.word, `${esc(w.word)}<em>${w.n}${w.new ? '・新' : ''}</em>`, 'chipq')).join('')}</div>`))
   const ex = d.extras || {}
+  if (ex.physical_ai) mid.unshift(...physicalAI(ex.physical_ai))
   if (ex.earnings) {
     const e = ex.earnings
     mid.push(box('直近の決算', `営業利益が前年同期より増えた会社 ${e.op_up}/${e.n}社`, `<table class="ttab"><tr><th>会社</th><th>期</th><th>売上高</th><th>営業利益</th></tr>${e.companies.slice(0, 8).map((c) =>

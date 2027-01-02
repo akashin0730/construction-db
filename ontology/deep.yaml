@@ -16,6 +16,7 @@
 # - stats: このテーマで見る政府統計（scripts/theme_stats.py の系列 id）
 # - extras: まとめに足す、テーマに合ったDBのデータ
 #     bids=国・自治体の落札, earnings=決算, patents=特許（gBizINFO。patent_regex で絞る）, subsidies=補助金,
+#     physical_ai=フィジカルAIの分野・段階・会社・国の会員名簿と活用事例（physical_ai.yaml）,
 #     closures=廃業, sanctions=処分, workforce=職人の人数・賃金, countries=海外の国別の件数, projects=物件
 # - patent_regex: 特許の名前に当てる正規表現（extras に patents があるとき）
 # 日曜は「週のまとめ」（全テーマの1週間の動きを並べる）。テーマは置かない。
@@ -73,6 +74,16 @@ deep:
     stats: [construction_output]
     extras: [workforce, closures, sanctions]
 
+  - theme: physical_ai
+    day: 木
+    search: [フィジカルAI, ロボット, 自動化施工, 自動施工, 自律, 遠隔施工, 遠隔操作, 無人化, 自動運転, ドローン, ヒューマノイド, 四足歩行, 3Dプリンター, アシストスーツ,
+             robot, robotics, humanoid, autonomous, drone, 3D printed, 3D printing, exoskeleton, physical AI, construction robot, excavator, bricklaying,
+             Bedrock Robotics, Built Robotics, Dusty Robotics, Boston Dynamics]
+    gnews: [フィジカルAI 建設, 建設ロボット, 建機 自動運転, 遠隔施工, 自律施工, 施工ロボット 実証, ヒューマノイド 建設, 四足歩行ロボット 現場, ドローン 測量 建設, 建設 3Dプリンター, 建設 ロボット スタートアップ 資金調達, フィジカルAI コンソーシアム 国交省]
+    stats: []
+    extras: [physical_ai, patents, subsidies, countries]
+    patent_regex: "ロボット|自律|自動運転|自動走行|無人|遠隔操作|遠隔操縦|ドローン|飛行体|マニピュレータ|自走|自動制御|自動溶接|3次元プリン|三次元プリン|積層造形|アシストスーツ"
+
   - theme: it_dx
     day: 金
     search: [DX, BIM, CIM, ICT施工, i-Construction, デジタルツイン, 点群, 施工管理, クラウド, SaaS, BIM, digital twin, construction software, construction tech]
@@ -83,8 +94,8 @@ deep:
 
   - theme: ai
     day: 金
-    search: [AI, 生成AI, フィジカルAI, ロボット, 自動化施工, 自律, 遠隔施工, ドローン, robot, robotics, autonomous, artificial intelligence, drone]
-    gnews: [建設 AI, フィジカルAI 建設, 建設ロボット, 建機 自動運転, 遠隔施工, 建設 生成AI, ドローン 測量 建設, 自律施工, 施工ロボット 実証]
+    search: [AI, 生成AI, 画像認識, 機械学習, AIエージェント, artificial intelligence, machine learning, generative AI]
+    gnews: [建設 AI, 建設 生成AI, 建設 画像認識 AI, ゼネコン AI 活用, 建設 AIエージェント]
     stats: []
     extras: [patents, subsidies]
     patent_regex: "人工知能|機械学習|学習済|学習モデル|ニューラル|推論|ロボット|自律|自動運転|自動制御|無人|遠隔操作|ドローン|飛行体|画像認識|画像解析|AI"

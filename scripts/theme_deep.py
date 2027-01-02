@@ -108,6 +108,10 @@ class DB:
             return []
         return self.con.execute(sql.replace("{f}", f"'{DATA / f}'"), list(args)).fetchall()
 
+    def total(self, theme: str) -> int:
+        """そのテーマの見出しの全期間の件数（self.news は直近400日だけ）"""
+        return self.q("news.parquet", "select count(*) from {f} where date <= ? and list_contains(string_split(coalesce(themes,''), ','), ?)", [self.asof, theme])[0][0]
+
     def d(self, n: int) -> dt.date:
         return self.asof - dt.timedelta(days=n)
 
@@ -245,7 +249,7 @@ def dossier(db: DB, plan: dict) -> dict:
     db.load_names([c for c in mem])
     out = {"id": tid, "name": th["name"], "day": plan.get("day"), "asof": asof.isoformat(),
            "query": (th.get("query_words") or [th["name"]])[0],
-           "news": {"n7": n7, "prev7": p7, "n28": n28, "total": len(rows),
+           "news": {"n7": n7, "prev7": p7, "n28": n28, "total": db.total(tid),
                     "weeks": [[w.isoformat(), wja.get(w, 0), wen.get(w, 0)] for w in weeks],
                     "share28": s_now, "share_before": s_before},
            "companies": companies, "words": words, "headlines": head_ja, "overseas": head_en, "press": press,
@@ -417,7 +421,57 @@ def ex_countries(db: DB, plan, mem):
     return {"countries": [{"name": k, "n": n, "prev": before.get(k, 0)} for k, n in now.most_common(12)]}
 
 
-EXTRAS = {"earnings": ex_earnings, "bids": ex_bids, "projects": ex_projects, "sanctions": ex_sanctions, "closures": ex_closures,
+def ex_physical_ai(db: DB, plan, mem):
+    """フィジカルAI: 作業の分野・段階ごとの見出し、追いかける会社、国のコンソーシアムの会員と活用事例"""
+    dic = json.loads((ROOT / "scripts" / "physical_ai.json").read_text(encoding="utf-8"))
+    nfkc = lambda s: unicodedata.normalize("NFKC", s or "")  # noqa: E731
+    # 会社は過去分も数える（全期間）。見出しはテーマの印が付いたものだけ、会社の名前はテーマの印が無い見出しでも当てる
+    rows = [(d, nfkc(t), m, u, has(th, plan["theme"]), t) for d, t, m, u, th in
+            db.q("news.parquet", "select date, title, media, url, coalesce(themes,'') from {f} where date <= ? order by date desc", [db.asof])]
+    rows += [(d, nfkc(t), p, u, bool(re.search(db.themes[plan["theme"]]["news_regex"], nfkc(t))), t) for d, t, p, u in
+             db.q("event_construction.parquet", "select distinct occurred_on, title, publisher, url from {f} where occurred_on <= ? order by 1 desc", [db.asof])]
+    rows.sort(key=lambda r: r[0], reverse=True)
+    mine = [r for r in rows if r[4]]
+    y0, y1 = db.d(365), db.d(730)
+    item = lambda r: {"date": r[0].isoformat(), "title": r[5], "media": r[2], "url": r[3]}  # noqa: E731
+    fields = []
+    for f in dic["fields"]:
+        rx = re.compile(f["regex"])
+        hit = [r for r in mine if rx.search(r[1])]
+        fields.append({"id": f["id"], "name": f["name"], "mlit": f["mlit"], "total": len(hit), "y1": sum(r[0] > y0 for r in hit),
+                       "y2": sum(y1 < r[0] <= y0 for r in hit), "latest": [item(r) for r in hit[:3]]})
+    stages = {s["id"]: {"id": s["id"], "name": s["name"], "y1": 0, "latest": []} for s in dic["stages"]}
+    srx = [(s["id"], re.compile(s["regex"])) for s in dic["stages"]]
+    for r in mine:
+        if r[0] <= y0:
+            break
+        sid = next((i for i, rx in srx if rx.search(r[1])), None)
+        if sid:
+            stages[sid]["y1"] += 1
+            if len(stages[sid]["latest"]) < 4:
+                stages[sid]["latest"].append(item(r))
+    players = []
+    for p in dic["players"]:
+        rx = re.compile(p["regex"])
+        hit = [r for r in rows if rx.search(r[1])]
+        on = [r for r in hit if r[4]] or hit
+        players.append({"name": p["name"], "country": p["country"], "does": p["does"], "total": len(hit),
+                        "y1": sum(r[0] > y0 for r in hit), "latest": item(on[0]) if on else None})
+    players.sort(key=lambda p: (-p["y1"], -p["total"]))
+    out = {"total": len(mine), "fields": fields, "stages": list(stages.values()), "players": players,
+           "cases": dic["cases"], "strategy": dic["strategy"]}
+    f = DATA / "physical_ai_members.json"
+    if f.exists():
+        m = json.loads(f.read_text(encoding="utf-8"))
+        now = [x for x in m["members"] if x["last_seen"] == m["asof"]]
+        db.load_names([x["corp_no"] for x in now if x["corp_no"]])
+        out["members"] = {"asof": m["asof"], "total": m["total"], "listed": m["listed"], "url": m["source"],
+                          "new": [x["name"] for x in now if x["first_seen"] == m["asof"]] if any(x["first_seen"] < m["asof"] for x in now) else [],
+                          "list": [[x["name"], x["corp_no"], int(x["machine_pt"]), int(x["work_pt"])] for x in now]}
+    return out
+
+
+EXTRAS = {"physical_ai": ex_physical_ai, "earnings": ex_earnings, "bids": ex_bids, "projects": ex_projects, "sanctions": ex_sanctions, "closures": ex_closures,
           "patents": ex_patents, "subsidies": ex_subsidies, "workforce": ex_workforce, "countries": ex_countries}
 
 
@@ -510,6 +564,15 @@ def md(d: dict, short: bool = False) -> str:
     if d["press"] and not short:
         L += ["", "**各社の発表**"] + [f"- {p['date'][5:]} {p['company'] or p['media'] or ''}: {link(p['title'], p['url'])}" for p in d["press"][:5]]
     ex = d["extras"]
+    if "physical_ai" in ex:
+        p = ex["physical_ai"]
+        fs = sorted(p["fields"], key=lambda f: -f["y1"])
+        L += ["", "**作業の分野（直近1年の見出しと発表・件数／その前の1年）** " + "、".join(f"{f['name'].split('（')[0]} {f['y1']}／{f['y2']}" for f in fs[:8] if f["y1"])]
+        L += ["", "**段階（直近1年）** " + "、".join(f"{s['name']} {s['y1']}" for s in p["stages"])]
+        L += ["", "**動きのある会社（直近1年）** " + "、".join(f"{x['name']} {x['y1']}" for x in p["players"][:10] if x["y1"])]
+        if p.get("members"):
+            m = p["members"]
+            L += ["", f"**国交省のコンソーシアム** 会員 {m['total']}者（{m['asof']}時点・[名簿]({m['url']})）" + (f"。新しく入った会員: {'、'.join(m['new'][:10])}" if m["new"] else "")]
     if "earnings" in ex:
         e = ex["earnings"]
         L += ["", f"**直近の決算**（営業利益が増えた会社 {e['op_up']}/{e['n']}社）"]

@@ -1,0 +1,1810 @@
+{
+"_about": "国交省「建設分野のフィジカルAI活用推進コンソーシアム」の会員名簿。国土交通省の資料を加工して作成（scripts/physical_ai.py）",
+"asof": "2026-12-01",
+"total": 212,
+"listed": 200,
+"source": "https://www.mlit.go.jp/tec/constplan/content/002052296.pdf",
+"page": "https://www.mlit.go.jp/tec/constplan/sosei_constplan_tk_000036_00001.html",
+"members": [
+{
+"no": 1,
+"name": "株式会社FOF",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": null,
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 2,
+"name": "コンクリートコーリング株式会社（西日本）",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": null,
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 3,
+"name": "株式会社江良組",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "8420001008389",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 4,
+"name": "Mulberryfields株式会社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "2200001045501",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 5,
+"name": "東亜道路工業株式会社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "7010401020201",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 6,
+"name": "ガルボット株式会社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "6010401199037",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 7,
+"name": "太陽エコブロックス株式会社",
+"machine_pt": false,
+"work_pt": true,
+"corp_no": "3120001035559",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 8,
+"name": "ARAV株式会社",
+"machine_pt": true,
+"work_pt": false,
+"corp_no": "6010001208825",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 9,
+"name": "株式会社XNOVA",
+"machine_pt": false,
+"work_pt": true,
+"corp_no": "2130001069301",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 10,
+"name": "ハイテクインター株式会社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "4010001075763",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 11,
+"name": "リバークル株式会社",
+"machine_pt": false,
+"work_pt": true,
+"corp_no": "1210001015149",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 12,
+"name": "三城建機株式会社",
+"machine_pt": true,
+"work_pt": true,
+"corp_no": "9030001036049",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 13,
+"name": "株式会社イーアイアイ",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "8010401143001",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 14,
+"name": "有限会社東北農林建設",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "9400002002219",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 15,
+"name": "東亜建設工業株式会社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "3011101055078",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 16,
+"name": "石川県",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "2000020170003",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 17,
+"name": "株式会社YUASA",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "5010001034958",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 18,
+"name": "植村建設株式会社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": null,
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 19,
+"name": "一般社団法人日本測量システム工業会",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "7010405005124",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 20,
+"name": "株式会社鴻池組",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "5120001026309",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 21,
+"name": "株式会社加賀田組",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "1110001001051",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 22,
+"name": "株式会社コプロス",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "4250001005432",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 23,
+"name": "酒井重工業株式会社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "1010401011081",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 24,
+"name": "木内建設株式会社",
+"machine_pt": false,
+"work_pt": true,
+"corp_no": null,
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 25,
+"name": "大日本土木株式会社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "6200001003034",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 26,
+"name": "株式会社田中組",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": null,
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 27,
+"name": "若築建設株式会社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "6290801012011",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 28,
+"name": "株式会社F・C",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "8350001011219",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 29,
+"name": "住吉工業株式会社",
+"machine_pt": false,
+"work_pt": true,
+"corp_no": null,
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 30,
+"name": "DAINUS合同会社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": null,
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 31,
+"name": "NYX株式会社",
+"machine_pt": false,
+"work_pt": true,
+"corp_no": null,
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 32,
+"name": "株式会社浦山工務店",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "3020001003633",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 33,
+"name": "東京ガスネットワーク株式会社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "1010401159334",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 34,
+"name": "株式会社NIPPO",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "9010001034987",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 35,
+"name": "村本建設株式会社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "1150001014512",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 36,
+"name": "株式会社井原組",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": null,
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 37,
+"name": "株式会社糸乗建設",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "8140002046680",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 38,
+"name": "一般財団法人経済調査会",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "1010005002667",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 39,
+"name": "株式会社オリエンタルコンサルタンツ",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "4011001005165",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 40,
+"name": "大有建設株式会社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "4180001037565",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 41,
+"name": "東急建設株式会社",
+"machine_pt": false,
+"work_pt": true,
+"corp_no": "9011001040166",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 42,
+"name": "協同エンジニアリング株式会社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": null,
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 43,
+"name": "株式会社ウエスコ岡山支社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": null,
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 44,
+"name": "西尾レントオール株式会社",
+"machine_pt": true,
+"work_pt": false,
+"corp_no": "7120001249329",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 45,
+"name": "太陽建機レンタル株式会社",
+"machine_pt": true,
+"work_pt": false,
+"corp_no": "8080001003160",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 46,
+"name": "英重機工業株式会社",
+"machine_pt": true,
+"work_pt": true,
+"corp_no": "1070001020485",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 47,
+"name": "株式会社HACARUS",
+"machine_pt": false,
+"work_pt": true,
+"corp_no": "4130003003669",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 48,
+"name": "株式会社SPIKE Technology",
+"machine_pt": false,
+"work_pt": true,
+"corp_no": "9011001120496",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 49,
+"name": "株式会社Octalab",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "8010001262622",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 50,
+"name": "加和太建設株式会社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "5080101005480",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 51,
+"name": "株式会社セイビ堂",
+"machine_pt": false,
+"work_pt": true,
+"corp_no": "2050001020255",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 52,
+"name": "株式会社横河ブリッジ",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "6040001022645",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 53,
+"name": "イマクリエイト株式会社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "8011201021099",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 54,
+"name": "西武建設株式会社",
+"machine_pt": true,
+"work_pt": false,
+"corp_no": null,
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 55,
+"name": "レフィクシア株式会社",
+"machine_pt": true,
+"work_pt": true,
+"corp_no": "6050001045892",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 56,
+"name": "株式会社カネモト",
+"machine_pt": true,
+"work_pt": false,
+"corp_no": null,
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 57,
+"name": "エアロトヨタ株式会社",
+"machine_pt": false,
+"work_pt": true,
+"corp_no": "7010601041419",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 58,
+"name": "日本国土開発株式会社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "3010401022812",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 59,
+"name": "奥村組土木興業株式会社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "2120001028670",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 60,
+"name": "株式会社長谷工コーポレーション",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "7010401024061",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 61,
+"name": "株式会社砂子組",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": null,
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 62,
+"name": "株式会社IHIインフラスクエア",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "5120101023932",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 63,
+"name": "富士通株式会社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "1020001071491",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 64,
+"name": "本州四国連絡高速道路株式会社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "3140001024527",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 65,
+"name": "東洋建設株式会社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "9120001077496",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 66,
+"name": "一二三北路株式会社",
+"machine_pt": true,
+"work_pt": true,
+"corp_no": "5430001014026",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 67,
+"name": "株式会社FastNeura",
+"machine_pt": false,
+"work_pt": true,
+"corp_no": "4010001242611",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 68,
+"name": "株式会社ilab",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": null,
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 69,
+"name": "草野作工株式会社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "9430001042444",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 70,
+"name": "国土開発工業株式会社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": null,
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 71,
+"name": "北陽電機株式会社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": null,
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 72,
+"name": "株式会社鈴木組",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": null,
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 73,
+"name": "パシフィックコンサルタンツ株式会社",
+"machine_pt": false,
+"work_pt": true,
+"corp_no": "8013401001509",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 74,
+"name": "株式会社東北ドローン",
+"machine_pt": false,
+"work_pt": true,
+"corp_no": "8370001040075",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 75,
+"name": "株式会社第一三興建設",
+"machine_pt": true,
+"work_pt": false,
+"corp_no": "7360001005435",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 76,
+"name": "セーフィー株式会社",
+"machine_pt": false,
+"work_pt": true,
+"corp_no": "7010701030065",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 77,
+"name": "宮坂建設工業株式会社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "3460101001798",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 78,
+"name": "範多機械株式会社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "3120001050459",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 79,
+"name": "広島県",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "7000020340006",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 80,
+"name": "立命館大学 ヒューマノイドシステム研究室",
+"machine_pt": false,
+"work_pt": true,
+"corp_no": null,
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 81,
+"name": "大成建設株式会社",
+"machine_pt": true,
+"work_pt": true,
+"corp_no": "4011101011880",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 82,
+"name": "株式会社安藤・間",
+"machine_pt": true,
+"work_pt": true,
+"corp_no": "2010401051696",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 83,
+"name": "インサイトヴィジョン合同会社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "7180303004161",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 84,
+"name": "株式会社環境風土テクノ",
+"machine_pt": false,
+"work_pt": true,
+"corp_no": "7011201014707",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 85,
+"name": "中部土木株式会社",
+"machine_pt": true,
+"work_pt": true,
+"corp_no": "9180001002424",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 86,
+"name": "株式会社ジツタ中国",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "7240001014126",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 87,
+"name": "株式会社日建",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": null,
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 88,
+"name": "名鉄協商株式会社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "3180001033061",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 89,
+"name": "大林道路株式会社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "4010601028815",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 90,
+"name": "株式会社錢高組",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "5120001049004",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 91,
+"name": "福田道路株式会社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "5110001004884",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 92,
+"name": "VMC Motion Technologies株式会社",
+"machine_pt": true,
+"work_pt": false,
+"corp_no": "8180001138351",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 93,
+"name": "一般財団法人砂防・地すべり技術センター",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "4010005018693",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 94,
+"name": "佐藤工業株式会社",
+"machine_pt": true,
+"work_pt": false,
+"corp_no": null,
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 95,
+"name": "株式会社大和インフラロボティクス",
+"machine_pt": false,
+"work_pt": true,
+"corp_no": "7290001107081",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 96,
+"name": "一般社団法人日本建設機械工業会",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "9010405009899",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 97,
+"name": "鹿島建設株式会社",
+"machine_pt": true,
+"work_pt": true,
+"corp_no": "8010401006744",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 98,
+"name": "松尾建設株式会社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": null,
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 99,
+"name": "ボッシュエンジニアリング株式会社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "8020001049721",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 100,
+"name": "旭建設株式会社",
+"machine_pt": true,
+"work_pt": true,
+"corp_no": null,
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 101,
+"name": "青木あすなろ建設株式会社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "4010401010452",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 102,
+"name": "株式会社堀口組",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": null,
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 103,
+"name": "Yodo Labs株式会社",
+"machine_pt": false,
+"work_pt": true,
+"corp_no": "8010401180259",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 104,
+"name": "株式会社大本組",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "7260001001493",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 105,
+"name": "独立行政法人鉄道建設・運輸施設整備支援機構",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "4020005004767",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 106,
+"name": "株式会社アンドパッド",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "4010403009022",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 107,
+"name": "株式会社アラヤ",
+"machine_pt": true,
+"work_pt": true,
+"corp_no": "6420001013176",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 108,
+"name": "株式会社Elith",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "6011001151296",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 109,
+"name": "株式会社LOG",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": null,
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 110,
+"name": "アルソシア建設株式会社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "2010001131477",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 111,
+"name": "一般社団法人BIM/CIM解決研究会",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": null,
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 112,
+"name": "環境開発工業株式会社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": null,
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 113,
+"name": "株式会社JDSC",
+"machine_pt": false,
+"work_pt": true,
+"corp_no": "6010001193638",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 114,
+"name": "株式会社ハッピーエナジー",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "4040001097796",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 115,
+"name": "Link T&B株式会社",
+"machine_pt": false,
+"work_pt": true,
+"corp_no": "6010001204915",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 116,
+"name": "飛島建設株式会社",
+"machine_pt": false,
+"work_pt": true,
+"corp_no": "8010001008703",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 117,
+"name": "株式会社イクシス",
+"machine_pt": false,
+"work_pt": true,
+"corp_no": "5290001080330",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 118,
+"name": "カナデビア株式会社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "3120001031541",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 119,
+"name": "株式会社建設技術研究所",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "7010001042703",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 120,
+"name": "株式会社本間組",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": null,
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 121,
+"name": "大鉄工業株式会社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": null,
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 122,
+"name": "株式会社建設システム",
+"machine_pt": true,
+"work_pt": true,
+"corp_no": "7080101008465",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 123,
+"name": "セントラルコンサルタント株式会社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "1010001088264",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 124,
+"name": "株式会社CLUE",
+"machine_pt": false,
+"work_pt": true,
+"corp_no": "4120001209574",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 125,
+"name": "FastLabel株式会社",
+"machine_pt": false,
+"work_pt": true,
+"corp_no": "2010701038807",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 126,
+"name": "アイサワ工業株式会社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "4260001000102",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 127,
+"name": "香川県土木部技術企画課",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": null,
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 128,
+"name": "株式会社ミライト・ワン",
+"machine_pt": false,
+"work_pt": true,
+"corp_no": "6010601040090",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 129,
+"name": "株式会社三菱総合研究所",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "6010001030403",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 130,
+"name": "一般社団法人日本低空経済振興会",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "6010505003648",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 131,
+"name": "株式会社アプトポッド",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "2011101055327",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 132,
+"name": "パーソルＡＶＣテクノロジー株式会社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "7120001158232",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 133,
+"name": "株式会社フォトラクション",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "8010001174347",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 134,
+"name": "株式会社NICHIJO",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "7430001020971",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 135,
+"name": "コベルコ建機株式会社",
+"machine_pt": true,
+"work_pt": false,
+"corp_no": "8240001012153",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 136,
+"name": "DRONE SPORTS株式会社",
+"machine_pt": false,
+"work_pt": true,
+"corp_no": "1010401136457",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 137,
+"name": "前田建設工業株式会社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "4010001008789",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 138,
+"name": "株式会社大林組",
+"machine_pt": true,
+"work_pt": true,
+"corp_no": "7010401088742",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 139,
+"name": "株式会社理経",
+"machine_pt": true,
+"work_pt": true,
+"corp_no": "8011101022577",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 140,
+"name": "ツクリンク株式会社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "1010401100909",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 141,
+"name": "戸田建設株式会社",
+"machine_pt": true,
+"work_pt": true,
+"corp_no": "6010001034874",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 142,
+"name": "日本工営株式会社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "2010001016851",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 143,
+"name": "美保テクノス株式会社",
+"machine_pt": true,
+"work_pt": false,
+"corp_no": "3270001003600",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 144,
+"name": "株式会社スペースデータ",
+"machine_pt": true,
+"work_pt": true,
+"corp_no": "2011001114546",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 145,
+"name": "株式会社Polyuse",
+"machine_pt": true,
+"work_pt": true,
+"corp_no": "9010401146597",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 146,
+"name": "三栄工業株式会社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": null,
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 147,
+"name": "日本車輌製造株式会社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "4180001022575",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 148,
+"name": "東洋理機工業株式会社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "3120001050244",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 149,
+"name": "清水建設株式会社",
+"machine_pt": true,
+"work_pt": true,
+"corp_no": "1010401013565",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 150,
+"name": "東京都下水道サービス株式会社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "7010001034329",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 151,
+"name": "日本マイクロソフト株式会社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "2010401092245",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 152,
+"name": "株式会社修美工業",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "2040001003327",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 153,
+"name": "株式会社アンジェロセック",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "9011101031882",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 154,
+"name": "株式会社熊谷組",
+"machine_pt": true,
+"work_pt": true,
+"corp_no": "1210001001082",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 155,
+"name": "国立研究開発法人防災科学技術研究所総合防災情報センター",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": null,
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 156,
+"name": "西松建設株式会社",
+"machine_pt": true,
+"work_pt": true,
+"corp_no": "8010401021454",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 157,
+"name": "株式会社竹中土木",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "4010601030580",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 158,
+"name": "株式会社ティアフォー",
+"machine_pt": true,
+"work_pt": true,
+"corp_no": "6180001121235",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 159,
+"name": "トライポッドワークス株式会社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "8370001013931",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 160,
+"name": "アジア航測株式会社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "6011101000700",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 161,
+"name": "日特建設株式会社",
+"machine_pt": true,
+"work_pt": true,
+"corp_no": "7010001053304",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 162,
+"name": "株式会社あおき造園土木",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "8180002083084",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 163,
+"name": "株式会社協和機械製作所",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": null,
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 164,
+"name": "KDDI株式会社",
+"machine_pt": true,
+"work_pt": true,
+"corp_no": "9011101031552",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 165,
+"name": "鉄建建設株式会社",
+"machine_pt": false,
+"work_pt": true,
+"corp_no": "2010001008709",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 166,
+"name": "株式会社フロアエージェント",
+"machine_pt": true,
+"work_pt": false,
+"corp_no": "5011801018794",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 167,
+"name": "株式会社奥村組",
+"machine_pt": true,
+"work_pt": true,
+"corp_no": "7120001004931",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 168,
+"name": "アジアクエスト株式会社",
+"machine_pt": true,
+"work_pt": true,
+"corp_no": "2010901030183",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 169,
+"name": "株式会社フジタ",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": null,
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 170,
+"name": "株式会社SpaceGrab",
+"machine_pt": false,
+"work_pt": true,
+"corp_no": "8140001113201",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 171,
+"name": "キャタピラージャパン合同会社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "2010901005953",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 172,
+"name": "DXマテリアル株式会社",
+"machine_pt": true,
+"work_pt": false,
+"corp_no": "1010401123546",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 173,
+"name": "株式会社ゼンリン",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "8120001121346",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 174,
+"name": "川田工業株式会社",
+"machine_pt": false,
+"work_pt": true,
+"corp_no": null,
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 175,
+"name": "国際航業株式会社",
+"machine_pt": false,
+"work_pt": true,
+"corp_no": "9010001008669",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 176,
+"name": "鈴与建設株式会社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "9080001009462",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 177,
+"name": "株式会社DeepX",
+"machine_pt": true,
+"work_pt": false,
+"corp_no": "6010001175363",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 178,
+"name": "株式会社あおき環境開発",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "2180001094113",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 179,
+"name": "日立建機株式会社",
+"machine_pt": true,
+"work_pt": false,
+"corp_no": null,
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 180,
+"name": "株式会社UnityStep AI",
+"machine_pt": true,
+"work_pt": true,
+"corp_no": "8010001251030",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 181,
+"name": "株式会社アール・スリー",
+"machine_pt": false,
+"work_pt": true,
+"corp_no": null,
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 182,
+"name": "世紀東急工業株式会社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "1010401015438",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 183,
+"name": "五洋建設株式会社",
+"machine_pt": true,
+"work_pt": true,
+"corp_no": "1010001000006",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 184,
+"name": "株式会社シンコーハイウェイサービス",
+"machine_pt": false,
+"work_pt": true,
+"corp_no": "5010101001643",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 185,
+"name": "積水化学工業株式会社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "1120001059650",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 186,
+"name": "株式会社ワイズ",
+"machine_pt": false,
+"work_pt": true,
+"corp_no": null,
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 187,
+"name": "株式会社ジザイエ",
+"machine_pt": true,
+"work_pt": true,
+"corp_no": "3010001230600",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 188,
+"name": "三洋テクニックス株式会社",
+"machine_pt": true,
+"work_pt": false,
+"corp_no": "3370001005173",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 189,
+"name": "パーソルクロステクノロジー株式会社",
+"machine_pt": true,
+"work_pt": true,
+"corp_no": "3180001032055",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 190,
+"name": "株式会社DEITA",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "8011401015000",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 191,
+"name": "株式会社フクザワコーポレーション",
+"machine_pt": false,
+"work_pt": true,
+"corp_no": "4100001011882",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 192,
+"name": "株式会社APTO",
+"machine_pt": false,
+"work_pt": true,
+"corp_no": "1011001131955",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 193,
+"name": "三菱電機株式会社",
+"machine_pt": false,
+"work_pt": true,
+"corp_no": "4010001008772",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 194,
+"name": "株式会社SUMITSUBO AI",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "7010501054909",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 195,
+"name": "株式会社ミラテクドローン",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "6010701039462",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 196,
+"name": "株式会社小松製作所",
+"machine_pt": true,
+"work_pt": false,
+"corp_no": "1010401010455",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 197,
+"name": "川田テクノロジーズ株式会社",
+"machine_pt": false,
+"work_pt": true,
+"corp_no": "6230001009490",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 198,
+"name": "建ロボテック株式会社",
+"machine_pt": false,
+"work_pt": true,
+"corp_no": "7470001014037",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 199,
+"name": "株式会社OWL",
+"machine_pt": false,
+"work_pt": true,
+"corp_no": null,
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+},
+{
+"no": 200,
+"name": "SORABITO株式会社",
+"machine_pt": false,
+"work_pt": false,
+"corp_no": "1180001114268",
+"first_seen": "2026-12-01",
+"last_seen": "2026-12-01"
+}
+]
+}
