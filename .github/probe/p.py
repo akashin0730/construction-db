@@ -24,6 +24,7 @@ def one(l):
         try: w=" WP:"+str([(p["date"],p["title"]["rendered"][:50]) for p in json.loads(b)[:2]])
         except Exception: w=" WPx"
     return f"{k} | robots={r} | {s} {c[:40]} | items={n} last={d[1:2] or d[:1]} | {[x.strip()[:60] for x in t]} {links if not n else ''} {terms}{w}"
-L=[l for l in open(sys.argv[1]) if l.strip()]
-with cf.ThreadPoolExecutor(8) as ex:
-    for o in ex.map(one,L): print("##",o,flush=True)
+if __name__=="__main__":
+  L=[l for l in open(sys.argv[1]) if l.strip()]
+  with cf.ThreadPoolExecutor(8) as ex:
+      for o in ex.map(one,L): print("##",o,flush=True)

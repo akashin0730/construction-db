@@ -11,4 +11,4 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - run: python .github/probe/p.py .github/probe/u.txt
+      - run: python .github/probe/p.py .github/probe/u.txt; python .github/probe/p2.py
