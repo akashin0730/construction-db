@@ -9,7 +9,7 @@
 body[data-v] #app { display: contents; }
 body[data-v] #app > :not(.top), body[data-v=map] > footer { display: none !important; }
 body[data-v] .top { width: 100%; margin: 0; }
-body[data-v=story] > footer, body[data-v=race] > footer, body[data-v=news] > footer, body.has-modes > footer { padding-bottom: 104px; }
+body[data-v=story] > footer, body[data-v=race] > footer, body[data-v=news] > footer, body[data-v=trace] > footer, body.has-modes > footer { padding-bottom: 104px; }
 #modes svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 #view a { color: inherit; text-underline-offset: 3px; }
 #view .detail-link { justify-self: start; margin-top: 18px; min-height: 44px; padding: 0 16px; border: 1.5px solid currentColor; border-radius: 12px; background: none; font-weight: 600; font-size: 15px; }
@@ -22,7 +22,7 @@ body[data-v=story] > footer, body[data-v=race] > footer, body[data-v=news] > foo
 #view .wait { padding: 120px 20px; text-align: center; }
 #modes { position: fixed; z-index: 30; left: 50%; transform: translateX(-50%); bottom: max(14px,env(safe-area-inset-bottom)); display: flex; padding: 5px; border-radius: 18px; background: #14171c; color: #fff; box-shadow: 0 4px 20px #0005; }
 #modes[hidden] { display: none; }
-#modes button { border: 0; background: none; display: grid; justify-items: center; width: 70px; padding: 5px 0 4px; border-radius: 14px; font-size: 13px; line-height: 1.3; }
+#modes button { border: 0; background: none; display: grid; justify-items: center; width: min(70px,calc((100vw - 26px) / var(--n,5))); padding: 5px 0 4px; border-radius: 14px; font-size: 13px; line-height: 1.3; }
 #modes [aria-current] { background: #fff; color: #14171c; font-weight: 700; }
 #view .chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin-inline: -20px; padding: 4px 20px; }
 #view .chips button { flex: none; min-height: 44px; padding: 0 16px; border: 1px solid var(--line); border-radius: 22px; background: var(--bg); display: flex; align-items: center; gap: 7px; font-size: 15px; }
@@ -208,7 +208,58 @@ body[data-v=news] #view { background: var(--pap); color: var(--pink); }
 #view .wk i { width: 100%; background: currentColor; opacity: .45; }
 #view .wk .on i { background: #ff7a2f; opacity: 1; }
 
+/* ---------- つながりをたどる ---------- */
+#view .trace { max-width: 1000px; margin: auto; padding: 28px 20px 110px; display: grid; gap: 18px; }
+#view .trace>* { min-width: 0; }
+#view .trace h1 { font-size: clamp(28px,7vw,46px); font-weight: 800; }
+#view .trace>h2 { font-size: 21px; margin-top: 16px; }
+#view .steps2 { display: grid; gap: 2px; }
+#view .steps2 li { display: flex; gap: 12px; align-items: baseline; background: #eef0f3; padding: 9px 14px; }
+#view .steps2 span { flex: none; width: 4.4em; font-size: 13.5px; color: var(--mut); }
+#view .steps2 b { flex: 1; }
+#view .steps2 i { font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; }
+#view .steps2 li:nth-last-child(1 of :not(.t)) { background: var(--ink); color: #fff; }
+#view .steps2 li:nth-last-child(1 of :not(.t)) span { color: #d5d9df; }
+#view .warn { background: #fff0c9; padding: 11px 14px; font-size: 15px; }
+#view .guess { font-style: normal; font-size: 12.5px; font-weight: 700; background: #ffe08a; color: #14171c; padding: 1px 6px; margin-left: 7px; white-space: nowrap; }
+#view .dia { position: relative; margin: 6px 0; }
+#view .dia svg { position: absolute; inset: 0; width: 100%; height: 100%; stroke: #9aa3ad; stroke-width: 1.5; }
+#view .dia span { position: absolute; transform: translateY(-50%); padding: 4px 8px; font-size: 13px; line-height: 1.3; background: var(--bg); border: 1.5px solid var(--c); color: var(--c); overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+#view .dia .on { background: var(--c); color: #fff; font-weight: 700; }
+#view .hits>li { border-top: 2px solid var(--ink); padding: 14px 0 20px; display: grid; gap: 12px; }
+#view .hits h2 { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; font-size: 23px; font-weight: 800; }
+#view .hits h2 span { min-width: 1.2em; color: #c84a08; font-variant-numeric: tabular-nums; }
+#view .hits h2 small { font-size: 13.5px; font-weight: 400; color: var(--mut); }
+#view .nm { border: 0; background: none; padding: 0; font-weight: 800; text-align: left; }
+#view button.nm { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+#view .ev { display: grid; gap: 8px; align-content: start; }
+#view .ev h3 { font-size: 14px; color: var(--mut); font-weight: 600; }
+#view .ev small, #view .route small { font-size: 13px; color: var(--mut); }
+#view .ev .why { font-weight: 600; }
+#view .ln { display: grid; gap: 2px; font-size: 15px; }
+#view .ln li { padding: 3px 0; line-height: 1.5; }
+#view .ln li small { display: block; }
+#view .ev .via { padding-left: 14px; }
+#view .direct { background: #eef0f3; padding: 16px; gap: 14px; }
+#view .routes { display: grid; gap: 30px; }
+#view .route { display: grid; }
+#view .nd { border: 2px solid var(--c); color: var(--c); padding: 7px 14px; display: grid; }
+#view .nd .nm { font-size: 18px; }
+#view .eg { border-left: 3px solid #9aa3ad; margin-left: 20px; padding: 10px 14px; font-size: 14.5px; display: grid; gap: 2px; align-content: center; }
+#view .loose li { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+#view .loose button { min-height: 44px; padding: 0 18px; border: 1.5px solid var(--ink); background: none; font-weight: 600; margin-left: auto; }
+#view .ask { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,290px),1fr)); gap: 10px; }
+#view .ask button { border: 0; background: #eef0f3; padding: 13px 16px; text-align: left; display: grid; gap: 2px; align-content: start; }
+#view .ask span { font-size: 13.5px; color: var(--mut); }
+
 @media (min-width: 900px) {
+  #view .hits>li { grid-template-columns: 1fr 1fr; column-gap: 34px; }
+  #view .hits .ev:only-of-type { grid-column: 1 / -1; }
+  #view .hits h2 { grid-column: 1 / -1; }
+  #view .route { grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); align-items: center; }
+  #view .eg { border-left: 0; border-top: 3px solid #9aa3ad; margin: 0; padding: 10px; align-self: start; margin-top: 30px; }
+  #view .nd { align-self: start; min-height: 60px; }
+
   #view .front h1 { height: 340px; }
   #view .side h3 { font-size: 23px; margin-top: 12px; }
   #view .side { padding-right: 32px; }

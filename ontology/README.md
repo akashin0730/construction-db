@@ -63,3 +63,13 @@ o.tag("大林組、生成AIで施工計画を自動化")
 - 業界区分の会社をさらに増やす（工務店の大手、非上場の有力ゼネコン）
 - 法人番号の変更履歴（合併・商号変更）から旧社名を自動で足す
 - まだDBに無い指標は `available: false` にしてある。データが入ったら外す
+
+## 技術の辞書と「つながりをたどる」検索
+
+`tech.yaml` は技術（建設ロボット・自動施工・ドローンなど）と、会社一覧に無い相手先（建機メーカー・スタートアップ・大学）の辞書です。
+公開のたびに `scripts/trace_export.py` が特許・ニュース・発表・補助金・落札した工事の名前に当て、`edges.parquet` の線と合わせて `public/data/views/trace.json` を作ります。
+
+- 画面は `public/views/trace.js`、質問の読み方とたどり方は `public/views/trace-core.js`。AIは使わず、線と規則だけで答えます。
+- 「組む候補」「似た会社」「次に競いそうな会社」は推定です。画面でも推定と書き、理由の線を必ず添えます。
+- 「次に競いそうな会社」は、`python scripts/trace_export.py backtest` で過去の入札を使って当たり具合を確かめられます（画面の数字もここから）。
+- 言葉を足したら `python scripts/ontology.py build`、`python scripts/trace_export.py`、`node tests/trace.test.mjs`。

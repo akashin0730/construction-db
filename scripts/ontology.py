@@ -36,7 +36,7 @@ PUBLIC = ROOT / "public"
 OUT = PUBLIC / "data" / "ontology.json"
 GROUPS = PUBLIC / "data" / "groups.json"
 NEWS_THEMES = ROOT / "scripts" / "news_themes.json"
-FILES = ["companies", "themes", "metrics", "periods", "places", "trades", "occupations", "lexicon", "schema", "deep"]
+FILES = ["companies", "themes", "metrics", "periods", "places", "trades", "occupations", "lexicon", "schema", "deep", "tech"]
 GENERATED = "ontology/*.yaml から scripts/ontology.py build で作るファイル。直接直さず ontology/ を直す。"
 
 
@@ -120,6 +120,7 @@ def compile_ontology(src: dict) -> dict:
         "particles": lx["particles"],
         "deep": {"days": src["deep"].get("days", []), "weekly_summary_day": src["deep"].get("weekly_summary_day"),
                  "plan": src["deep"].get("deep", [])},
+        "tech": {k: src["tech"].get(k) or [] for k in ("groups", "techs", "orgs")},
     }
 
 
@@ -244,6 +245,19 @@ def cmd_check() -> int:
             errors.append(f"deep.yaml のテーマ {d.get('theme')} の patent_regex が読めない: {e}")
     for dup in {d["theme"] for d in o["deep"]["plan"] if [x["theme"] for x in o["deep"]["plan"]].count(d["theme"]) > 1}:
         errors.append(f"deep.yaml でテーマが重複: {dup}")
+    group_ids = {g["id"] for g in o["tech"]["groups"]}
+    for t in o["tech"]["techs"]:
+        if t["group"] not in group_ids:
+            errors.append(f"tech.yaml の {t['id']} に無い束: {t['group']}")
+        for k in ("match", "not"):
+            try:
+                re.compile(t.get(k) or "")
+            except re.error as e:
+                errors.append(f"tech.yaml の {t['id']} の {k} が読めない: {e}")
+    for k in ("techs", "orgs"):
+        ids = [x["id"] for x in o["tech"][k]]
+        for dup in {i for i in ids if ids.count(i) > 1}:
+            errors.append(f"tech.yaml の {k} で id が重複: {dup}")
     for c in o["concepts"]:
         for x in c["metrics"]:
             if x not in metric_ids:
