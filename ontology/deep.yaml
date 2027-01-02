@@ -17,6 +17,7 @@
 # - extras: まとめに足す、テーマに合ったDBのデータ
 #     bids=国・自治体の落札, earnings=決算, patents=特許（gBizINFO。patent_regex で絞る）, subsidies=補助金,
 #     physical_ai=フィジカルAIの分野・段階・会社・国の会員名簿と活用事例（physical_ai.yaml）,
+#     papers=建設ロボットの論文（scripts/papers.py）,
 #     closures=廃業, sanctions=処分, workforce=職人の人数・賃金, countries=海外の国別の件数, projects=物件
 # - patent_regex: 特許の名前に当てる正規表現（extras に patents があるとき）
 # 日曜は「週のまとめ」（全テーマの1週間の動きを並べる）。テーマは置かない。
@@ -81,7 +82,7 @@ deep:
              Bedrock Robotics, Built Robotics, Dusty Robotics, Boston Dynamics]
     gnews: [フィジカルAI 建設, 建設ロボット, 建機 自動運転, 遠隔施工, 自律施工, 施工ロボット 実証, ヒューマノイド 建設, 四足歩行ロボット 現場, ドローン 測量 建設, 建設 3Dプリンター, 建設 ロボット スタートアップ 資金調達, フィジカルAI コンソーシアム 国交省]
     stats: []
-    extras: [physical_ai, patents, subsidies, countries]
+    extras: [physical_ai, papers, patents, subsidies, countries]
     patent_regex: "ロボット|自律|自動運転|自動走行|無人|遠隔操作|遠隔操縦|ドローン|飛行体|マニピュレータ|自走|自動制御|自動溶接|3次元プリン|三次元プリン|積層造形|アシストスーツ"
 
   - theme: it_dx

@@ -1,0 +1,29 @@
+name: 一時調査 フィジカルAIの収集元
+on:
+  push:
+    branches: [claude/project-thread-yo7wes]
+permissions:
+  contents: read
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet "duckdb>=1.1"
+      - run: |
+          python scripts/papers.py fetch && python scripts/papers.py build
+          python - <<'P'
+          import sys; sys.path.insert(0,'scripts')
+          import duckdb, news
+          for r in duckdb.sql("select date,journal,cited,title from 'public/data/papers.parquet' where hash(doi)%40=0 limit 45").fetchall(): print('##P',*r)
+          news.RAW.parent.mkdir(exist_ok=True); news.RAW.write_text('')
+          cfg=news.load_sources()
+          for s in cfg['sources'][24:]:
+              try:
+                  it=news.parse_feed(news.http_get(s['feed'],timeout=60)); k=[(d or '')[:10]+' '+news.clean(t)[:90] for u,t,d in it if news.keep(s,news.clean(t),cfg['filters'])]
+                  print('##N',s['id'],len(it),len(k),k[:5])
+                  if s.get('backfill'):
+                      rows,got=news.wp_page(s,s['backfill']['url'],1,cfg['filters'],search='robot' if s['lang']=='en' else 'ロボット'); print('##W',s['id'],got,len(rows),[r['published_at'][:10]+' '+r['title'][:80] for r in rows[:8]])
+              except Exception as e: print('##E',s['id'],e)
+          P

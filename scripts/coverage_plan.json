@@ -13,7 +13,7 @@
     {"id": "designers", "priority": 2, "status": "todo", "title": "設計事務所・建設コンサルタントの区分", "why": "業界区分が施工会社だけで、設計・コンサルをまとめて比べられない", "where": "ontology/companies.yaml に足す（新しい収集は不要）"},
     {"id": "untagged-public-works", "priority": 2, "status": "todo", "title": "発注・庁舎整備などの見出しのテーマ付け", "why": "日本語の見出しの半分近くにテーマが付かず、テーマで探しても出ない", "where": "ontology/themes.yaml の news_regex（新しい収集は不要）"},
     {"id": "patent-detail", "priority": 2, "status": "wait", "title": "特許の中身（要約・請求項・出願人の変化）", "why": "今あるのは名前・番号・分野だけ。特許庁APIの利用登録がまだ", "where": "特許庁 特許情報取得API（無料・本人名義で申請）"},
-    {"id": "robot-media-papers", "priority": 2, "status": "wait", "title": "ロボット専門媒体と論文", "why": "新しい収集先を使ってよいか確認中", "where": "専門媒体・arXiv・Crossref。スレッド「フィジカルAIの情報を網羅する」が担当（本人の返事待ち）"},
+    {"id": "robot-media-papers", "priority": 2, "status": "done", "done_on": "2027-01-02", "title": "ロボット専門媒体と論文", "why": "新しい収集先を使ってよいか確認中", "where": "専門媒体・arXiv・Crossref。スレッド「フィジカルAIの情報を網羅する」が担当（本人の返事待ち）"},
     {"id": "bankruptcy-firms", "priority": 1, "status": "limit", "title": "倒産した会社の個別の名前", "why": "公開の無料の出典が無い。官報は個人情報の問題で見送り。廃業・法人の閉鎖・許可の消滅で補っている", "where": "", "recheck": "2027-04-01"},
     {"id": "keishin-tohoku-chugoku", "priority": 2, "status": "limit", "title": "東北・中国地方の経審の点数", "why": "整備局の名簿に外からつながらない（404・403）。県の名簿は利用条件が不明確", "where": "東北・中国地方整備局", "recheck": "2027-02-01"},
     {"id": "reviews-jobs", "priority": 3, "status": "limit", "title": "口コミ・民間求人", "why": "各サイトの規約で自動取得が禁止。今は取らないと決めた（2026-12-09）", "where": ""}

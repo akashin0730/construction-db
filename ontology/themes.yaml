@@ -86,7 +86,7 @@ themes:
     name: 海外
     query_words: [海外, 世界, 外国, 米国, アメリカ, 欧州, ヨーロッパ, 英国, 中国, 台湾, 韓国, インド, 東南アジア, ASEAN, ベトナム, 豪州, オーストラリア, 中東, アフリカ, グローバル, 海外事業, 海外展開]
     news_regex: "海外|米国|アメリカ|欧州|英国|中国(?!地方|地整|整備|電力|経済|5県|ブロック|・四国|四国)|台湾|韓国|インド(?!ア)|東南アジア|ASEAN|ベトナム|(?<![ァ-ヶー])タイ(?![ァ-ヶー])|インドネシア|フィリピン|シンガポール|マレーシア|豪州|オーストラリア|中東|サウジ|UAE|アフリカ|国際協力|JICA|ODA"
-    sources: [enr, constructiondive, gcr, constructionnews, constructionenquirer, pbctoday, wcn, forconstructionpros, aecmag, techcrunch_construction, therobotreport, dcd, powermag, jetro]
+    sources: [enr, constructiondive, gcr, constructionnews, constructionenquirer, pbctoday, wcn, forconstructionpros, aecmag, techcrunch_construction, therobotreport, dcd, powermag, jetro, roboticsautomation, 3dpi, highwaystoday, voxelmatters, robohub, techcrunch_robotics]
     related: [plant]
 
   - id: bankruptcy
