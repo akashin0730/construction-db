@@ -224,6 +224,16 @@ def build() -> dict:
             return re.escape(w)
         return rf"(?<![一-龠々]){re.escape(w)}(?:(?=発)|(?![一-龠々]))"      # 「燈」「東大」は「街路燈」「東大阪」に当てない
     orgs = [(o, re.compile("|".join(word(w) for w in o["names"]))) for o in tech["orgs"]]
+    # フィジカルAIの担い手（ontology/physical_ai.yaml の players）。tech.yaml の orgs と同じ相手は二重に足さない
+    known = {NFKC(w).lower() for o in tech["orgs"] for w in [o["name"], *o["names"]]}
+    pj = ROOT / "scripts" / "physical_ai.json"
+    for p in json.loads(pj.read_text(encoding="utf-8"))["players"] if pj.exists() else []:
+        if NFKC(p["name"]).lower() not in known:
+            hit1 = by_name.get(strip(p["name"]).lower(), set())
+            o = {"id": "pa:" + p["name"], "name": p["name"], "names": [p["name"]]}
+            org_legal[o["id"]] = next(iter(hit1)) if len(hit1) == 1 and p.get("country") == "日本" else None
+            org_by_word[NFKC(p["name"]).lower()] = o
+            orgs.append((o, re.compile(p["regex"])))
     any_org = re.compile("|".join(f"(?:{p.pattern})" for _, p in orgs))
     partners = {}
 
@@ -295,6 +305,15 @@ def build() -> dict:
         best = (best + [x for x in xs if x not in best])[:3]
         G.add("tech", n, G.at["t:" + t], h["p"] + h["n"] + h["r"] + h["s"] + h["w"], h["d"], "B",
               [[h[k] for k in "pnrsw"], [[x[2], x[0], x[3], *G.url(x[4])] for x in best]])
+
+    # 国交省「建設分野のフィジカルAI活用推進コンソーシアム」の会員名簿（scripts/physical_ai.py）
+    mp = DATA / "physical_ai_members.json"
+    if mp.exists():
+        m = json.loads(mp.read_text(encoding="utf-8"))
+        club = G.node("a:club:physical_ai", "a", "フィジカルAI活用推進コンソーシアム")
+        for x in m["members"]:
+            if x.get("corp_no") and x.get("last_seen", m["asof"]) >= m["asof"]:
+                G.add("member", co(x["corp_no"], x["name"]), club, 1, m["asof"], "B", [["会員名簿に記載", *G.url(m["source"])]][0])
 
     # ---- 名前の分からない会社（建設関連の外）は線ごと落とす。どこにもつながらない点も落とす
     ok = [bool(n) for n in G.names]

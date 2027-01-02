@@ -139,6 +139,12 @@ SELECT * FROM 'https://github.com/akashin0730/construction-db/releases/download/
 - 「経審の点数＋技術の点数＝総合点数」が合わない行は捨て、2%を超えたらその名簿は前回の値のままにする。
 - 毎週土曜 3:10 JST（update-keishin.yml）。名簿が更新されていなければ取り直さない。読み取り方を直したら、手動実行で refetch を true にする（手元に名簿があれば `parse --force`）。
 
+## フィジカルAI（ロボット・自動施工・遠隔施工・ドローン・3Dプリンター）
+- テーマ `physical_ai`（`ontology/themes.yaml`）。範囲は国交省「建設分野におけるフィジカルAI戦略（中間とりまとめ）」に合わせ、現場で機械やロボットが動くもの。文章や図面だけのAIはテーマ `ai` だけに入る（`ai` は両方を含む）
+- `ontology/physical_ai.yaml`: 作業の分野（国交省の重点8分野＋建築の仕上げ・3Dプリンター・測量・住宅）、段階（出資・実証・使用・研究・制度）、追いかける国内外の会社、国の活用事例23件。会社や言葉はここに足し、`python scripts/ontology.py build` を動かす
+- `scripts/physical_ai.py members`（`update-physical-ai.yml`、毎週月曜 4:20 JST）: 国交省のコンソーシアムの会員名簿（PDF、公共データ利用規約1.0）を法人番号に結び、`public/data/physical_ai_members.json` に置く。名簿から消えた会員も `last_seen` を残して消さない。同名が複数で1社に決まらない会員には法人番号を付けない
+- 毎週木曜に深掘りし、画面では「フィジカルAIの深掘り」で一枚にまとめて見せる（`scripts/theme_deep.py` の `ex_physical_ai`）。件数は見出しの言葉から機械的に分けたもので、技術の導入件数ではない
+
 ## オントロジー（意味の辞書）
 - `ontology/*.yaml` に、業界区分と会社（法人番号）・略称と旧社名・テーマ・指標・期間・地域・建設業許可の業種・質問の言い回し・データのつながり方を書いている。詳しくは [ontology/README.md](ontology/README.md)
 - `python scripts/ontology.py build` で検索窓用の `public/data/ontology.json` と、従来の `public/data/groups.json`・`scripts/news_themes.json` を作る（この2つは直接直さない）

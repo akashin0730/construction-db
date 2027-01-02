@@ -33,7 +33,13 @@ cases:
   - q: 中国地方のゼネコン
     expect: {regions: [chugoku], categories: [general]}
   - q: フィジカルAIの最新動向
-    expect: {themes: [ai], intents: [news], rest: []}
+    expect: {themes: [physical_ai], intents: [news], rest: []}
+  - q: 建設ロボット
+    expect: {themes: [physical_ai], rest: []}
+  - q: 生成AIの動向
+    expect: {themes: [ai], rest: []}
+  - q: 清水建設のロボット
+    expect: {companies: [清水建設], themes: [physical_ai], rest: []}
   - q: 人手不足と一人親方
     expect: {themes: [shokunin], rest: []}
   - q: 2024年問題

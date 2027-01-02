@@ -1,0 +1,623 @@
+{
+ "_about": "フィジカルAIの整理の辞書。ontology/*.yaml から scripts/ontology.py build で作るファイル。直接直さず ontology/ を直す。",
+ "strategy": {
+  "name": "建設分野におけるフィジカルAI戦略（中間とりまとめ）",
+  "date": "2026-09",
+  "url": "https://www.mlit.go.jp/tec/constplan/content/002020333.pdf",
+  "page": "https://www.mlit.go.jp/tec/constplan/sosei_constplan_tk_000036_00001.html"
+ },
+ "fields": [
+  {
+   "id": "machine",
+   "mlit": true,
+   "name": "機械施工（掘る・運ぶ・ならす）",
+   "regex": "建機|重機|ショベル|バックホウ|ブルドーザ|ダンプ|ローラ|締固め|盛り?土|土工|掘削|切羽|ずり|トンネル|自動施工|自動化施工|自律施工|無人化施工|舗装|ダム|シールド|クレーン|(?i:excavat|bulldoz|dozer|dump truck|haul|earthmov|heavy equipment|tunnel|crane|grading|pile)"
+  },
+  {
+   "id": "skilled",
+   "mlit": true,
+   "name": "人の手の作業（鉄筋・型枠など）",
+   "regex": "鉄筋|配筋|結束|圧接|型枠|コンクリ.?ト打設|打設|左官|(?i:rebar|formwork|bricklay|masonry|brick)"
+  },
+  {
+   "id": "carry",
+   "mlit": true,
+   "name": "現場の中の運搬",
+   "regex": "搬送|小運搬|運搬ロボ|揚重|荷役|(?<![A-Za-z])AGV(?![A-Za-z])|(?i:material handling|material transport|delivery robot|logistics)"
+  },
+  {
+   "id": "inspect",
+   "mlit": true,
+   "name": "構造物の点検",
+   "regex": "点検|検査|打音|ひび割れ|劣化|橋梁|下水|管路|床下|(?i:inspect|pipe|bridge|sewer)"
+  },
+  {
+   "id": "patrol",
+   "mlit": true,
+   "name": "巡視・見回り",
+   "regex": "巡視|巡回|見回り|警備|監視|パトロール|(?i:patrol|site monitoring|surveillance)"
+  },
+  {
+   "id": "upkeep",
+   "mlit": true,
+   "name": "除草・除雪・清掃",
+   "regex": "除草|草刈|芝刈|除雪|清掃|(?i:mowing|snow)"
+  },
+  {
+   "id": "disaster",
+   "mlit": true,
+   "name": "災害の調査",
+   "regex": "災害|被災|火山|地震|土砂崩|(?i:disaster|earthquake|wildfire)"
+  },
+  {
+   "id": "recovery",
+   "mlit": true,
+   "name": "災害の復旧",
+   "regex": "復旧|道路啓開|復興|(?i:reconstruction|demining)"
+  },
+  {
+   "id": "building",
+   "mlit": false,
+   "name": "建築の仕上げ・溶接・墨出し",
+   "regex": "墨出し|溶接|塗装|内装|天井|ボード|耐火被覆|吹き?付け|外壁|窓|(?i:drywall|paint|layout|weld|interior|facade|finishing)"
+  },
+  {
+   "id": "print3d",
+   "mlit": false,
+   "name": "3Dプリンター",
+   "regex": "3Dプリン|(?i:3d[- ]?print)"
+  },
+  {
+   "id": "survey",
+   "mlit": false,
+   "name": "測量・計測",
+   "regex": "測量|計測|測定|点群|出来形|(?i:survey|mapping|scan)"
+  },
+  {
+   "id": "housing",
+   "mlit": false,
+   "name": "住宅・工場生産",
+   "regex": "住宅|戸建|工場生産|プレハブ|プレカット|ハウス|(?i:homebuild|housing|house|prefab|modular|microfactor|off-?site)"
+  }
+ ],
+ "stages": [
+  {
+   "id": "money",
+   "name": "出資・提携・買収",
+   "regex": "資本業務提携|業務提携|資本提携|出資|買収|子会社化|協業|資金調達|(?i:raises|funding|series [a-e]\\b|acquir|invest|buys|stake|partner)"
+  },
+  {
+   "id": "trial",
+   "name": "実証・試行",
+   "regex": "実証|試行|実験|試験|検証|初弾|トライアル|(?i:trial|pilot|tests?\\b|testing|demonstrat|prototype)"
+  },
+  {
+   "id": "use",
+   "name": "現場で使う・売る",
+   "regex": "導入|適用|実用化|実装|稼働|運用|発売|販売|量産|投入|活用|成功|初施工|(?i:deploy|launch|rolls? out|commercial|in use|on site|available|deliver)"
+  },
+  {
+   "id": "rnd",
+   "name": "研究・開発",
+   "regex": "開発|研究|拠点|(?i:develop|research|lab\\b|universit)"
+  },
+  {
+   "id": "rule",
+   "name": "国の制度・体制",
+   "regex": "国交省|国土交通省|政府|整備局|戦略|指針|ガイドライン|コンソ|共同体|協議会|部会|基準|公募|(?i:regulat|standard|government)"
+  }
+ ],
+ "cases": {
+  "source": "国土交通省「フィジカルAI・ロボット技術の活用事例」（建設分野のフィジカルAI活用推進WG 第2回 資料1）",
+  "date": "2026-05-29",
+  "url": "https://www.mlit.go.jp/tec/constplan/content/002051720.pdf",
+  "items": [
+   [
+    "水管理・国土保全局",
+    "維持管理",
+    "巡視・点検",
+    "AIロボットによる砂防関係施設等の状況調査等に関する試験"
+   ],
+   [
+    "道路局",
+    "維持管理",
+    "巡視・点検",
+    "点検支援技術性能カタログ"
+   ],
+   [
+    "道路局",
+    "維持管理",
+    "巡視・点検",
+    "ICT・AIを活用した道路巡視の効率化・高度化技術"
+   ],
+   [
+    "道路局",
+    "維持管理",
+    "施設点検",
+    "画像認識AIによる直轄管理橋のデータベース活用"
+   ],
+   [
+    "国総研",
+    "土木施工",
+    "鉄筋・型枠等",
+    "インフラ整備におけるフィジカルAIの開発促進"
+   ],
+   [
+    "土木研究所",
+    "土木施工",
+    "機械施工",
+    "自動施工技術基盤OPERA"
+   ],
+   [
+    "土木研究所",
+    "維持管理",
+    "施設点検",
+    "四足歩行ロボットによる排水機場点検の実証"
+   ],
+   [
+    "東北地整",
+    "維持管理",
+    "巡視・点検",
+    "四足歩行ロボットによるトンネル坑内点検（ガス検知）"
+   ],
+   [
+    "関東地整",
+    "土木施工",
+    "機械施工",
+    "AIロードヘッダによるトンネル無人掘削の実証"
+   ],
+   [
+    "関東地整",
+    "災害対応",
+    "災害詳細調査",
+    "四足歩行ロボット（Spot）による災害時の状況把握"
+   ],
+   [
+    "関東地整",
+    "土木施工",
+    "機械施工",
+    "AI発破設計（ブラストスキルAI）による施工効率化"
+   ],
+   [
+    "関東地整",
+    "維持管理",
+    "除草・除雪・清掃",
+    "ロボット芝刈機による維持管理の省人化"
+   ],
+   [
+    "関東地整",
+    "土木施工",
+    "機械施工",
+    "AI人物検知による重機接触災害防止システム"
+   ],
+   [
+    "関東地整",
+    "土木施工",
+    "機械施工",
+    "AIカメラによる車両・歩行者検知と安全管理"
+   ],
+   [
+    "関東地整",
+    "土木施工",
+    "機械施工",
+    "AI安全支援アプリを活用した安全教育"
+   ],
+   [
+    "中部地整",
+    "土木施工",
+    "機械施工",
+    "AI画像認識による自律型コンクリート打設システム"
+   ],
+   [
+    "中国地整",
+    "土木施工",
+    "機械施工",
+    "四足歩行ロボットによる3次元測量・現場巡視"
+   ],
+   [
+    "中国地整",
+    "土木施工",
+    "機械施工",
+    "AI保護具チェックシステムによる安全管理"
+   ],
+   [
+    "中国地整",
+    "土木施工",
+    "機械施工",
+    "自動墨出しロボットによる施工効率化"
+   ],
+   [
+    "中国地整",
+    "土木施工",
+    "機械施工",
+    "熱中症リスク判定AIカメラによる熱中症対策"
+   ],
+   [
+    "中国地整",
+    "土木施工",
+    "機械施工",
+    "自走式散乱型RIロボットによるアスファルト舗装の密度管理"
+   ],
+   [
+    "中国地整",
+    "土木施工",
+    "機械施工",
+    "AI信号機による交通制御・渋滞緩和"
+   ],
+   [
+    "九州地整",
+    "維持管理",
+    "施設点検",
+    "四足歩行ロボットによる排水機場点検"
+   ]
+  ]
+ },
+ "players": [
+  {
+   "name": "コマツ",
+   "country": "日本",
+   "does": "建機・自動運転",
+   "regex": "コマツ|小松製作所|(?i:komatsu)"
+  },
+  {
+   "name": "EARTHBRAIN",
+   "country": "日本",
+   "does": "現場のデジタル化・遠隔操作",
+   "regex": "(?i:earthbrain)|アースブレイン"
+  },
+  {
+   "name": "日立建機",
+   "country": "日本",
+   "does": "建機・自律運転",
+   "regex": "日立建機|(?i:hitachi construction|landcros)"
+  },
+  {
+   "name": "コベルコ建機",
+   "country": "日本",
+   "does": "建機・遠隔操作",
+   "regex": "コベルコ建機|(?i:kobelco)"
+  },
+  {
+   "name": "住友建機",
+   "country": "日本",
+   "does": "建機",
+   "regex": "住友建機"
+  },
+  {
+   "name": "ARAV",
+   "country": "日本",
+   "does": "建機の後付け遠隔・自動化",
+   "regex": "(?<![A-Za-z])ARAV(?![A-Za-z])"
+  },
+  {
+   "name": "DeepX",
+   "country": "日本",
+   "does": "建機の自動化AI",
+   "regex": "(?<![A-Za-z])(?:DeepX|DEEPX)(?![A-Za-z])"
+  },
+  {
+   "name": "建ロボテック",
+   "country": "日本",
+   "does": "鉄筋結束ロボット",
+   "regex": "建ロボテック|(?i:ken ?robo ?tech)"
+  },
+  {
+   "name": "Polyuse",
+   "country": "日本",
+   "does": "建設用3Dプリンター",
+   "regex": "(?i:polyuse)|ポリウス"
+  },
+  {
+   "name": "ドーナッツロボティクス",
+   "country": "日本",
+   "does": "人型ロボット",
+   "regex": "ドーナッツロボ|(?i:donut robotics)"
+  },
+  {
+   "name": "人機一体",
+   "country": "日本",
+   "does": "高所作業の人型重機",
+   "regex": "人機一体"
+  },
+  {
+   "name": "テムザック",
+   "country": "日本",
+   "does": "作業ロボット",
+   "regex": "テムザック|(?i:tmsuk)"
+  },
+  {
+   "name": "ugo",
+   "country": "日本",
+   "does": "巡回・点検ロボット",
+   "regex": "(?<![A-Za-z])ugo(?![A-Za-z])"
+  },
+  {
+   "name": "イクシス",
+   "country": "日本",
+   "does": "インフラ点検ロボット",
+   "regex": "イクシス"
+  },
+  {
+   "name": "ジザイエ",
+   "country": "日本",
+   "does": "遠隔就労・遠隔操作",
+   "regex": "ジザイエ|(?i:jizaie)"
+  },
+  {
+   "name": "Liberaware",
+   "country": "日本",
+   "does": "狭い場所の点検ドローン",
+   "regex": "(?i:liberaware)|リベラウェア"
+  },
+  {
+   "name": "センシンロボティクス",
+   "country": "日本",
+   "does": "ドローン・点検の自動化",
+   "regex": "センシンロボ|(?i:sensyn)"
+  },
+  {
+   "name": "ブルーイノベーション",
+   "country": "日本",
+   "does": "屋内点検ドローン",
+   "regex": "ブルーイノベーション"
+  },
+  {
+   "name": "テラドローン",
+   "country": "日本",
+   "does": "測量・点検ドローン",
+   "regex": "テラドローン|(?i:terra drone)"
+  },
+  {
+   "name": "CLUE",
+   "country": "日本",
+   "does": "屋根・外装点検ドローン",
+   "regex": "(?<![A-Za-z])CLUE(?![A-Za-z])"
+  },
+  {
+   "name": "大和インフラロボティクス",
+   "country": "日本",
+   "does": "インフラ点検・施工ロボット",
+   "regex": "大和インフラロボ"
+  },
+  {
+   "name": "アラヤ",
+   "country": "日本",
+   "does": "建機などの自律化AI",
+   "regex": "アラヤ(?![ァ-ヶー])"
+  },
+  {
+   "name": "ティアフォー",
+   "country": "日本",
+   "does": "自動運転ソフト",
+   "regex": "ティアフォー|(?i:tier ?iv)"
+  },
+  {
+   "name": "Mujin",
+   "country": "日本",
+   "does": "産業ロボットの制御",
+   "regex": "(?<![A-Za-z])(?i:mujin)(?![A-Za-z])"
+  },
+  {
+   "name": "ファナック",
+   "country": "日本",
+   "does": "産業用ロボット",
+   "regex": "ファナック|(?i:fanuc)"
+  },
+  {
+   "name": "安川電機",
+   "country": "日本",
+   "does": "産業用ロボット",
+   "regex": "安川電機|(?i:yaskawa)"
+  },
+  {
+   "name": "燈",
+   "country": "日本",
+   "does": "建設向けAI",
+   "regex": "(?:^|[/／、「・])燈(?=[/／、」・とがのは])"
+  },
+  {
+   "name": "Bedrock Robotics",
+   "country": "米国",
+   "does": "建機の後付け自律化",
+   "regex": "(?i:bedrock robotics)"
+  },
+  {
+   "name": "Built Robotics",
+   "country": "米国",
+   "does": "自律の杭打ち・掘削",
+   "regex": "(?i:built robotics)"
+  },
+  {
+   "name": "Dusty Robotics",
+   "country": "米国",
+   "does": "墨出しロボット",
+   "regex": "(?i:dusty robotics)"
+  },
+  {
+   "name": "Canvas",
+   "country": "米国",
+   "does": "内装ボードの仕上げ",
+   "regex": "(?i:canvas(?='s (?:robot|drywall)| (?:robot|drywall|construction))|robotic company canvas)"
+  },
+  {
+   "name": "ICON",
+   "country": "米国",
+   "does": "3Dプリント住宅",
+   "regex": "(?<![A-Za-z])ICON(?![A-Za-z])"
+  },
+  {
+   "name": "Apis Cor",
+   "country": "米国",
+   "does": "3Dプリント",
+   "regex": "(?i:apis cor)"
+  },
+  {
+   "name": "Boston Dynamics",
+   "country": "米国",
+   "does": "四足歩行Spot・人型Atlas",
+   "regex": "(?i:boston dynamics)|ボストン・?ダイナミクス"
+  },
+  {
+   "name": "Caterpillar",
+   "country": "米国",
+   "does": "建機・自律運転",
+   "regex": "(?i:caterpillar)|キャタピラー"
+  },
+  {
+   "name": "John Deere",
+   "country": "米国",
+   "does": "建機・自律運転",
+   "regex": "(?i:john deere)"
+  },
+  {
+   "name": "Teleo",
+   "country": "米国",
+   "does": "建機の遠隔・自律化",
+   "regex": "(?<![A-Za-z])Teleo(?![A-Za-z])"
+  },
+  {
+   "name": "SafeAI",
+   "country": "米国",
+   "does": "建機の自律化",
+   "regex": "(?<![A-Za-z])SafeAI(?![A-Za-z])"
+  },
+  {
+   "name": "AIM Intelligent Machines",
+   "country": "米国",
+   "does": "建機の自律化",
+   "regex": "(?i:aim intelligent machines)"
+  },
+  {
+   "name": "Civ Robotics",
+   "country": "米国",
+   "does": "測量・位置出し",
+   "regex": "(?i:civ robotics)"
+  },
+  {
+   "name": "Advanced Construction Robotics",
+   "country": "米国",
+   "does": "鉄筋結束TyBOT",
+   "regex": "(?i:advanced construction robotics|tybot)"
+  },
+  {
+   "name": "Raise Robotics",
+   "country": "米国",
+   "does": "外装の取り付け補助",
+   "regex": "(?i:raise robotics)"
+  },
+  {
+   "name": "Skydio",
+   "country": "米国",
+   "does": "自律ドローン",
+   "regex": "(?i:skydio)"
+  },
+  {
+   "name": "Trimble",
+   "country": "米国",
+   "does": "測位・建機制御",
+   "regex": "(?i:trimble)"
+  },
+  {
+   "name": "Promise Robotics",
+   "country": "カナダ",
+   "does": "住宅の工場生産ロボット",
+   "regex": "(?i:promise robotics)"
+  },
+  {
+   "name": "AUAR",
+   "country": "英国",
+   "does": "住宅の工場生産ロボット",
+   "regex": "(?<![A-Za-z])AUAR(?![A-Za-z])"
+  },
+  {
+   "name": "Monumental",
+   "country": "オランダ",
+   "does": "れんが積みロボット",
+   "regex": "(?<![A-Za-z])Monumental(?= (?i:raises|robot|bricklay))|(?i:monumental's (?:robot|brick))"
+  },
+  {
+   "name": "Hilti",
+   "country": "リヒテンシュタイン",
+   "does": "天井の穴あけJaibot",
+   "regex": "(?i:hilti|jaibot)|ヒルティ"
+  },
+  {
+   "name": "Gravis Robotics",
+   "country": "スイス",
+   "does": "建機の自律化",
+   "regex": "(?i:gravis robotics)"
+  },
+  {
+   "name": "KEWAZO",
+   "country": "ドイツ",
+   "does": "足場などの搬送ロボット",
+   "regex": "(?i:kewazo)"
+  },
+  {
+   "name": "PERI",
+   "country": "ドイツ",
+   "does": "3Dプリント・型枠",
+   "regex": "(?<![A-Za-z])(?:PERI|Peri)(?= (?:Group|3D|3d))"
+  },
+  {
+   "name": "COBOD",
+   "country": "デンマーク",
+   "does": "建設用3Dプリンター",
+   "regex": "(?i:cobod)"
+  },
+  {
+   "name": "ABB",
+   "country": "スイス",
+   "does": "産業用ロボット",
+   "regex": "(?<![A-Za-z])ABB(?![A-Za-z])"
+  },
+  {
+   "name": "Volvo CE",
+   "country": "スウェーデン",
+   "does": "建機・自律運転",
+   "regex": "(?i:volvo ce|volvo construction)"
+  },
+  {
+   "name": "Okibo",
+   "country": "イスラエル",
+   "does": "塗装・仕上げロボット",
+   "regex": "(?i:okibo)"
+  },
+  {
+   "name": "Xpanner",
+   "country": "韓国",
+   "does": "建機の後付け自律化",
+   "regex": "(?i:xpanner)"
+  },
+  {
+   "name": "HD現代・Develon",
+   "country": "韓国",
+   "does": "建機・自律運転",
+   "regex": "(?i:hd hyundai|develon|hyundai construction equipment)"
+  },
+  {
+   "name": "FBR",
+   "country": "オーストラリア",
+   "does": "れんが積みHadrian",
+   "regex": "(?i:fastbrick|hadrian (?:x|the brick|robot))|(?<![A-Za-z])FBR(?![A-Za-z])"
+  },
+  {
+   "name": "Unitree",
+   "country": "中国",
+   "does": "四足歩行・人型",
+   "regex": "(?i:unitree)|ユニツリー"
+  },
+  {
+   "name": "DJI",
+   "country": "中国",
+   "does": "ドローン",
+   "regex": "(?<![A-Za-z])DJI(?![A-Za-z])"
+  },
+  {
+   "name": "Bright Dream Robotics",
+   "country": "中国",
+   "does": "施工ロボット",
+   "regex": "(?i:bright dream robotics)"
+  }
+ ]
+}

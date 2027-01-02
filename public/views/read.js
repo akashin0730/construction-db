@@ -108,7 +108,7 @@ export function siblings(s, core, themes) {
   } else if (s.v === 'map') {
     const city = s.city && core.cities.find(([c]) => c === s.city)[1]
     o.news = (city || core.prefs[s.pref]) + ' ニュース'
-  } else if (s.theme === 'ai') o.trace = 'フィジカルAIに強い会社'
+  } else if (s.theme === 'physical_ai') o.trace = 'フィジカルAIに強い会社'
   else if (s.theme && core.groups.some(g => g.id === s.theme)) o.race = core.groups.find(g => g.id === s.theme).n + ' 比較'
   else if (s.word) {
     const pref = Object.keys(core.prefs).find(k => core.prefs[k] === s.word || core.prefs[k].slice(0, -1) === s.word), city = core.cities.find(([, n]) => n === s.word)

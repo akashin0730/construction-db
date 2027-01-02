@@ -63,8 +63,8 @@
      "feed": "https://www.powermag.com/feed/", "filter": "construction_en"}
   ],
   "filters": {
-    "construction": "建設|建築|土木|ゼネコン|工務店|住宅|ハウス|工事|施工|設計|BIM|CIM|インフラ|橋|トンネル|ダム|道路|再開発|まちづくり|不動産|マンション|ビル|竣工|着工|解体|リフォーム|設備|空調|電気工事|プラント|職人|大工|足場|コンクリート|セメント|鉄骨|建材|i-Construction|国交省|国土交通",
+    "construction": "建設|建築|土木|ゼネコン|工務店|住宅|ハウス|工事|施工|設計|BIM|CIM|インフラ|橋|トンネル|ダム|道路|再開発|まちづくり|不動産|マンション|ビル|竣工|着工|解体|リフォーム|設備|空調|電気工事|プラント|職人|大工|足場|コンクリート|セメント|鉄骨|建材|i-Construction|国交省|国土交通|建機|重機|ショベル|墨出し|配筋",
     "construction_labor": "建設|建築|土木|工事|職人|大工|一人親方|足場|墜落|労働災害|労災|技能|外国人|特定技能|技能実習|担い手|働き方|時間外|熱中症|石綿|アスベスト|下請",
-    "construction_en": "(?i:construct|contractor|builder|building|jobsite|job site|infrastructure|\\bBIM\\b|\\bEPC\\b|excavat|crane|concrete|demolition|civil engineering|groundbreaking|breaks ground)"
+    "construction_en": "(?i:construct|contractor|builder|building|jobsite|job site|infrastructure|\\bBIM\\b|\\bEPC\\b|excavat|crane|concrete|demolition|civil engineering|groundbreaking|breaks ground|bricklay|drywall|3d[- ]?printed (?:home|house)|Bedrock Robotics|Dusty Robotics|Built Robotics|Gravis Robotics|Promise Robotics|KEWAZO|Okibo|Xpanner)"
   }
 }
