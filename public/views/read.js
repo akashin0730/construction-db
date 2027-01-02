@@ -1,7 +1,8 @@
-// 質問を、4つの画面（story=会社・race=比べる・map=地図・news=動き）のどれで答えるか決める。
+// 質問を、5つの画面（story=会社・race=比べる・map=地図・news=動き・trace=つながり）のどれで答えるか決める。
 // 質問の部品分けは public/ontology.js の parse() に任せ、ここではその結果から選ぶ。
 // 部品のどれかが画面で答えられないとき（役員・補助金・決算期の指定など）は null を返し、今までの表と一覧で答える。
 import { otherThemes } from '../ontology.js'
+import { looksLike } from './trace-core.js'
 
 const METRICS = { revenue: 'revenue', operating_income: 'operating_income', net_income: 'net_income', operating_margin: 'margin', equity_ratio: 'equity_ratio', avg_salary: 'avg_salary', orders: 'orders' }
 // 建物の使い道。番号は map.js の USE の並び
@@ -41,9 +42,11 @@ function named(raw, core, themes) {
 }
 
 /** P: parse() の結果、raw: 質問そのまま、core: data/views/core.json */
-export function read(P, raw, core, themes = {}) {
+export function read(P, raw, core, themes = {}, tech = null) {
   const direct = named(raw, core, themes)
   if (direct) return direct
+  // 条件を2つ以上重ねる・何段もたどる・2社の間・推定の質問
+  if (tech && looksLike(raw, P, tech)) { const co = P.companies.map(c => c.corp_no); return { v: 'trace', raw: raw.trim(), ...(co.length === 1 && core.co[co[0]] && { co: co[0] }) } }
   const q = flat(raw), has = i => P.intents.includes(i), only = (...ok) => P.intents.every(i => ok.includes(i))
   if (P.people.length || P.occupations.length || P.wmeasures.length && !P.companies.length || P.regions.length || P.titles?.length) return null
   if (P.period || P.direction || P.concepts?.length) return null
@@ -98,13 +101,15 @@ export function siblings(s, core, themes) {
     o.story ||= n
     if (core.groups.some(g => g.m.includes(co) && g.m.length > 2)) o.race ||= n + ' 比較'
     o.news ||= n + ' ニュース'
+    o.trace ||= n + 'とつながりの強い会社'
   } else if (s.v === 'race') {
     const g = core.groups.find(g => g.id === s.groups[0]), id = themes[g.id] ? g.id : 'general'
     o.news = themes[id] + ' ニュース'
   } else if (s.v === 'map') {
     const city = s.city && core.cities.find(([c]) => c === s.city)[1]
     o.news = (city || core.prefs[s.pref]) + ' ニュース'
-  } else if (s.theme && core.groups.some(g => g.id === s.theme)) o.race = core.groups.find(g => g.id === s.theme).n + ' 比較'
+  } else if (s.theme === 'physical_ai') o.trace = 'フィジカルAIに強い会社'
+  else if (s.theme && core.groups.some(g => g.id === s.theme)) o.race = core.groups.find(g => g.id === s.theme).n + ' 比較'
   else if (s.word) {
     const pref = Object.keys(core.prefs).find(k => core.prefs[k] === s.word || core.prefs[k].slice(0, -1) === s.word), city = core.cities.find(([, n]) => n === s.word)
     const k = pref || city?.[0].slice(0, 2)

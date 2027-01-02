@@ -5104,5 +5104,542 @@
     ]
    }
   ]
+ },
+ "tech": {
+  "groups": [
+   {
+    "id": "physical_ai",
+    "name": "フィジカルAI",
+    "words": [
+     "フィジカルAI",
+     "フィジカルエーアイ",
+     "現場の自動化",
+     "施工の自動化",
+     "AIロボット"
+    ]
+   },
+   {
+    "id": "digital",
+    "name": "デジタル",
+    "words": [
+     "建設DX"
+    ]
+   },
+   {
+    "id": "green",
+    "name": "脱炭素・構造",
+    "words": [
+     "脱炭素技術"
+    ]
+   }
+  ],
+  "techs": [
+   {
+    "id": "robot",
+    "group": "physical_ai",
+    "name": "ロボット",
+    "words": [
+     "ロボット",
+     "建設ロボット",
+     "施工ロボット",
+     "ロボティクス"
+    ],
+    "match": "ロボット|ロボティクス|ロボ(?:技術|アーム|の)|電動ロボ|遠隔ロボ",
+    "not": "ロボット教室|ロボットコンテスト"
+   },
+   {
+    "id": "auto_build",
+    "group": "physical_ai",
+    "name": "自動施工・自律建機",
+    "words": [
+     "自動施工",
+     "自動化施工",
+     "自律施工",
+     "建機の自動化",
+     "建機の自動運転",
+     "自動運転建機",
+     "自律建機",
+     "無人化施工",
+     "無人施工"
+    ],
+    "match": "自動施工|自動化施工|施工の?自動化|無人化施工|無人施工|(?:建機|建設機械|作業機械|ショベル|ダンプ|ローラ|ブルドーザ|クレーン|重機).{0,16}(?:自動|自律|無人)|(?:自動|自律|無人).{0,16}(?:建機|建設機械|作業機械|ショベル|ダンプ|ローラ|ブルドーザ|クレーン|重機|掘削|打設|締固)",
+    "not": "自動車"
+   },
+   {
+    "id": "remote",
+    "group": "physical_ai",
+    "name": "遠隔施工・遠隔操作",
+    "words": [
+     "遠隔施工",
+     "遠隔操作",
+     "遠隔操縦",
+     "遠隔臨場",
+     "遠隔"
+    ],
+    "match": "遠隔(?:施工|操作|操縦|臨場|立会|・自動|化|ロボ|制御|支保)|遠隔で"
+   },
+   {
+    "id": "humanoid",
+    "group": "physical_ai",
+    "name": "人型・四足歩行ロボット",
+    "words": [
+     "ヒューマノイド",
+     "人型ロボット",
+     "四足歩行",
+     "四足歩行ロボット",
+     "二足歩行"
+    ],
+    "match": "ヒューマノイド|人型(?:の)?ロボ|四足|4足|二足歩行|脚式|歩行ロボット|humanoid"
+   },
+   {
+    "id": "drone",
+    "group": "physical_ai",
+    "name": "ドローン",
+    "words": [
+     "ドローン",
+     "無人航空機",
+     "無人機",
+     "UAV"
+    ],
+    "match": "ドローン|無人飛行|無人航空機|飛行体|(?<![a-z])UAV(?![a-z])|マルチコプタ"
+   },
+   {
+    "id": "weld_robot",
+    "group": "physical_ai",
+    "name": "溶接の自動化",
+    "words": [
+     "溶接ロボット",
+     "溶接の自動化",
+     "自動溶接"
+    ],
+    "match": "溶接ロボ|自動溶接|溶接.{0,6}自動化"
+   },
+   {
+    "id": "marking",
+    "group": "physical_ai",
+    "name": "墨出しの自動化",
+    "words": [
+     "墨出しロボット",
+     "墨出し"
+    ],
+    "match": "墨出"
+   },
+   {
+    "id": "carry",
+    "group": "physical_ai",
+    "name": "自律走行・自動搬送",
+    "words": [
+     "自動搬送",
+     "搬送ロボット",
+     "自律走行",
+     "自律移動"
+    ],
+    "match": "自律(?:走行|移動)|自動搬送|搬送ロボ|自走(?:式)?(?:ロボ|点検)|無人搬送"
+   },
+   {
+    "id": "exo",
+    "group": "physical_ai",
+    "name": "アシストスーツ",
+    "words": [
+     "アシストスーツ",
+     "パワーアシスト",
+     "パワードスーツ"
+    ],
+    "match": "アシスト(?:スーツ|装置|器具|ウェア)|パワーアシスト|パワードスーツ|動作補助装置"
+   },
+   {
+    "id": "vision",
+    "group": "physical_ai",
+    "name": "画像認識・機械学習",
+    "words": [
+     "画像認識",
+     "画像解析",
+     "機械学習",
+     "学習モデル"
+    ],
+    "match": "画像(?:認識|解析|診断)|機械学習|学習済み?モデル|深層学習|ニューラル|学習モデル|AIカメラ"
+   },
+   {
+    "id": "inspect",
+    "group": "physical_ai",
+    "name": "点検の自動化",
+    "words": [
+     "点検ロボット",
+     "自動点検",
+     "点検の自動化"
+    ],
+    "match": "点検ロボ|自動点検|(?:ロボ|ドローン|無人|自走|AI).{0,12}点検|点検.{0,12}(?:ロボ|ドローン|無人|自動化)"
+   },
+   {
+    "id": "print3d",
+    "group": "physical_ai",
+    "name": "建設3Dプリンター",
+    "words": [
+     "3Dプリンター",
+     "3Dプリンタ",
+     "3Dプリント"
+    ],
+    "match": "3Dプリン|三次元造形|積層造形|3D printing"
+   },
+   {
+    "id": "pointcloud",
+    "group": "digital",
+    "name": "点群・3次元計測",
+    "words": [
+     "点群",
+     "LiDAR",
+     "3次元計測",
+     "3D計測"
+    ],
+    "match": "点群|LiDAR|(?:3|三)次元(?:計測|測量)|3D(?:計測|測量|スキャ)"
+   },
+   {
+    "id": "genai",
+    "group": "digital",
+    "name": "生成AI",
+    "words": [
+     "生成AI",
+     "ChatGPT",
+     "LLM",
+     "AIエージェント"
+    ],
+    "match": "生成AI|ChatGPT|(?<![a-z])LLM(?![a-z])|AIエージェント|大規模言語モデル"
+   },
+   {
+    "id": "bim",
+    "group": "digital",
+    "name": "BIM/CIM",
+    "words": [
+     "BIM",
+     "CIM",
+     "BIM/CIM"
+    ],
+    "match": "(?<![a-z])[BC]IM(?![a-z])"
+   },
+   {
+    "id": "twin",
+    "group": "digital",
+    "name": "デジタルツイン",
+    "words": [
+     "デジタルツイン"
+    ],
+    "match": "デジタルツイン|digital twin"
+   },
+   {
+    "id": "timber",
+    "group": "green",
+    "name": "木造高層・木質",
+    "words": [
+     "木造高層",
+     "木造ビル",
+     "木造ハイブリッド",
+     "CLT"
+    ],
+    "match": "木造(?:ビル|高層|ハイブリッド)|高層木造|(?<![a-z])CLT(?![a-z])|直交集成板|木質ハイブリッド"
+   },
+   {
+    "id": "lowcarbon",
+    "group": "green",
+    "name": "低炭素コンクリート",
+    "words": [
+     "低炭素コンクリート",
+     "CO2吸収コンクリート"
+    ],
+    "match": "(?:低炭素|脱炭素|CO2|二酸化炭素|カーボン).{0,14}コンクリート|コンクリート.{0,14}(?:低炭素|CO2|二酸化炭素)"
+   },
+   {
+    "id": "wind",
+    "group": "green",
+    "name": "洋上風力",
+    "words": [
+     "洋上風力"
+    ],
+    "match": "洋上風力|浮体式.{0,4}風力|着床式.{0,4}風力"
+   },
+   {
+    "id": "seismic",
+    "group": "green",
+    "name": "免震・制振",
+    "words": [
+     "免震",
+     "制振",
+     "制震"
+    ],
+    "match": "免震|制振|制震"
+   },
+   {
+    "id": "datacenter",
+    "group": "digital",
+    "name": "データセンター",
+    "words": [
+     "データセンター"
+    ],
+    "match": "データセンター|データーセンター"
+   }
+  ],
+  "orgs": [
+   {
+    "id": "komatsu",
+    "name": "コマツ",
+    "names": [
+     "コマツ",
+     "小松製作所"
+    ],
+    "legal": "株式会社小松製作所"
+   },
+   {
+    "id": "kobelco",
+    "name": "コベルコ建機",
+    "names": [
+     "コベルコ建機"
+    ],
+    "legal": "コベルコ建機株式会社"
+   },
+   {
+    "id": "hitachikenki",
+    "name": "日立建機",
+    "names": [
+     "日立建機"
+    ],
+    "legal": "日立建機株式会社"
+   },
+   {
+    "id": "sumitomokenki",
+    "name": "住友建機",
+    "names": [
+     "住友建機"
+    ],
+    "legal": "住友建機株式会社"
+   },
+   {
+    "id": "kubota",
+    "name": "クボタ",
+    "names": [
+     "クボタ"
+    ],
+    "legal": "株式会社クボタ"
+   },
+   {
+    "id": "tadano",
+    "name": "タダノ",
+    "names": [
+     "タダノ"
+    ],
+    "legal": "株式会社タダノ"
+   },
+   {
+    "id": "caterpillar",
+    "name": "キャタピラー",
+    "names": [
+     "キャタピラー",
+     "Caterpillar"
+    ]
+   },
+   {
+    "id": "earthbrain",
+    "name": "EARTHBRAIN",
+    "names": [
+     "EARTHBRAIN",
+     "アースブレーン"
+    ]
+   },
+   {
+    "id": "softbank",
+    "name": "ソフトバンク",
+    "names": [
+     "ソフトバンク"
+    ],
+    "legal": "ソフトバンク株式会社"
+   },
+   {
+    "id": "nvidia",
+    "name": "NVIDIA",
+    "names": [
+     "NVIDIA",
+     "エヌビディア"
+    ]
+   },
+   {
+    "id": "bostondynamics",
+    "name": "ボストン・ダイナミクス",
+    "names": [
+     "ボストン・ダイナミクス",
+     "ボストンダイナミクス",
+     "Boston Dynamics"
+    ]
+   },
+   {
+    "id": "donut",
+    "name": "ドーナッツロボティクス",
+    "names": [
+     "ドーナッツロボティクス",
+     "ドーナッツロボ"
+    ]
+   },
+   {
+    "id": "ugo",
+    "name": "ugo",
+    "names": [
+     "ugo"
+    ]
+   },
+   {
+    "id": "kenrobotech",
+    "name": "建ロボテック",
+    "names": [
+     "建ロボテック"
+    ]
+   },
+   {
+    "id": "arav",
+    "name": "ARAV",
+    "names": [
+     "ARAV"
+    ]
+   },
+   {
+    "id": "deepx",
+    "name": "DeepX",
+    "names": [
+     "DeepX"
+    ]
+   },
+   {
+    "id": "akari",
+    "name": "燈",
+    "names": [
+     "燈"
+    ]
+   },
+   {
+    "id": "pfn",
+    "name": "Preferred Networks",
+    "names": [
+     "Preferred Networks",
+     "プリファードネットワークス",
+     "プリファード・ネットワークス"
+    ]
+   },
+   {
+    "id": "polyuse",
+    "name": "Polyuse",
+    "names": [
+     "Polyuse",
+     "ポリウス"
+    ]
+   },
+   {
+    "id": "liberaware",
+    "name": "リベラウェア",
+    "names": [
+     "リベラウェア",
+     "Liberaware"
+    ]
+   },
+   {
+    "id": "aerosense",
+    "name": "エアロセンス",
+    "names": [
+     "エアロセンス"
+    ]
+   },
+   {
+    "id": "acsl",
+    "name": "ACSL",
+    "names": [
+     "ACSL"
+    ]
+   },
+   {
+    "id": "terradrone",
+    "name": "テラドローン",
+    "names": [
+     "テラドローン",
+     "Terra Drone"
+    ]
+   },
+   {
+    "id": "sensyn",
+    "name": "センシンロボティクス",
+    "names": [
+     "センシンロボティクス"
+    ]
+   },
+   {
+    "id": "skydio",
+    "name": "Skydio",
+    "names": [
+     "Skydio",
+     "スカイディオ"
+    ]
+   },
+   {
+    "id": "dji",
+    "name": "DJI",
+    "names": [
+     "DJI"
+    ]
+   },
+   {
+    "id": "asratec",
+    "name": "アスラテック",
+    "names": [
+     "アスラテック"
+    ]
+   },
+   {
+    "id": "jinkiittai",
+    "name": "人機一体",
+    "names": [
+     "人機一体"
+    ]
+   },
+   {
+    "id": "rapyuta",
+    "name": "ラピュタロボティクス",
+    "names": [
+     "ラピュタロボティクス",
+     "Rapyuta"
+    ],
+    "legal": "Ｒａｐｙｕｔａ　Ｒｏｂｏｔｉｃｓ株式会社"
+   },
+   {
+    "id": "built",
+    "name": "Built Robotics",
+    "names": [
+     "Built Robotics"
+    ]
+   },
+   {
+    "id": "dusty",
+    "name": "Dusty Robotics",
+    "names": [
+     "Dusty Robotics"
+    ]
+   },
+   {
+    "id": "pwri",
+    "name": "土木研究所",
+    "names": [
+     "土木研究所",
+     "土研"
+    ]
+   },
+   {
+    "id": "utokyo",
+    "name": "東京大学",
+    "names": [
+     "東京大学",
+     "東大"
+    ]
+   },
+   {
+    "id": "tsukuba",
+    "name": "筑波大学",
+    "names": [
+     "筑波大"
+    ]
+   }
+  ]
  }
 }

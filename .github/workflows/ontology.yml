@@ -5,9 +5,9 @@ name: オントロジーの確認
 on:
   push:
     branches: [main]
-    paths: ["ontology/**", "scripts/ontology.py", "public/ontology.js", "public/views/read.js", "scripts/views_export.py", "tests/**", "scripts/common.py", "scripts/orders.py", "scripts/tanshin.py", "scripts/press.py", "public/data/ontology.json", "public/data/relations.json", "public/data/groups.json", "scripts/news_themes.json", "scripts/physical_ai.py", "scripts/physical_ai.json", "scripts/theme_deep.py", "scripts/release_*.sh", ".github/workflows/**"]
+    paths: ["ontology/**", "scripts/ontology.py", "public/ontology.js", "public/views/read.js", "public/views/trace-core.js", "scripts/trace_export.py", "scripts/views_export.py", "tests/**", "scripts/common.py", "scripts/orders.py", "scripts/tanshin.py", "scripts/press.py", "public/data/ontology.json", "public/data/relations.json", "public/data/groups.json", "scripts/news_themes.json", "scripts/physical_ai.py", "scripts/physical_ai.json", "scripts/theme_deep.py", "scripts/release_*.sh", ".github/workflows/**"]
   pull_request:
-    paths: ["ontology/**", "scripts/ontology.py", "public/ontology.js", "public/views/read.js", "scripts/views_export.py", "tests/**", "scripts/common.py", "scripts/orders.py", "scripts/tanshin.py", "scripts/press.py", "public/data/ontology.json", "public/data/relations.json", "public/data/groups.json", "scripts/news_themes.json", "scripts/physical_ai.py", "scripts/physical_ai.json", "scripts/theme_deep.py", "scripts/release_*.sh", ".github/workflows/**"]
+    paths: ["ontology/**", "scripts/ontology.py", "public/ontology.js", "public/views/read.js", "public/views/trace-core.js", "scripts/trace_export.py", "scripts/views_export.py", "tests/**", "scripts/common.py", "scripts/orders.py", "scripts/tanshin.py", "scripts/press.py", "public/data/ontology.json", "public/data/relations.json", "public/data/groups.json", "scripts/news_themes.json", "scripts/physical_ai.py", "scripts/physical_ai.json", "scripts/theme_deep.py", "scripts/release_*.sh", ".github/workflows/**"]
   workflow_dispatch:
 
 permissions:
@@ -43,3 +43,7 @@ jobs:
         run: |
           python scripts/views_export.py
           node tests/views.test.mjs
+      - name: つながりをたどる質問の答え合わせ（tests/trace.test.mjs）
+        run: |
+          python scripts/trace_export.py
+          node tests/trace.test.mjs

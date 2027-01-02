@@ -12,6 +12,7 @@ const themes = Object.fromEntries(O.data.themes.map((t) => [t.id, t.name]))
 const show = (s) => !s ? '-' : s.v === 'story' ? 'story ' + core.co[s.co]
   : s.v === 'race' ? `race ${s.ids ? s.ids.map((c) => core.co[c]).join('+') : s.groups.join('+')}${s.co ? ' @' + core.co[s.co] : ''}${s.metric ? ' ' + s.metric : ''}`
   : s.v === 'map' ? `map ${s.city || s.pref} ${s.kind[0] === 't' ? core.t[+s.kind.slice(1)] : s.kind}${s.use != null ? ' ' + s.use : ''}`
+  : s.v === 'trace' ? 'trace'
   : `news ${s.theme || s.word || core.co[s.co]}`
 
 const CASES = [
@@ -23,14 +24,18 @@ const CASES = [
   ['東京都の建設会社', 'map 13 a'], ['神戸市の建設会社', 'map 28100 a'], ['千葉市の物件', 'map 12100 p'],
   ['人手不足の動向', 'news shokunin'], ['フィジカルAI', 'news physical_ai'], ['大成建設のニュース', 'news 大成建設'], ['ゼネコン ニュース', 'news general'], ['万博のニュース', 'news 万博'], ['横浜市 ニュース', 'news 横浜市'],
   ['スーゼネの受注高', 'race super_general orders'],
+  // つながりをたどる
+  ['鹿島の子会社のうち処分を受けた会社', 'trace'], ['鹿島と大和ハウスのつながり', 'trace'], ['フィジカルAIに強い会社', 'trace'], ['鹿島に似た会社', 'trace'],
+  ['西松建設と組みそうなロボットの会社', 'trace'], ['大林組の競合の大株主', 'trace'], ['ドローンの特許を持ち国の表彰を受けた会社', 'trace'],
   // 今までの表と一覧が答えるもの
+  ['ドローンの特許', '-'], ['関西の工務店の補助金', '-'], ['鹿島の大株主', '-'], ['DX認定を受けた建設会社', '-'], ['大林組 入札', '-'], ['鹿島の人脈', '-'], ['鹿島のつながり', '-'], ['合併', '-'],
   ['受注高ランキング', '-'],
   ['鹿島 役員', '-'], ['鹿島の社長', '-'], ['鹿島 子会社', '-'], ['26年9月末のゼネコン決算', '-'], ['ゼネコン 中間決算', '-'], ['関西のサブコン', '-'], ['鹿島の行政処分', '-'], ['営業停止', '-'],
   ['優良工事表彰', '-'], ['北海道の工務店の倒産', '-'], ['増益のゼネコン', '-'], ['スーパーゼネコンのDX', '-'], ['積水ハウスのDX取り組み', '-'], ['海外の動向', '-'], ['平均年収ランキング', '-'], ['ああああ', '-'],
   ['大阪の塗装会社のニュース', '-'], ['東京の大工の人数', '-'], ['鹿島 自己資本利益率', '-'],
 ]
 let bad = 0
-const run = (q) => read(parse(O, q), q, core, themes)
+const run = (q) => read(parse(O, q), q, core, themes, O.data.tech)
 for (const [q, want] of CASES) {
   const got = show(run(q))
   if (got !== want) { bad++; console.log(`✗ ${q}\n    期待 ${want}\n    実際 ${got}`) }
