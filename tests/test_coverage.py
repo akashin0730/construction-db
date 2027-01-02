@@ -49,5 +49,6 @@ if "ahocorasick" in sys.modules or not isinstance(__import__("importlib").util.f
     hit = lambda t: [w for _, w in news.match_companies(A, t)]  # noqa: E731
     for t in ["関東整備局／管内の工事を公告", "大和ハウスと川崎市が包括協定、まちづくりや福祉で", "道路舗装各社／ハイウェイテクノフェアで多機能舗装"]:
         assert not set(hit(t)) & {"関東整備", "まちづくり", "ハイウェイテクノ"}, (t, hit(t))
+    assert "テノックス" in hit("人事異動・テノックス")
     assert "竹中土木" in hit("竹中土木に決まる/アクセス道路整備/JAEA")
 print("OK")
