@@ -664,14 +664,12 @@
 "2027-01-02": {
 "alerts": [
 "closures",
-"news",
-"news",
 "press",
 "press:press:site:adhzm",
 "press:press:site:penta",
 "press:press:site:takenaka"
 ],
-"checked_at": "2027-01-02T17:43:08+09:00",
+"checked_at": "2027-01-02T18:03:15+09:00",
 "counts": {
 "bids": 19762,
 "closures": 64380,
@@ -683,7 +681,7 @@
 "license": 483777,
 "master": 5871216,
 "nega": 1985,
-"news": 49257,
+"news": 51209,
 "orders": 2235,
 "papers": 1910,
 "physical_ai_members": 200,
