@@ -96,5 +96,6 @@ jobs:
           git add public/data/news.parquet public/data/news_construction.parquet public/data/news_stats.json
           if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
           git commit -q -m "ニュース更新 $(date -u +%Y-%m-%dT%H)"
-          for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 10; done
+          # 順番待ちの間に前の回が同じファイルを更新していたら、今回の版を使う（元の記事は Releases にあり、今回の版は前の回の分も含む）
+          for i in 1 2 3; do git pull -q --rebase -X theirs && git push -q && exit 0; git rebase --abort 2>/dev/null || true; sleep 10; done
           exit 1
