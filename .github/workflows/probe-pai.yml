@@ -16,7 +16,7 @@ jobs:
           python - <<'P'
           import sys; sys.path.insert(0,'scripts')
           import duckdb, news
-          for r in duckdb.sql("select date,journal,cited,title from 'public/data/papers.parquet' where hash(doi)%40=0 limit 45").fetchall(): print('##P',*r)
+          for r in duckdb.sql("select date,journal,cited,title from 'public/data/papers.parquet' where journal not in ('Automation in Construction','Construction Robotics') and journal not like '%IAARC%' and hash(doi)%6=0 limit 70").fetchall(): print('##P',*r)
           news.RAW.parent.mkdir(exist_ok=True); news.RAW.write_text('')
           cfg=news.load_sources()
           for s in cfg['sources'][24:]:

@@ -35,7 +35,10 @@ QUERIES = ["construction robot", "construction site robotics", "autonomous excav
            "humanoid robot construction site", "drone UAV construction site monitoring", "rebar tying robot", "drywall finishing robot",
            "teleoperation construction machinery", "quadruped robot construction inspection", "construction worker exoskeleton", "bridge inspection robot",
            "embodied AI construction"]
-CON = re.compile(r"(?i:construction|building|excavat|earthmov|bulldoz|crane|concrete|rebar|drywall|brick|masonry|bridge|tunnel|scaffold|civil engineering|jobsite|job site|infrastructure|road|pavement)")
+# 「ロボットの製作（construction of a robot）」「アイデンティティの構築」を拾わないよう、construction は業界の意味で使う形だけを見る
+CON = re.compile(r"(?i:(?:building |road |bridge |house |housing |timber |steel |concrete |on-?site |modular |prefabricated |tunnel )construction\b|construction (?:site|industr|sector|robot|worker|labou?r|machine|equipment|vehicle|project|material|work\b|task|automation|progress|safety|management|3d|engineering|compan|trade|monitoring|inspection|assembly|activit|operation|environment|field|waste|crane)"
+                 r"|(?:in|for|of) (?:the )?construction(?: and |, |:|\.|\?|$)|architecture, engineering|excavator|earthmov|earthwork|bulldoz|wheel loader|tower crane|concrete|cementitious|rebar|drywall|bricklay|masonry|tunnel(?:l?ing|s)?\b(?! effect)|civil engineering|civil infrastructure|job ?site|buildings\b|building (?:site|inspection|facade|envelope|information)|(?:bridge|infrastructure|pavement|road|facade) (?:inspect|maintenance|crack|defect|monitor|paint)|inspection of (?:\w+ )?bridges?|建設|建築|土木|施工|建機|ショベル|鉄筋|コンクリート|橋梁|トンネル)")
+OFF = re.compile(r"(?i:surg|medical|rehabilit|tissue|bone|cancer|dental|implant|cell |identity|literature|literary|discourse|narrative|combat|fighting|soccer|football|robocup|chatbot|scanning tunnel|quantum|wind tunnel|knowledge construction|construction of (?:an? |the )?(?:\w+[ -]){0,4}(?:robot|drone|uav|manipulator|arm)s?\b(?! system for construction)|(?:robot|drone|uav)s? (?:design and )?construction$|design(?:ing)?,? (?:and|&) construction of)")
 SKIP = re.compile(r"(?i:^(?:editorial|preface|erratum|corrigend|correction to|retract|author index|table of contents|front ?matter|contents)|editorial board)")
 
 
@@ -43,6 +46,11 @@ def theme_rx() -> re.Pattern:
     ts = json.loads((ROOT / "scripts" / "news_themes.json").read_text(encoding="utf-8"))["themes"]
     kw = next(t for t in ts if t["id"] == "physical_ai")["keywords"]
     return re.compile(kw + r"|(?i:\buavs?\b|\buas\b|unmanned aerial|tele-?operat|additive manufactur|automated (?:excavat|construction equipment|assembly|bricklay)|manipulator|embodied)")
+
+
+def in_field(t: str, rx: re.Pattern) -> bool:
+    """題名の検索で当たった、ほかの雑誌の論文を入れるかどうか"""
+    return bool(CON.search(t) and rx.search(t) and not OFF.search(t))
 
 
 def call(params: dict) -> dict:
@@ -97,7 +105,7 @@ def cmd_fetch(since: int, max_pages: int) -> None:
         return n
 
     jobs = [(f"series:{i}", {"filter": f"issn:{issn},from-pub-date:{since}", "rows": 500, "cursor": "*"}, (lambda t, c=cut: not c or bool(rx.search(t)))) for i, _, issn, cut in SERIES]
-    jobs += [(f"query:{q}", {"query.title": q, "filter": f"from-pub-date:{since}", "rows": 200}, lambda t: bool(CON.search(t) and rx.search(t))) for q in QUERIES]
+    jobs += [(f"query:{q}", {"query.title": q, "filter": f"from-pub-date:{since}", "rows": 200}, lambda t: in_field(t, rx)) for q in QUERIES]
     for name, params, ok in jobs:
         t0, n, seen = now_jst(), 0, 0
         try:

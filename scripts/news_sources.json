@@ -71,8 +71,6 @@
     {"id": "dronejp", "media": "DRONE.jp", "kind": "専門誌", "lang": "ja",
      "feed": "https://www.drone.jp/feed", "filter": "construction",
      "backfill": {"type": "wp_rest", "url": "https://www.drone.jp/wp-json/wp/v2/posts", "deep_only": true}},
-    {"id": "innovatopia", "media": "innovaTopia", "kind": "専門誌", "lang": "ja",
-     "feed": "https://innovatopia.jp/feed/", "filter": "construction"},
     {"id": "ugo", "media": "ugo（自社のお知らせ）", "kind": "企業", "lang": "ja",
      "feed": "https://ugo.plus/feed/", "filter": "robot_company"},
     {"id": "arav", "media": "ARAV（自社のお知らせ）", "kind": "企業", "lang": "ja",
@@ -80,7 +78,7 @@
     {"id": "kenrobo", "media": "建ロボテック（自社のお知らせ）", "kind": "企業", "lang": "ja",
      "feed": "https://kenrobo-tech.com/feed/", "filter": "robot_company"},
     {"id": "roboticsautomation", "media": "Robotics & Automation News", "kind": "海外", "lang": "en",
-     "feed": "https://roboticsandautomationnews.com/feed/", "filter": "construction_en",
+     "feed": "https://roboticsandautomationnews.com/feed/", "filter": "robot_en",
      "backfill": {"type": "wp_rest", "url": "https://roboticsandautomationnews.com/wp-json/wp/v2/posts", "deep_only": true}},
     {"id": "3dpi", "media": "3D Printing Industry", "kind": "海外", "lang": "en",
      "feed": "https://3dprintingindustry.com/feed/", "filter": "print_en",
@@ -91,9 +89,9 @@
     {"id": "voxelmatters", "media": "VoxelMatters", "kind": "海外", "lang": "en",
      "feed": "https://www.voxelmatters.com/feed/", "filter": "print_en"},
     {"id": "robohub", "media": "Robohub", "kind": "海外", "lang": "en",
-     "feed": "https://robohub.org/feed/", "filter": "construction_en"},
+     "feed": "https://robohub.org/feed/", "filter": "robot_en"},
     {"id": "techcrunch_robotics", "media": "TechCrunch（robotics）", "kind": "海外", "lang": "en",
-     "feed": "https://techcrunch.com/category/robotics/feed/", "filter": "construction_en"}
+     "feed": "https://techcrunch.com/category/robotics/feed/", "filter": "robot_en"}
   ],
   "_skipped": {
     "ロボスタ（robotstart.info）": "規約と各ページで、見出しを含む無断転載を禁じている（2027-01 確認）",
@@ -111,6 +109,7 @@
     "construction_en": "(?i:construct|contractor|builder|building|jobsite|job site|infrastructure|\\bBIM\\b|\\bEPC\\b|excavat|crane|concrete|demolition|civil engineering|groundbreaking|breaks ground|bricklay|drywall|3d[- ]?printed (?:home|house)|Bedrock Robotics|Dusty Robotics|Built Robotics|Gravis Robotics|Promise Robotics|KEWAZO|Okibo|Xpanner)",
     "robot_company": "ロボ|自動|自律|遠隔|重機|建機|ドローン|点検|実証|施工|コンパクター|結束|資金調達|協業|提携",
     "print_en": "(?i:construct|contractor|builder|building|jobsite|job site|infrastructure|\\bBIM\\b|\\bEPC\\b|excavat|crane|concrete|demolition|civil engineering|groundbreaking|breaks ground|bricklay|drywall|3d[- ]?printed (?:home|house)|Bedrock Robotics|Dusty Robotics|Built Robotics|Gravis Robotics|Promise Robotics|KEWAZO|Okibo|Xpanner|hous(?:e|ing)|\\bhomes?\\b|bridge|cement|habitat)",
-    "infra_en": "(?i:construct|contractor|builder|building|jobsite|job site|infrastructure|\\bBIM\\b|\\bEPC\\b|excavat|crane|concrete|demolition|civil engineering|groundbreaking|breaks ground|bricklay|drywall|3d[- ]?printed (?:home|house)|Bedrock Robotics|Dusty Robotics|Built Robotics|Gravis Robotics|Promise Robotics|KEWAZO|Okibo|Xpanner|\\broads?\\b|highway|bridge|tunnel|pav(?:ing|ement)|asphalt|dozer|earthmov|robot|autonom|drone)"
+    "infra_en": "(?i:construct|contractor|builder|building|jobsite|job site|infrastructure|\\bBIM\\b|\\bEPC\\b|excavat|crane|concrete|demolition|civil engineering|groundbreaking|breaks ground|bricklay|drywall|3d[- ]?printed (?:home|house)|Bedrock Robotics|Dusty Robotics|Built Robotics|Gravis Robotics|Promise Robotics|KEWAZO|Okibo|Xpanner|\\broads?\\b|highway|bridge|tunnel|pav(?:ing|ement)|asphalt|dozer|earthmov|machinery|heavy equipment)",
+    "robot_en": "(?i:\\bconstruction|construct(?:s|ing) (?:homes|houses|buildings|roads)|contractor|home ?builder|\\bbuildings\\b|building (?:site|industry|sector|material|inspection)|jobsite|job site|\\bBIM\\b|excavat|earthmov|bulldoz|heavy equipment|\\bcranes?\\b|concrete|rebar|demolition|civil engineering|bricklay|drywall|scaffold|bridge inspection|tunnel|Bedrock Robotics|Dusty Robotics|Built Robotics|Gravis Robotics|Promise Robotics|KEWAZO|Okibo|Xpanner)"
   }
 }
