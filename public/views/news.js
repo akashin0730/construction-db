@@ -34,7 +34,7 @@ export default async function (el, s, { core, themes, aliases, alive }) {
     if (r[2] === STEADY) { total.set(w, (total.get(w) || 0) + 1); if (h) mine.set(w, (mine.get(w) || 0) + 1) }
   }
   const weeks = [...by.keys()].sort(), W = weeks.filter(w => by.get(w).length)
-  if (!W.length) { el.innerHTML = `<section class="paper"><article class="sheet"><h1 class="none">「${esc(topic)}」の見出しは、直近26週にありません</h1><p>別の言葉でも聞けます。</p><p class="try">${['人手不足の動向', 'データセンター', 'AIとロボット'].map(q => `<button type="button" data-q="${q}">${q}</button>`).join('')}</p>${detail('ほかの期間・海外も含めて探す')}</article></section>`; return }
+  if (!W.length) { el.innerHTML = `<section class="paper"><article class="sheet"><h1 class="none">「${esc(topic)}」の見出しは、直近26週にありません</h1><p>別の言葉でも聞けます。</p><p class="try">${['人手不足の動向', 'データセンター', 'フィジカルAI'].map(q => `<button type="button" data-q="${q}">${q}</button>`).join('')}</p>${detail('ほかの期間・海外も含めて探す')}</article></section>`; return }
   const share = w => total.get(w) ? (mine.get(w) || 0) / total.get(w) : 0, top = Math.max(...weeks.map(share), 1e-9)
   el.innerHTML = `<div class="scrub"><div class="sin"><p id="sl"></p><button type="button" id="pv" aria-label="前の週">←</button><div class="wk" id="wk">${weeks.map(w => `<button type="button" data-w="${w}" ${by.get(w).length ? '' : 'disabled'} aria-label="${md(w)}の週 ${by.get(w).length}本"><i style="height:${Math.max(4, share(w) / top * 100)}%"></i></button>`).join('')}</div><button type="button" id="nx" aria-label="次の週">→</button></div></div>
     <section class="paper"><div class="pages" id="pages" tabindex="0" aria-label="週ごとの紙面">${W.map(w => `<article class="sheet" data-w="${w}"></article>`).join('')}</div></section>`
@@ -52,6 +52,7 @@ export default async function (el, s, { core, themes, aliases, alive }) {
       ${C.length ? `<div class="cos"><p>この週よく出た会社</p>${C.map(([c, n]) => `<button type="button" data-q="${esc(core.co[c])}">${esc(core.co[c])} ${n}本</button>`).join('')}</div>` : ''}
       ${mid.length ? `<div class="cols">${mid.map(r => `<div>${a(r, 'h3')}</div>`).join('')}</div>` : ''}
       ${more.length ? `<details><summary>ほか${more.length}本${rest.length > 60 ? '（新しい順ではなく話題の重なり順）' : ''}</summary><div class="cols">${more.map(r => `<div>${a(r, 'h3')}</div>`).join('')}</div></details>` : ''}
+      ${s.theme === 'physical_ai' ? `<p class="try"><button type="button" data-q="フィジカルAIの深掘り">分野・会社・国の動きのまとめを見る</button></p>` : ''}
       <footer>見出しとリンクだけを載せています。本文は各媒体で読めます。${detail('ほかの期間・海外の見出し・関係図を見る')}</footer>`
   }
   const set = i => {

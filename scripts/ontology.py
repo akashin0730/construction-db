@@ -3,6 +3,7 @@
 元は ontology/*.yaml（人が直す）。ここから次を作る（直接は直さない）:
   public/data/ontology.json  … 検索窓（public/ontology.js）が読む
   public/data/groups.json    … 業界グループ（従来の形。scripts/news.py などが読む）
+  scripts/physical_ai.json   … フィジカルAIの分野・段階・会社・事例（scripts/theme_deep.py が読む）
   scripts/news_themes.json   … ニュースのテーマ分け（従来の形。scripts/news.py が読む）
 
 使い方:
@@ -36,6 +37,7 @@ PUBLIC = ROOT / "public"
 OUT = PUBLIC / "data" / "ontology.json"
 GROUPS = PUBLIC / "data" / "groups.json"
 NEWS_THEMES = ROOT / "scripts" / "news_themes.json"
+PHYSICAL_AI = ROOT / "scripts" / "physical_ai.json"
 FILES = ["companies", "themes", "metrics", "periods", "places", "trades", "occupations", "lexicon", "schema", "deep"]
 GENERATED = "ontology/*.yaml から scripts/ontology.py build で作るファイル。直接直さず ontology/ を直す。"
 
@@ -156,13 +158,22 @@ def legacy_news_themes(o: dict) -> dict:
             "themes": themes}
 
 
+def physical_ai() -> dict:
+    """フィジカルAIの分野・段階・会社・事例（画面は読まないので ontology.json には入れない。scripts/theme_deep.py が読む）"""
+    import yaml
+
+    d = yaml.safe_load((SRC / "physical_ai.yaml").read_text(encoding="utf-8"))
+    return {"_about": "フィジカルAIの整理の辞書。" + GENERATED, **d}
+
+
 def dump(obj) -> str:
     return json.dumps(obj, ensure_ascii=False, indent=1) + "\n"
 
 
 def outputs() -> dict[Path, str]:
     o = compile_ontology(read_sources())
-    return {OUT: dump(o), GROUPS: dump(legacy_groups(o)), NEWS_THEMES: dump(legacy_news_themes(o))}
+    return {OUT: dump(o), GROUPS: dump(legacy_groups(o)), NEWS_THEMES: dump(legacy_news_themes(o)),
+            PHYSICAL_AI: dump(physical_ai())}
 
 
 def cmd_build() -> None:
@@ -230,6 +241,16 @@ def cmd_check() -> int:
             re.compile(t["news_regex"])
         except re.error as e:
             errors.append(f"テーマ {t['id']} の news_regex が正規表現として読めない: {e}")
+    pai = physical_ai()
+    for k in ("fields", "stages", "players"):
+        names = [x["name"] for x in pai[k]]
+        for dup in {n for n in names if names.count(n) > 1}:
+            errors.append(f"physical_ai.yaml の {k} で名前が重複: {dup}")
+        for x in pai[k]:
+            try:
+                re.compile(x["regex"])
+            except re.error as e:
+                errors.append(f"physical_ai.yaml の {k}「{x['name']}」の regex が読めない: {e}")
     deep_days = o["deep"]["days"]
     for d in o["deep"]["plan"]:
         if d.get("theme") not in theme_ids:

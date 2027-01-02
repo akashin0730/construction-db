@@ -1,0 +1,52 @@
+name: フィジカルAIコンソーシアム会員名簿の更新
+
+# 国交省「建設分野のフィジカルAI活用推進コンソーシアム」の会員名簿（PDF）を取り、法人番号に結ぶ（scripts/physical_ai.py）。
+# - 毎週月曜 4:20 JST。名簿の URL は更新のたびに変わるので、国交省のページからリンクを探す
+# - 読み取りが怪しいとき（番号の抜け・急な減り）は前の名簿を残して失敗で終わる
+on:
+  schedule:
+    - cron: "20 19 * * 0"      # 月曜 4:20 JST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-physical-ai
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      LATEST_TAG: data-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          pip install --quiet "duckdb>=1.1"
+          sudo apt-get install -y -qq poppler-utils
+      - name: 企業マスタと前回までの取得記録（Releases）
+        run: |
+          mkdir -p build
+          scripts/release_download.sh "$LATEST_TAG" build company_master.parquet
+          scripts/release_download.sh --optional "$LATEST_TAG" build physical_ai_source_log.jsonl
+      - name: 名簿を取り、法人番号に結ぶ
+        run: python scripts/physical_ai.py members
+      - name: 取得記録を Releases に置く
+        if: always()
+        run: scripts/release_upload.sh "$LATEST_TAG" build/physical_ai_source_log.jsonl
+      - name: 画面用ファイルをコミット
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/physical_ai_members.json
+          if git diff --cached --quiet; then echo "変更なし"; exit 0; fi
+          git commit -q -m "フィジカルAIコンソーシアム会員名簿 更新 $(TZ=Asia/Tokyo date +%F)"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 10; done
+          exit 1

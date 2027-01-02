@@ -836,3 +836,8 @@ textarea.w-url { height: 120px; }
   .kei-lists .kei-at { white-space: normal; margin-right: 8px; }
 }
 .kei-at { display: inline-block; margin: 0 14px 2px 0; font-size: 13px; white-space: nowrap; }
+/* フィジカルAIのまとめ（theme.js の physicalAI） */
+.tdeep .ttab td:first-child { white-space: normal; }
+.tdeep details { margin-top: 6px; font-size: 13px; }
+.tdeep summary { cursor: pointer; }
+.tmem { font-size: 12.5px; line-height: 1.9; }

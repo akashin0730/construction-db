@@ -2071,23 +2071,15 @@
   },
   {
    "id": "ai",
-   "name": "AI・ロボット・フィジカルAI",
+   "name": "AI（生成AI・ロボットなど全般）",
    "query_words": [
-    "フィジカルAI",
     "生成AI",
     "AI",
     "人工知能",
-    "ロボット",
-    "ドローン",
     "自動化",
-    "自動化施工",
-    "無人化",
-    "自律",
-    "自動運転",
     "機械学習",
     "LLM",
-    "ChatGPT",
-    "遠隔操作"
+    "ChatGPT"
    ],
    "news_regex": "(?<![A-Za-z])AI(?![A-Za-z])|人工知能|生成AI|フィジカルAI|ロボット|自律|自動運転|自動化施工|無人化|ドローン|画像認識|機械学習|LLM|ChatGPT|(?i:robot|autonom|drone|machine learning|artificial intelligence)",
    "categories": [],
@@ -2095,6 +2087,44 @@
     "therobotreport"
    ],
    "related": [
+    "physical_ai",
+    "it_dx",
+    "shokunin"
+   ]
+  },
+  {
+   "id": "physical_ai",
+   "name": "フィジカルAI・ロボット",
+   "query_words": [
+    "フィジカルAI",
+    "建設ロボット",
+    "施工ロボット",
+    "ロボット",
+    "ロボティクス",
+    "ヒューマノイド",
+    "人型ロボット",
+    "四足歩行ロボット",
+    "ドローン",
+    "自動施工",
+    "自動化施工",
+    "自律施工",
+    "無人化",
+    "無人化施工",
+    "自律",
+    "自動運転",
+    "遠隔操作",
+    "遠隔施工",
+    "建設用3Dプリンター",
+    "3Dプリンター",
+    "アシストスーツ"
+   ],
+   "news_regex": "(?:フィジカル|物理)AI|ロボット|ロボティクス|ロボ(?=[がをのとで・/、\\d活]|$)|ヒューマノイド|人型|[四4]足歩行|自律(?=施工|走行|飛行|運転|型(?!AI)|化|移動|制御|ロボ|建機|搬送|稼働|歩行)|自動運転|自動(?:化)?施工|施工(?:の)?(?:自動化|オートメーション)|建機(?:の)?(?:自動|自律|遠隔|無人)|無人(?:化施工|施工|建機|ダンプ|運転|掘削|搬送)|(?:トンネル|切羽|吹き?付け|建て?込み|装填|掘削|積載|溶接|配筋|打設).{0,14}(?:自動化|無人化)|遠隔(?:施工|操作|操縦|運転|制御)|ドローン|(?<![A-Za-z])UAV(?![A-Za-z])|3Dプリン|アシストスーツ|パワーアシスト|自動(?:搬送|墨出し|溶接|打設|掘削|締固め|散水|運搬|走行)|(?<![A-Za-z])AGV(?![A-Za-z])|(?i:physical ai|robot|humanoid|exoskelet|3d[- ]?print|self-driving|driverless|unmanned|autonomous(?! (?:region|republic|province|communit|administ))|\\bautonomy\\b|remote[- ]control|\\bdrones?\\b(?! (?:attack|strike|hit|war)))",
+   "categories": [],
+   "sources": [
+    "therobotreport"
+   ],
+   "related": [
+    "ai",
     "it_dx",
     "shokunin"
    ]
@@ -4919,6 +4949,64 @@
     ]
    },
    {
+    "theme": "physical_ai",
+    "day": "木",
+    "search": [
+     "フィジカルAI",
+     "ロボット",
+     "自動化施工",
+     "自動施工",
+     "自律",
+     "遠隔施工",
+     "遠隔操作",
+     "無人化",
+     "自動運転",
+     "ドローン",
+     "ヒューマノイド",
+     "四足歩行",
+     "3Dプリンター",
+     "アシストスーツ",
+     "robot",
+     "robotics",
+     "humanoid",
+     "autonomous",
+     "drone",
+     "3D printed",
+     "3D printing",
+     "exoskeleton",
+     "physical AI",
+     "construction robot",
+     "excavator",
+     "bricklaying",
+     "Bedrock Robotics",
+     "Built Robotics",
+     "Dusty Robotics",
+     "Boston Dynamics"
+    ],
+    "gnews": [
+     "フィジカルAI 建設",
+     "建設ロボット",
+     "建機 自動運転",
+     "遠隔施工",
+     "自律施工",
+     "施工ロボット 実証",
+     "ヒューマノイド 建設",
+     "四足歩行ロボット 現場",
+     "ドローン 測量 建設",
+     "建設 3Dプリンター",
+     "建設 ロボット スタートアップ 資金調達",
+     "フィジカルAI コンソーシアム 国交省"
+    ],
+    "stats": [],
+    "extras": [
+     "physical_ai",
+     "patents",
+     "subsidies",
+     "countries"
+    ],
+    "patent_regex": "ロボット|自律|自動運転|自動走行|無人|遠隔操作|遠隔操縦|ドローン|飛行体|マニピュレータ|自走|自動制御|自動溶接|3次元プリン|三次元プリン|積層造形|アシストスーツ"
+   },
+   {
     "theme": "it_dx",
     "day": "金",
     "search": [
@@ -4960,28 +5048,19 @@
     "search": [
      "AI",
      "生成AI",
-     "フィジカルAI",
-     "ロボット",
-     "自動化施工",
-     "自律",
-     "遠隔施工",
-     "ドローン",
-     "robot",
-     "robotics",
-     "autonomous",
+     "画像認識",
+     "機械学習",
+     "AIエージェント",
      "artificial intelligence",
-     "drone"
+     "machine learning",
+     "generative AI"
     ],
     "gnews": [
      "建設 AI",
-     "フィジカルAI 建設",
-     "建設ロボット",
-     "建機 自動運転",
-     "遠隔施工",
      "建設 生成AI",
-     "ドローン 測量 建設",
-     "自律施工",
-     "施工ロボット 実証"
+     "建設 画像認識 AI",
+     "ゼネコン AI 活用",
+     "建設 AIエージェント"
     ],
     "stats": [],
     "extras": [
