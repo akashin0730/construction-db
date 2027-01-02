@@ -4749,7 +4749,8 @@
     ],
     "stats": [
      "big50_orders",
-     "construction_output"
+     "construction_output",
+     "cost_deflator"
     ],
     "extras": [
      "earnings",
@@ -4809,7 +4810,8 @@
     ],
     "stats": [
      "housing_starts",
-     "big50_orders"
+     "big50_orders",
+     "cost_deflator"
     ],
     "extras": [
      "earnings",
@@ -4837,7 +4839,8 @@
     ],
     "stats": [
      "housing_starts",
-     "construction_output"
+     "construction_output",
+     "cost_deflator"
     ],
     "extras": [
      "closures",
@@ -4940,6 +4943,7 @@
      "建設 若手 入職"
     ],
     "stats": [
+     "labor_shortage",
      "construction_output"
     ],
     "extras": [

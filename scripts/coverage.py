@@ -36,6 +36,7 @@ PLAN = ROOT / "scripts" / "coverage_plan.json"
 HISTORY_DAYS = 365
 FEW = 3             # 見出しがこの件数より少なければ「ほとんど無い」
 STALE_DAYS = 400    # 入札結果がこの日数より古ければ「止まっている」
+STAT_MONTHS = 4     # 毎月の統計の最新月がこれより前なら「古いまま」
 TERMS_PER_DAY = 12  # 1日に探しにいく名前の数（媒体に負担をかけないため）
 PREFS = ("北海道 青森県 岩手県 宮城県 秋田県 山形県 福島県 茨城県 栃木県 群馬県 埼玉県 千葉県 東京都 神奈川県 新潟県 富山県 石川県 福井県 "
          "山梨県 長野県 岐阜県 静岡県 愛知県 三重県 滋賀県 京都府 大阪府 兵庫県 奈良県 和歌山県 鳥取県 島根県 岡山県 広島県 山口県 "
@@ -132,6 +133,13 @@ def check_regions(add, today: dt.date) -> None:
         "国の名簿に載る会社だけなので地場の会社が抜ける。東北・中国の整備局は外からつながらず、県の名簿は利用条件の確認が要る")
 
 
+def check_stats(add, today: dt.date) -> None:
+    S = {k: v for k, v in jload(DATA / "theme_stats.json")["series"].items() if v.get("latest")}
+    age = lambda m: (today.year - int(m[:4])) * 12 + today.month - int(m[5:7])  # noqa: E731
+    old = [f"{v['name']}（{v['latest']}まで）" for v in S.values() if age(v["latest"]) > STAT_MONTHS]
+    add("stats-old", "情報の種類", "最新月が古いままの毎月の統計", "todo", old, len(S), "もっと早く出る公表元に切り替える", where="scripts/theme_stats.py")
+
+
 def check_tidy(add, today: dt.date, ok_names: set[str]) -> dict:
     n, no = rows(f"select count(*), count(*) filter (where coalesce(themes, '') = '') from {pq('news.parquet')} where lang = 'ja'")[0]
     ex = [r[0] for r in rows(f"select title from {pq('news.parquet')} where lang = 'ja' and coalesce(themes, '') = '' order by date desc, url limit 8")]
@@ -199,6 +207,7 @@ def run(at: dt.datetime) -> tuple[dict, dict]:
     check_companies(add)
     check_topics(add, titles())
     check_regions(add, today)
+    check_stats(add, today)
     check_tidy(add, today, set(plan["ok_names"]))
     check_backlog(add, plan, today)
 
