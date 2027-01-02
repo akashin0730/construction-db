@@ -86,7 +86,7 @@ def check_companies(add) -> None:
     label = lambda cs: [M[c]["name"] for c in cs]  # noqa: E731
 
     miss = [c for c in M if c not in have("news_construction.parquet")]
-    add("co-news", "会社", "見出しが1件も無い主要企業", "auto", label(miss), len(M), "持っている媒体を会社名で検索して、過去の見出しを探しにいく")
+    add("co-news", "会社", "見出しが1件も無い主要企業", "auto", label(miss), len(M), "毎朝、持っている媒体を会社名で検索する。見つからない会社は、自社サイトの発表を集めて補う")
 
     press = jload(ROOT / "scripts" / "press_sources.json")["sources"]
     off = {str(s.get("corp_no")): s.get("note") or "" for s in press if s.get("enabled") is False}
