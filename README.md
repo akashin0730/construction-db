@@ -143,6 +143,8 @@ SELECT * FROM 'https://github.com/akashin0730/construction-db/releases/download/
 - テーマ `physical_ai`（`ontology/themes.yaml`）。範囲は国交省「建設分野におけるフィジカルAI戦略（中間とりまとめ）」に合わせ、現場で機械やロボットが動くもの。文章や図面だけのAIはテーマ `ai` だけに入る（`ai` は両方を含む）
 - `ontology/physical_ai.yaml`: 作業の分野（国交省の重点8分野＋建築の仕上げ・3Dプリンター・測量・住宅）、段階（出資・実証・使用・研究・制度）、追いかける国内外の会社、国の活用事例23件。会社や言葉はここに足し、`python scripts/ontology.py build` を動かす
 - `scripts/physical_ai.py members`（`update-physical-ai.yml`、毎週月曜 4:20 JST）: 国交省のコンソーシアムの会員名簿（PDF、公共データ利用規約1.0）を法人番号に結び、`public/data/physical_ai_members.json` に置く。名簿から消えた会員も `last_seen` を残して消さない。同名が複数で1社に決まらない会員には法人番号を付けない
+- 論文: `scripts/papers.py`（`update-papers.yml`、毎週水曜 4:40 JST）が Crossref の公開APIから、建設の自動化の専門誌・国際会議（Automation in Construction、Construction Robotics、ISARC）と題名の検索で集める。題名・誌名・日付・DOI・引用数だけで、著者名と要旨は持たない
+- 専門媒体は `scripts/news_sources.json`。使わないと決めた媒体と理由は同じファイルの `_skipped`
 - 毎週木曜に深掘りし、画面では「フィジカルAIの深掘り」で一枚にまとめて見せる（`scripts/theme_deep.py` の `ex_physical_ai`）。件数は見出しの言葉から機械的に分けたもので、技術の導入件数ではない
 
 ## オントロジー（意味の辞書）

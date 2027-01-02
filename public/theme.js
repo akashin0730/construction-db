@@ -75,6 +75,12 @@ export function deepPanel(d, ask, site = './') {
   if (d.words?.length) mid.push(box('増えた言葉', '直近14日の見出しで、その前の半年より目立つ言葉', `<div class="bchips">${d.words.map((w) => q(w.word, `${esc(w.word)}<em>${w.n}${w.new ? '・新' : ''}</em>`, 'chipq')).join('')}</div>`))
   const ex = d.extras || {}
   if (ex.physical_ai) mid.unshift(...physicalAI(ex.physical_ai))
+  if (ex.papers) {
+    const p = ex.papers
+    const li = (x) => `<li><span class="bh-meta">${esc(x.journal)}・${esc(x.date.slice(0, 7).replace('-', '/'))}${x.cited ? `・引用 ${x.cited.toLocaleString()}` : ''}</span><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a></li>`
+    mid.push(box('論文', `世界の建設ロボット・自動化の論文 計 ${p.n.toLocaleString()}件（年ごと）`, bars(p.years.map((y) => y[1]), p.years.map((y) => `${y[0]}年`), 'short') + `<p class="meta">${p.years[0][0]}〜${p.years.at(-1)[0]}年。出典: <a href="https://www.crossref.org/" target="_blank" rel="noopener">Crossref</a></p>
+      <ul class="blist small">${p.latest.slice(0, 4).map(li).join('')}</ul><details><summary>この3年でよく引用された論文</summary><ul class="blist small">${p.cited.map(li).join('')}</ul></details>`))
+  }
   if (ex.earnings) {
     const e = ex.earnings
     mid.push(box('直近の決算', `営業利益が前年同期より増えた会社 ${e.op_up}/${e.n}社`, `<table class="ttab"><tr><th>会社</th><th>期</th><th>売上高</th><th>営業利益</th></tr>${e.companies.slice(0, 8).map((c) =>

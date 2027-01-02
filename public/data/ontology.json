@@ -2172,7 +2172,13 @@
     "therobotreport",
     "dcd",
     "powermag",
-    "jetro"
+    "jetro",
+    "roboticsautomation",
+    "3dpi",
+    "highwaystoday",
+    "voxelmatters",
+    "robohub",
+    "techcrunch_robotics"
    ],
    "related": [
     "plant"
@@ -5004,6 +5010,7 @@
     "stats": [],
     "extras": [
      "physical_ai",
+     "papers",
      "patents",
      "subsidies",
      "countries"

@@ -471,7 +471,19 @@ def ex_physical_ai(db: DB, plan, mem):
     return out
 
 
-EXTRAS = {"physical_ai": ex_physical_ai, "earnings": ex_earnings, "bids": ex_bids, "projects": ex_projects, "sanctions": ex_sanctions, "closures": ex_closures,
+def ex_papers(db: DB, plan, mem):
+    """論文（題名・誌名・引用数だけ。scripts/papers.py）"""
+    rows = db.q("papers.parquet", "select date, title, journal, cited, doi from {f} where date <= ? order by date desc", [db.asof])
+    if not rows:
+        return None
+    item = lambda r: {"date": r[0].isoformat(), "title": r[1], "journal": r[2], "cited": r[3], "url": "https://doi.org/" + r[4]}  # noqa: E731
+    years = Counter(r[0].year for r in rows)
+    recent = [r for r in rows if r[0] > db.d(3 * 365)]
+    return {"n": len(rows), "years": [[y, years[y]] for y in range(db.asof.year - 10, db.asof.year + 1)],
+            "latest": [item(r) for r in rows[:6]], "cited": [item(r) for r in sorted(recent, key=lambda r: -r[3])[:6]]}
+
+
+EXTRAS = {"papers": ex_papers, "physical_ai": ex_physical_ai, "earnings": ex_earnings, "bids": ex_bids, "projects": ex_projects, "sanctions": ex_sanctions, "closures": ex_closures,
           "patents": ex_patents, "subsidies": ex_subsidies, "workforce": ex_workforce, "countries": ex_countries}
 
 
@@ -580,6 +592,9 @@ def md(d: dict, short: bool = False) -> str:
         if p.get("members"):
             m = p["members"]
             L += ["", f"**国交省のコンソーシアム** 会員 {m['total']}者（{m['asof']}時点・[名簿]({m['url']})）" + (f"。新しく入った会員: {'、'.join(m['new'][:10])}" if m["new"] else "")]
+    if "papers" in ex:
+        p = ex["papers"]
+        L += ["", f"**論文** 計 {p['n']:,}件。新しいもの: " + "、".join(link(x["title"], x["url"]) for x in p["latest"][:3])]
     if "earnings" in ex:
         e = ex["earnings"]
         L += ["", f"**直近の決算**（営業利益が増えた会社 {e['op_up']}/{e['n']}社）"]

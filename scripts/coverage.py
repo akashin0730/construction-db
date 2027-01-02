@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import functools
 import json
 import re
 import unicodedata
@@ -166,10 +167,9 @@ def check_backlog(add, plan: dict, today: dt.date) -> None:
 
 # ---------------------------------------------------------------- 毎朝の検索（news.py gaps が使う）
 
-def search_terms(day: dt.date | None = None, limit: int = TERMS_PER_DAY) -> list[dict]:
-    """今日、見出しを探しにいく名前。[{term, regex}]。regex に合う見出しだけを足す（検索は本文にも当たるため）。
-    候補を日付で順に回すので、見つからなかった名前も何日かおきに探し直す。"""
-    day = day or now_jst().date()
+@functools.lru_cache(maxsize=1)
+def term_candidates() -> list[dict]:
+    """見出しが少ない名前の全部。数えるのに時間がかかるので、1回の実行で1度だけ数える（日付には関係しない）"""
     T = titles()
     both = "\n".join(t for t, _ in T)
     got = have("news_construction.parquet")
@@ -182,7 +182,14 @@ def search_terms(day: dt.date | None = None, limit: int = TERMS_PER_DAY) -> list
         rx = "(?i:" + re.escape(nfkc(w)) + ")"
         if len(re.findall(rx, both)) < FEW:
             out.append({"term": w, "regex": rx})
-    out = list({x["term"]: x for x in out}.values())
+    return list({x["term"]: x for x in out}.values())
+
+
+def search_terms(day: dt.date | None = None, limit: int = TERMS_PER_DAY) -> list[dict]:
+    """今日、見出しを探しにいく名前。[{term, regex}]。regex に合う見出しだけを足す（検索は本文にも当たるため）。
+    候補を日付で順に回すので、見つからなかった名前も何日かおきに探し直す。"""
+    day = day or now_jst().date()
+    out = term_candidates()
     if len(out) <= limit:
         return out
     at = day.toordinal() * limit % len(out)
