@@ -25,9 +25,9 @@ on:
         required: false
         default: "none"
       gaps:
-        description: "見出しがほとんど無い会社・語を探す（true/false）"
+        description: "見出しがほとんど無い会社・語を探す数（0なら探さない。40で約12分）"
         required: false
-        default: "false"
+        default: "0"
 
 permissions:
   contents: write
@@ -73,10 +73,10 @@ jobs:
           python scripts/news.py deep ${T:+--theme "$T"}
 
       - name: 取れていない情報の穴埋め（見出しがほとんど無い会社・語を、持っている媒体で検索する。scripts/coverage.py が選ぶ）
-        if: github.event.schedule == '0 22 * * *' || github.event.inputs.gaps == 'true'
+        if: github.event.schedule == '0 22 * * *' || (github.event_name == 'workflow_dispatch' && github.event.inputs.gaps != '0')
         continue-on-error: true   # 穴埋めが失敗しても毎日の新着は置く
         timeout-minutes: 15
-        run: python scripts/news.py gaps
+        run: python scripts/news.py gaps --limit "${{ github.event.inputs.gaps || 12 }}"
 
       - name: 名寄せ・テーマ付け
         run: python scripts/news.py build
