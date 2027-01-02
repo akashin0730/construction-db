@@ -45,7 +45,7 @@ SKIP = re.compile(r"(?i:^(?:editorial|preface|erratum|corrigend|correction to|re
 def theme_rx() -> re.Pattern:
     ts = json.loads((ROOT / "scripts" / "news_themes.json").read_text(encoding="utf-8"))["themes"]
     kw = next(t for t in ts if t["id"] == "physical_ai")["keywords"]
-    return re.compile(kw + r"|(?i:\buavs?\b|\buas\b|unmanned aerial|tele-?operat|additive manufactur|automated (?:excavat|construction equipment|assembly|bricklay)|manipulator|embodied)")
+    return re.compile(kw + r"|(?i:\buavs?\b|\buas\b|unmanned aerial|tele-?operat|additive manufactur|automated (?:excavat|construction equipment|assembly|bricklay)|manipulator|embodied (?:ai|intelligen|agent|robot))")
 
 
 def in_field(t: str, rx: re.Pattern) -> bool:
