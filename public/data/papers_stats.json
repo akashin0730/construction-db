@@ -1,0 +1,42 @@
+{
+ "built_at": "2027-01-02T17:04:56+09:00",
+ "papers": 1910,
+ "latest": "2026-12-30",
+ "by_year": {
+  "2014": 1,
+  "2015": 40,
+  "2016": 47,
+  "2017": 83,
+  "2018": 113,
+  "2019": 119,
+  "2020": 145,
+  "2021": 138,
+  "2022": 182,
+  "2023": 170,
+  "2024": 242,
+  "2025": 274,
+  "2026": 356
+ },
+ "by_journal": {
+  "Automation in Construction": 647,
+  "Proceedings of the International Symposium on Automation and Robotics in Construction (IAARC)": 496,
+  "Construction Robotics": 216,
+  "": 25,
+  "The Proceedings of JSME annual Conference on Robotics and Mechatronics (Robomec)": 20,
+  "Lecture Notes in Civil Engineering": 11,
+  "Advanced Engineering Informatics": 9,
+  "Computing in Civil Engineering 2024": 9,
+  "Construction Research Congress 2024": 8,
+  "Computing in Civil Engineering 2023": 7,
+  "Construction Research Congress 2026": 7,
+  "Buildings": 6,
+  "The Proceedings of Conference of Tokai Branch": 6,
+  "Journal of Construction Engineering and Management": 5,
+  "RILEM Bookseries": 5,
+  "2020 IEEE/RSJ International Conference on Intelligent Robots and Systems (IROS)": 4,
+  "Applied Sciences": 4,
+  "Computing in Civil Engineering 2025": 4,
+  "IOP Conference Series: Earth and Environmental Science": 4,
+  "IOP Conference Series: Materials Science and Engineering": 4
+ }
+}
